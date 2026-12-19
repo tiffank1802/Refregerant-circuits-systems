@@ -72,12 +72,12 @@ def _family(name: str) -> str:
     return name
 
 
-def _print_matrix(title: str, result_map: dict[str, object]) -> None:
+def _print_matrix(title: str, result_map: dict[str, object], field: str = "winner") -> None:
     # Printed from the exported map dict itself (same data as the JSON files).
     print(title)
     t_evap_axis = result_map["T_evap_C"]  # type: ignore[assignment]
     t_cond_axis = result_map["T_cond_C"]  # type: ignore[assignment]
-    winners = result_map["winner"]
+    winners = result_map[field]
     cells_matrix = [
         [str(c) if c is not None else "-" for c in row] for row in winners  # type: ignore[union-attr]
     ]
@@ -223,6 +223,7 @@ def main() -> None:
                     _print_matrix(
                         f"[{scenario_name} / constraints={set_name}] parsimonious (tol 2%) by {criterion}:",
                         p_map,
+                        field="parsimonious_winner",
                     )
                     print("  n_compression_stages of parsimonious picks:")
                     for te, row in zip(p_map["T_evap_C"], p_map["n_compression_stages"], strict=True):  # type: ignore[arg-type]
