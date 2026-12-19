@@ -38,3 +38,8 @@ export function jPerKgToKjPerKg(jPerKg: number): number {
 export function kjPerKgToJPerKg(kjPerKg: number): number {
   return kjPerKg * 1000;
 }
+
+/** Entropy J/(kg K) -> kJ/(kg K) (same factor as enthalpy, named explicitly). */
+export function jPerKgKToKjPerKgK(jPerKgK: number): number {
+  return jPerKgK / 1000;
+}
