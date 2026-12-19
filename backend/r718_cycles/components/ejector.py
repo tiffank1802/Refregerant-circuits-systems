@@ -55,6 +55,7 @@ from __future__ import annotations
 import math
 import numbers
 from dataclasses import dataclass
+from functools import lru_cache
 
 from r718_cycles.props import FluidState, PropertyBackend, PropertyDomainError
 from r718_cycles.types import Status
@@ -126,7 +127,7 @@ def _check_numbers(values: dict[str, float]) -> str | None:
     return None
 
 
-def ejector_point(
+def _ejector_point_impl(
     backend: PropertyBackend,
     h_motive_J_per_kg: float,
     P_motive_Pa: float,
@@ -265,6 +266,31 @@ def ejector_point(
         s_mix_J_per_kgK=s_mix,
         P_out_Pa=p_out,
         diffuser_root_iterations=iterations,
+    )
+
+
+@lru_cache(maxsize=50000)
+def ejector_point(
+    backend: PropertyBackend,
+    h_motive_J_per_kg: float,
+    P_motive_Pa: float,
+    h_suction_J_per_kg: float,
+    P_suction_Pa: float,
+    w: float,
+    eta_nozzle: float,
+    eta_mix: float,
+    eta_diffuser: float,
+) -> EjectorPoint:
+    """Memoised public entry point (see ``_ejector_point_impl`` for the model).
+
+    The 40-point w scan is shared across sweep grid points with the same
+    (motive, suction) stagnation states, so caching exact float-input
+    calls (bounded, results immutable) avoids recomputation; returned
+    values are identical to the uncached computation.
+    """
+    return _ejector_point_impl(
+        backend, h_motive_J_per_kg, P_motive_Pa, h_suction_J_per_kg,
+        P_suction_Pa, w, eta_nozzle, eta_mix, eta_diffuser,
     )
 
 
