@@ -1,0 +1,30 @@
+{
+  "name": "r718-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "gen:types": "openapi-typescript ../backend/tests/golden_http/openapi.json -o src/api/generated.ts",
+    "smoke:contract": "tsx scripts/contract_smoke.ts"
+  },
+  "dependencies": {
+    "@xyflow/react": "13.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "openapi-typescript": "7.13.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "5.1.2"
+  }
+}
