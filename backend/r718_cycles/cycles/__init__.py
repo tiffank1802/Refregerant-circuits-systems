@@ -10,6 +10,10 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
+from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
+from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID
+from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID
@@ -146,12 +150,108 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             ),
         ),
     ),
+    _N_FLASH_ID: CycleSpec(
+        topology_id=_N_FLASH_ID,
+        label="N-stage compression, flash-tank cascade",
+        description=(
+            "N-stage compression with a direct-contact flash tank between "
+            "every pair of stages. State points 1..4N contiguous with stable "
+            "role ids (see module docstring)."
+        ),
+        run=run_n_stage_flash,
+        parameters=(
+            ParameterSpec(
+                name="eta_is",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description=(
+                    "Constant isentropic efficiency of all stages. Required."
+                    " # TODO: verify source"
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="n_stages",
+                unit="count",
+                minimum=1.0,
+                maximum=None,
+                description=(
+                    "Number of compression stages (integer >= 1). Intermediate "
+                    "pressures default to equal ratios; override with all of "
+                    "P_int_1_Pa..P_int_{N-1}_Pa."
+                ),
+                default=None,
+            ),
+        ),
+    ),
+    _N_INTERCOOLER_ID: CycleSpec(
+        topology_id=_N_INTERCOOLER_ID,
+        label="N-stage compression, intercooler cascade",
+        description=(
+            "N-stage compression with a closed intercooler after every stage "
+            "except the last, single mass flow. State points 1..2N+2 "
+            "contiguous with stable role ids (see module docstring)."
+        ),
+        run=run_n_stage_intercooler,
+        parameters=(
+            ParameterSpec(
+                name="eta_is",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description=(
+                    "Constant isentropic efficiency of all stages. Required."
+                    " # TODO: verify source"
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="n_stages",
+                unit="count",
+                minimum=1.0,
+                maximum=None,
+                description=(
+                    "Number of compression stages (integer >= 1). Intermediate "
+                    "pressures default to equal ratios; override with all of "
+                    "P_int_1_Pa..P_int_{N-1}_Pa. T_int_out_K is ignored when "
+                    "n_stages = 1."
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="T_int_out_K",
+                unit="K",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Outlet temperature of every intercooler: >= Tsat(P_k) and "
+                    "<= stage discharge temperature per stage. Required; "
+                    "ignored when n_stages = 1."
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="T_sink_K",
+                unit="K",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Optional external heat-sink temperature; a warning is "
+                    "reported if T_int_out_K is colder than the sink."
+                ),
+                default=None,
+            ),
+        ),
+    ),
 }
 
 __all__ = [
     "TOPOLOGIES",
     "CycleFn",
     "CycleSpec",
+    "run_n_stage_flash",
+    "run_n_stage_intercooler",
     "run_simple_stage",
     "run_two_stage_flash",
     "run_two_stage_intercooler",

@@ -97,6 +97,7 @@ class StatePoint:
     s_J_per_kgK: float
     rho_kg_per_m3: float
     x: float | None  # vapour quality; None for single-phase states
+    role: str = ""  # stable machine-readable id, e.g. "comp1_discharge" (JSON contract)
 
 
 @dataclass(frozen=True)
@@ -110,6 +111,8 @@ class Result:
     ``mass_flow_kg_per_s`` is the evaporator (primary) mass flow;
     ``mass_flows_kg_per_s`` carries every distinct stream flow by name.
     ``warnings`` holds non-fatal advisories on an otherwise ``ok`` result.
+    ``StatePoint.role`` values are unique within a result and deterministic
+    for a given topology (see each cycle module's naming scheme).
     """
 
     topology_id: str
@@ -131,6 +134,8 @@ class Result:
     stage_discharge_temperatures_K: tuple[float, ...] = ()
     intercooler_duty_W: float | None = None
     mass_flows_kg_per_s: dict[str, float] = field(default_factory=dict)
+    stage_suction_volume_flows_m3_per_s: tuple[float, ...] = ()
+    stage_intercooler_duties_W: tuple[float, ...] = ()
 
     @property
     def COP(self) -> float | None:

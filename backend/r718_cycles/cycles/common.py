@@ -108,7 +108,9 @@ def failure_result(
     )
 
 
-def to_state_point(point_id: int, label: str, state: FluidState) -> StatePoint:
+def to_state_point(
+    point_id: int, label: str, state: FluidState, role: str = ""
+) -> StatePoint:
     return StatePoint(
         id=point_id,
         label=label,
@@ -118,4 +120,66 @@ def to_state_point(point_id: int, label: str, state: FluidState) -> StatePoint:
         s_J_per_kgK=state.s_J_per_kgK,
         rho_kg_per_m3=state.rho_kg_per_m3,
         x=state.x,
+        role=role,
     )
+
+
+def parse_n_stages(params: Mapping[str, object]) -> tuple[int | None, str | None]:
+    """Validate the required ``n_stages`` parameter.
+
+    Assumes parameter types were already checked (wrong types raise
+    ``TypeError`` in :func:`check_param_types`). Returns ``(n, None)`` or
+    ``(None, reason)`` where a missing, non-integer, or ``< 1`` value is a
+    physics-level infeasibility, reported by callers as a ``Result``.
+    """
+    if "n_stages" not in params or params["n_stages"] is None:
+        return None, "missing required parameter: n_stages"
+    raw = params["n_stages"]
+    value = float(raw)  # type: ignore[arg-type]
+    if not math.isfinite(value) or not value.is_integer():
+        return None, f"n_stages must be an integer, got {raw!r}"
+    n_stages = int(value)
+    if n_stages < 1:
+        return None, f"n_stages must be >= 1, got {n_stages}"
+    return n_stages, None
+
+
+def intermediate_pressures(
+    n_stages: int, params: Mapping[str, object], p_evap: float, p_cond: float
+) -> tuple[list[float] | None, str | None]:
+    """Stage pressures ``[P_0, ..., P_N]`` for an N-stage cycle.
+
+    Default: equal pressure ratio per stage (geometric in pressure).
+    Override: keys ``P_int_1_Pa`` .. ``P_int_{N-1}_Pa`` — if any such key is
+    present, all must be present, each strictly between the saturation
+    pressures and strictly increasing; unexpected keys (bad format or index
+    outside ``1..N-1``) are infeasible rather than silently ignored.
+    Assumes parameter types were already checked.
+    """
+    log_lo, log_hi = math.log(p_evap), math.log(p_cond)
+    geometric = [
+        math.exp(log_lo + k * (log_hi - log_lo) / n_stages) for k in range(n_stages + 1)
+    ]
+    overrides: dict[int, float] = {}
+    for key in params:
+        if not (key.startswith("P_int_") and key.endswith("_Pa")):
+            continue
+        middle = key[len("P_int_") : -len("_Pa")]
+        if not middle.isdigit() or not (1 <= int(middle) <= n_stages - 1):
+            return None, (
+                f"unexpected intermediate-pressure parameter {key!r} "
+                f"for n_stages={n_stages}"
+            )
+        overrides[int(middle)] = float(params[key])  # type: ignore[arg-type]
+    if not overrides:
+        return geometric, None
+    for k in range(1, n_stages):
+        if k not in overrides:
+            return None, f"missing required parameter: P_int_{k}_Pa (overrides must give all N-1 pressures)"
+    sequence = [p_evap, *[overrides[k] for k in range(1, n_stages)], p_cond]
+    if any(not (a < b) for a, b in zip(sequence, sequence[1:], strict=False)):
+        return None, (
+            "intermediate pressures must be strictly increasing and strictly "
+            f"between P_evap and P_cond (got {sequence!r})"
+        )
+    return sequence, None

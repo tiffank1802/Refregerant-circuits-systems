@@ -86,10 +86,11 @@ def _failure(
     )
 
 
-def _to_state_point(point_id: int, label: str, state: FluidState) -> StatePoint:
+def _to_state_point(point_id: int, label: str, state: FluidState, role: str = "") -> StatePoint:
     return StatePoint(
         id=point_id,
         label=label,
+        role=role,
         T_K=state.T_K,
         P_Pa=state.P_Pa,
         h_J_per_kg=state.h_J_per_kg,
@@ -192,10 +193,10 @@ def run_simple_stage(
         pressure_ratio=p_cond / p_evap,
         discharge_temperature_K=state2.T_K,
         state_points=(
-            _to_state_point(1, "compressor suction / evaporator outlet", state1),
-            _to_state_point(2, "compressor discharge / condenser inlet", state2),
-            _to_state_point(3, "condenser outlet / expansion inlet", state3),
-            _to_state_point(4, "expansion outlet / evaporator inlet", state4),
+            _to_state_point(1, "compressor suction / evaporator outlet", state1, "evap_outlet"),
+            _to_state_point(2, "compressor discharge / condenser inlet", state2, "comp1_discharge"),
+            _to_state_point(3, "condenser outlet / expansion inlet", state3, "cond_outlet"),
+            _to_state_point(4, "expansion outlet / evaporator inlet", state4, "evap_inlet"),
         ),
         parameters_used=_parameters_used(conditions, params),
         warnings=(),

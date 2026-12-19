@@ -63,6 +63,7 @@ def test_golden_simple_stage_reference_case() -> None:
         where = f"state_point {exp['id']}"
         assert actual.id == exp["id"], where
         assert actual.label == exp["label"], where
+        assert actual.role == exp["role"], where
         for field_name in ("T_K", "P_Pa", "h_J_per_kg", "s_J_per_kgK", "rho_kg_per_m3", "x"):
             _assert_close(getattr(actual, field_name), exp[field_name], f"{where}.{field_name}")
 
@@ -88,3 +89,12 @@ def test_golden_simple_stage_reference_case() -> None:
     assert set(result.mass_flows_kg_per_s) == set(expected["mass_flows_kg_per_s"])
     for key, exp in expected["mass_flows_kg_per_s"].items():
         _assert_close(result.mass_flows_kg_per_s[key], exp, f"mass_flows_kg_per_s.{key}")
+    for field_name in (
+        "stage_suction_volume_flows_m3_per_s",
+        "stage_intercooler_duties_W",
+    ):
+        actual_tuple = getattr(result, field_name)
+        expected_tuple = expected[field_name]
+        assert len(actual_tuple) == len(expected_tuple), field_name
+        for actual, exp in zip(actual_tuple, expected_tuple, strict=True):
+            _assert_close(actual, exp, field_name)
