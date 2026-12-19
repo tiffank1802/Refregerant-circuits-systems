@@ -2,9 +2,9 @@
 
 Rows: single-stage; two-stage flash tank with P_int = sqrt(P_evap*P_cond);
 two-stage intercooler at the same P_int for T_int_out = 28.5/40/60/80 C.
-The intercooler rows are run with an illustrative sink temperature equal to
-the condensing temperature (T_sink_K = T_cond_K) so the sink warning column
-is exercised; the sink affects only the warning, never the physics numbers.
+The intercooler rows are run with an illustrative cooling-water sink
+temperature of 35 C (T_sink_K = 308.15) so the sink warning column is
+exercised; the sink affects only the warning, never the physics numbers.
 P_int optimisation is Step 2c and is deliberately not done here.
 
 Run from ``backend/`` with:  PYTHONPATH=. uv run python examples/step2_comparison.py
@@ -34,7 +34,7 @@ def main() -> None:
     t_sat_int = DEFAULT_BACKEND.saturation_temperature(p_int)
     print(f"P_evap = {p_evap / 1000:.3f} kPa   P_int = {p_int / 1000:.3f} kPa   "
           f"P_cond = {p_cond / 1000:.3f} kPa   Tsat(P_int) = {t_sat_int - C_TO_K:.2f} C")
-    print(f"eta_is = {ETA_FIXTURE} (fixture)   T_sink_K = T_cond_K (illustrative, intercooler rows)")
+    print(f"eta_is = {ETA_FIXTURE} (fixture)   T_sink_K = 308.15 (35 C cooling water, illustrative, intercooler rows)")
 
     cases: list[tuple[str, dict[str, float]]] = [
         ("simple_stage", {"eta_is": ETA_FIXTURE}),
@@ -47,7 +47,7 @@ def main() -> None:
                 "eta_is": ETA_FIXTURE,
                 "P_int_Pa": p_int,
                 "T_int_out_K": t_int_c + C_TO_K,
-                "T_sink_K": conditions.T_cond_K,
+                "T_sink_K": 308.15,
             },
         ))
 
