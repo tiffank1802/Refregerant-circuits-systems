@@ -16,6 +16,7 @@ import pytest
 
 from collections.abc import Callable, Mapping
 
+from r718_cycles.cycles.ejector_boost import run_ejector_boost
 from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.types import Conditions, Result
@@ -113,3 +114,7 @@ def test_golden_simple_stage_reference_case() -> None:
 
 def test_golden_ejector_expansion_reference_case() -> None:
     _check_golden("ejector_expansion_5C_45C_1kW_eta0p7.json", run_ejector_expansion)
+
+
+def test_golden_ejector_boost_reference_case() -> None:
+    _check_golden("ejector_boost_5C_45C_1kW_eta0p7.json", run_ejector_boost)

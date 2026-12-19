@@ -16,6 +16,8 @@ from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
 from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
 from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
+from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID
+from r718_cycles.cycles.ejector_boost import run_ejector_boost
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -358,12 +360,42 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             ),
         ),
     ),
+    _BOOST_ID: CycleSpec(
+        topology_id=_BOOST_ID,
+        label="Ejector boost hybrid (compressor + ejector)",
+        description=(
+            "Generator-driven ejector raises evaporator vapour to P_mid; a "
+            "compressor takes the mixed stream to P_cond. COP counts electric "
+            "power only (cop_basis='hybrid'). State points 1..9 with stable "
+            "role ids (see module docstring)."
+        ),
+        run=run_ejector_boost,
+        parameters=(
+            ParameterSpec(name="eta_is", unit="dimensionless", minimum=0.0, maximum=1.0,
+                          description="Compressor isentropic efficiency. Required. # TODO: verify source", default=None),
+            ParameterSpec(name="eta_nozzle", unit="dimensionless", minimum=0.0, maximum=1.0,
+                          description="Ejector motive nozzle efficiency. Required. # TODO: verify source", default=None),
+            ParameterSpec(name="eta_mix", unit="dimensionless", minimum=0.0, maximum=1.0,
+                          description="Ejector mixing efficiency. Required. # TODO: verify source", default=None),
+            ParameterSpec(name="eta_diffuser", unit="dimensionless", minimum=0.0, maximum=1.0,
+                          description="Ejector diffuser efficiency. Required. # TODO: verify source", default=None),
+            ParameterSpec(name="eta_pump", unit="dimensionless", minimum=0.0, maximum=1.0,
+                          description="Condensate pump efficiency. Required. # TODO: verify source", default=None),
+            ParameterSpec(name="T_gen_K", unit="K", minimum=None, maximum=None,
+                          description="Generator (motive vapour saturation) temperature. Required.", default=None),
+            ParameterSpec(name="P_mid_Pa", unit="Pa", minimum=None, maximum=None,
+                          description="Compressor suction (ejector discharge) pressure; strictly between P_evap and P_cond. Required.", default=None),
+            ParameterSpec(name="motive_superheat_K", unit="K", minimum=0.0, maximum=None,
+                          description="Motive superheat above saturation at T_gen; 0 (default) means saturated.", default=0.0),
+        ),
+    ),
 }
 
 __all__ = [
     "TOPOLOGIES",
     "CycleFn",
     "CycleSpec",
+    "run_ejector_boost",
     "run_ejector_expansion",
     "run_n_stage_flash",
     "run_n_stage_intercooler",
