@@ -269,12 +269,17 @@
       413.8097567016453,
       464.30096106205986
     ],
-    "stage_intercooler_duties_W": [],
+    "stage_intercooler_duties_W": [
+      82.1057199894313
+    ],
     "stage_pressure_ratios": [
       3.3160498607050446,
       3.3160498607050446
     ],
-    "stage_suction_volume_flows_m3_per_s": [],
+    "stage_suction_volume_flows_m3_per_s": [
+      0.06332254338859183,
+      0.021490913347511596
+    ],
     "state_points": [
       {
         "P_Pa": 872.575113905957,

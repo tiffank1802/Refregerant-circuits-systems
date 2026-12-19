@@ -289,7 +289,10 @@
       3.3160498607050446,
       3.3160498607050446
     ],
-    "stage_suction_volume_flows_m3_per_s": [],
+    "stage_suction_volume_flows_m3_per_s": [
+      0.06096017240922272,
+      0.02218239455704371
+    ],
     "state_points": [
       {
         "P_Pa": 872.575113905957,
