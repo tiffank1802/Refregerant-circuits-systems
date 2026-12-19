@@ -54,6 +54,7 @@ def test_golden_simple_stage_reference_case() -> None:
         "suction_volume_flow_m3_per_s",
         "pressure_ratio",
         "discharge_temperature_K",
+        "intercooler_duty_W",
     ):
         _assert_close(getattr(result, field_name), expected[field_name], field_name)
 
@@ -67,3 +68,23 @@ def test_golden_simple_stage_reference_case() -> None:
 
     for key, exp_value in expected["parameters_used"].items():
         _assert_close(result.parameters_used.get(key), exp_value, f"parameters_used.{key}")
+
+    # Step 2 Result extensions (warnings / stage data / named mass flows).
+    assert result.warnings == tuple(expected["warnings"])
+    assert len(result.stage_pressure_ratios) == len(expected["stage_pressure_ratios"])
+    for actual, exp in zip(
+        result.stage_pressure_ratios, expected["stage_pressure_ratios"], strict=True
+    ):
+        _assert_close(actual, exp, "stage_pressure_ratios")
+    assert len(result.stage_discharge_temperatures_K) == len(
+        expected["stage_discharge_temperatures_K"]
+    )
+    for actual, exp in zip(
+        result.stage_discharge_temperatures_K,
+        expected["stage_discharge_temperatures_K"],
+        strict=True,
+    ):
+        _assert_close(actual, exp, "stage_discharge_temperatures_K")
+    assert set(result.mass_flows_kg_per_s) == set(expected["mass_flows_kg_per_s"])
+    for key, exp in expected["mass_flows_kg_per_s"].items():
+        _assert_close(result.mass_flows_kg_per_s[key], exp, f"mass_flows_kg_per_s.{key}")

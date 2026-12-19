@@ -12,6 +12,10 @@ from dataclasses import dataclass
 
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
+from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID
+from r718_cycles.cycles.two_stage_flash import run_two_stage_flash
+from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID
+from r718_cycles.cycles.two_stage_intercooler import run_two_stage_intercooler
 from r718_cycles.types import Conditions, ParameterSpec, Result
 
 CycleFn = Callable[[Conditions, Mapping[str, float]], Result]
@@ -52,6 +56,103 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             ),
         ),
     ),
+    _FLASH_ID: CycleSpec(
+        topology_id=_FLASH_ID,
+        label="Two-stage compression, open flash-tank intercooler",
+        description=(
+            "Two-stage compression; stage-1 discharge desuperheated by direct "
+            "contact with throttled condenser liquid in a flash tank at P_int. "
+            "State points 1..8 contiguous (see module docstring)."
+        ),
+        run=run_two_stage_flash,
+        parameters=(
+            ParameterSpec(
+                name="eta_is",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description=(
+                    "Constant isentropic efficiency of both compressor stages. Required."
+                    " # TODO: verify source"
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="P_int_Pa",
+                unit="Pa",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Intermediate (flash-tank) pressure; must lie strictly "
+                    "between the saturation pressures at T_evap and T_cond. Required."
+                ),
+                default=None,
+            ),
+        ),
+    ),
+    _INTERCOOLER_ID: CycleSpec(
+        topology_id=_INTERCOOLER_ID,
+        label="Two-stage compression, closed intercooler",
+        description=(
+            "Two-stage compression; stage-1 discharge cooled at constant P_int "
+            "to T_int_out_K in a heat exchanger rejecting heat to an external "
+            "sink. State points 1..6 contiguous (see module docstring)."
+        ),
+        run=run_two_stage_intercooler,
+        parameters=(
+            ParameterSpec(
+                name="eta_is",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description=(
+                    "Constant isentropic efficiency of both compressor stages. Required."
+                    " # TODO: verify source"
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="P_int_Pa",
+                unit="Pa",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Intermediate pressure; must lie strictly between the "
+                    "saturation pressures at T_evap and T_cond. Required."
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="T_int_out_K",
+                unit="K",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Intercooler outlet temperature: >= Tsat(P_int) and <= "
+                    "stage-1 discharge temperature. Required."
+                ),
+                default=None,
+            ),
+            ParameterSpec(
+                name="T_sink_K",
+                unit="K",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Optional external heat-sink temperature; a warning is "
+                    "reported if T_int_out_K is colder than the sink."
+                ),
+                default=None,
+            ),
+        ),
+    ),
 }
 
-__all__ = ["TOPOLOGIES", "CycleFn", "CycleSpec", "run_simple_stage"]
+__all__ = [
+    "TOPOLOGIES",
+    "CycleFn",
+    "CycleSpec",
+    "run_simple_stage",
+    "run_two_stage_flash",
+    "run_two_stage_intercooler",
+]

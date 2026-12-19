@@ -198,6 +198,11 @@ def run_simple_stage(
             _to_state_point(4, "expansion outlet / evaporator inlet", state4),
         ),
         parameters_used=_parameters_used(conditions, params),
+        warnings=(),
+        stage_pressure_ratios=(p_cond / p_evap,),
+        stage_discharge_temperatures_K=(state2.T_K,),
+        intercooler_duty_W=None,
+        mass_flows_kg_per_s={"evaporator": mdot, "condenser": mdot},
     )
 
 

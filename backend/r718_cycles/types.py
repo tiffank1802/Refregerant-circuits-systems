@@ -106,6 +106,10 @@ class Result:
     On any non-``ok`` status all numeric result fields are ``None`` and
     ``state_points`` is empty — a failed computation is never hidden behind
     a default number (Rule #5). ``reason`` explains the status.
+
+    ``mass_flow_kg_per_s`` is the evaporator (primary) mass flow;
+    ``mass_flows_kg_per_s`` carries every distinct stream flow by name.
+    ``warnings`` holds non-fatal advisories on an otherwise ``ok`` result.
     """
 
     topology_id: str
@@ -121,6 +125,12 @@ class Result:
     discharge_temperature_K: float | None
     state_points: tuple[StatePoint, ...] = ()
     parameters_used: dict[str, float | None] = field(default_factory=dict)
+    # --- Step 2 extensions (backward compatible; defaults keep Step 1 valid)
+    warnings: tuple[str, ...] = ()
+    stage_pressure_ratios: tuple[float, ...] = ()
+    stage_discharge_temperatures_K: tuple[float, ...] = ()
+    intercooler_duty_W: float | None = None
+    mass_flows_kg_per_s: dict[str, float] = field(default_factory=dict)
 
     @property
     def COP(self) -> float | None:
