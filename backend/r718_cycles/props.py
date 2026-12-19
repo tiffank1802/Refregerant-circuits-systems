@@ -102,6 +102,16 @@ class PropertyBackend(Protocol):
         """Saturation temperature [K] at pressure ``P_Pa``."""
         ...
 
+    def sound_speed(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Speed of sound [m/s] from any valid pair.
+
+        Only single-phase states are supported: PT inputs are phase-checked
+        and raise :class:`PropertyDomainError` unless the state is gas
+        (a PT state at the saturation boundary must never silently return
+        the liquid-branch sound speed).
+        """
+        ...
+
 
 class CoolPropBackend:
     """``PropertyBackend`` backed by CoolProp's built-in water correlation.
@@ -158,6 +168,41 @@ class CoolPropBackend:
 
     def saturation_temperature(self, P_Pa: float) -> float:
         return self._eval("T", "P", float(P_Pa), "Q", 0.0)
+
+    def sound_speed(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        inputs = f"speed_sound, {key1}={value1!r}, {key2}={value2!r}, Water"
+        pair = {key1, key2}
+        values = {key1: value1, key2: value2}
+        if pair == {"P", "T"}:
+            input_type, args = cp.PT_INPUTS, (values["P"], values["T"])
+        elif pair == {"P", "Q"}:
+            input_type, args = cp.PQ_INPUTS, (values["P"], values["Q"])
+        elif pair == {"P", "H"}:
+            input_type, args = cp.PH_INPUTS, (values["P"], values["H"])
+        elif pair == {"P", "S"}:
+            input_type, args = cp.PS_INPUTS, (values["P"], values["S"])
+        else:
+            raise PropertyDomainError(f"unsupported pair for speed of sound: {key1!r}/{key2!r}", inputs)
+        for key, value in values.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise PropertyDomainError(f"non-numeric value for pair key {key!r}", inputs)
+            if not math.isfinite(float(value)):
+                raise PropertyDomainError(f"non-finite value for pair key {key!r}", inputs)
+        state = cp.AbstractState("HEOS", "Water")
+        try:
+            state.update(input_type, float(args[0]), float(args[1]))
+            if pair == {"P", "T"} and int(state.phase()) != int(cp.iphase_gas):
+                raise PropertyDomainError(
+                    f"PT state is not gas (phase={state.phase()!r}); refusing speed of sound", inputs
+                )
+            result = float(state.speed_sound())
+        except PropertyDomainError:
+            raise
+        except Exception as exc:
+            raise PropertyDomainError(str(exc) or type(exc).__name__, inputs) from exc
+        if not math.isfinite(result) or result <= 0.0:
+            raise PropertyDomainError("non-finite or non-positive speed of sound", inputs)
+        return result
 
 
 # Shared default backend instance (stateless apart from its cache).

@@ -79,6 +79,26 @@ def test_non_finite_input_raises_domain_error(backend: CoolPropBackend) -> None:
         backend.state("P", math.nan, "T", 300.0)
 
 
+def test_sound_speed_saturated_vapor(backend: CoolPropBackend) -> None:
+    # Saturated vapour at 5 C: a_sound ~= 412.6 m/s (AbstractState probe).
+    p_sat = backend.saturation_pressure(278.15)
+    assert backend.sound_speed("P", p_sat, "Q", 1.0) == pytest.approx(412.6, rel=0.01)
+
+
+def test_sound_speed_pt_boundary_never_liquid_branch(backend: CoolPropBackend) -> None:
+    # PT exactly at saturation must return the vapour value (~413 m/s),
+    # never the liquid branch (~1400 m/s) that a phase-blind call returns.
+    p_sat = backend.saturation_pressure(278.15)
+    speed = backend.sound_speed("P", p_sat, "T", 278.15)
+    assert speed == pytest.approx(412.6, rel=0.01)
+    assert speed < 1000.0
+
+
+def test_sound_speed_pt_liquid_raises(backend: CoolPropBackend) -> None:
+    with pytest.raises(PropertyDomainError):
+        backend.sound_speed("P", 500_000.0, "T", 300.0)  # compressed liquid, not gas
+
+
 def test_default_backend_satisfies_protocol() -> None:
     state = DEFAULT_BACKEND.state("T", 278.15, "Q", 1.0)
     assert state.x == 1.0
