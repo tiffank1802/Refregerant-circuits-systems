@@ -47,6 +47,7 @@ from dataclasses import dataclass
 
 from r718_cycles.components.compressor import compress
 from r718_cycles.components.ejector import EjectorPoint, ejector_point, ejector_sections
+from r718_cycles.cycles._roots import find_log_roots
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
@@ -147,35 +148,13 @@ def run_ejector_expansion(
         x_sep = evaluate(w)[3]
         return None if x_sep is None else x_sep - 1.0 / (1.0 + w)
 
-    scan_w = [math.exp(math.log(_W_MIN) + i * (math.log(_W_MAX) - math.log(_W_MIN)) / (_N_SCAN + 1))
-              for i in range(1, _N_SCAN + 1)]
-    scan_r = [residual(w) for w in scan_w]
-    n_valid = sum(1 for r in scan_r if r is not None)
-
-    roots_w: list[float] = [w for w, r in zip(scan_w, scan_r, strict=True) if r == 0.0]
-    total_iterations = 0
-    for i in range(_N_SCAN - 1):
-        r_lo, r_hi = scan_r[i], scan_r[i + 1]
-        if r_lo is None or r_hi is None or r_lo == 0.0 or r_hi == 0.0 or (r_lo < 0.0) == (r_hi < 0.0):
-            continue
-        lo, hi = math.log(scan_w[i]), math.log(scan_w[i + 1])
-        for _ in range(_ROOT_MAX_ITER):
-            total_iterations += 1
-            mid = 0.5 * (lo + hi)
-            r_mid = residual(math.exp(mid))
-            if r_mid is not None and (r_mid < 0.0) == (r_lo < 0.0):
-                lo = mid
-            else:  # sign change, exact zero, or excluded invalid point
-                hi = mid
-            if hi - lo <= _ROOT_REL_TOL:
-                break
-        roots_w.append(math.exp(0.5 * (lo + hi)))
-
-    roots_w.sort()
-    unique_roots: list[float] = []
-    for w in roots_w:
-        if not unique_roots or abs(math.log(w / unique_roots[-1])) > 1e-7:
-            unique_roots.append(w)
+    scan = find_log_roots(
+        residual, w_min=_W_MIN, w_max=_W_MAX, n_scan=_N_SCAN,
+        rel_tol=_ROOT_REL_TOL, max_iter=_ROOT_MAX_ITER,
+    )
+    n_valid = scan.n_valid
+    total_iterations = scan.total_iterations
+    unique_roots = list(scan.roots)
     n_roots = len(unique_roots)
     if n_roots == 0:
         return fail("infeasible", f"{_NO_ROOT} (valid scan points: {n_valid}/{_N_SCAN}, roots found: 0)")
