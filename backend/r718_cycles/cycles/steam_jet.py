@@ -1,0 +1,299 @@
+"""Thermally driven single-ejector (steam-jet) refrigeration cycle.
+
+Generator motive vapour entrains evaporator vapour through the ejector
+and discharges to the condenser; condensate splits between a pump back
+to the generator and an isenthalpic valve to the evaporator.
+
+State points (contiguous 1..8; role ids are part of the JSON contract):
+1 generator_outlet (sat. vapour at T_gen, or superheated),
+2 nozzle_exit, 3 evap_outlet (saturated suction), 4 mixing_section
+(constant-pressure mixed static state), 5 ejector_outlet (at P_cond),
+6 cond_outlet (saturated liquid; splits here), 7 pump_outlet,
+8 evap_inlet. Loop: 1->2->(mix 3)->4->5->condenser->6->[pump->7->
+generator->1] and [valve->8->evaporator->3].
+
+Assumptions (Rule #6): all ejector assumptions of
+``components/ejector.py`` (HEM, constant-pressure mixing with u_s = 0,
+caller-supplied efficiencies); saturated evaporator outlet/condenser
+liquid outlet; incompressible pump ``h_f + v_f*(P_gen-P_cond)/eta_pump``;
+no other pressure drops; state 5 is probably superheated, so condenser
+duty includes desuperheating. ``T_source_K`` unused (echoed).
+
+w is solved by bisection in log(w) for P_out(w) = P_cond (P_out falls
+with w), relative tolerance ~1e-10, max 200 iterations (count in
+``diagnostics``). Search bounds w in (1e-4, 10]: w_max = 10 is a
+documented cap; realistic single-ejector values are much lower (order
+0.2-1.5). No root -> ``infeasible`` with reason ``NO_ROOT_REASON``.
+
+Energy: ``Q_evap = m_s*(h_3-h_6)`` (given), ``Q_gen = m_m*(h_1-h_7)``,
+``Q_cond = (m_m+m_s)*(h_5-h_6)``, balance ``Q_evap+Q_gen+W_pump =
+Q_cond``. Thermal COP ``Q_evap/Q_gen`` (``cop_basis="thermal"``, not
+comparable with electric COPs). Ejector scalars in ``diagnostics``.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+
+from r718_cycles.components.ejector import (
+    HEM_WARNING,
+    EjectorPoint,
+    ejector_point,
+    ejector_sections,
+)
+from r718_cycles.cycles.common import (
+    check_param_types,
+    conditions_problem,
+    failure_result,
+    parameters_used_dict,
+    to_state_point,
+    triple_point_problem,
+)
+from r718_cycles.props import DEFAULT_BACKEND, PropertyBackend, PropertyDomainError
+from r718_cycles.types import Conditions, Result
+
+TOPOLOGY_ID = "steam_jet_single"
+NO_ROOT_REASON = (
+    "condenser pressure above the maximum discharge pressure for this "
+    "motive pressure; raise T_gen or lower T_cond"
+)
+
+_W_MIN = 1e-4
+_W_MAX = 10.0  # documented search cap; realistic values are much lower (order 0.2-1.5)
+_ROOT_REL_TOL = 1e-10  # log(w) bracket width ~ relative tolerance on w
+_ROOT_MAX_ITER = 200
+
+_REQUIRED = ("T_gen_K", "eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump")
+
+
+def run_steam_jet(
+    conditions: Conditions,
+    params: Mapping[str, float],
+    backend: PropertyBackend | None = None,
+) -> Result:
+    """Run the single-ejector steam-jet cycle. See module docstring.
+
+    Required: ``T_gen_K``, ``eta_nozzle``, ``eta_mix``, ``eta_diffuser``,
+    ``eta_pump`` (each efficiency in (0, 1]). Optional:
+    ``motive_superheat_K`` (default 0.0 = saturated motive vapour).
+    """
+    check_param_types(params)
+    for name in _REQUIRED:
+        if name not in params or params[name] is None:
+            return failure_result(
+                TOPOLOGY_ID, conditions, params, "infeasible",
+                f"missing required parameter: {name}",
+            )
+    for name in ("eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump"):
+        eta = float(params[name])
+        if not math.isfinite(eta) or not (0.0 < eta <= 1.0):
+            return failure_result(
+                TOPOLOGY_ID, conditions, params, "infeasible",
+                f"{name} must lie in (0, 1], got {eta!r}",
+            )
+    superheat_raw = params.get("motive_superheat_K", 0.0)
+    superheat = float(superheat_raw) if superheat_raw is not None else 0.0
+    if not math.isfinite(superheat) or superheat < 0.0:
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible",
+            f"motive_superheat_K must be finite and >= 0, got {superheat!r}",
+        )
+    reason = conditions_problem(conditions)
+    if reason is not None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", reason)
+    t_gen = float(params["T_gen_K"])
+    if not math.isfinite(t_gen):
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible", f"T_gen_K must be finite, got {t_gen!r}"
+        )
+    if conditions.T_evap_K < 273.16 or t_gen < 273.16:
+        bad = "T_evap_K" if conditions.T_evap_K < 273.16 else "T_gen_K"
+        value = conditions.T_evap_K if bad == "T_evap_K" else t_gen
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "out_of_domain",
+            f"{bad}={value!r} is below the water triple point (273.16 K)",
+        )
+    triple_reason = triple_point_problem(conditions)
+    if triple_reason is not None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "out_of_domain", triple_reason)
+
+    eta_nozzle = float(params["eta_nozzle"])
+    eta_mix = float(params["eta_mix"])
+    eta_diffuser = float(params["eta_diffuser"])
+    eta_pump = float(params["eta_pump"])
+
+    props: PropertyBackend = backend if backend is not None else DEFAULT_BACKEND
+    try:
+        p_gen = props.saturation_pressure(t_gen)
+        p_evap = props.saturation_pressure(conditions.T_evap_K)
+        p_cond = props.saturation_pressure(conditions.T_cond_K)
+        if p_gen <= p_cond:
+            return failure_result(
+                TOPOLOGY_ID, conditions, params, "infeasible",
+                "generator pressure must exceed condensing pressure "
+                f"(got P_gen={p_gen!r} <= P_cond={p_cond!r}); raise T_gen or lower T_cond",
+            )
+
+        motive = (
+            props.state("T", t_gen, "Q", 1.0)
+            if superheat == 0.0
+            else props.state("P", p_gen, "T", t_gen + superheat)
+        )
+        evap_out = props.state("T", conditions.T_evap_K, "Q", 1.0)
+        cond_out = props.state("T", conditions.T_cond_K, "Q", 0.0)
+    except PropertyDomainError as exc:
+        return failure_result(TOPOLOGY_ID, conditions, params, "out_of_domain", str(exc))
+
+    cache: dict[float, EjectorPoint] = {}
+
+    def evaluate(w: float) -> EjectorPoint:
+        if w not in cache:
+            cache[w] = ejector_point(
+                props,
+                motive.h_J_per_kg,
+                p_gen,
+                evap_out.h_J_per_kg,
+                p_evap,
+                w,
+                eta_nozzle,
+                eta_mix,
+                eta_diffuser,
+            )
+        return cache[w]
+
+    def p_out_of(point: EjectorPoint) -> float | None:
+        return point.P_out_Pa if point.status == "ok" else None
+
+    def _no_root() -> Result:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", NO_ROOT_REASON)
+
+    point_lo = evaluate(_W_MIN)
+    p_lo = p_out_of(point_lo)
+    if p_lo is None or p_lo <= p_cond:
+        return _no_root()
+
+    # Grow the upper bracket (doubling, capped at w_max) until P_out < P_cond.
+    w_hi = 0.5
+    while True:
+        point_hi = evaluate(w_hi)
+        p_hi = p_out_of(point_hi)
+        if p_hi is not None and p_hi <= p_cond:
+            break
+        if w_hi >= _W_MAX:
+            return failure_result(
+                TOPOLOGY_ID, conditions, params, "infeasible",
+                f"no entrainment-ratio root in (1e-4, {_W_MAX}]: P_out({_W_MAX}) "
+                f"is still above P_cond (P_cond={p_cond!r} Pa)",
+            )
+        w_hi = min(_W_MAX, 2.0 * w_hi)
+
+    # Bisection in log(w): P_out decreases with w.
+    log_lo, log_hi = math.log(_W_MIN), math.log(w_hi)
+    iterations = 0
+    for iterations in range(1, _ROOT_MAX_ITER + 1):
+        log_mid = 0.5 * (log_lo + log_hi)
+        p_mid = p_out_of(evaluate(math.exp(log_mid)))
+        if p_mid is not None and p_mid > p_cond:
+            log_lo = log_mid
+        else:  # below P_cond, or a non-ok point excluded from the bracket
+            log_hi = log_mid
+        if log_hi - log_lo <= _ROOT_REL_TOL:
+            break
+    w_root = math.exp(0.5 * (log_lo + log_hi))
+    point = evaluate(w_root)
+    if point.status != "ok" or point.P_out_Pa is None or point.nozzle_exit_state is None \
+            or point.mixed_state is None or point.outlet_state is None:
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible",
+            f"entrainment-ratio root find did not reach a feasible ejector point "
+            f"(status={point.status!r}, reason={point.reason!r})",
+        )
+
+    refrigerating_effect = evap_out.h_J_per_kg - cond_out.h_J_per_kg
+    if refrigerating_effect <= 0.0:
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible",
+            f"non-positive refrigerating effect = {refrigerating_effect!r} J/kg",
+        )
+    m_suction = conditions.Q_evap_W / refrigerating_effect
+    m_motive = m_suction / w_root
+
+    sections = ejector_sections(props, point, m_motive)
+    if sections.status != "ok":
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, sections.status,
+            f"ejector sizing failed: {sections.reason}",
+        )
+
+    try:
+        v_f = 1.0 / cond_out.rho_kg_per_m3
+        pump_work_specific = v_f * (p_gen - p_cond) / eta_pump
+        h_pump_out = cond_out.h_J_per_kg + pump_work_specific
+        pump_out = props.state("P", p_gen, "H", h_pump_out)
+        evap_inlet = props.state("P", p_evap, "H", cond_out.h_J_per_kg)
+    except PropertyDomainError as exc:
+        return failure_result(TOPOLOGY_ID, conditions, params, "out_of_domain", str(exc))
+
+    pump_power = m_motive * pump_work_specific
+    q_gen = m_motive * (motive.h_J_per_kg - h_pump_out)
+    if q_gen <= 0.0:
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible",
+            f"non-positive generator duty Q_gen = {q_gen!r} W",
+        )
+    q_cond = (m_motive + m_suction) * (point.outlet_state.h_J_per_kg - cond_out.h_J_per_kg)
+
+    diagnostics: dict[str, float] = {
+        "w_entrainment_ratio": w_root,
+        "nozzle_exit_velocity_m_per_s": point.u_motive_m_per_s or 0.0,
+        "mixing_velocity_m_per_s": point.u_mix_m_per_s or 0.0,
+        "ejector_discharge_pressure_Pa": point.P_out_Pa,
+        "throat_area_m2": sections.throat_area_m2 or 0.0,
+        "nozzle_exit_area_m2": sections.nozzle_exit_area_m2 or 0.0,
+        "mixing_area_m2": sections.mixing_area_m2 or 0.0,
+        "nozzle_exit_to_throat_area_ratio": sections.nozzle_exit_to_throat_ratio or 0.0,
+        "mixing_to_throat_area_ratio": sections.mixing_to_throat_ratio or 0.0,
+        "w_solver_iterations": float(iterations),
+    }
+    if point.x_nozzle_exit is not None:
+        diagnostics["nozzle_exit_quality"] = point.x_nozzle_exit
+
+    return Result(
+        topology_id=TOPOLOGY_ID,
+        status="ok",
+        reason=None,
+        cop=conditions.Q_evap_W / q_gen,
+        cop_basis="thermal",
+        electric_power_W=pump_power,
+        thermal_input_power_W=q_gen,
+        mass_flow_kg_per_s=m_suction,
+        condenser_duty_W=q_cond,
+        suction_volume_flow_m3_per_s=m_suction / evap_out.rho_kg_per_m3,
+        pressure_ratio=p_cond / p_evap,
+        discharge_temperature_K=point.outlet_state.T_K,
+        state_points=(
+            to_state_point(1, "generator outlet / motive nozzle inlet", motive, "generator_outlet"),
+            to_state_point(2, "motive nozzle exit", point.nozzle_exit_state, "nozzle_exit"),
+            to_state_point(3, "evaporator outlet / ejector suction", evap_out, "evap_outlet"),
+            to_state_point(4, "mixing section (constant-pressure mixing)", point.mixed_state, "mixing_section"),
+            to_state_point(5, "ejector outlet / condenser inlet", point.outlet_state, "ejector_outlet"),
+            to_state_point(6, "condenser outlet (splits to pump and valve)", cond_out, "cond_outlet"),
+            to_state_point(7, "pump outlet / generator inlet", pump_out, "pump_outlet"),
+            to_state_point(8, "expansion outlet / evaporator inlet", evap_inlet, "evap_inlet"),
+        ),
+        parameters_used=parameters_used_dict(conditions, params),
+        warnings=point.warnings or (HEM_WARNING,),
+        stage_pressure_ratios=(),
+        stage_discharge_temperatures_K=(),
+        intercooler_duty_W=None,
+        mass_flows_kg_per_s={
+            "motive": m_motive,
+            "suction": m_suction,
+            "condenser": m_motive + m_suction,
+        },
+        diagnostics=diagnostics,
+    )
+
+
+steam_jet_single = run_steam_jet

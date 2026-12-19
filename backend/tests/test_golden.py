@@ -45,6 +45,10 @@ def test_golden_simple_stage_reference_case() -> None:
 
     assert result.status == expected["status"] == "ok"
     assert result.topology_id == golden["topology_id"] == expected["topology_id"]
+    assert result.cop_basis == expected["cop_basis"]
+    assert set(result.diagnostics) == set(expected["diagnostics"])
+    for key, exp in expected["diagnostics"].items():
+        _assert_close(result.diagnostics[key], exp, f"diagnostics.{key}")
     for field_name in (
         "cop",
         "electric_power_W",

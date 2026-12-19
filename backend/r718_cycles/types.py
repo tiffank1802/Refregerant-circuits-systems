@@ -136,6 +136,8 @@ class Result:
     mass_flows_kg_per_s: dict[str, float] = field(default_factory=dict)
     stage_suction_volume_flows_m3_per_s: tuple[float, ...] = ()
     stage_intercooler_duties_W: tuple[float, ...] = ()
+    cop_basis: Literal["electric", "thermal"] = "electric"
+    diagnostics: dict[str, float] = field(default_factory=dict)
 
     @property
     def COP(self) -> float | None:

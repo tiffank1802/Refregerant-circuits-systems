@@ -16,6 +16,8 @@ from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
+from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
+from r718_cycles.cycles.steam_jet import run_steam_jet
 from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID
 from r718_cycles.cycles.two_stage_flash import run_two_stage_flash
 from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID
@@ -244,6 +246,71 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             ),
         ),
     ),
+    _STEAM_JET_ID: CycleSpec(
+        topology_id=_STEAM_JET_ID,
+        label="Steam-jet ejector (thermal, single ejector)",
+        description=(
+            "Thermally driven single-ejector cycle: generator motive vapour "
+            "entrains evaporator vapour (HEM ejector model), discharge to the "
+            "condenser; condensate splits between pump-to-generator and "
+            "expansion valve. State points 1..8 with stable role ids "
+            "(see module docstring)."
+        ),
+        run=run_steam_jet,
+        parameters=(
+            ParameterSpec(
+                name="T_gen_K",
+                unit="K",
+                minimum=None,
+                maximum=None,
+                description="Generator (motive vapour saturation) temperature. Required.",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_nozzle",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Motive nozzle efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_mix",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Mixing (momentum) efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_diffuser",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Diffuser efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_pump",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Condensate pump efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="motive_superheat_K",
+                unit="K",
+                minimum=0.0,
+                maximum=None,
+                description=(
+                    "Superheat of motive vapour above saturation at T_gen; "
+                    "0 (default) means saturated vapour."
+                ),
+                default=0.0,
+            ),
+        ),
+    ),
 }
 
 __all__ = [
@@ -253,6 +320,7 @@ __all__ = [
     "run_n_stage_flash",
     "run_n_stage_intercooler",
     "run_simple_stage",
+    "run_steam_jet",
     "run_two_stage_flash",
     "run_two_stage_intercooler",
 ]
