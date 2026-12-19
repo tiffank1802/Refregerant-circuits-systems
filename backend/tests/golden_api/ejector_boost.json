@@ -1,0 +1,599 @@
+{
+  "contract_version": "1.0",
+  "graph": {
+    "contract_version": "1.0",
+    "edges": [
+      {
+        "flow_key": null,
+        "id": "edge_1",
+        "kind": "refrigerant",
+        "label": "evap_outlet",
+        "mass_flow_kg_per_s": 0.00043073238345462983,
+        "source": "evaporator",
+        "state_role": "evap_outlet",
+        "target": "ejector"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_2",
+        "kind": "refrigerant",
+        "label": "gen_outlet",
+        "mass_flow_kg_per_s": 0.0005297138775476987,
+        "source": "generator",
+        "state_role": "gen_outlet",
+        "target": "ejector"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_3",
+        "kind": "refrigerant",
+        "label": "ejector_outlet",
+        "mass_flow_kg_per_s": 0.0009604462610023285,
+        "source": "ejector",
+        "state_role": "ejector_outlet",
+        "target": "compressor_1"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_4",
+        "kind": "refrigerant",
+        "label": "comp_discharge",
+        "mass_flow_kg_per_s": 0.0009604462610023285,
+        "source": "compressor_1",
+        "state_role": "comp_discharge",
+        "target": "condenser"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_5",
+        "kind": "refrigerant",
+        "label": "cond_outlet",
+        "mass_flow_kg_per_s": 0.0005297138775476987,
+        "source": "condenser",
+        "state_role": "cond_outlet",
+        "target": "pump"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_6",
+        "kind": "refrigerant",
+        "label": "cond_outlet",
+        "mass_flow_kg_per_s": 0.00043073238345462983,
+        "source": "condenser",
+        "state_role": "cond_outlet",
+        "target": "expansion_valve"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_7",
+        "kind": "refrigerant",
+        "label": "pump_outlet",
+        "mass_flow_kg_per_s": 0.0005297138775476987,
+        "source": "pump",
+        "state_role": "pump_outlet",
+        "target": "generator"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_8",
+        "kind": "refrigerant",
+        "label": "evap_inlet",
+        "mass_flow_kg_per_s": 0.00043073238345462983,
+        "source": "expansion_valve",
+        "state_role": "evap_inlet",
+        "target": "evaporator"
+      },
+      {
+        "flow_key": "Q_evap_W",
+        "id": "edge_9",
+        "kind": "heat",
+        "label": "cooling load",
+        "mass_flow_kg_per_s": null,
+        "source": "load",
+        "state_role": null,
+        "target": "evaporator"
+      },
+      {
+        "flow_key": "Q_gen_W",
+        "id": "edge_10",
+        "kind": "heat",
+        "label": "generator heat",
+        "mass_flow_kg_per_s": null,
+        "source": "heat_source",
+        "state_role": null,
+        "target": "generator"
+      },
+      {
+        "flow_key": "Q_cond_W",
+        "id": "edge_11",
+        "kind": "heat",
+        "label": "condenser heat",
+        "mass_flow_kg_per_s": null,
+        "source": "condenser",
+        "state_role": null,
+        "target": "heat_sink"
+      },
+      {
+        "flow_key": "W_comp_1_W",
+        "id": "edge_12",
+        "kind": "work",
+        "label": "electric work",
+        "mass_flow_kg_per_s": null,
+        "source": "power_source",
+        "state_role": null,
+        "target": "compressor_1"
+      },
+      {
+        "flow_key": "W_pump_W",
+        "id": "edge_13",
+        "kind": "work",
+        "label": "electric work",
+        "mass_flow_kg_per_s": null,
+        "source": "power_source",
+        "state_role": null,
+        "target": "pump"
+      }
+    ],
+    "nodes": [
+      {
+        "editable_params": [],
+        "id": "load",
+        "label": "Cooling load",
+        "position": {
+          "x": 0,
+          "y": 1
+        },
+        "stage": null,
+        "type": "load"
+      },
+      {
+        "editable_params": [],
+        "id": "evaporator",
+        "label": "Evaporator",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "stage": null,
+        "type": "evaporator"
+      },
+      {
+        "editable_params": [
+          "eta_nozzle",
+          "eta_mix",
+          "eta_diffuser"
+        ],
+        "id": "ejector",
+        "label": "Ejector",
+        "position": {
+          "x": 2,
+          "y": 1
+        },
+        "stage": null,
+        "type": "ejector"
+      },
+      {
+        "editable_params": [
+          "eta_is"
+        ],
+        "id": "compressor_1",
+        "label": "Compressor",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "stage": 1,
+        "type": "compressor"
+      },
+      {
+        "editable_params": [],
+        "id": "condenser",
+        "label": "Condenser",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "stage": null,
+        "type": "condenser"
+      },
+      {
+        "editable_params": [],
+        "id": "heat_sink",
+        "label": "Heat sink",
+        "position": {
+          "x": 5,
+          "y": 1
+        },
+        "stage": null,
+        "type": "heat_sink"
+      },
+      {
+        "editable_params": [
+          "T_gen_K",
+          "motive_superheat_K"
+        ],
+        "id": "generator",
+        "label": "Generator",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "stage": null,
+        "type": "generator"
+      },
+      {
+        "editable_params": [
+          "eta_pump"
+        ],
+        "id": "pump",
+        "label": "Pump",
+        "position": {
+          "x": 4,
+          "y": 2
+        },
+        "stage": null,
+        "type": "pump"
+      },
+      {
+        "editable_params": [],
+        "id": "expansion_valve",
+        "label": "Expansion valve",
+        "position": {
+          "x": 1,
+          "y": 2
+        },
+        "stage": null,
+        "type": "expansion_valve"
+      },
+      {
+        "editable_params": [],
+        "id": "heat_source",
+        "label": "Heat source",
+        "position": {
+          "x": 2,
+          "y": 3
+        },
+        "stage": null,
+        "type": "heat_source"
+      },
+      {
+        "editable_params": [],
+        "id": "power_source",
+        "label": "Electric supply",
+        "position": {
+          "x": 3,
+          "y": 3
+        },
+        "stage": null,
+        "type": "power_source"
+      }
+    ],
+    "params_echo": {
+      "P_mid_Pa": 2893.502584922537,
+      "T_gen_K": 393.15,
+      "eta_diffuser": 0.9,
+      "eta_is": 0.7,
+      "eta_mix": 0.95,
+      "eta_nozzle": 0.9,
+      "eta_pump": 0.7
+    },
+    "topology_id": "ejector_boost"
+  },
+  "result": {
+    "COP": 3.3762547898023283,
+    "contract_version": "1.0",
+    "cop_basis": "hybrid",
+    "diagnostics": {
+      "compressor_inlet_superheat_K": 39.34419403082876,
+      "compressor_inlet_temperature_K": 335.97253157800736,
+      "compressor_power_W": 296.0416744559037,
+      "compressor_specific_work_J_per_kg": 308233.46029475145,
+      "cop_thermal": 0.7499594601458585,
+      "discharge_to_evap_pressure_ratio": 3.3160498607050446,
+      "ejector_discharge_pressure_Pa": 2893.502584922537,
+      "ejector_suction_volume_flow_m3_per_s": 0.06332254338859183,
+      "heat_per_kW_cold": 1.333405408081007,
+      "mixing_area_m2": 0.00022949633823096555,
+      "mixing_to_throat_area_ratio": 130.131442221013,
+      "mixing_velocity_m_per_s": 597.7824579810751,
+      "n_roots": 1.0,
+      "nozzle_exit_area_m2": 5.577953243379197e-05,
+      "nozzle_exit_quality": 0.8172093227003119,
+      "nozzle_exit_to_throat_area_ratio": 31.628700736470925,
+      "nozzle_exit_velocity_m_per_s": 1140.9097210597556,
+      "pressure_lift_Pa": 2020.92747101658,
+      "pump_power_W": 0.14450290855628015,
+      "throat_area_m2": 1.763573309524941e-06,
+      "w_entrainment_ratio": 0.8131415877731919,
+      "w_solver_iterations": 32.0
+    },
+    "discharge_temperature_K": 497.10391935239613,
+    "electric_power_W": 296.18617736446,
+    "flows": {
+      "Q_cond_W": 2629.591585445467,
+      "Q_evap_W": 1000.0,
+      "Q_gen_W": 1333.405408081007,
+      "Q_int_W": null,
+      "W_comp_1_W": 296.0416744559037,
+      "W_comp_W": 296.0416744559037,
+      "W_pump_W": 0.14450290855628015
+    },
+    "intercooler_duty_W": null,
+    "mass_flows_kg_per_s": {
+      "compressor": 0.0009604462610023285,
+      "condenser": 0.0009604462610023285,
+      "motive": 0.0005297138775476987,
+      "suction": 0.00043073238345462983
+    },
+    "parameters": {
+      "P_mid_Pa": 2893.502584922537,
+      "Q_evap_W": 1000.0,
+      "T_cond_K": 318.15,
+      "T_evap_K": 278.15,
+      "T_gen_K": 393.15,
+      "T_source_K": null,
+      "eta_diffuser": 0.9,
+      "eta_is": 0.7,
+      "eta_mix": 0.95,
+      "eta_nozzle": 0.9,
+      "eta_pump": 0.7
+    },
+    "pressure_ratio": 10.996186678681946,
+    "reason": null,
+    "stage_discharge_temperatures_K": [
+      497.10391935239613
+    ],
+    "stage_intercooler_duties_W": [],
+    "stage_pressure_ratios": [
+      3.3160498607050446
+    ],
+    "stage_suction_volume_flows_m3_per_s": [
+      0.051431294187720564
+    ],
+    "state_points": [
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.15,
+        "h_J_per_kg": 2510061.94120629,
+        "index": 1,
+        "label": "evaporator outlet / ejector suction",
+        "mass_flow_kg_per_s": 0.00043073238345462983,
+        "rho_kg_per_m3": 0.0068021965070378144,
+        "role": "evap_outlet",
+        "s_J_per_kgK": 9024.813965081537,
+        "x": 1.0
+      },
+      {
+        "P_Pa": 198674.42047977017,
+        "T_K": 393.15,
+        "h_J_per_kg": 2705925.765793183,
+        "index": 2,
+        "label": "generator outlet / motive nozzle inlet",
+        "mass_flow_kg_per_s": 0.0005297138775476987,
+        "rho_kg_per_m3": 1.1220671917645229,
+        "role": "gen_outlet",
+        "s_J_per_kgK": 7129.113988345847,
+        "x": 1.0
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 2055088.2699888581,
+        "index": 3,
+        "label": "motive nozzle exit",
+        "mass_flow_kg_per_s": 0.0005297138775476987,
+        "rho_kg_per_m3": 0.00832367664899758,
+        "role": "nozzle_exit",
+        "s_J_per_kgK": 7389.100604601801,
+        "x": 0.8172093227003119
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 2439414.568967431,
+        "index": 4,
+        "label": "mixing section (constant-pressure mixing)",
+        "mass_flow_kg_per_s": 0.0009604462610023285,
+        "rho_kg_per_m3": 0.0070009043359791105,
+        "role": "mixing_section",
+        "s_J_per_kgK": 8770.82377188054,
+        "x": 0.971616641054351
+      },
+      {
+        "P_Pa": 2893.502584948891,
+        "T_K": 335.97253157800736,
+        "h_J_per_kg": 2618086.502502379,
+        "index": 5,
+        "label": "ejector outlet / compressor inlet",
+        "mass_flow_kg_per_s": 0.0009604462610023285,
+        "rho_kg_per_m3": 0.018674355296150393,
+        "role": "ejector_outlet",
+        "s_J_per_kgK": 8824.7686812236,
+        "x": null
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 497.10391935239613,
+        "h_J_per_kg": 2926319.9627971305,
+        "index": 6,
+        "label": "compressor discharge / condenser inlet",
+        "mass_flow_kg_per_s": 0.0009604462610023285,
+        "rho_kg_per_m3": 0.041839182247652214,
+        "role": "comp_discharge",
+        "s_J_per_kgK": 9020.279552676957,
+        "x": null
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 318.15,
+        "h_J_per_kg": 188434.78148442818,
+        "index": 7,
+        "label": "condenser outlet (splits to pump and valve)",
+        "mass_flow_kg_per_s": null,
+        "rho_kg_per_m3": 990.1727891055814,
+        "role": "cond_outlet",
+        "s_J_per_kgK": 638.6141508801651,
+        "x": 0.0
+      },
+      {
+        "P_Pa": 198674.42047977017,
+        "T_K": 318.17572339266997,
+        "h_J_per_kg": 188707.57575069368,
+        "index": 8,
+        "label": "pump outlet / generator inlet",
+        "mass_flow_kg_per_s": 0.0005297138775476987,
+        "rho_kg_per_m3": 990.2446866236684,
+        "role": "pump_outlet",
+        "s_J_per_kgK": 638.871394018853,
+        "x": null
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 188434.78148442818,
+        "index": 9,
+        "label": "expansion outlet / evaporator inlet",
+        "mass_flow_kg_per_s": 0.00043073238345462983,
+        "rho_kg_per_m3": 0.10112219814697516,
+        "role": "evap_inlet",
+        "s_J_per_kgK": 678.1407322147021,
+        "x": 0.06726074977621295
+      }
+    ],
+    "status": "ok",
+    "suction_volume_flow_m3_per_s": 0.051431294187720564,
+    "thermal_input_W": 1333.405408081007,
+    "topology_id": "ejector_boost",
+    "warnings": [
+      "HEM assumed; non-equilibrium condensation not modeled",
+      "COP counts electric power only; the heat input is not included: compare with a common criterion (exergy or primary energy)"
+    ]
+  },
+  "topology": {
+    "conditions_used": [
+      "T_evap_K",
+      "T_cond_K",
+      "Q_evap_W"
+    ],
+    "contract_version": "1.0",
+    "description": "Generator-driven ejector raises evaporator vapour to P_mid; a compressor takes the mixed stream to P_cond. COP counts electric power only (cop_basis='hybrid'). State points 1..9 with stable role ids (see module docstring).",
+    "dynamic_parameters": [],
+    "family": "hybrid",
+    "id": "ejector_boost",
+    "label": "Ejector boost hybrid (compressor + ejector)",
+    "parameters": [
+      {
+        "default": null,
+        "description": "Compressor isentropic efficiency. Required. # TODO: verify source",
+        "group": "compressor",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Isentropic efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_is",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "default": null,
+        "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
+        "group": "ejector",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Nozzle efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_nozzle",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "default": null,
+        "description": "Ejector mixing efficiency. Required. # TODO: verify source",
+        "group": "ejector",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Mixing efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_mix",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "default": null,
+        "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
+        "group": "ejector",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Diffuser efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_diffuser",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "default": null,
+        "description": "Condensate pump efficiency. Required. # TODO: verify source",
+        "group": "pump",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Pump efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_pump",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "default": null,
+        "description": "Generator (motive vapour saturation) temperature. Required.",
+        "group": "generator",
+        "illustrative": false,
+        "kind": "float",
+        "label": "Generator temperature",
+        "max": null,
+        "min": null,
+        "name": "T_gen_K",
+        "required": true,
+        "source": null,
+        "unit": "K"
+      },
+      {
+        "default": null,
+        "description": "Compressor suction (ejector discharge) pressure; strictly between P_evap and P_cond. Required.",
+        "group": "cycle",
+        "illustrative": false,
+        "kind": "float",
+        "label": "Intermediate (compressor suction) pressure",
+        "max": null,
+        "min": null,
+        "name": "P_mid_Pa",
+        "required": true,
+        "source": null,
+        "unit": "Pa"
+      },
+      {
+        "default": 0.0,
+        "description": "Motive superheat above saturation at T_gen; 0 (default) means saturated.",
+        "group": "generator",
+        "illustrative": false,
+        "kind": "float",
+        "label": "Motive superheat",
+        "max": null,
+        "min": 0.0,
+        "name": "motive_superheat_K",
+        "required": false,
+        "source": null,
+        "unit": "K"
+      }
+    ]
+  }
+}
