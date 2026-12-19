@@ -306,3 +306,41 @@ Presets live in `backend/api/presets.py`; the physics core never reads them.
 | `value` | - | number. The numeric value. |
 | `illustrative` | - | boolean. `true` when the value is not a literature value. |
 | `source` | - | string or null. Citation; `null` until a source is verified. |
+
+## HTTP API (v1)
+
+The data objects above are served unchanged through the REST layer
+(`backend/api/app.py`, prefix `/api/v1`; interactive docs at
+`/api/v1/docs`). The OpenAPI document (`/api/v1/openapi.json`) is the
+authoritative reference for the request and response envelopes; the table
+below lists the endpoints and the API-level rules.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /health` | liveness; contract, package, CoolProp and git versions |
+| `GET /topologies`, `GET /topologies/{id}` | TopologySpec objects |
+| `POST /graph` | circuit graph for a topology and parameters (no simulation; edge mass flows are null) |
+| `POST /simulate` | `{topology_id, conditions, params, criteria_params | preset}` -> `{contract_version, result, criteria, graph, criteria_provenance}` |
+| `POST /compare` | up to 8 topologies at shared conditions; items side by side, never ranked |
+| `GET /presets` | named illustrative presets |
+| `GET /water/saturation?T_min_K&T_max_K&n` | saturation curve (T, P, hf, hg, sf, sg, vf, vg) between the triple and critical points |
+| `GET /maps`, `GET /maps/{name}` | precomputed selection maps (offline, `scripts/build_maps.py`) with their provenance |
+
+Rules:
+
+- A physics status other than `ok` (`infeasible`, `out_of_domain`,
+  `not_converged`) is HTTP 200 with `result.status` and `result.reason`.
+- Request problems are 4xx with the body
+  `{"error": {"code", "message", "field"}}`; codes include
+  `validation_error`, `missing_parameter`, `unknown_parameter`,
+  `unknown_topology`, `unknown_preset`, `unknown_scenario`, `unknown_map`,
+  `out_of_bounds`, `too_many_items`, `not_found`, `http_error`,
+  `internal_error`. A computation exceeding the request timeout is 504 with
+  code `timeout`.
+- Identical `/simulate` requests are answered from a process-local cache
+  with the response header `X-Cache: hit|miss`.
+- CORS allows `localhost` and `127.0.0.1` origins only (any port).
+- Request numbers must be JSON numbers: strings, booleans, `NaN` and
+  `Infinity` are rejected.
+- The server never runs a sweep; maps are precomputed offline and their
+  JSON files carry the provenance block (see docs/maps_schema.md).
