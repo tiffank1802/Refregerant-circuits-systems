@@ -212,8 +212,8 @@ def criteria_to_json(criteria: CriteriaResult) -> CriteriaResultOut:
     )
 
 
-def _edge_mass_flow(result: Result, mass_flow_key: str | None) -> float | None:
-    if mass_flow_key is None:
+def _edge_mass_flow(result: Result | None, mass_flow_key: str | None) -> float | None:
+    if mass_flow_key is None or result is None:
         return None
     if mass_flow_key == "total":
         motive, suction = _flow(result, "motive"), _flow(result, "suction")
@@ -221,8 +221,12 @@ def _edge_mass_flow(result: Result, mass_flow_key: str | None) -> float | None:
     return _flow(result, mass_flow_key)
 
 
-def graph_to_json(graph: Graph, result: Result) -> GraphOut:
-    """Serialize a core Graph, resolving edge mass flows from the Result."""
+def graph_to_json(graph: Graph, result: Result | None = None) -> GraphOut:
+    """Serialize a core Graph, resolving edge mass flows from the Result.
+
+    Without a result (graph requested before any simulation) the edge mass
+    flows are null.
+    """
     return GraphOut(
         topology_id=graph.topology_id,
         params_echo=dict(graph.params_echo),

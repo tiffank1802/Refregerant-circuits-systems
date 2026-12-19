@@ -48,3 +48,21 @@ def contract_conditions() -> Conditions:
 @pytest.fixture(scope="session")
 def contract_params() -> dict[str, dict[str, float]]:
     return contract_fixture_params()
+
+
+@pytest.fixture()
+def api_client(tmp_path):
+    """TestClient on the full application, with an empty temporary maps directory."""
+    from fastapi.testclient import TestClient
+
+    from api.app import create_app
+    from api.settings import Settings
+
+    return TestClient(create_app(Settings(maps_dir=tmp_path / "maps")))
+
+
+SIMPLE_REQUEST = {
+    "topology_id": "simple_stage",
+    "conditions": {"T_evap_K": 278.15, "T_cond_K": 318.15, "Q_evap_W": 1000.0},
+    "params": {"eta_is": 0.7},  # fixture, not a literature value
+}
