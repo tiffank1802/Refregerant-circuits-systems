@@ -39,7 +39,9 @@
     "stage_pressure_ratios": [
       10.996186678681946
     ],
-    "stage_suction_volume_flows_m3_per_s": [],
+    "stage_suction_volume_flows_m3_per_s": [
+      0.06332254338859183
+    ],
     "state_points": [
       {
         "P_Pa": 872.575113905957,
