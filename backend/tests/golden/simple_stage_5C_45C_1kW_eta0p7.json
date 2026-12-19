@@ -33,9 +33,11 @@
     "stage_discharge_temperatures_K": [
       588.7041127097048
     ],
+    "stage_intercooler_duties_W": [],
     "stage_pressure_ratios": [
       10.996186678681946
     ],
+    "stage_suction_volume_flows_m3_per_s": [],
     "state_points": [
       {
         "P_Pa": 872.575113905957,
@@ -44,6 +46,7 @@
         "id": 1,
         "label": "compressor suction / evaporator outlet",
         "rho_kg_per_m3": 0.0068021965070378144,
+        "role": "evap_outlet",
         "s_J_per_kgK": 9024.813965081537,
         "x": 1.0
       },
@@ -54,6 +57,7 @@
         "id": 2,
         "label": "compressor discharge / condenser inlet",
         "rho_kg_per_m3": 0.035322309741993824,
+        "role": "comp1_discharge",
         "s_J_per_kgK": 9355.482020655465,
         "x": null
       },
@@ -64,6 +68,7 @@
         "id": 3,
         "label": "condenser outlet / expansion inlet",
         "rho_kg_per_m3": 990.1727891055814,
+        "role": "cond_outlet",
         "s_J_per_kgK": 638.6141508801651,
         "x": 0.0
       },
@@ -74,6 +79,7 @@
         "id": 4,
         "label": "expansion outlet / evaporator inlet",
         "rho_kg_per_m3": 0.10112219814697516,
+        "role": "evap_inlet",
         "s_J_per_kgK": 678.1407322147021,
         "x": 0.06726074977621295
       }
