@@ -14,6 +14,8 @@ from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
 from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
 from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
+from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
+from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -311,12 +313,58 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             ),
         ),
     ),
+    _EJECTOR_EXP_ID: CycleSpec(
+        topology_id=_EJECTOR_EXP_ID,
+        label="Ejector expansion cycle (ejector as expansion device)",
+        description=(
+            "Condenser liquid expands through an ejector nozzle, entrains "
+            "evaporator vapour, and the two-phase mixture is separated at "
+            "the lifted pressure P_d; vapour is compressed to the condenser. "
+            "State points 1..9 with stable role ids (see module docstring)."
+        ),
+        run=run_ejector_expansion,
+        parameters=(
+            ParameterSpec(
+                name="eta_is",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Compressor isentropic efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_nozzle",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Ejector motive nozzle efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_mix",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Ejector mixing efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+            ParameterSpec(
+                name="eta_diffuser",
+                unit="dimensionless",
+                minimum=0.0,
+                maximum=1.0,
+                description="Ejector diffuser efficiency. Required. # TODO: verify source",
+                default=None,
+            ),
+        ),
+    ),
 }
 
 __all__ = [
     "TOPOLOGIES",
     "CycleFn",
     "CycleSpec",
+    "run_ejector_expansion",
     "run_n_stage_flash",
     "run_n_stage_intercooler",
     "run_simple_stage",

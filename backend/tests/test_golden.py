@@ -14,8 +14,11 @@ from typing import Any
 
 import pytest
 
+from collections.abc import Callable, Mapping
+
+from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
 from r718_cycles.cycles.simple_stage import run_simple_stage
-from r718_cycles.types import Conditions
+from r718_cycles.types import Conditions, Result
 
 REL_TOL = 1e-6  # all float comparisons below use this relative tolerance
 
@@ -34,13 +37,13 @@ def _assert_close(actual: float | None, expected: float | None, where: str) -> N
         assert actual == pytest.approx(expected, rel=REL_TOL), where
 
 
-def test_golden_simple_stage_reference_case() -> None:
-    golden = _load("simple_stage_5C_45C_1kW_eta0p7.json")
+def _check_golden(filename: str, runner: Callable[[Conditions, Mapping[str, float]], Result]) -> None:
+    golden = _load(filename)
     cond = golden["conditions"]
     conditions = Conditions.from_celsius(
         t_evap_c=cond["T_evap_C"], t_cond_c=cond["T_cond_C"], q_evap_w=cond["Q_evap_W"]
     )
-    result = run_simple_stage(conditions, golden["parameters"])
+    result = runner(conditions, golden["parameters"])
     expected = golden["result"]
 
     assert result.status == expected["status"] == "ok"
@@ -102,3 +105,11 @@ def test_golden_simple_stage_reference_case() -> None:
         assert len(actual_tuple) == len(expected_tuple), field_name
         for actual, exp in zip(actual_tuple, expected_tuple, strict=True):
             _assert_close(actual, exp, field_name)
+
+
+def test_golden_simple_stage_reference_case() -> None:
+    _check_golden("simple_stage_5C_45C_1kW_eta0p7.json", run_simple_stage)
+
+
+def test_golden_ejector_expansion_reference_case() -> None:
+    _check_golden("ejector_expansion_5C_45C_1kW_eta0p7.json", run_ejector_expansion)
