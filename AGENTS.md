@@ -24,6 +24,12 @@ refrigerant, aimed at industrial cooling and datacenter cooling. It has:
 11. State points of every cycle are numbered contiguously from 1 to N, with the
     loop order documented in the module docstring. State point ids are part of
     the JSON contract.
+12. cop_basis is 'electric', 'thermal' or 'hybrid'. COPs of different bases are
+    never ranked against each other; cross-cycle comparison goes through
+    criteria/. Parameters that are not literature values (reference
+    temperature, primary-energy factors, tip speed, work coefficient) are
+    required inputs, never defaults; fixtures are marked
+    `# TODO: verify source`.
 
 ## Tech stack
 - Backend: Python 3.11+, CoolProp, NumPy, SciPy, FastAPI, pydantic, pytest, uvicorn.
