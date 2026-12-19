@@ -1,0 +1,193 @@
+{
+  "conditions": {
+    "Q_evap_W": 1000.0,
+    "T_cond_C": 45.0,
+    "T_cond_K": 318.15,
+    "T_evap_C": 5.0,
+    "T_evap_K": 278.15,
+    "T_source_K": null
+  },
+  "parameters": {
+    "P_mid_Pa": 2893.502584922537,
+    "T_gen_K": 393.15,
+    "eta_diffuser": 0.9,
+    "eta_is": 0.7,
+    "eta_mix": 0.95,
+    "eta_nozzle": 0.9,
+    "eta_pump": 0.7
+  },
+  "result": {
+    "condenser_duty_W": 2629.591585445467,
+    "cop": 3.3762547898023283,
+    "cop_basis": "hybrid",
+    "diagnostics": {
+      "compressor_inlet_superheat_K": 39.34419403082876,
+      "compressor_inlet_temperature_K": 335.97253157800736,
+      "compressor_power_W": 296.0416744559037,
+      "compressor_specific_work_J_per_kg": 308233.46029475145,
+      "cop_thermal": 0.7499594601458585,
+      "discharge_to_evap_pressure_ratio": 3.3160498607050446,
+      "ejector_discharge_pressure_Pa": 2893.502584922537,
+      "ejector_suction_volume_flow_m3_per_s": 0.06332254338859183,
+      "heat_per_kW_cold": 1.333405408081007,
+      "mixing_area_m2": 0.00022949633823096555,
+      "mixing_to_throat_area_ratio": 130.131442221013,
+      "mixing_velocity_m_per_s": 597.7824579810751,
+      "n_roots": 1.0,
+      "nozzle_exit_area_m2": 5.577953243379197e-05,
+      "nozzle_exit_quality": 0.8172093227003119,
+      "nozzle_exit_to_throat_area_ratio": 31.628700736470925,
+      "nozzle_exit_velocity_m_per_s": 1140.9097210597556,
+      "pressure_lift_Pa": 2020.92747101658,
+      "pump_power_W": 0.14450290855628015,
+      "throat_area_m2": 1.763573309524941e-06,
+      "w_entrainment_ratio": 0.8131415877731919,
+      "w_solver_iterations": 32.0
+    },
+    "discharge_temperature_K": 497.10391935239613,
+    "electric_power_W": 296.18617736446,
+    "intercooler_duty_W": null,
+    "mass_flow_kg_per_s": 0.00043073238345462983,
+    "mass_flows_kg_per_s": {
+      "compressor": 0.0009604462610023285,
+      "condenser": 0.0009604462610023285,
+      "motive": 0.0005297138775476987,
+      "suction": 0.00043073238345462983
+    },
+    "parameters_used": {
+      "P_mid_Pa": 2893.502584922537,
+      "Q_evap_W": 1000.0,
+      "T_cond_K": 318.15,
+      "T_evap_K": 278.15,
+      "T_gen_K": 393.15,
+      "T_source_K": null,
+      "eta_diffuser": 0.9,
+      "eta_is": 0.7,
+      "eta_mix": 0.95,
+      "eta_nozzle": 0.9,
+      "eta_pump": 0.7
+    },
+    "pressure_ratio": 10.996186678681946,
+    "reason": null,
+    "stage_discharge_temperatures_K": [
+      497.10391935239613
+    ],
+    "stage_intercooler_duties_W": [],
+    "stage_pressure_ratios": [
+      3.3160498607050446
+    ],
+    "stage_suction_volume_flows_m3_per_s": [
+      0.051431294187720564
+    ],
+    "state_points": [
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.15,
+        "h_J_per_kg": 2510061.94120629,
+        "id": 1,
+        "label": "evaporator outlet / ejector suction",
+        "rho_kg_per_m3": 0.0068021965070378144,
+        "role": "evap_outlet",
+        "s_J_per_kgK": 9024.813965081537,
+        "x": 1.0
+      },
+      {
+        "P_Pa": 198674.42047977017,
+        "T_K": 393.15,
+        "h_J_per_kg": 2705925.765793183,
+        "id": 2,
+        "label": "generator outlet / motive nozzle inlet",
+        "rho_kg_per_m3": 1.1220671917645229,
+        "role": "gen_outlet",
+        "s_J_per_kgK": 7129.113988345847,
+        "x": 1.0
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 2055088.2699888581,
+        "id": 3,
+        "label": "motive nozzle exit",
+        "rho_kg_per_m3": 0.00832367664899758,
+        "role": "nozzle_exit",
+        "s_J_per_kgK": 7389.100604601801,
+        "x": 0.8172093227003119
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 2439414.568967431,
+        "id": 4,
+        "label": "mixing section (constant-pressure mixing)",
+        "rho_kg_per_m3": 0.0070009043359791105,
+        "role": "mixing_section",
+        "s_J_per_kgK": 8770.82377188054,
+        "x": 0.971616641054351
+      },
+      {
+        "P_Pa": 2893.502584948891,
+        "T_K": 335.97253157800736,
+        "h_J_per_kg": 2618086.502502379,
+        "id": 5,
+        "label": "ejector outlet / compressor inlet",
+        "rho_kg_per_m3": 0.018674355296150393,
+        "role": "ejector_outlet",
+        "s_J_per_kgK": 8824.7686812236,
+        "x": null
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 497.10391935239613,
+        "h_J_per_kg": 2926319.9627971305,
+        "id": 6,
+        "label": "compressor discharge / condenser inlet",
+        "rho_kg_per_m3": 0.041839182247652214,
+        "role": "comp_discharge",
+        "s_J_per_kgK": 9020.279552676957,
+        "x": null
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 318.15,
+        "h_J_per_kg": 188434.78148442818,
+        "id": 7,
+        "label": "condenser outlet (splits to pump and valve)",
+        "rho_kg_per_m3": 990.1727891055814,
+        "role": "cond_outlet",
+        "s_J_per_kgK": 638.6141508801651,
+        "x": 0.0
+      },
+      {
+        "P_Pa": 198674.42047977017,
+        "T_K": 318.17572339266997,
+        "h_J_per_kg": 188707.57575069368,
+        "id": 8,
+        "label": "pump outlet / generator inlet",
+        "rho_kg_per_m3": 990.2446866236684,
+        "role": "pump_outlet",
+        "s_J_per_kgK": 638.871394018853,
+        "x": null
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 188434.78148442818,
+        "id": 9,
+        "label": "expansion outlet / evaporator inlet",
+        "rho_kg_per_m3": 0.10112219814697516,
+        "role": "evap_inlet",
+        "s_J_per_kgK": 678.1407322147021,
+        "x": 0.06726074977621295
+      }
+    ],
+    "status": "ok",
+    "suction_volume_flow_m3_per_s": 0.051431294187720564,
+    "thermal_input_power_W": 1333.405408081007,
+    "topology_id": "ejector_boost",
+    "warnings": [
+      "HEM assumed; non-equilibrium condensation not modeled",
+      "COP counts electric power only; the heat input is not included: compare with a common criterion (exergy or primary energy)"
+    ]
+  },
+  "topology_id": "ejector_boost"
+}

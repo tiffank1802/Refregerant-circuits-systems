@@ -51,6 +51,20 @@ CASES: list[tuple[str, str, dict[str, float], dict[str, float]]] = [
             "eta_diffuser": 0.9,  # fixture — TODO: verify source
         },
     ),
+    (
+        "ejector_boost_5C_45C_1kW_eta0p7",
+        "ejector_boost",
+        {"t_evap_c": 5.0, "t_cond_c": 45.0, "q_evap_w": 1000.0},
+        {
+            "eta_is": 0.7,  # test fixture — TODO: verify source
+            "eta_nozzle": 0.9,  # fixture — TODO: verify source
+            "eta_mix": 0.95,  # fixture — TODO: verify source
+            "eta_diffuser": 0.9,  # fixture — TODO: verify source
+            "eta_pump": 0.7,  # fixture — TODO: verify source
+            "T_gen_K": 393.15,
+            "P_mid_Pa": 2893.502584922537,  # sqrt(P_evap*P_cond) at 5/45 C
+        },
+    ),
 ]
 
 
