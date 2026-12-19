@@ -118,9 +118,10 @@ export interface GraphCanvasProps {
   response: SimulateResponse | null;
   phase: Phase;
   error: UiError | null;
+  onNodeClick?: (nodeId: string) => void;
 }
 
-export function GraphCanvas({ response, phase, error }: GraphCanvasProps): React.JSX.Element {
+export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvasProps): React.JSX.Element {
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
 
@@ -210,6 +211,7 @@ export function GraphCanvas({ response, phase, error }: GraphCanvasProps): React
         fitView
         proOptions={{ hideAttribution: false }}
         onEdgeClick={onEdgeClick}
+        onNodeClick={(_event, node) => onNodeClick?.(node.id)}
         onEdgeMouseEnter={onEdgeMouseEnter}
         onEdgeMouseLeave={onEdgeMouseLeave}
       />
