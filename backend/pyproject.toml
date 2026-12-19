@@ -1,0 +1,20 @@
+[project]
+name = "r718-cycles-backend"
+version = "0.1.0"
+description = "Water (R718) refrigeration cycle physics core"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "CoolProp",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
