@@ -1,0 +1,50 @@
+"""Shared fixtures for the contract tests (Step 5a).
+
+Efficiencies are fixtures, not literature values (AGENTS.md Rule 12):
+# TODO: verify source for every eta value below.
+"""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from r718_cycles.props import DEFAULT_BACKEND
+from r718_cycles.types import Conditions
+
+C_TO_K = 273.15
+EJECTOR = {"eta_nozzle": 0.9, "eta_mix": 0.95, "eta_diffuser": 0.9}  # fixtures
+
+
+def contract_fixture_params() -> dict[str, dict[str, float]]:
+    """Fixture parameters per topology at 5/45 C (used by tests and goldens)."""
+    p_evap = DEFAULT_BACKEND.saturation_pressure(5.0 + C_TO_K)
+    p_cond = DEFAULT_BACKEND.saturation_pressure(45.0 + C_TO_K)
+    p_int = math.sqrt(p_evap * p_cond)
+    return {
+        "simple_stage": {"eta_is": 0.7},
+        "two_stage_flash_tank": {"eta_is": 0.7, "P_int_Pa": p_int},
+        "two_stage_intercooler": {
+            "eta_is": 0.7, "P_int_Pa": p_int, "T_int_out_K": 313.15, "T_sink_K": 308.15,
+        },
+        "n_stage_flash_cascade": {"eta_is": 0.7, "n_stages": 3.0},
+        "n_stage_intercooler": {
+            "eta_is": 0.7, "n_stages": 3.0, "T_int_out_K": 313.15, "T_sink_K": 308.15,
+        },
+        "steam_jet_single": {**EJECTOR, "eta_pump": 0.7, "T_gen_K": 393.15},
+        "ejector_expansion": {"eta_is": 0.7, **EJECTOR},
+        "ejector_boost": {
+            **EJECTOR, "eta_is": 0.7, "eta_pump": 0.7, "T_gen_K": 393.15, "P_mid_Pa": p_int,
+        },
+    }
+
+
+@pytest.fixture(scope="session")
+def contract_conditions() -> Conditions:
+    return Conditions.from_celsius(t_evap_c=5.0, t_cond_c=45.0, q_evap_w=1000.0)
+
+
+@pytest.fixture(scope="session")
+def contract_params() -> dict[str, dict[str, float]]:
+    return contract_fixture_params()

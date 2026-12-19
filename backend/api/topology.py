@@ -1,0 +1,111 @@
+"""TopologySpec construction from the physics registry (api layer only)."""
+
+from __future__ import annotations
+
+from r718_cycles.cycles import TOPOLOGIES
+from r718_cycles.types import ParameterSpec as CycleParameterSpec
+
+from api.schemas import (
+    DynamicParameterSpecOut,
+    ParameterSpecOut,
+    TopologySpecOut,
+)
+
+# cop_basis family per topology (contract: family == Result.cop_basis).
+# Every registered topology must have an explicit entry (tested).
+FAMILY_BY_TOPOLOGY: dict[str, str] = {
+    "simple_stage": "electric",
+    "two_stage_flash_tank": "electric",
+    "two_stage_intercooler": "electric",
+    "n_stage_flash_cascade": "electric",
+    "n_stage_intercooler": "electric",
+    "ejector_expansion": "electric",
+    "steam_jet_single": "thermal",
+    "ejector_boost": "hybrid",
+}
+
+# (label, group, illustrative) by parameter name.
+_PARAM_META: dict[str, tuple[str, str, bool]] = {
+    "eta_is": ("Isentropic efficiency", "compressor", True),
+    "eta_nozzle": ("Nozzle efficiency", "ejector", True),
+    "eta_mix": ("Mixing efficiency", "ejector", True),
+    "eta_diffuser": ("Diffuser efficiency", "ejector", True),
+    "eta_pump": ("Pump efficiency", "pump", True),
+    "T_gen_K": ("Generator temperature", "generator", False),
+    "motive_superheat_K": ("Motive superheat", "generator", False),
+    "T_int_out_K": ("Intercooler outlet temperature", "heat_exchanger", False),
+    "T_sink_K": ("Heat sink temperature", "heat_exchanger", False),
+    "P_int_Pa": ("Intermediate pressure", "cycle", False),
+    "P_mid_Pa": ("Intermediate (compressor suction) pressure", "cycle", False),
+    "n_stages": ("Number of stages", "cycle", False),
+}
+
+# Parameters that are optional even though their registry default is None.
+_OPTIONAL_PARAMS: set[tuple[str, str]] = {
+    ("two_stage_intercooler", "T_sink_K"),
+    ("n_stage_intercooler", "T_sink_K"),
+    ("steam_jet_single", "motive_superheat_K"),
+    ("ejector_boost", "motive_superheat_K"),
+}
+
+_CASCADE_TOPOLOGIES = {"n_stage_flash_cascade", "n_stage_intercooler"}
+
+
+def _parameter_out(topology_id: str, spec: CycleParameterSpec) -> ParameterSpecOut:
+    label, group, illustrative = _PARAM_META.get(
+        spec.name, (spec.name.replace("_", " ").title(), "cycle", False)
+    )
+    optional = (topology_id, spec.name) in _OPTIONAL_PARAMS or spec.default is not None
+    description = spec.description
+    if illustrative and "TODO: verify source" not in description:
+        description = f"{description} TODO: verify source"
+    return ParameterSpecOut(
+        name=spec.name,
+        label=label,
+        unit=spec.unit,
+        kind="int" if spec.name == "n_stages" else "float",
+        required=not optional,
+        default=spec.default,
+        min=spec.minimum,
+        max=spec.maximum,
+        description=description,
+        illustrative=illustrative,
+        source=None,
+        group=group,  # type: ignore[arg-type]
+    )
+
+
+def build_topology_spec(topology_id: str) -> TopologySpecOut:
+    """Build the contract TopologySpec for a registered topology."""
+    try:
+        cycle_spec = TOPOLOGIES[topology_id]
+    except KeyError:
+        raise ValueError(f"unknown topology {topology_id!r}") from None
+    if topology_id not in FAMILY_BY_TOPOLOGY:
+        raise ValueError(f"no family entry for topology {topology_id!r}")
+    dynamic: list[DynamicParameterSpecOut] = []
+    if topology_id in _CASCADE_TOPOLOGIES:
+        dynamic = [DynamicParameterSpecOut(
+            pattern="P_int_{k}_Pa",
+            index_from=1,
+            index_to_expr="n_stages-1",
+            unit="Pa",
+            description=(
+                "Optional intermediate pressures P_int_1_Pa..P_int_{N-1}_Pa; "
+                "all N-1 must be given together, strictly increasing and "
+                "inside (P_evap, P_cond), otherwise equal ratios are used."
+            ),
+            optional=True,
+        )]
+    return TopologySpecOut(
+        id=topology_id,
+        label=cycle_spec.label,
+        description=cycle_spec.description,
+        family=FAMILY_BY_TOPOLOGY[topology_id],  # type: ignore[arg-type]
+        parameters=[_parameter_out(topology_id, p) for p in cycle_spec.parameters],
+        dynamic_parameters=dynamic,
+        conditions_used=["T_evap_K", "T_cond_K", "Q_evap_W"],
+    )
+
+
+__all__ = ["FAMILY_BY_TOPOLOGY", "build_topology_spec"]
