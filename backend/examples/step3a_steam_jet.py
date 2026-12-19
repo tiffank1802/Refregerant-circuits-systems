@@ -25,6 +25,11 @@ PARAMS: dict[str, float] = {
 
 
 def main() -> None:
+    print(
+        "Fixture efficiencies: "
+        f"eta_nozzle={PARAMS['eta_nozzle']}, eta_mix={PARAMS['eta_mix']}, "
+        f"eta_diffuser={PARAMS['eta_diffuser']}, eta_pump={PARAMS['eta_pump']}"
+    )
     for t_cond_c in (45.0, 35.0):
         conditions = Conditions.from_celsius(
             t_evap_c=5.0, t_cond_c=t_cond_c, q_evap_w=1000.0
