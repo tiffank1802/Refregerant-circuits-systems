@@ -23,11 +23,22 @@ export type ResultOut = components["schemas"]["ResultOut"];
 export type GraphOut = components["schemas"]["GraphOut"];
 export type StatePointOut = components["schemas"]["StatePointOut"];
 export type ParameterSpec = components["schemas"]["ParameterSpecOut"];
+export type CompareRequest = components["schemas"]["CompareRequest"];
+export type CompareResponse = components["schemas"]["CompareResponse"];
+export type SaturationOut = components["schemas"]["SaturationOut"];
+export type MapIndexOut = components["schemas"]["MapIndexOut"];
+export type MapEntryOut = components["schemas"]["MapEntryOut"];
+export type NodeOut = components["schemas"]["NodeOut"];
+export type EdgeOut = components["schemas"]["EdgeOut"];
 
 export interface CycleClient {
   getTopologies(): Promise<TopologyList>;
   getPresetList(): Promise<PresetList>;
   simulate(body: SimulateRequest, signal?: AbortSignal): Promise<SimulateResponse>;
+  compare(body: CompareRequest, signal?: AbortSignal): Promise<CompareResponse>;
+  getSaturation(T_min_K: number, T_max_K: number, n: number): Promise<SaturationOut>;
+  getMaps(): Promise<MapIndexOut>;
+  getMap(name: string): Promise<Record<string, unknown>>;
 }
 
 export class ApiError extends Error {
@@ -74,6 +85,25 @@ export class ApiClient implements CycleClient {
 
   simulate(body: SimulateRequest, signal?: AbortSignal): Promise<SimulateResponse> {
     return this.request("POST", "/simulate", body, signal) as Promise<SimulateResponse>;
+  }
+
+  compare(body: CompareRequest, signal?: AbortSignal): Promise<CompareResponse> {
+    return this.request("POST", "/compare", body, signal) as Promise<CompareResponse>;
+  }
+
+  getSaturation(T_min_K: number, T_max_K: number, n: number): Promise<SaturationOut> {
+    const query = `?T_min_K=${T_min_K}&T_max_K=${T_max_K}&n=${n}`;
+    return this.request("GET", `/water/saturation${query}`) as Promise<SaturationOut>;
+  }
+
+  getMaps(): Promise<MapIndexOut> {
+    return this.request("GET", "/maps") as Promise<MapIndexOut>;
+  }
+
+  getMap(name: string): Promise<Record<string, unknown>> {
+    return this.request("GET", `/maps/${encodeURIComponent(name)}`) as Promise<
+      Record<string, unknown>
+    >;
   }
 
   private async request(

@@ -45,6 +45,22 @@ class FakeClient implements CycleClient {
     ) as unknown as Promise<PresetList>;
   }
 
+  compare(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  getSaturation(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  getMaps(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  getMap(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
   simulate(body: SimulateRequest, signal?: AbortSignal): Promise<SimulateResponse> {
     return new Promise<SimulateResponse>((resolve, reject) => {
       this.calls.push({ body, signal, resolve, reject });
