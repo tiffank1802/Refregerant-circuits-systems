@@ -1,0 +1,76 @@
+{
+  "conditions": {
+    "Q_evap_W": 1000.0,
+    "T_cond_C": 45.0,
+    "T_cond_K": 318.15,
+    "T_evap_C": 5.0,
+    "T_evap_K": 278.15,
+    "T_source_K": null
+  },
+  "parameters": {
+    "eta_is": 0.7
+  },
+  "result": {
+    "condenser_duty_W": 1257.5254836227423,
+    "cop": 3.883110851526188,
+    "discharge_temperature_K": 588.7041127097048,
+    "electric_power_W": 257.52548362274223,
+    "mass_flow_kg_per_s": 0.00043073238345462983,
+    "parameters_used": {
+      "Q_evap_W": 1000.0,
+      "T_cond_K": 318.15,
+      "T_evap_K": 278.15,
+      "T_source_K": null,
+      "eta_is": 0.7
+    },
+    "pressure_ratio": 10.996186678681946,
+    "reason": null,
+    "state_points": [
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.15,
+        "h_J_per_kg": 2510061.94120629,
+        "id": 1,
+        "label": "compressor suction / evaporator outlet",
+        "rho_kg_per_m3": 0.0068021965070378144,
+        "s_J_per_kgK": 9024.813965081537,
+        "x": 1.0
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 588.7041127097048,
+        "h_J_per_kg": 3107940.0983053558,
+        "id": 2,
+        "label": "compressor discharge / condenser inlet",
+        "rho_kg_per_m3": 0.035322309741993824,
+        "s_J_per_kgK": 9355.482020655465,
+        "x": null
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 318.15,
+        "h_J_per_kg": 188434.78148442818,
+        "id": 3,
+        "label": "condenser outlet / expansion inlet",
+        "rho_kg_per_m3": 990.1727891055814,
+        "s_J_per_kgK": 638.6141508801651,
+        "x": 0.0
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 188434.78148442818,
+        "id": 4,
+        "label": "expansion outlet / evaporator inlet",
+        "rho_kg_per_m3": 0.10112219814697516,
+        "s_J_per_kgK": 678.1407322147021,
+        "x": 0.06726074977621295
+      }
+    ],
+    "status": "ok",
+    "suction_volume_flow_m3_per_s": 0.06332254338859183,
+    "thermal_input_power_W": 0.0,
+    "topology_id": "simple_stage"
+  },
+  "topology_id": "simple_stage"
+}
