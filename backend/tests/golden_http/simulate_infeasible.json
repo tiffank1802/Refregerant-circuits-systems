@@ -1,0 +1,205 @@
+{
+  "body": {
+    "contract_version": "1.0",
+    "criteria": null,
+    "criteria_provenance": null,
+    "graph": {
+      "contract_version": "1.0",
+      "edges": [
+        {
+          "flow_key": "Q_evap_W",
+          "id": "edge_1",
+          "kind": "heat",
+          "label": "cooling load",
+          "mass_flow_kg_per_s": null,
+          "source": "load",
+          "state_role": null,
+          "target": "evaporator"
+        },
+        {
+          "flow_key": "Q_cond_W",
+          "id": "edge_2",
+          "kind": "heat",
+          "label": "condenser heat",
+          "mass_flow_kg_per_s": null,
+          "source": "condenser",
+          "state_role": null,
+          "target": "heat_sink"
+        },
+        {
+          "flow_key": null,
+          "id": "edge_3",
+          "kind": "refrigerant",
+          "label": "evap_outlet",
+          "mass_flow_kg_per_s": null,
+          "source": "evaporator",
+          "state_role": "evap_outlet",
+          "target": "compressor_1"
+        },
+        {
+          "flow_key": null,
+          "id": "edge_4",
+          "kind": "refrigerant",
+          "label": "comp1_discharge",
+          "mass_flow_kg_per_s": null,
+          "source": "compressor_1",
+          "state_role": "comp1_discharge",
+          "target": "condenser"
+        },
+        {
+          "flow_key": null,
+          "id": "edge_5",
+          "kind": "refrigerant",
+          "label": "cond_outlet",
+          "mass_flow_kg_per_s": null,
+          "source": "condenser",
+          "state_role": "cond_outlet",
+          "target": "expansion_valve"
+        },
+        {
+          "flow_key": null,
+          "id": "edge_6",
+          "kind": "refrigerant",
+          "label": "evap_inlet",
+          "mass_flow_kg_per_s": null,
+          "source": "expansion_valve",
+          "state_role": "evap_inlet",
+          "target": "evaporator"
+        },
+        {
+          "flow_key": "W_comp_1_W",
+          "id": "edge_7",
+          "kind": "work",
+          "label": "electric work",
+          "mass_flow_kg_per_s": null,
+          "source": "power_source",
+          "state_role": null,
+          "target": "compressor_1"
+        }
+      ],
+      "nodes": [
+        {
+          "editable_params": [],
+          "id": "evaporator",
+          "label": "Evaporator",
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "stage": null,
+          "type": "evaporator"
+        },
+        {
+          "editable_params": [
+            "eta_is"
+          ],
+          "id": "compressor_1",
+          "label": "Compressor 1",
+          "position": {
+            "x": 2,
+            "y": 1
+          },
+          "stage": 1,
+          "type": "compressor"
+        },
+        {
+          "editable_params": [],
+          "id": "condenser",
+          "label": "Condenser",
+          "position": {
+            "x": 3,
+            "y": 1
+          },
+          "stage": null,
+          "type": "condenser"
+        },
+        {
+          "editable_params": [],
+          "id": "expansion_valve",
+          "label": "Expansion valve",
+          "position": {
+            "x": 3,
+            "y": 2
+          },
+          "stage": null,
+          "type": "expansion_valve"
+        },
+        {
+          "editable_params": [],
+          "id": "load",
+          "label": "Cooling load",
+          "position": {
+            "x": 0,
+            "y": 1
+          },
+          "stage": null,
+          "type": "load"
+        },
+        {
+          "editable_params": [],
+          "id": "heat_sink",
+          "label": "Heat sink",
+          "position": {
+            "x": 4,
+            "y": 1
+          },
+          "stage": null,
+          "type": "heat_sink"
+        },
+        {
+          "editable_params": [],
+          "id": "power_source",
+          "label": "Electric supply",
+          "position": {
+            "x": 2,
+            "y": 3
+          },
+          "stage": null,
+          "type": "power_source"
+        }
+      ],
+      "params_echo": {
+        "eta_is": 0.7
+      },
+      "topology_id": "simple_stage"
+    },
+    "result": {
+      "COP": null,
+      "contract_version": "1.0",
+      "cop_basis": "electric",
+      "diagnostics": {},
+      "discharge_temperature_K": null,
+      "electric_power_W": null,
+      "flows": {
+        "Q_cond_W": null,
+        "Q_evap_W": 1000.0,
+        "Q_gen_W": null,
+        "Q_int_W": null,
+        "W_comp_W": null,
+        "W_pump_W": null
+      },
+      "intercooler_duty_W": null,
+      "mass_flows_kg_per_s": {},
+      "parameters": {
+        "Q_evap_W": 1000.0,
+        "T_cond_K": 278.15,
+        "T_evap_K": 318.15,
+        "T_source_K": null,
+        "eta_is": 0.7
+      },
+      "pressure_ratio": null,
+      "reason": "T_cond_K must exceed T_evap_K (got T_cond_K=278.15, T_evap_K=318.15)",
+      "stage_discharge_temperatures_K": [],
+      "stage_intercooler_duties_W": [],
+      "stage_pressure_ratios": [],
+      "stage_suction_volume_flows_m3_per_s": [],
+      "state_points": [],
+      "status": "infeasible",
+      "suction_volume_flow_m3_per_s": null,
+      "thermal_input_W": null,
+      "topology_id": "simple_stage",
+      "warnings": []
+    }
+  },
+  "status": 200
+}

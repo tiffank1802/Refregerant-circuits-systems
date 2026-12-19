@@ -1,0 +1,580 @@
+{
+  "body": {
+    "contract_version": "1.0",
+    "topologies": [
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "Single-stage compression, saturated vapour evaporator outlet, saturated liquid condenser outlet, isenthalpic expansion.",
+        "dynamic_parameters": [],
+        "family": "electric",
+        "id": "simple_stage",
+        "label": "Single-stage vapour compression",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Compressor constant isentropic efficiency. Required \u2014 no default is assumed (see AGENTS.md Rule #3). TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring).",
+        "dynamic_parameters": [],
+        "family": "electric",
+        "id": "two_stage_flash_tank",
+        "label": "Two-stage compression, open flash-tank intercooler",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Intermediate (flash-tank) pressure; must lie strictly between the saturation pressures at T_evap and T_cond. Required.",
+            "group": "cycle",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Intermediate pressure",
+            "max": null,
+            "min": null,
+            "name": "P_int_Pa",
+            "required": true,
+            "source": null,
+            "unit": "Pa"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "Two-stage compression; stage-1 discharge cooled at constant P_int to T_int_out_K in a heat exchanger rejecting heat to an external sink. State points 1..6 contiguous (see module docstring).",
+        "dynamic_parameters": [],
+        "family": "electric",
+        "id": "two_stage_intercooler",
+        "label": "Two-stage compression, closed intercooler",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Intermediate pressure; must lie strictly between the saturation pressures at T_evap and T_cond. Required.",
+            "group": "cycle",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Intermediate pressure",
+            "max": null,
+            "min": null,
+            "name": "P_int_Pa",
+            "required": true,
+            "source": null,
+            "unit": "Pa"
+          },
+          {
+            "default": null,
+            "description": "Intercooler outlet temperature: >= Tsat(P_int) and <= stage-1 discharge temperature. Required.",
+            "group": "heat_exchanger",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Intercooler outlet temperature",
+            "max": null,
+            "min": null,
+            "name": "T_int_out_K",
+            "required": true,
+            "source": null,
+            "unit": "K"
+          },
+          {
+            "default": null,
+            "description": "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
+            "group": "heat_exchanger",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Heat sink temperature",
+            "max": null,
+            "min": null,
+            "name": "T_sink_K",
+            "required": false,
+            "source": null,
+            "unit": "K"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring).",
+        "dynamic_parameters": [
+          {
+            "description": "Optional intermediate pressures P_int_1_Pa..P_int_{N-1}_Pa; all N-1 must be given together, strictly increasing and inside (P_evap, P_cond), otherwise equal ratios are used.",
+            "index_from": 1,
+            "index_to_expr": "n_stages-1",
+            "optional": true,
+            "pattern": "P_int_{k}_Pa",
+            "unit": "Pa"
+          }
+        ],
+        "family": "electric",
+        "id": "n_stage_flash_cascade",
+        "label": "N-stage compression, flash-tank cascade",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Constant isentropic efficiency of all stages. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Number of compression stages (integer >= 1). Intermediate pressures default to equal ratios; override with all of P_int_1_Pa..P_int_{N-1}_Pa.",
+            "group": "cycle",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Number of stages",
+            "max": null,
+            "min": 1.0,
+            "name": "n_stages",
+            "required": true,
+            "source": null,
+            "unit": "count"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "N-stage compression with a closed intercooler after every stage except the last, single mass flow. State points 1..2N+2 contiguous with stable role ids (see module docstring).",
+        "dynamic_parameters": [
+          {
+            "description": "Optional intermediate pressures P_int_1_Pa..P_int_{N-1}_Pa; all N-1 must be given together, strictly increasing and inside (P_evap, P_cond), otherwise equal ratios are used.",
+            "index_from": 1,
+            "index_to_expr": "n_stages-1",
+            "optional": true,
+            "pattern": "P_int_{k}_Pa",
+            "unit": "Pa"
+          }
+        ],
+        "family": "electric",
+        "id": "n_stage_intercooler",
+        "label": "N-stage compression, intercooler cascade",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Constant isentropic efficiency of all stages. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Number of compression stages (integer >= 1). Intermediate pressures default to equal ratios; override with all of P_int_1_Pa..P_int_{N-1}_Pa. T_int_out_K is ignored when n_stages = 1.",
+            "group": "cycle",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Number of stages",
+            "max": null,
+            "min": 1.0,
+            "name": "n_stages",
+            "required": true,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "default": null,
+            "description": "Outlet temperature of every intercooler: >= Tsat(P_k) and <= stage discharge temperature per stage. Required; ignored when n_stages = 1.",
+            "group": "heat_exchanger",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Intercooler outlet temperature",
+            "max": null,
+            "min": null,
+            "name": "T_int_out_K",
+            "required": true,
+            "source": null,
+            "unit": "K"
+          },
+          {
+            "default": null,
+            "description": "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
+            "group": "heat_exchanger",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Heat sink temperature",
+            "max": null,
+            "min": null,
+            "name": "T_sink_K",
+            "required": false,
+            "source": null,
+            "unit": "K"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).",
+        "dynamic_parameters": [],
+        "family": "thermal",
+        "id": "steam_jet_single",
+        "label": "Steam-jet ejector (thermal, single ejector)",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Generator (motive vapour saturation) temperature. Required.",
+            "group": "generator",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Generator temperature",
+            "max": null,
+            "min": null,
+            "name": "T_gen_K",
+            "required": true,
+            "source": null,
+            "unit": "K"
+          },
+          {
+            "default": null,
+            "description": "Motive nozzle efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Nozzle efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_nozzle",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Mixing (momentum) efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Mixing efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_mix",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Diffuser efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Diffuser efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_diffuser",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Condensate pump efficiency. Required. # TODO: verify source",
+            "group": "pump",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Pump efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_pump",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": 0.0,
+            "description": "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
+            "group": "generator",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Motive superheat",
+            "max": null,
+            "min": 0.0,
+            "name": "motive_superheat_K",
+            "required": false,
+            "source": null,
+            "unit": "K"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. State points 1..9 with stable role ids (see module docstring).",
+        "dynamic_parameters": [],
+        "family": "electric",
+        "id": "ejector_expansion",
+        "label": "Ejector expansion cycle (ejector as expansion device)",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Compressor isentropic efficiency. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Nozzle efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_nozzle",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Ejector mixing efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Mixing efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_mix",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Diffuser efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_diffuser",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          }
+        ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.0",
+        "description": "Generator-driven ejector raises evaporator vapour to P_mid; a compressor takes the mixed stream to P_cond. COP counts electric power only (cop_basis='hybrid'). State points 1..9 with stable role ids (see module docstring).",
+        "dynamic_parameters": [],
+        "family": "hybrid",
+        "id": "ejector_boost",
+        "label": "Ejector boost hybrid (compressor + ejector)",
+        "parameters": [
+          {
+            "default": null,
+            "description": "Compressor isentropic efficiency. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Nozzle efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_nozzle",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Ejector mixing efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Mixing efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_mix",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
+            "group": "ejector",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Diffuser efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_diffuser",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Condensate pump efficiency. Required. # TODO: verify source",
+            "group": "pump",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Pump efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_pump",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "default": null,
+            "description": "Generator (motive vapour saturation) temperature. Required.",
+            "group": "generator",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Generator temperature",
+            "max": null,
+            "min": null,
+            "name": "T_gen_K",
+            "required": true,
+            "source": null,
+            "unit": "K"
+          },
+          {
+            "default": null,
+            "description": "Compressor suction (ejector discharge) pressure; strictly between P_evap and P_cond. Required.",
+            "group": "cycle",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Intermediate (compressor suction) pressure",
+            "max": null,
+            "min": null,
+            "name": "P_mid_Pa",
+            "required": true,
+            "source": null,
+            "unit": "Pa"
+          },
+          {
+            "default": 0.0,
+            "description": "Motive superheat above saturation at T_gen; 0 (default) means saturated.",
+            "group": "generator",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Motive superheat",
+            "max": null,
+            "min": 0.0,
+            "name": "motive_superheat_K",
+            "required": false,
+            "source": null,
+            "unit": "K"
+          }
+        ]
+      }
+    ]
+  },
+  "status": 200
+}

@@ -1,0 +1,2450 @@
+{
+  "components": {
+    "schemas": {
+      "CompareItemIn": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "unit": "-"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "title": "Params",
+            "type": "object",
+            "unit": "-"
+          },
+          "topology_id": {
+            "title": "Topology Id",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "topology_id"
+        ],
+        "title": "CompareItemIn",
+        "type": "object"
+      },
+      "CompareItemOut": {
+        "properties": {
+          "criteria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "unit": "-"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ResultOut",
+            "unit": "-"
+          },
+          "topology_id": {
+            "title": "Topology Id",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "label",
+          "topology_id",
+          "result"
+        ],
+        "title": "CompareItemOut",
+        "type": "object"
+      },
+      "CompareRequest": {
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/ConditionsIn",
+            "unit": "-"
+          },
+          "criteria_params": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaParamsIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CompareItemIn"
+            },
+            "title": "Items",
+            "type": "array",
+            "unit": "-"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresetRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          }
+        },
+        "required": [
+          "conditions",
+          "items"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "CompareResponse": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "criteria_provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaProvenanceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CompareItemOut"
+            },
+            "title": "Items",
+            "type": "array",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CompareResponse",
+        "type": "object"
+      },
+      "ConditionsIn": {
+        "description": "SI operating conditions (contract v1.0).",
+        "properties": {
+          "Q_evap_W": {
+            "title": "Q Evap W",
+            "type": "number",
+            "unit": "W"
+          },
+          "T_cond_K": {
+            "title": "T Cond K",
+            "type": "number",
+            "unit": "K"
+          },
+          "T_evap_K": {
+            "title": "T Evap K",
+            "type": "number",
+            "unit": "K"
+          },
+          "T_source_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T Source K",
+            "unit": "K"
+          }
+        },
+        "required": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "title": "ConditionsIn",
+        "type": "object"
+      },
+      "CriteriaParamsIn": {
+        "description": "Explicit comparison inputs (all required; none has a default).",
+        "properties": {
+          "T0_K": {
+            "title": "T0 K",
+            "type": "number",
+            "unit": "K"
+          },
+          "heat_source_temperature_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Source Temperature K",
+            "unit": "K"
+          },
+          "primary_energy_per_electric": {
+            "title": "Primary Energy Per Electric",
+            "type": "number",
+            "unit": "1"
+          },
+          "primary_energy_per_heat": {
+            "title": "Primary Energy Per Heat",
+            "type": "number",
+            "unit": "1"
+          },
+          "tip_speed_m_per_s": {
+            "title": "Tip Speed M Per S",
+            "type": "number",
+            "unit": "m/s"
+          },
+          "work_coefficient": {
+            "title": "Work Coefficient",
+            "type": "number",
+            "unit": "1"
+          }
+        },
+        "required": [
+          "T0_K",
+          "primary_energy_per_electric",
+          "primary_energy_per_heat",
+          "tip_speed_m_per_s",
+          "work_coefficient"
+        ],
+        "title": "CriteriaParamsIn",
+        "type": "object"
+      },
+      "CriteriaProvenanceOut": {
+        "properties": {
+          "T0_K": {
+            "title": "T0 K",
+            "type": "number",
+            "unit": "K"
+          },
+          "illustrative": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Illustrative",
+            "unit": "-"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset Id",
+            "unit": "-"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "T0_K"
+        ],
+        "title": "CriteriaProvenanceOut",
+        "type": "object"
+      },
+      "CriteriaResultOut": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "cop_basis": {
+            "title": "Cop Basis",
+            "type": "string",
+            "unit": "-"
+          },
+          "reasons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Reasons",
+            "type": "object",
+            "unit": "-"
+          },
+          "values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "title": "Values",
+            "type": "object",
+            "unit": "-"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "cop_basis"
+        ],
+        "title": "CriteriaResultOut",
+        "type": "object"
+      },
+      "DynamicParameterSpecOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string",
+            "unit": "-"
+          },
+          "index_from": {
+            "title": "Index From",
+            "type": "integer",
+            "unit": "-"
+          },
+          "index_to_expr": {
+            "title": "Index To Expr",
+            "type": "string",
+            "unit": "-"
+          },
+          "optional": {
+            "default": true,
+            "title": "Optional",
+            "type": "boolean",
+            "unit": "-"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string",
+            "unit": "-"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "pattern",
+          "index_from",
+          "index_to_expr",
+          "unit",
+          "description"
+        ],
+        "title": "DynamicParameterSpecOut",
+        "type": "object"
+      },
+      "EdgeOut": {
+        "properties": {
+          "flow_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Key",
+            "unit": "-"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "unit": "-"
+          },
+          "kind": {
+            "enum": [
+              "refrigerant",
+              "heat",
+              "work"
+            ],
+            "title": "Kind",
+            "type": "string",
+            "unit": "-"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "unit": "-"
+          },
+          "mass_flow_kg_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Flow Kg Per S",
+            "unit": "kg/s"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string",
+            "unit": "-"
+          },
+          "state_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Role",
+            "unit": "-"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "kind",
+          "label"
+        ],
+        "title": "EdgeOut",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string",
+            "unit": "-"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field",
+            "unit": "-"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FlowsOut": {
+        "additionalProperties": true,
+        "description": "Energy/mass flows of a result [W]. Per-stage keys (W_comp_k_W,\nQ_int_k_W) are additive extras allowed here.",
+        "properties": {
+          "Q_cond_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q Cond W",
+            "unit": "W"
+          },
+          "Q_evap_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q Evap W",
+            "unit": "W"
+          },
+          "Q_gen_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q Gen W",
+            "unit": "W"
+          },
+          "Q_int_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q Int W",
+            "unit": "W"
+          },
+          "W_comp_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "W Comp W",
+            "unit": "W"
+          },
+          "W_pump_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "W Pump W",
+            "unit": "W"
+          }
+        },
+        "title": "FlowsOut",
+        "type": "object"
+      },
+      "GraphOut": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeOut"
+            },
+            "title": "Edges",
+            "type": "array",
+            "unit": "-"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodeOut"
+            },
+            "title": "Nodes",
+            "type": "array",
+            "unit": "-"
+          },
+          "params_echo": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "default": {},
+            "title": "Params Echo",
+            "type": "object",
+            "unit": "-"
+          },
+          "topology_id": {
+            "title": "Topology Id",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "topology_id",
+          "nodes",
+          "edges"
+        ],
+        "title": "GraphOut",
+        "type": "object"
+      },
+      "GraphRequest": {
+        "properties": {
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "title": "Params",
+            "type": "object",
+            "unit": "-"
+          },
+          "topology_id": {
+            "title": "Topology Id",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "topology_id"
+        ],
+        "title": "GraphRequest",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "coolprop_version": {
+            "title": "Coolprop Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "git_commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Commit",
+            "unit": "-"
+          },
+          "package_version": {
+            "title": "Package Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "api_version",
+          "package_version",
+          "coolprop_version"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
+      "IllustrativeValue": {
+        "description": "A numeric input that is NOT a literature value (source stays null).",
+        "properties": {
+          "illustrative": {
+            "default": true,
+            "title": "Illustrative",
+            "type": "boolean",
+            "unit": "-"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "unit": "-"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "IllustrativeValue",
+        "type": "object"
+      },
+      "MapEntryOut": {
+        "properties": {
+          "constraint_set": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constraint Set",
+            "unit": "-"
+          },
+          "criterion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Criterion",
+            "unit": "-"
+          },
+          "illustrative": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Illustrative",
+            "unit": "-"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "unit": "-"
+          },
+          "parsimonious": {
+            "default": false,
+            "title": "Parsimonious",
+            "type": "boolean",
+            "unit": "-"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MapEntryOut",
+        "type": "object"
+      },
+      "MapIndexOut": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "maps": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MapEntryOut"
+            },
+            "title": "Maps",
+            "type": "array",
+            "unit": "-"
+          },
+          "maps_dir_exists": {
+            "title": "Maps Dir Exists",
+            "type": "boolean",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "maps_dir_exists"
+        ],
+        "title": "MapIndexOut",
+        "type": "object"
+      },
+      "NodeOut": {
+        "properties": {
+          "editable_params": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Editable Params",
+            "type": "array",
+            "unit": "-"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "unit": "-"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "unit": "-"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionOut",
+            "unit": "-"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage",
+            "unit": "-"
+          },
+          "type": {
+            "enum": [
+              "evaporator",
+              "condenser",
+              "compressor",
+              "flash_tank",
+              "intercooler",
+              "expansion_valve",
+              "ejector",
+              "generator",
+              "pump",
+              "separator",
+              "mixer",
+              "heat_sink",
+              "heat_source",
+              "power_source",
+              "load"
+            ],
+            "title": "Type",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label",
+          "position"
+        ],
+        "title": "NodeOut",
+        "type": "object"
+      },
+      "ParameterSpecOut": {
+        "description": "One topology parameter as described to the UI.",
+        "properties": {
+          "default": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default",
+            "unit": "-"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string",
+            "unit": "-"
+          },
+          "group": {
+            "enum": [
+              "compressor",
+              "ejector",
+              "pump",
+              "heat_exchanger",
+              "cycle",
+              "generator"
+            ],
+            "title": "Group",
+            "type": "string",
+            "unit": "-"
+          },
+          "illustrative": {
+            "title": "Illustrative",
+            "type": "boolean",
+            "unit": "-"
+          },
+          "kind": {
+            "enum": [
+              "float",
+              "int"
+            ],
+            "title": "Kind",
+            "type": "string",
+            "unit": "-"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "unit": "-"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max",
+            "unit": "-"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min",
+            "unit": "-"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "unit": "-"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean",
+            "unit": "-"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "unit": "-"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "unit",
+          "kind",
+          "required",
+          "description",
+          "illustrative",
+          "group"
+        ],
+        "title": "ParameterSpecOut",
+        "type": "object"
+      },
+      "PositionOut": {
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "integer",
+            "unit": "-"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "PositionOut",
+        "type": "object"
+      },
+      "PresetCriteriaOut": {
+        "properties": {
+          "T0_rule": {
+            "title": "T0 Rule",
+            "type": "string",
+            "unit": "-"
+          },
+          "condenser_pinch_K": {
+            "$ref": "#/components/schemas/IllustrativeValue",
+            "unit": "K"
+          },
+          "primary_energy_per_electric": {
+            "$ref": "#/components/schemas/IllustrativeValue",
+            "unit": "1"
+          },
+          "primary_energy_per_heat_scenarios": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IllustrativeValue"
+            },
+            "title": "Primary Energy Per Heat Scenarios",
+            "type": "object",
+            "unit": "1"
+          },
+          "tip_speed_m_per_s": {
+            "$ref": "#/components/schemas/IllustrativeValue",
+            "unit": "m/s"
+          },
+          "work_coefficient": {
+            "$ref": "#/components/schemas/IllustrativeValue",
+            "unit": "1"
+          }
+        },
+        "required": [
+          "T0_rule",
+          "condenser_pinch_K",
+          "work_coefficient",
+          "tip_speed_m_per_s",
+          "primary_energy_per_electric",
+          "primary_energy_per_heat_scenarios"
+        ],
+        "title": "PresetCriteriaOut",
+        "type": "object"
+      },
+      "PresetListOut": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PresetOut"
+            },
+            "title": "Presets",
+            "type": "array",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "presets"
+        ],
+        "title": "PresetListOut",
+        "type": "object"
+      },
+      "PresetOut": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "criteria_params": {
+            "$ref": "#/components/schemas/PresetCriteriaOut",
+            "unit": "-"
+          },
+          "efficiencies": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IllustrativeValue"
+            },
+            "title": "Efficiencies",
+            "type": "object",
+            "unit": "-"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "unit": "-"
+          },
+          "illustrative": {
+            "default": true,
+            "title": "Illustrative",
+            "type": "boolean",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "id",
+          "criteria_params",
+          "efficiencies"
+        ],
+        "title": "PresetOut",
+        "type": "object"
+      },
+      "PresetRef": {
+        "properties": {
+          "preset_id": {
+            "title": "Preset Id",
+            "type": "string",
+            "unit": "-"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "preset_id",
+          "scenario"
+        ],
+        "title": "PresetRef",
+        "type": "object"
+      },
+      "ResultOut": {
+        "properties": {
+          "COP": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cop",
+            "unit": "1"
+          },
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "cop_basis": {
+            "title": "Cop Basis",
+            "type": "string",
+            "unit": "-"
+          },
+          "diagnostics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "title": "Diagnostics",
+            "type": "object",
+            "unit": "-"
+          },
+          "discharge_temperature_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discharge Temperature K",
+            "unit": "K"
+          },
+          "electric_power_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electric Power W",
+            "unit": "W"
+          },
+          "flows": {
+            "$ref": "#/components/schemas/FlowsOut",
+            "unit": "W"
+          },
+          "intercooler_duty_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intercooler Duty W",
+            "unit": "W"
+          },
+          "mass_flows_kg_per_s": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "default": {},
+            "title": "Mass Flows Kg Per S",
+            "type": "object",
+            "unit": "kg/s"
+          },
+          "parameters": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "title": "Parameters",
+            "type": "object",
+            "unit": "-"
+          },
+          "pressure_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pressure Ratio",
+            "unit": "1"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "unit": "-"
+          },
+          "stage_discharge_temperatures_K": {
+            "default": [],
+            "items": {
+              "type": "number"
+            },
+            "title": "Stage Discharge Temperatures K",
+            "type": "array",
+            "unit": "K"
+          },
+          "stage_intercooler_duties_W": {
+            "default": [],
+            "items": {
+              "type": "number"
+            },
+            "title": "Stage Intercooler Duties W",
+            "type": "array",
+            "unit": "W"
+          },
+          "stage_pressure_ratios": {
+            "default": [],
+            "items": {
+              "type": "number"
+            },
+            "title": "Stage Pressure Ratios",
+            "type": "array",
+            "unit": "1"
+          },
+          "stage_suction_volume_flows_m3_per_s": {
+            "default": [],
+            "items": {
+              "type": "number"
+            },
+            "title": "Stage Suction Volume Flows M3 Per S",
+            "type": "array",
+            "unit": "m3/s"
+          },
+          "state_points": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/StatePointOut"
+            },
+            "title": "State Points",
+            "type": "array",
+            "unit": "-"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string",
+            "unit": "-"
+          },
+          "suction_volume_flow_m3_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suction Volume Flow M3 Per S",
+            "unit": "m3/s"
+          },
+          "thermal_input_W": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thermal Input W",
+            "unit": "W"
+          },
+          "topology_id": {
+            "title": "Topology Id",
+            "type": "string",
+            "unit": "-"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "topology_id",
+          "status",
+          "cop_basis"
+        ],
+        "title": "ResultOut",
+        "type": "object"
+      },
+      "SaturationOut": {
+        "description": "Saturation curve of water between the triple and the critical point.",
+        "properties": {
+          "P_Pa": {
+            "items": {
+              "type": "number"
+            },
+            "title": "P Pa",
+            "type": "array",
+            "unit": "Pa"
+          },
+          "T_K": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T K",
+            "type": "array",
+            "unit": "K"
+          },
+          "T_critical_K": {
+            "title": "T Critical K",
+            "type": "number",
+            "unit": "K"
+          },
+          "T_triple_K": {
+            "title": "T Triple K",
+            "type": "number",
+            "unit": "K"
+          },
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "hf_J_per_kg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Hf J Per Kg",
+            "type": "array",
+            "unit": "J/kg"
+          },
+          "hg_J_per_kg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Hg J Per Kg",
+            "type": "array",
+            "unit": "J/kg"
+          },
+          "sf_J_per_kgK": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sf J Per Kgk",
+            "type": "array",
+            "unit": "J/(kg K)"
+          },
+          "sg_J_per_kgK": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Sg J Per Kgk",
+            "type": "array",
+            "unit": "J/(kg K)"
+          },
+          "vf_m3_per_kg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vf M3 Per Kg",
+            "type": "array",
+            "unit": "m3/kg"
+          },
+          "vg_m3_per_kg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Vg M3 Per Kg",
+            "type": "array",
+            "unit": "m3/kg"
+          }
+        },
+        "required": [
+          "T_triple_K",
+          "T_critical_K",
+          "T_K",
+          "P_Pa",
+          "hf_J_per_kg",
+          "hg_J_per_kg",
+          "sf_J_per_kgK",
+          "sg_J_per_kgK",
+          "vf_m3_per_kg",
+          "vg_m3_per_kg"
+        ],
+        "title": "SaturationOut",
+        "type": "object"
+      },
+      "SimulateRequest": {
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/ConditionsIn",
+            "unit": "-"
+          },
+          "criteria_params": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaParamsIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "params": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "title": "Params",
+            "type": "object",
+            "unit": "-"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresetRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "topology_id": {
+            "title": "Topology Id",
+            "type": "string",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "topology_id",
+          "conditions"
+        ],
+        "title": "SimulateRequest",
+        "type": "object"
+      },
+      "SimulateResponse": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "criteria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "criteria_provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaProvenanceOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "-"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/GraphOut",
+            "unit": "-"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ResultOut",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "result",
+          "graph"
+        ],
+        "title": "SimulateResponse",
+        "type": "object"
+      },
+      "StatePointOut": {
+        "properties": {
+          "P_Pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Pa",
+            "unit": "Pa"
+          },
+          "T_K": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T K",
+            "unit": "K"
+          },
+          "h_J_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H J Per Kg",
+            "unit": "J/kg"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer",
+            "unit": "-"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "unit": "-"
+          },
+          "mass_flow_kg_per_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Flow Kg Per S",
+            "unit": "kg/s"
+          },
+          "rho_kg_per_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho Kg Per M3",
+            "unit": "kg/m3"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string",
+            "unit": "-"
+          },
+          "s_J_per_kgK": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S J Per Kgk",
+            "unit": "J/(kg K)"
+          },
+          "x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X",
+            "unit": "1"
+          }
+        },
+        "required": [
+          "index",
+          "role",
+          "label"
+        ],
+        "title": "StatePointOut",
+        "type": "object"
+      },
+      "TopologyListOut": {
+        "properties": {
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "topologies": {
+            "items": {
+              "$ref": "#/components/schemas/TopologySpecOut"
+            },
+            "title": "Topologies",
+            "type": "array",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "topologies"
+        ],
+        "title": "TopologyListOut",
+        "type": "object"
+      },
+      "TopologySpecOut": {
+        "properties": {
+          "conditions_used": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions Used",
+            "type": "array",
+            "unit": "-"
+          },
+          "contract_version": {
+            "const": "1.0",
+            "default": "1.0",
+            "title": "Contract Version",
+            "type": "string",
+            "unit": "-"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string",
+            "unit": "-"
+          },
+          "dynamic_parameters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DynamicParameterSpecOut"
+            },
+            "title": "Dynamic Parameters",
+            "type": "array",
+            "unit": "-"
+          },
+          "family": {
+            "enum": [
+              "electric",
+              "thermal",
+              "hybrid"
+            ],
+            "title": "Family",
+            "type": "string",
+            "unit": "-"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "unit": "-"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string",
+            "unit": "-"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterSpecOut"
+            },
+            "title": "Parameters",
+            "type": "array",
+            "unit": "-"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "description",
+          "family",
+          "parameters",
+          "conditions_used"
+        ],
+        "title": "TopologySpecOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Water (R718) refrigeration cycles: simulation, comparison criteria, circuit graphs and precomputed selection maps. SI units everywhere; see docs/contract.md. Physics statuses other than 'ok' are HTTP 200.",
+    "title": "R718 cycles API",
+    "version": "1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/compare": {
+      "post": {
+        "description": "Run several topologies at the same conditions (no ranking).",
+        "operationId": "post_compare_api_v1_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Post Compare",
+        "tags": [
+          "simulation"
+        ]
+      }
+    },
+    "/api/v1/graph": {
+      "post": {
+        "description": "Circuit graph of a topology for the given parameters (no simulation).",
+        "operationId": "post_graph_api_v1_graph_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GraphRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Post Graph",
+        "tags": [
+          "simulation"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "description": "Liveness and the versions every result depends on.",
+        "operationId": "get_health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Health",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/v1/maps": {
+      "get": {
+        "description": "List the available precomputed selection maps.",
+        "operationId": "get_maps_api_v1_maps_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapIndexOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Maps",
+        "tags": [
+          "maps"
+        ]
+      }
+    },
+    "/api/v1/maps/{name}": {
+      "get": {
+        "description": "Return one precomputed selection map by name.",
+        "operationId": "get_map_api_v1_maps__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Map Api V1 Maps  Name  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Map",
+        "tags": [
+          "maps"
+        ]
+      }
+    },
+    "/api/v1/presets": {
+      "get": {
+        "description": "Named illustrative presets (none of their values is a literature value).",
+        "operationId": "get_presets_api_v1_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresetListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Presets",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/v1/simulate": {
+      "post": {
+        "description": "Run one cycle; optionally evaluate the comparison criteria.",
+        "operationId": "post_simulate_api_v1_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Post Simulate",
+        "tags": [
+          "simulation"
+        ]
+      }
+    },
+    "/api/v1/topologies": {
+      "get": {
+        "description": "Every registered topology with its parameters.",
+        "operationId": "get_topologies_api_v1_topologies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopologyListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Topologies",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/v1/topologies/{topology_id}": {
+      "get": {
+        "description": "One topology with its parameters.",
+        "operationId": "get_topology_api_v1_topologies__topology_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topology_id",
+            "required": true,
+            "schema": {
+              "title": "Topology Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopologySpecOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Topology",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/v1/water/saturation": {
+      "get": {
+        "description": "Saturation curve of water between the triple and critical points.",
+        "operationId": "get_saturation_api_v1_water_saturation_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "T_min_K",
+            "required": true,
+            "schema": {
+              "title": "T Min K",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "T_max_K",
+            "required": true,
+            "schema": {
+              "title": "T Max K",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "n",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "N",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaturationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Saturation",
+        "tags": [
+          "water"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "unknown_topology",
+      "field": "topology_id",
+      "message": "unknown topology 'nope'"
+    }
+  },
+  "status": 404
+}

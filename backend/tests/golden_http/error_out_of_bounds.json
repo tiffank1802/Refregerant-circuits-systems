@@ -1,0 +1,10 @@
+{
+  "body": {
+    "error": {
+      "code": "out_of_bounds",
+      "field": "params.eta_is",
+      "message": "parameter 'eta_is' value 1.5 is above the maximum 1.0"
+    }
+  },
+  "status": 422
+}

@@ -1,0 +1,75 @@
+{
+  "body": {
+    "contract_version": "1.0",
+    "presets": [
+      {
+        "contract_version": "1.0",
+        "criteria_params": {
+          "T0_rule": "T_cond - condenser_pinch",
+          "condenser_pinch_K": {
+            "illustrative": true,
+            "source": null,
+            "value": 10.0
+          },
+          "primary_energy_per_electric": {
+            "illustrative": true,
+            "source": null,
+            "value": 2.5
+          },
+          "primary_energy_per_heat_scenarios": {
+            "boiler": {
+              "illustrative": true,
+              "source": null,
+              "value": 1.11
+            },
+            "waste": {
+              "illustrative": true,
+              "source": null,
+              "value": 0.0
+            }
+          },
+          "tip_speed_m_per_s": {
+            "illustrative": true,
+            "source": null,
+            "value": 350.0
+          },
+          "work_coefficient": {
+            "illustrative": true,
+            "source": null,
+            "value": 0.5
+          }
+        },
+        "efficiencies": {
+          "eta_diffuser": {
+            "illustrative": true,
+            "source": null,
+            "value": 0.9
+          },
+          "eta_is": {
+            "illustrative": true,
+            "source": null,
+            "value": 0.7
+          },
+          "eta_mix": {
+            "illustrative": true,
+            "source": null,
+            "value": 0.95
+          },
+          "eta_nozzle": {
+            "illustrative": true,
+            "source": null,
+            "value": 0.9
+          },
+          "eta_pump": {
+            "illustrative": true,
+            "source": null,
+            "value": 0.7
+          }
+        },
+        "id": "illustrative_v1",
+        "illustrative": true
+      }
+    ]
+  },
+  "status": 200
+}
