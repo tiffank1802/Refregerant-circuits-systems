@@ -193,6 +193,11 @@ def run_two_stage_intercooler(
         warnings=warnings,
         stage_pressure_ratios=(p_int / p_evap, p_cond / p_int),
         stage_discharge_temperatures_K=(state2.T_K, state4.T_K),
+        stage_suction_volume_flows_m3_per_s=(
+            mdot / state1.rho_kg_per_m3,
+            mdot / state3.rho_kg_per_m3,
+        ),
+        stage_intercooler_duties_W=(intercooler_duty,),
         intercooler_duty_W=intercooler_duty,
         mass_flows_kg_per_s={"evaporator": mdot, "condenser": mdot},
     )

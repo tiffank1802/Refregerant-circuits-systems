@@ -58,7 +58,7 @@ def test_n1_reproduces_simple_stage(conditions: Conditions) -> None:
     actual = _run(conditions, 1)
     _assert_same_powers(actual, run_simple_stage(conditions, {"eta_is": ETA_FIXTURE}))
     assert actual.stage_intercooler_duties_W == ()
-    assert actual.intercooler_duty_W == pytest.approx(0.0, abs=1e-12)
+    assert actual.intercooler_duty_W is None
     assert set(actual.mass_flows_kg_per_s) == {"m1"}
     assert [sp.role for sp in actual.state_points] == [
         "evap_outlet",

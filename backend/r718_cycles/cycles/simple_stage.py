@@ -202,6 +202,7 @@ def run_simple_stage(
         warnings=(),
         stage_pressure_ratios=(p_cond / p_evap,),
         stage_discharge_temperatures_K=(state2.T_K,),
+        stage_suction_volume_flows_m3_per_s=(mdot / state1.rho_kg_per_m3,),
         intercooler_duty_W=None,
         mass_flows_kg_per_s={"evaporator": mdot, "condenser": mdot},
     )

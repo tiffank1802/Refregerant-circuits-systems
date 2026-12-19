@@ -169,6 +169,10 @@ def run_two_stage_flash(
         warnings=(),
         stage_pressure_ratios=(p_int / p_evap, p_cond / p_int),
         stage_discharge_temperatures_K=(state2.T_K, state7.T_K),
+        stage_suction_volume_flows_m3_per_s=(
+            m1 / state1.rho_kg_per_m3,
+            m3 / state6.rho_kg_per_m3,
+        ),
         intercooler_duty_W=None,
         mass_flows_kg_per_s={"evaporator": m1, "condenser": m3},
     )

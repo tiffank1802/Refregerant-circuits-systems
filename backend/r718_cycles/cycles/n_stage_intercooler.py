@@ -8,7 +8,9 @@ equal pressure ratios and can be overridden with ``P_int_1_Pa`` ..
 ``P_int_{N-1}_Pa`` (see ``cycles/common.intermediate_pressures``). With
 N=1 there is no intercooler: ``T_int_out_K`` is still required by the
 parameter contract but is ignored (not validated, no sink warning), and
-the cycle reduces to ``simple_stage``.
+the cycle reduces to ``simple_stage``. With N=1 there is also no
+intercooler duty: ``intercooler_duty_W`` is ``None`` and
+``stage_intercooler_duties_W`` is empty.
 
 State-point numbering (contiguous 1..2N+2; the number depends on N) in
 loop order, with stable machine-readable role ids (``StatePoint.role``,
@@ -221,7 +223,7 @@ def run_n_stage_intercooler(
             pressures[k] / pressures[k - 1] for k in range(1, n + 1)
         ),
         stage_discharge_temperatures_K=tuple(discharge[k].T_K for k in range(1, n + 1)),
-        intercooler_duty_W=sum(duties),
+        intercooler_duty_W=sum(duties) if duties else None,
         mass_flows_kg_per_s={f"m{k}": mdot for k in range(1, n + 1)},
         stage_suction_volume_flows_m3_per_s=tuple(
             mdot / suction[k].rho_kg_per_m3 for k in range(1, n + 1)
