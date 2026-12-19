@@ -15,7 +15,12 @@
     "cop": 3.883110851526188,
     "discharge_temperature_K": 588.7041127097048,
     "electric_power_W": 257.52548362274223,
+    "intercooler_duty_W": null,
     "mass_flow_kg_per_s": 0.00043073238345462983,
+    "mass_flows_kg_per_s": {
+      "condenser": 0.00043073238345462983,
+      "evaporator": 0.00043073238345462983
+    },
     "parameters_used": {
       "Q_evap_W": 1000.0,
       "T_cond_K": 318.15,
@@ -25,6 +30,12 @@
     },
     "pressure_ratio": 10.996186678681946,
     "reason": null,
+    "stage_discharge_temperatures_K": [
+      588.7041127097048
+    ],
+    "stage_pressure_ratios": [
+      10.996186678681946
+    ],
     "state_points": [
       {
         "P_Pa": 872.575113905957,
@@ -70,7 +81,8 @@
     "status": "ok",
     "suction_volume_flow_m3_per_s": 0.06332254338859183,
     "thermal_input_power_W": 0.0,
-    "topology_id": "simple_stage"
+    "topology_id": "simple_stage",
+    "warnings": []
   },
   "topology_id": "simple_stage"
 }
