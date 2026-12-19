@@ -187,7 +187,11 @@ def test_import_confinement() -> None:
         text = path.read_text(encoding="utf-8")
         assert pattern.search(text) is None, path
         assert "presets" not in text, f"physics core must not read presets: {path}"
-    for folder in ("api", "r718_cycles", "examples"):  # no FastAPI anywhere yet (5b)
+    # FastAPI (and Starlette) live only in backend/api; pandas never enters it.
+    web = re.compile(r"^\s*(?:import|from)\s+(fastapi|starlette)\b", re.MULTILINE)
+    for folder in ("r718_cycles", "examples"):
         for path in (BACKEND_DIR / folder).rglob("*.py"):
-            assert re.search(r"^\s*(?:import|from)\s+fastapi\b",
-                             path.read_text(encoding="utf-8"), re.MULTILINE) is None, path
+            assert web.search(path.read_text(encoding="utf-8")) is None, path
+    heavy = re.compile(r"^\s*(?:import|from)\s+(pandas|scipy)\b", re.MULTILINE)
+    for path in (BACKEND_DIR / "api").rglob("*.py"):
+        assert heavy.search(path.read_text(encoding="utf-8")) is None, path

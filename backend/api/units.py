@@ -13,7 +13,7 @@ from __future__ import annotations
 
 ALLOWED_UNITS: frozenset[str] = frozenset({
     "-", "1", "K", "Pa", "J/kg", "J/(kg K)", "kg/m3", "W", "kg/s", "m3/s",
-    "m2", "m/s", "m3/s/kW", "m2/kW",
+    "m2", "m/s", "m3/s/kW", "m2/kW", "m3/kg",
 })
 
 # Unit implied by a name suffix; the longest matching suffix wins.
@@ -23,6 +23,7 @@ UNIT_BY_SUFFIX: dict[str, str] = {
     "_J_per_kgK": "J/(kg K)",
     "_J_per_kg": "J/kg",
     "_kg_per_m3": "kg/m3",
+    "_m3_per_kg": "m3/kg",
     "_kg_per_s": "kg/s",
     "_m3_per_s": "m3/s",
     "_m_per_s": "m/s",

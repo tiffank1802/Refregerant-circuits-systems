@@ -7,20 +7,33 @@ it is a top-level response object.
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 CONTRACT_VERSION = "1.0"
 _REQUIRED: Any = ...
 
 
-def _f(unit: str, default: Any = _REQUIRED, **kwargs: Any) -> Any:
+def unit_field(unit: str, default: Any = _REQUIRED, **kwargs: Any) -> Any:
     """Field carrying its unit in json_schema_extra (see docs/contract.md)."""
     if default is _REQUIRED:
         return Field(json_schema_extra={"unit": unit}, **kwargs)
     return Field(default, json_schema_extra={"unit": unit}, **kwargs)
 
+
+_f = unit_field
+
+
+def _number(value: Any) -> Any:
+    """Reject booleans and strings where a JSON number is required."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("must be a number")
+    return value
+
+
+# A finite JSON number in requests (no string or boolean coercion, no NaN/Infinity).
+FiniteNumber = Annotated[float, BeforeValidator(_number), Field(allow_inf_nan=False)]
 
 class _Model(BaseModel):
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
@@ -29,10 +42,10 @@ class _Model(BaseModel):
 class ConditionsIn(_Model):
     """SI operating conditions (contract v1.0)."""
 
-    T_evap_K: float = _f("K")
-    T_cond_K: float = _f("K")
-    Q_evap_W: float = _f("W")
-    T_source_K: float | None = _f("K", None)
+    T_evap_K: FiniteNumber = _f("K")
+    T_cond_K: FiniteNumber = _f("K")
+    Q_evap_W: FiniteNumber = _f("W")
+    T_source_K: FiniteNumber | None = _f("K", None)
 
 
 class ParameterSpecOut(_Model):
@@ -203,6 +216,7 @@ __all__ = [
     "CriteriaResultOut",
     "DynamicParameterSpecOut",
     "EdgeOut",
+    "FiniteNumber",
     "FlowsOut",
     "GraphOut",
     "IllustrativeValue",
@@ -214,4 +228,5 @@ __all__ = [
     "ResultOut",
     "StatePointOut",
     "TopologySpecOut",
+    "unit_field",
 ]
