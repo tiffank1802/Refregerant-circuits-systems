@@ -164,7 +164,7 @@ Updated after every step. Values: `done`, `planned` (plan awaiting approval),
 
 | Step | Status | Commit(s) / note |
 |---|---|---|
-| A0 | planned | plan awaiting approval |
+| A0 | done | c92e3f0, 1fbed01 (cycles, golden); units and contract in the two following commits |
 | A1 | open | |
 | B1 | open | |
 | B2 | open | |
