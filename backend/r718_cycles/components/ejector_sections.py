@@ -88,11 +88,11 @@ def ejector_sections(
     s_m = point.s_motive_J_per_kgK
 
     def mass_flux(p_pa: float) -> float:
-        state = backend.state("P", p_pa, "S", s_m)
-        dh = hm - state.h_J_per_kg
+        # Single-output calls: identical h/rho values, fewer PropsSI calls.
+        dh = hm - backend.h("P", p_pa, "S", s_m)
         if dh <= 0.0:
             return 0.0
-        return state.rho_kg_per_m3 * math.sqrt(2.0 * dh)
+        return backend.rho("P", p_pa, "S", s_m) * math.sqrt(2.0 * dh)
 
     try:
         log_ps, log_pm = math.log(ps), math.log(pm)

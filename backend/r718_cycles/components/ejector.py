@@ -210,7 +210,8 @@ def ejector_point(
         h_out_s = h_mix + float(eta_diffuser) * 0.5 * u_mix**2
 
         def entropy_residual(p_pa: float) -> float:
-            return backend.state("P", p_pa, "H", h_out_s).s_J_per_kgK - s_mix
+            # Single-output call: identical entropy value, ~6x fewer PropsSI calls.
+            return backend.s("P", p_pa, "H", h_out_s) - s_mix
 
         # Bracket P_out: residual >= 0 at P_s, decreasing in P.
         iterations = 0
