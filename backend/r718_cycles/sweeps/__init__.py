@@ -2,15 +2,18 @@
 
 from r718_cycles.sweeps.maps import to_map
 from r718_cycles.sweeps.selection import (
+    DEFAULT_COMPLEXITY_ORDER,
     apply_constraints,
     best_per_family,
     compute_breakeven,
     select_best,
+    smallest_feasible_limits,
 )
 from r718_cycles.sweeps.sweep import Constraints, run_sweep
 from r718_cycles.sweeps.variants import Variant, default_variants
 
 __all__ = [
+    "DEFAULT_COMPLEXITY_ORDER",
     "Constraints",
     "Variant",
     "apply_constraints",
@@ -19,5 +22,6 @@ __all__ = [
     "default_variants",
     "run_sweep",
     "select_best",
+    "smallest_feasible_limits",
     "to_map",
 ]

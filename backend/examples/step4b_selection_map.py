@@ -18,19 +18,21 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 from pathlib import Path
 
 import pandas as pd
 
+from r718_cycles.components.ejector import ejector_point
 from r718_cycles.criteria import CriteriaParams
 from r718_cycles.sweeps import (
     Constraints,
-    apply_constraints,
     best_per_family,
     compute_breakeven,
     default_variants,
     run_sweep,
     select_best,
+    smallest_feasible_limits,
     to_map,
 )
 from r718_cycles.sweeps.variants import Variant
@@ -71,16 +73,53 @@ def _family(name: str) -> str:
 
 
 def _print_matrix(title: str, result_map: dict[str, object]) -> None:
+    # Printed from the exported map dict itself (same data as the JSON files).
     print(title)
     t_evap_axis = result_map["T_evap_C"]  # type: ignore[assignment]
     t_cond_axis = result_map["T_cond_C"]  # type: ignore[assignment]
     winners = result_map["winner"]
-    header = "Te\\Tc " + " | ".join(f"{tc:g}" for tc in t_cond_axis)  # type: ignore[union-attr]
+    cells_matrix = [
+        [str(c) if c is not None else "-" for c in row] for row in winners  # type: ignore[union-attr]
+    ]
+    width = max(
+        [len("Te\\Tc")] + [len(f"{tc:g}") for tc in t_cond_axis]  # type: ignore[union-attr]
+        + [len(c) for row in cells_matrix for c in row]
+    )
+    label_w = max(len(f"{te:g}") for te in t_evap_axis) + 1  # type: ignore[union-attr]
+    header = "Te\\Tc".ljust(label_w) + " | ".join(f"{tc:g}".ljust(width) for tc in t_cond_axis)  # type: ignore[union-attr]
     print("  " + header)
-    for te, row in zip(t_evap_axis, winners, strict=True):  # type: ignore[arg-type]
-        cells = [str(c) if c is not None else "-" for c in row]  # type: ignore[union-attr]
-        print(f"  {te:g}: " + " | ".join(cells))
+    for te, cells in zip(t_evap_axis, cells_matrix, strict=True):
+        print(f"  {f'{te:g}:'.ljust(label_w)}" + " | ".join(c.ljust(width) for c in cells))
     print()
+
+
+def _provenance(criterion: str, scenario_name: str, set_name: str,
+                constraints: Constraints | None, parsimony_tol: float | None) -> dict[str, object]:
+    template = SCENARIOS[scenario_name]
+    return {
+        "illustrative": True,
+        "eta_is": 0.7,
+        "eta_nozzle": 0.9,
+        "eta_mix": 0.95,
+        "eta_diffuser": 0.9,
+        "eta_pump": 0.7,
+        "primary_energy_per_electric": template.primary_energy_per_electric,
+        "primary_energy_per_heat": template.primary_energy_per_heat,
+        "condenser_pinch_K": 10.0,
+        "work_coefficient": template.work_coefficient,
+        "tip_speed_m_per_s": template.tip_speed_m_per_s,
+        "T0_rule": "T0_K = T_cond_K - condenser_pinch_K",
+        "constraint_set": {
+            "name": set_name,
+            "max_discharge_temperature_K": (
+                constraints.max_discharge_temperature_K if constraints else None),
+            "max_n_wheels_continuous": (
+                constraints.max_n_wheels_continuous if constraints else None),
+        },
+        "criterion": criterion,
+        "scenario": scenario_name,
+        "parsimony_tol": parsimony_tol,
+    }
 
 
 def main() -> None:
@@ -148,6 +187,8 @@ def main() -> None:
         print(f"  Te={te:g}: " + " ".join(cells) + f"   (Tc={sorted(points['T_cond_C'].unique())})")
     print()
 
+    maps_dir = output_dir / "maps"
+    maps_dir.mkdir(parents=True, exist_ok=True)
     for scenario_name, template in SCENARIOS.items():
         if template.primary_energy_per_heat == 0.0:
             print(
@@ -157,10 +198,37 @@ def main() -> None:
         for set_name, constraints in CONSTRAINT_SETS.items():
             for criterion in ("exergy_efficiency", "primary_cop"):
                 best = select_best(df, criterion, scenario_name, constraints)
+                result_map = to_map(
+                    best,
+                    provenance=_provenance(criterion, scenario_name, set_name, constraints, None),
+                    value_unit="dimensionless",
+                )
+                map_path = maps_dir / f"{criterion}__{scenario_name}__{set_name}.json"
+                map_path.write_text(json.dumps(result_map, indent=2) + "\n", encoding="utf-8")
                 _print_matrix(
                     f"[{scenario_name} / constraints={set_name}] winner by {criterion}:",
-                    to_map(best),
+                    result_map,
                 )
+                parsimonious = select_best(
+                    df, criterion, scenario_name, constraints, parsimony_tol=0.02
+                )
+                p_map = to_map(
+                    parsimonious,
+                    provenance=_provenance(criterion, scenario_name, set_name, constraints, 0.02),
+                    value_unit="dimensionless",
+                )
+                p_path = maps_dir / f"{criterion}__{scenario_name}__{set_name}__parsimonious.json"
+                p_path.write_text(json.dumps(p_map, indent=2) + "\n", encoding="utf-8")
+                if criterion == "exergy_efficiency":
+                    _print_matrix(
+                        f"[{scenario_name} / constraints={set_name}] parsimonious (tol 2%) by {criterion}:",
+                        p_map,
+                    )
+                    print("  n_compression_stages of parsimonious picks:")
+                    for te, row in zip(p_map["T_evap_C"], p_map["n_compression_stages"], strict=True):  # type: ignore[arg-type]
+                        print(f"    Te={te:g}: {row}")
+                    print()
+    print(f"Wrote JSON maps to {maps_dir}")
 
     print("Best per family (boiler scenario, illustrative constraints, exergy_efficiency):")
     family_best = best_per_family(
@@ -176,6 +244,46 @@ def main() -> None:
         print(f"  {basis}: " + "; ".join(cells))
     print()
 
+    print("Constraint sensitivity (smallest single limit admitting >=1 electric variant):")
+    sens = smallest_feasible_limits(
+        df, [3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0],
+        [c + C_TO_K for c in (150.0, 200.0, 250.0, 300.0)],
+    )
+    for column, label in (
+        ("smallest_max_n_wheels_continuous", "max_n_wheels_continuous"),
+        ("smallest_max_discharge_temperature_K", "max_discharge_temperature_K [C]"),
+    ):
+        print(f"  {label}:")
+        for te in sorted(sens["T_evap_C"].unique()):
+            cells = []
+            for tc in sorted(sens["T_cond_C"].unique()):
+                hit = sens[(sens["T_evap_C"] == te) & (sens["T_cond_C"] == tc)]
+                value = hit.iloc[0][column] if len(hit) else None
+                if value is None or pd.isna(value):
+                    cells.append("-")
+                elif column.endswith("_K"):
+                    cells.append(f"{float(value) - C_TO_K:g}")
+                else:
+                    cells.append(f"{float(value):g}")
+            print(f"    Te={te:g}: " + " | ".join(cells))
+    print("  Winner family per limit value (boiler, exergy_efficiency):")
+    for dim, limits, kwargs in (
+        ("wheels", [3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0], "max_n_wheels_continuous"),
+        ("discharge[C]", [150.0, 200.0, 250.0, 300.0], "max_discharge_temperature_K"),
+    ):
+        for limit in limits:
+            limit_K = limit + C_TO_K if dim.startswith("discharge") else limit
+            cons = Constraints(**{kwargs: limit_K})
+            best_at = select_best(df, "exergy_efficiency", "boiler", cons)
+            families = []
+            for te_c, tc_c in ((5.0, 45.0), (15.0, 35.0)):
+                hit = best_at[(best_at["T_evap_C"] == te_c) & (best_at["T_cond_C"] == tc_c)]
+                families.append(
+                    str(hit.iloc[0]["winner_basis"]) if len(hit) and isinstance(hit.iloc[0]["winner"], str) else "-"
+                )
+            print(f"    {dim} limit {limit:g}: 5/45 -> {families[0]}, 15/35 -> {families[1]}")
+    print()
+
     print("Break-even table (hybrid variants, illustrative constraints, boiler pe_el):")
     with_be = compute_breakeven(df, SCENARIOS, CONSTRAINT_SETS["illustrative"])
     for t_evap_c, t_cond_c in ((5.0, 45.0), (15.0, 35.0)):
@@ -184,17 +292,23 @@ def main() -> None:
             & (with_be["T_cond_C"] == t_cond_c)
             & (with_be["cop_basis"] == "hybrid")
         ]
-        print(f"  Te={t_evap_c:g} Tc={t_cond_c:g}:")
+        electric_ok = bool(sub.iloc[0]["electric_feasible_under_constraints"]) if len(sub) else False
+        print(f"  Te={t_evap_c:g} Tc={t_cond_c:g} (electric_feasible_under_constraints={electric_ok}):")
         for row in sub.itertuples():
-            be = row._asdict().get("pe_heat_breakeven__boiler")
-            wins = row._asdict().get("wins_with_free_heat__boiler")
-            print(f"    {row.variant:<34} pe_heat_breakeven={be} wins_with_free_heat={wins}")
+            row_d = row._asdict()
+            print(f"    {row.variant:<34} pe_heat_breakeven={row_d.get('pe_heat_breakeven__boiler')} "
+                  f"wins_with_free_heat={row_d.get('wins_with_free_heat__boiler')} "
+                  f"pe_heat_breakeven_unconstrained={row_d.get('pe_heat_breakeven_unconstrained__boiler')}")
     print()
 
     if importlib.util.find_spec("matplotlib") is not None:
         print("matplotlib is installed; heatmap PNG generation is optional and skipped here.")
     else:
         print("matplotlib not installed; skipping PNG heatmaps (JSON maps printed above).")
+    cache_info = ejector_point.cache_info()  # type: ignore[attr-defined]
+    hit_rate = cache_info.hits / max(1, cache_info.hits + cache_info.misses)
+    print(f"ejector_point cache: hits={cache_info.hits} misses={cache_info.misses} "
+          f"hit_rate={hit_rate:.3f} currsize={cache_info.currsize}")
     print(f"Elapsed: {total_elapsed:.1f}s, cycle evaluations: {total_evaluations}")
 
 

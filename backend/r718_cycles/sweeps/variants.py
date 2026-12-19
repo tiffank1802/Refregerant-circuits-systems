@@ -55,14 +55,14 @@ def default_variants(
             lambda _te, _tc: {"eta_is": eta_is},
         )
     ]
-    for n in (2, 3, 4):
+    for n in (2, 3, 4, 5):
         variants.append(Variant(
             f"flash_N{n}", "n_stage_flash_cascade",
             lambda _te, _tc, n=n: {"eta_is": eta_is, "n_stages": float(n)},
             n_stages=n,
         ))
     t_int_out_K = intercooler_sink_K + intercooler_approach_K
-    for n in (2, 3):
+    for n in (2, 3, 4):
         variants.append(Variant(
             f"intercooler_N{n}", "n_stage_intercooler",
             lambda _te, _tc, n=n: {

@@ -67,6 +67,7 @@ def test_sweep_row_count_and_short_circuit() -> None:
     for column in (
         "exergy_efficiency__boiler", "primary_cop__waste", "free_cooling_margin_K",
         "criteria_reasons", "has_compressor", "T_heat_K",
+        "has_heat_input", "n_ejectors", "n_compression_stages",
     ):
         assert column in df.columns, column
 
@@ -227,6 +228,117 @@ def test_to_map_structure() -> None:
     assert result_map["winner"][0][1] == "gamma"  # unconstrained: 0.9 hybrid wins
     assert result_map["value"][0][0] is None  # no (5,35) point in synthetic frame
     assert result_map["free_cooling_possible"][0][1] is False
+
+
+def test_parsimony_minimization_direction() -> None:
+    # Minimize n_wheels_continuous__: best is 4.0 (complex, 3 stages);
+    # 5.4 is exactly +35% (tolerance edge, inclusive) -> parsimony picks
+    # the 1-stage variant. 5.41 would be outside the tolerance.
+    base = dict(topology="simple_stage", cop_basis="electric", T_evap_C=5.0,
+                T_cond_C=45.0, status="ok", has_compressor=True,
+                has_heat_input=False, n_ejectors=0, thermal_input_power_W=0.0,
+                exergy_efficiency__boiler=0.5, free_cooling_possible=False)
+    df = pd.DataFrame([
+        {**base, "variant": "complex", "n_compression_stages": 3,
+         "n_wheels_continuous__boiler": 4.0},
+        {**base, "variant": "simple", "n_compression_stages": 1,
+         "n_wheels_continuous__boiler": 5.4},
+    ])
+    best = select_best(df, "n_wheels_continuous", "boiler", parsimony_tol=0.35)
+    row = best.iloc[0]
+    assert row["winner"] == "complex"  # unconstrained minimum
+    assert row["parsimonious_winner"] == "simple"  # within tol, fewer stages
+    assert bool(row["parsimony_applied"]) is True
+    assert row["n_compression_stages"] == 1.0
+
+    df_edge = df.copy()
+    df_edge.loc[df_edge["variant"] == "simple", "n_wheels_continuous__boiler"] = 5.41
+    best_edge = select_best(df_edge, "n_wheels_continuous", "boiler", parsimony_tol=0.35)
+    assert best_edge.iloc[0]["parsimonious_winner"] == "complex"  # outside tol
+
+
+def test_parsimony_complexity_order_override() -> None:
+    base = dict(topology="x", cop_basis="electric", T_evap_C=5.0, T_cond_C=45.0,
+                status="ok", has_compressor=True, free_cooling_possible=False,
+                exergy_efficiency__boiler=0.5)
+    df = pd.DataFrame([
+        {**base, "variant": "with_ejector", "has_heat_input": True,
+         "n_ejectors": 1, "n_compression_stages": 1, "exergy_efficiency__boiler": 0.50},
+        {**base, "variant": "plain", "has_heat_input": False,
+         "n_ejectors": 0, "n_compression_stages": 3, "exergy_efficiency__boiler": 0.49},
+    ])
+    # Default order starts with has_heat_input -> plain (no heat) wins.
+    default_pick = select_best(df, "exergy_efficiency", "boiler", parsimony_tol=0.05)
+    assert default_pick.iloc[0]["parsimonious_winner"] == "plain"
+    # Reordered to stages first -> with_ejector (1 stage) wins.
+    override = select_best(
+        df, "exergy_efficiency", "boiler", parsimony_tol=0.05,
+        complexity_order=("n_compression_stages", "n_ejectors", "has_heat_input"),
+    )
+    assert override.iloc[0]["parsimonious_winner"] == "with_ejector"
+
+
+def test_sensitivity_smallest_feasible_limits() -> None:
+    from r718_cycles.sweeps import smallest_feasible_limits
+
+    df = pd.DataFrame([
+        dict(variant="e1", cop_basis="electric", T_evap_C=5.0, T_cond_C=45.0,
+             status="ok", n_wheels_continuous=3.5, discharge_temperature_K=450.0),
+        dict(variant="e2", cop_basis="electric", T_evap_C=5.0, T_cond_C=45.0,
+             status="ok", n_wheels_continuous=7.0, discharge_temperature_K=400.0),
+        dict(variant="t1", cop_basis="thermal", T_evap_C=5.0, T_cond_C=45.0,
+             status="ok", n_wheels_continuous=1.0, discharge_temperature_K=300.0),
+        dict(variant="t2", cop_basis="thermal", T_evap_C=15.0, T_cond_C=35.0,
+             status="ok", n_wheels_continuous=1.0, discharge_temperature_K=300.0),
+    ])
+    result = smallest_feasible_limits(
+        df, wheel_limits=[3.0, 4.0, 5.0, 6.0, 8.0],
+        discharge_limits_K=[423.15, 473.15, 523.15],
+    )
+    point = result[(result["T_evap_C"] == 5.0)].iloc[0]
+    assert point["smallest_max_n_wheels_continuous"] == 4.0  # e1 (3.5); thermal ignored
+    assert point["smallest_max_discharge_temperature_K"] == 423.15  # e2 (400 K)
+    lonely = result[(result["T_evap_C"] == 15.0)].iloc[0]
+    assert pd.isna(lonely["smallest_max_n_wheels_continuous"])
+    assert pd.isna(lonely["smallest_max_discharge_temperature_K"])
+
+
+def test_breakeven_unconstrained_reference() -> None:
+    df = pd.DataFrame([
+        dict(variant="elec", topology="simple_stage", cop_basis="electric",
+             T_evap_C=5.0, T_cond_C=45.0, status="ok", has_compressor=True,
+             electric_power_W=100.0, thermal_input_power_W=0.0,
+             n_wheels_continuous=10.0, primary_energy_W__boiler=250.0),
+        dict(variant="therm", topology="steam_jet_single", cop_basis="thermal",
+             T_evap_C=5.0, T_cond_C=45.0, status="ok", has_compressor=False,
+             electric_power_W=40.0, thermal_input_power_W=1000.0,
+             n_wheels_continuous=math.nan, primary_energy_W__boiler=999.0),
+    ])
+    constrained = Constraints(max_n_wheels_continuous=6.0)
+    out = compute_breakeven(df, {"boiler": SCENARIOS["boiler"]}, constraints=constrained)
+    therm = out[out["variant"] == "therm"].iloc[0]
+    # Electric reference violates the wheel limit: constrained NaN, flag False,
+    # but the unconstrained reference (same electric variant) gives a finite value.
+    assert pd.isna(therm["pe_heat_breakeven__boiler"])
+    assert therm["pe_heat_breakeven_unconstrained__boiler"] == pytest.approx(
+        (250.0 - 40.0 * 2.5) / 1000.0
+    )
+    assert bool(therm["electric_feasible_under_constraints"]) is False
+
+
+def test_to_map_provenance_and_units() -> None:
+    df = _synthetic_frame()
+    best = select_best(df, "exergy_efficiency", "boiler", parsimony_tol=0.1)
+    provenance = {"illustrative": True, "eta_is": 0.7, "criterion": "exergy_efficiency"}
+    result_map = to_map(best, provenance=provenance, value_unit="dimensionless")
+    assert result_map["provenance"] == provenance
+    assert result_map["units"]["T_evap_C"] == "degC"
+    assert result_map["units"]["value"] == "dimensionless"
+    assert result_map["units"]["n_compression_stages"] == "count"
+    assert "parsimonious_winner" in result_map
+    assert "n_compression_stages" in result_map
+    # Default provenance still marks the map illustrative.
+    assert to_map(best)["provenance"]["illustrative"] is True
 
 
 def test_pandas_only_in_sweeps_package() -> None:

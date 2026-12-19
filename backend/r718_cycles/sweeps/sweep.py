@@ -27,7 +27,7 @@ from dataclasses import dataclass, field, replace
 import pandas as pd
 
 from r718_cycles.criteria import CriteriaParams, evaluate_criteria
-from r718_cycles.criteria.stage_map import TOPOLOGY_STAGE_MAP
+from r718_cycles.criteria.stage_map import TOPOLOGY_STAGE_MAP, stage_specs_for
 from r718_cycles.cycles import TOPOLOGIES
 from r718_cycles.cycles.common import failure_result
 from r718_cycles.props import DEFAULT_BACKEND, PropertyBackend, PropertyDomainError
@@ -36,6 +36,7 @@ from r718_cycles.types import Conditions
 
 CELSIUS_OFFSET_K = 273.15
 _BASIS_BY_TOPOLOGY = {"steam_jet_single": "thermal", "ejector_boost": "hybrid"}
+_EJECTOR_TOPOLOGIES = {"steam_jet_single", "ejector_expansion", "ejector_boost"}
 
 
 @dataclass(frozen=True)
@@ -175,6 +176,7 @@ def run_sweep(
                     if w not in warnings:
                         warnings.append(w)
 
+                stage_specs, _map_reason = stage_specs_for(result)
                 row: dict[str, object] = {
                     "variant": variant.name,
                     "topology": variant.topology_id,
@@ -194,6 +196,12 @@ def run_sweep(
                     "electric_power_W": result.electric_power_W,
                     "thermal_input_power_W": result.thermal_input_power_W,
                     "has_compressor": _has_compressor(variant.topology_id),
+                    "has_heat_input": bool(result.thermal_input_power_W),
+                    "n_ejectors": 1 if variant.topology_id in _EJECTOR_TOPOLOGIES else 0,
+                    "n_compression_stages": (
+                        len(stage_specs) if stage_specs is not None
+                        else (variant.n_stages or 0)
+                    ),
                     "free_cooling_possible": bool(t0_K <= t_evap_K),
                     "free_cooling_margin_K": t_evap_K - t0_K,
                     "T_heat_K": t_heat_K,
