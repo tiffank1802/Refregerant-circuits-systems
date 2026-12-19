@@ -165,7 +165,7 @@ Updated after every step. Values: `done`, `planned` (plan awaiting approval),
 | Step | Status | Commit(s) / note |
 |---|---|---|
 | A0 | done | c92e3f0, 1fbed01 (cycles, golden); units and contract in the two following commits |
-| A1 | open | |
+| A1 | done | 9 commits, ebf0751..90b57d5: FastAPI v1 under /api/v1, offline maps builder, golden HTTP + OpenAPI |
 | B1 | open | |
 | B2 | open | |
 | B3 | open | |
