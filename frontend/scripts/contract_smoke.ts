@@ -17,6 +17,9 @@
 
 import { ApiClient, type SimulateResponse } from "../src/api/client";
 
+// Minimal Node globals (the project does not ship @types/node).
+declare const process: { env: Record<string, string | undefined>; exitCode?: number };
+
 const API_BASE = process.env["API_BASE"] ?? "http://localhost:8000/api/v1";
 
 // Fixture conditions: 5/45 C, 1 kW cooling (as in the backend goldens).
@@ -103,14 +106,15 @@ function checkGraphRoles(response: SimulateResponse, caseId: string): void {
   const roles = new Set(response.result.state_points.map((sp) => sp.role));
   for (const edge of response.graph.edges) {
     if (edge.kind !== "refrigerant") {
-      if (edge.state_role !== null) {
+      if ((edge.state_role ?? null) !== null) {
         fail(`${caseId}: ${edge.kind} edge ${edge.id} carries state_role`);
       }
       continue;
     }
-    if (edge.state_role === null) {
+    const role = edge.state_role ?? null;
+    if (role === null) {
       fail(`${caseId}: refrigerant edge ${edge.id} has no state_role`);
-    } else if (!roles.has(edge.state_role)) {
+    } else if (!roles.has(role)) {
       fail(`${caseId}: edge ${edge.id} references unknown role ${edge.state_role}`);
     }
   }
@@ -143,7 +147,7 @@ async function main(): Promise<void> {
     }
     checkGraphRoles(response, label);
     assertNoBadNumbers(response, label);
-    const cop = response.result.COP;
+    const cop = response.result.COP ?? null;
     console.log(
       `ok ${label}: status=ok basis=${response.result.cop_basis} ` +
         `COP=${cop === null ? "n/a" : cop.toFixed(3)} ` +

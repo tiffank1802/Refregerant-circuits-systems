@@ -1,0 +1,152 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #111827;
+  background: #f3f4f6;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr) 330px;
+  gap: 12px;
+  align-items: start;
+}
+
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.center {
+  height: 75vh;
+  min-height: 460px;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.panel h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #374151;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.row label {
+  grid-column: 1 / -1;
+  color: #374151;
+}
+
+.row input[type="range"] {
+  width: 100%;
+}
+
+.row input[type="number"] {
+  width: 80px;
+}
+
+select {
+  width: 100%;
+  padding: 4px;
+}
+
+.required {
+  color: #b91c1c;
+}
+
+.badge-illustrative {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid #d97706;
+  border-radius: 999px;
+  color: #b45309;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.badge-basis {
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 11px;
+  text-transform: none;
+}
+
+.error-block {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 13px;
+}
+
+.warnings {
+  margin: 8px 0 0;
+  padding: 8px 8px 8px 24px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.metrics dt {
+  color: #6b7280;
+}
+
+.metrics dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+code {
+  font-size: 12px;
+}
