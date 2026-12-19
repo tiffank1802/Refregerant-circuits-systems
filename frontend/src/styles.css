@@ -150,3 +150,47 @@ select {
 code {
   font-size: 12px;
 }
+
+.nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.nav-button {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.nav-button.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.layout-single {
+  display: block;
+}
+
+.file-button {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 2px 10px;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

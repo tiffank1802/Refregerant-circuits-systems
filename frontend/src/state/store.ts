@@ -26,6 +26,7 @@ import {
   type SimulateResponse,
   type TopologySpec,
 } from "../api/client";
+import type { SavedConfig } from "./config";
 import {
   celsiusToKelvin,
   kelvinToCelsius,
@@ -86,6 +87,7 @@ export interface AppState {
   selectTopology(topologyId: string): void;
   setCondition(patch: Partial<ConditionsDisplay>): void;
   setParam(name: string, value: number): void;
+  applyConfig(config: SavedConfig): void;
   simulate(): Promise<void>;
 }
 
@@ -229,6 +231,17 @@ export function createStore(client: CycleClient) {
 
     setParam(name, value) {
       set({ params: { ...get().params, [name]: value } });
+    },
+
+    applyConfig(config) {
+      set({
+        selectedTopologyId: config.topology_id,
+        conditions: { ...config.conditions },
+        params: { ...config.params },
+        result: null,
+        phase: "idle",
+        error: null,
+      });
     },
 
     async simulate() {
