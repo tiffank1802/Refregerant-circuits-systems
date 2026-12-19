@@ -30,7 +30,9 @@ Assumptions (Rule #6):
 - ``T_int_out_K`` must satisfy ``Tsat(P_int) <= T_int_out_K <= T2`` (stage-1
   discharge temperature), otherwise ``infeasible``: below saturation the
   compressor-2 suction would be liquid, and above ``T2`` the exchanger
-  would have to heat. Equality with ``T2`` within a small numerical
+  would have to heat. The saturation bound is applied with the 1e-6 K
+  ``SATURATION_TOL_K`` tolerance, since inverse saturation evaluations are
+  not exact at the 1e-7 K level. Equality with ``T2`` within a small numerical
   tolerance (1e-6 K) is the no-intercooling limit (zero duty, state 3
   taken as state 2). At exactly ``Tsat(P_int)`` state 3 is saturated
   vapour (evaluated via PX, since CoolProp rejects exact-saturation PT).
@@ -115,7 +117,7 @@ def run_two_stage_intercooler(
                 f"(got P_int_Pa={p_int!r}, P_evap={p_evap!r}, P_cond={p_cond!r})",
             )
         t_sat_int = props.saturation_temperature(p_int)
-        if t_int_out < t_sat_int:
+        if t_int_out < t_sat_int - SATURATION_TOL_K:
             return failure_result(
                 TOPOLOGY_ID, conditions, params, "infeasible",
                 "T_int_out_K must be >= Tsat(P_int_Pa) (compressor-2 suction "
