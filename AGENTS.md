@@ -30,6 +30,12 @@ refrigerant, aimed at industrial cooling and datacenter cooling. It has:
     temperature, primary-energy factors, tip speed, work coefficient) are
     required inputs, never defaults; fixtures are marked
     `# TODO: verify source`.
+13. The frontend never hard-codes circuit drawings: the canvas renders only the
+    graph served by the backend (nodes, edges, state roles).
+14. Never display a numeric result when status != ok: show the status and the
+    reason only.
+15. All unit conversions live in frontend/src/units.ts; components never convert
+    inline.
 
 ## Tech stack
 - Backend: Python 3.11+, CoolProp, NumPy, SciPy, FastAPI, pydantic, pytest, uvicorn.
