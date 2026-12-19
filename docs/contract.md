@@ -2,18 +2,23 @@
 
 Single source of truth for the data exchanged between the physics backend
 and any client (the React Flow canvas, scripts, a future in-browser port).
-The pydantic models in `backend/api/schemas.py` implement it; a test checks
-that every schema field is documented here.
+The pydantic models in `backend/api/schemas.py` implement it; tests check
+that every schema field is documented here with the same unit string as in
+the schema metadata.
 
 ## General rules
 
-- SI units everywhere: K, Pa, J/kg, J/(kg K), kg/m3, W, kg/s, m3/s, m2.
+- SI units everywhere: K, Pa, J/kg, J/(kg K), kg/m3, W, kg/s, m3/s, m2, m/s.
   Conversion for display is the client's job.
 - `NaN` and `Infinity` are never emitted. A value that is not available is `null`.
 - Every top-level object carries `contract_version` (`"1.0"`).
 - A failed computation is never hidden behind a number: `status` is one of
   `ok`, `not_converged`, `infeasible`, `out_of_domain`, with a `reason`.
 - The client must not assume that the computation runs on a server.
+- Unit strings are `1` for dimensionless numbers and `-` for fields that are not
+  physical quantities. Every schema field carries its unit in the JSON schema
+  (`unit` key); the keys of `flows`, `diagnostics` and criteria `values` have
+  their units in `backend/api/units.py` and in the tables below.
 
 ## Versioning policy
 
@@ -27,78 +32,78 @@ that every schema field is documented here.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `T_evap_K` | K | Evaporating (suction saturation) temperature |
-| `T_cond_K` | K | Condensing temperature |
-| `Q_evap_W` | W | Required cooling duty |
-| `T_source_K` | K or null | Optional driving-source temperature (echoed only in v1.0) |
+| `T_evap_K` | K | number. Evaporating (suction saturation) temperature. |
+| `T_cond_K` | K | number. Condensing temperature. |
+| `Q_evap_W` | W | number. Required cooling duty. |
+| `T_source_K` | K | number or null. Optional driving-source temperature (echoed only in v1.0). |
 
 ## TopologySpec
 
-| Field | Type | Meaning |
+| Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | string | `"1.0"` |
-| `id` | string | Topology id (registry key) |
-| `label` | string | Human-readable name |
-| `description` | string | Short description |
-| `family` | `electric` / `thermal` / `hybrid` | Equals `cop_basis` of the results of this topology |
-| `parameters` | list of ParameterSpec | Static parameters |
-| `dynamic_parameters` | list of DynamicParameterSpec | Indexed parameters whose count depends on another parameter |
-| `conditions_used` | list of string | Condition fields that affect the physics |
+| `contract_version` | - | string. `"1.0"`. |
+| `id` | - | string. Topology id (registry key). |
+| `label` | - | string. Human-readable name. |
+| `description` | - | string. Short description. |
+| `family` | - | string. `electric`, `thermal` or `hybrid`; equals `cop_basis` of the results of this topology. |
+| `parameters` | - | list of ParameterSpec. Static parameters. |
+| `dynamic_parameters` | - | list of DynamicParameterSpec. Indexed parameters whose count depends on another parameter. |
+| `conditions_used` | - | list of string. Condition fields that affect the physics. |
 
-ParameterSpec:
+### ParameterSpec
 
-| Field | Type | Meaning |
+| Field | Unit | Meaning |
 |---|---|---|
-| `name` | string | Parameter key in the request |
-| `label` | string | Display label |
-| `unit` | string | SI unit (`dimensionless`, `count`, `K`, `Pa`) |
-| `kind` | `float` / `int` | `int` parameters are sent as numbers with an integer value |
-| `required` | bool | The cycle returns `infeasible` when a required parameter is missing |
-| `default` | number or null | Only definitional constants have a default (for example `motive_superheat_K` = 0.0) |
-| `min` | number or null | Lower bound when one exists |
-| `max` | number or null | Upper bound when one exists |
-| `description` | string | Meaning, including the `TODO: verify source` note for fixtures |
-| `illustrative` | bool | `true` for efficiencies, factors and limits that are not literature values |
-| `source` | string or null | Citation; `null` until a source is verified |
-| `group` | `compressor` / `ejector` / `pump` / `heat_exchanger` / `cycle` / `generator` | Side-panel grouping |
+| `name` | - | string. Parameter key in the request. |
+| `label` | - | string. Display label. |
+| `unit` | - | string. SI unit (`dimensionless`, `count`, `K`, `Pa`). |
+| `kind` | - | string. `float` or `int` (`int` parameters are sent as numbers with an integer value). |
+| `required` | - | boolean. The cycle returns `infeasible` when a required parameter is missing. |
+| `default` | - | number or null. Only definitional constants have a default (for example `motive_superheat_K` = 0.0). |
+| `min` | - | number or null. Lower bound when one exists. |
+| `max` | - | number or null. Upper bound when one exists. |
+| `description` | - | string. Meaning, including the `TODO: verify source` note for fixtures. |
+| `illustrative` | - | boolean. `true` for efficiencies, factors and limits that are not literature values. |
+| `source` | - | string or null. Citation; `null` until a source is verified. |
+| `group` | - | string. Side-panel grouping (`compressor`, `ejector`, `pump`, `heat_exchanger`, `cycle`, `generator`). |
 
-DynamicParameterSpec:
+### DynamicParameterSpec
 
-| Field | Type | Meaning |
+| Field | Unit | Meaning |
 |---|---|---|
-| `pattern` | string | Key pattern, for example `P_int_{k}_Pa` |
-| `index_from` | int | First index `k` |
-| `index_to_expr` | string | Last index as an expression of other parameters, for example `n_stages-1` |
-| `unit` | string | SI unit |
-| `description` | string | Meaning and validity rule |
-| `optional` | bool | `true`: either none or all indexed keys are given |
+| `pattern` | - | string. Key pattern, for example `P_int_{k}_Pa`. |
+| `index_from` | - | integer. First index `k`. |
+| `index_to_expr` | - | string. Last index as an expression of other parameters, for example `n_stages-1`. |
+| `unit` | - | string. SI unit. |
+| `description` | - | string. Meaning and validity rule. |
+| `optional` | - | boolean. `true`: either none or all indexed keys are given. |
 
 ## Result
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | | `"1.0"` |
-| `topology_id` | | Topology id |
-| `status` | | `ok`, `not_converged`, `infeasible`, `out_of_domain` |
-| `reason` | | Explanation when `status` is not `ok`, else null |
-| `warnings` | | Non-fatal advisories |
-| `cop_basis` | | `electric`, `thermal` or `hybrid`. COPs of different bases are never ranked against each other |
-| `COP` | 1 | `Q_evap / electric power` (electric, hybrid) or `Q_evap / Q_gen` (thermal) |
-| `electric_power_W` | W | Compressor plus pump electric power |
-| `thermal_input_W` | W | Generator heat input (0 for electric cycles) |
-| `mass_flows_kg_per_s` | kg/s | Named stream flows (keys depend on the topology) |
-| `state_points` | | List of StatePoint |
-| `stage_pressure_ratios` | 1 | One value per compressor stage |
-| `stage_discharge_temperatures_K` | K | One value per compressor stage |
-| `stage_suction_volume_flows_m3_per_s` | m3/s | One value per compressor stage |
-| `stage_intercooler_duties_W` | W | One value per intercooler |
-| `intercooler_duty_W` | W | Total intercooler duty, null without intercooler |
-| `suction_volume_flow_m3_per_s` | m3/s | First compressor suction (evaporator vapor for the steam jet) |
-| `pressure_ratio` | 1 | `P_cond / P_evap` |
-| `discharge_temperature_K` | K | Last compressor discharge (ejector outlet for the steam jet) |
-| `diagnostics` | SI | Topology-specific scalars (entrainment ratio, velocities, areas in m2, ...) |
-| `parameters` | SI | Conditions and parameters actually used |
-| `flows` | W | Energy flows, see below |
+| `contract_version` | - | string. `"1.0"`. |
+| `topology_id` | - | string. Topology id. |
+| `status` | - | string. `ok`, `not_converged`, `infeasible`, `out_of_domain`. |
+| `reason` | - | string or null. Explanation when `status` is not `ok`, else null. |
+| `warnings` | - | list of string. Non-fatal advisories. |
+| `cop_basis` | - | string. `electric`, `thermal` or `hybrid`. COPs of different bases are never ranked against each other. |
+| `COP` | 1 | number or null. `Q_evap / electric power` (electric, hybrid) or `Q_evap / Q_gen` (thermal). |
+| `electric_power_W` | W | number or null. Compressor plus pump electric power. |
+| `thermal_input_W` | W | number or null. Generator heat input (0 for electric cycles). |
+| `mass_flows_kg_per_s` | kg/s | object. Named stream flows (keys depend on the topology). |
+| `state_points` | - | list of StatePoint. |
+| `stage_pressure_ratios` | 1 | list of number. One value per compressor stage. |
+| `stage_discharge_temperatures_K` | K | list of number. One value per compressor stage. |
+| `stage_suction_volume_flows_m3_per_s` | m3/s | list of number. One value per compressor stage. |
+| `stage_intercooler_duties_W` | W | list of number. One value per intercooler. |
+| `intercooler_duty_W` | W | number or null. Total intercooler duty, null without intercooler. |
+| `suction_volume_flow_m3_per_s` | m3/s | number or null. First compressor suction (evaporator vapor for the steam jet). |
+| `pressure_ratio` | 1 | number or null. `P_cond / P_evap`. |
+| `discharge_temperature_K` | K | number or null. Last compressor discharge (ejector outlet for the steam jet). |
+| `diagnostics` | - | object. Topology-specific scalars (entrainment ratio, velocities, areas in m2, ...). |
+| `parameters` | - | object. Conditions and parameters actually used. |
+| `flows` | W | object. Energy flows, see below. |
 
 When `status` is not `ok`, numeric fields are null, lists are empty and
 `flows` contains only `Q_evap_W`.
@@ -107,16 +112,16 @@ When `status` is not `ok`, numeric fields are null, lists are empty and
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `index` | | Contiguous from 1, loop order documented in each cycle module |
-| `role` | | Stable machine-readable id (`evap_outlet`, `comp2_discharge`, `tank1_liquid_out`, ...) |
-| `label` | | Human-readable label |
-| `T_K` | K | Temperature |
-| `P_Pa` | Pa | Pressure |
-| `h_J_per_kg` | J/kg | Specific enthalpy |
-| `s_J_per_kgK` | J/(kg K) | Specific entropy |
-| `rho_kg_per_m3` | kg/m3 | Density |
-| `x` | 1 or null | Vapor quality, null for single-phase states |
-| `mass_flow_kg_per_s` | kg/s or null | Flow of the stream at this state, null at branch points |
+| `index` | - | integer. Contiguous from 1, loop order documented in each cycle module. |
+| `role` | - | string. Stable machine-readable id (`evap_outlet`, `comp2_discharge`, `tank1_liquid_out`, ...). |
+| `label` | - | string. Human-readable label. |
+| `T_K` | K | number or null. Temperature. |
+| `P_Pa` | Pa | number or null. Pressure. |
+| `h_J_per_kg` | J/kg | number or null. Specific enthalpy. |
+| `s_J_per_kgK` | J/(kg K) | number or null. Specific entropy. |
+| `rho_kg_per_m3` | kg/m3 | number or null. Density. |
+| `x` | 1 | number or null. Vapor quality, null for single-phase states. |
+| `mass_flow_kg_per_s` | kg/s | number or null. Flow of the stream at this state, null at branch points. |
 
 `mass_flow_kg_per_s` is derived from `mass_flows_kg_per_s` and the role, never
 recomputed:
@@ -134,83 +139,127 @@ outgoing graph edges carry the two flows.
 
 ### flows
 
-| Key | Meaning and derivation |
-|---|---|
-| `Q_evap_W` | Cooling duty, from the conditions |
-| `Q_cond_W` | Condenser duty (existing result field) |
-| `Q_gen_W` | Generator heat input, null for electric cycles |
-| `W_comp_W` | Total compressor power: the electric power for compression cycles, the compressor share for `ejector_boost`, null for `steam_jet_single` |
-| `W_pump_W` | Pump power: the electric power for `steam_jet_single`, the pump share for `ejector_boost`, null otherwise |
-| `Q_int_W` | Total intercooler duty, null without intercooler |
-| `W_comp_k_W` | Per-stage compressor power, k = 1..N: stage mass flow times (discharge enthalpy minus inlet enthalpy) of the stage states. Their sum equals `W_comp_W` |
-| `Q_int_k_W` | Per-intercooler duty, k = 1..N-1 |
+| Field | Unit | Meaning |
+|---|---|---|
+| `Q_evap_W` | W | number or null. Cooling duty, from the conditions. |
+| `Q_cond_W` | W | number or null. Condenser duty (existing result field). |
+| `Q_gen_W` | W | number or null. Generator heat input, null for electric cycles. |
+| `W_comp_W` | W | number or null. Total compressor power: the electric power for compression cycles, the compressor share for `ejector_boost`, null for `steam_jet_single`. |
+| `W_pump_W` | W | number or null. Pump power: the electric power for `steam_jet_single`, the pump share for `ejector_boost`, null otherwise. |
+| `Q_int_W` | W | number or null. Total intercooler duty, null without intercooler. |
+| `W_comp_k_W` | W | number. Per-stage compressor power, k = 1..N: stage mass flow times (discharge enthalpy minus inlet enthalpy) of the stage states. Their sum equals `W_comp_W`. |
+| `Q_int_k_W` | W | number. Per-intercooler duty, k = 1..N-1. |
 
-### Known gaps in 1.0
+### Empty lists and nulls by design
 
-- `stage_suction_volume_flows_m3_per_s` is an empty list for `simple_stage`,
-  `two_stage_flash_tank` and `two_stage_intercooler` (these cycles predate the
-  field). Use `suction_volume_flow_m3_per_s` for the first stage.
-- `stage_intercooler_duties_W` is an empty list for `two_stage_intercooler`;
-  `intercooler_duty_W` and `flows.Q_int_1_W` hold its single duty.
 - The stage lists are empty for `steam_jet_single`, which has no compressor.
-
-Filling these lists is an additive change (1.x).
+- For `n_stage_intercooler` with one stage there is no intercooler, so `intercooler_duty_W` and `flows.Q_int_W` are null.
 
 ## CriteriaResult
 
-| Field | Meaning |
-|---|---|
-| `contract_version` | `"1.0"` |
-| `values` | Criterion name to number or null |
-| `reasons` | Criterion name to reason, for every null value |
-| `warnings` | Advisories (for example a zero primary-energy factor for heat) |
-| `cop_basis` | Basis of the evaluated result |
+| Field | Unit | Meaning |
+|---|---|---|
+| `contract_version` | - | string. `"1.0"`. |
+| `values` | - | object. Criterion name to number or null. |
+| `reasons` | - | object. Criterion name to reason, for every null value. |
+| `warnings` | - | list of string. Advisories (for example a zero primary-energy factor for heat). |
+| `cop_basis` | - | string. Basis of the evaluated result. |
 
-Criteria names and units: `cold_exergy_W`, `electric_exergy_W`, `heat_exergy_W`,
-`primary_energy_W` (W); `exergy_efficiency`, `primary_cop`, `carnot_ratio`,
-`n_wheels`, `n_wheels_continuous`, `tip_mach_first_wheel`, `pressure_ratio`,
-`ejector_nozzle_exit_to_throat_ratio`, `ejector_mixing_to_throat_ratio` (1);
-`evaporator_vapor_volume_flow_m3_per_s_per_kW`,
-`compressor_suction_volume_flow_m3_per_s_per_kW` (m3/s per kW of cooling);
-`compressor_specific_work_total_J_per_kg` (J/kg); `ejector_throat_area_m2_per_kW`,
-`ejector_nozzle_exit_area_m2_per_kW`, `ejector_mixing_area_m2_per_kW` (m2 per kW);
-`discharge_temperature_K` (K).
+### Criteria units
+
+| Criterion | Unit | Meaning |
+|---|---|---|
+| `cold_exergy_W` | W | Exergy of the cooling duty: `Q_evap * (T0 / T_evap - 1)`. |
+| `electric_exergy_W` | W | Electric exergy input (equal to electric power). |
+| `heat_exergy_W` | W | Exergy of the heat input: `Q_gen * (1 - T0 / T_heat)`, heat assumed supplied at `T_heat`. |
+| `exergy_efficiency` | 1 | Cold exergy delivered divided by exergy input. |
+| `primary_energy_W` | W | Primary energy input (electric and heat weighted by factors). |
+| `primary_cop` | 1 | Cooling duty divided by primary energy input. |
+| `carnot_ratio` | 1 | COP divided by the Carnot COP at the same temperatures. |
+| `evaporator_vapor_volume_flow_m3_per_s_per_kW` | m3/s/kW | Evaporator vapor volume flow per kW of cooling. |
+| `compressor_suction_volume_flow_m3_per_s_per_kW` | m3/s/kW | Compressor suction volume flow per kW of cooling. |
+| `compressor_specific_work_total_J_per_kg` | J/kg | Total compressor specific work. |
+| `n_wheels` | 1 | Wheel count from the simple head model: sum over stages of ceil(w / (psi * u_tip^2)). |
+| `n_wheels_continuous` | 1 | Same sum without rounding up. |
+| `tip_mach_first_wheel` | 1 | Tip speed divided by the speed of sound at the first compressor inlet. |
+| `ejector_throat_area_m2_per_kW` | m2/kW | Ejector throat area per kW of cooling. |
+| `ejector_nozzle_exit_area_m2_per_kW` | m2/kW | Ejector nozzle exit area per kW of cooling. |
+| `ejector_mixing_area_m2_per_kW` | m2/kW | Ejector mixing area per kW of cooling. |
+| `ejector_nozzle_exit_to_throat_ratio` | 1 | Nozzle exit to throat area ratio. |
+| `ejector_mixing_to_throat_ratio` | 1 | Mixing to throat area ratio. |
+| `discharge_temperature_K` | K | Discharge temperature. |
+| `pressure_ratio` | 1 | Overall pressure ratio. |
+
+### Diagnostics units
+
+| Key | Unit | Meaning |
+|---|---|---|
+| `w_entrainment_ratio` | 1 | Entrainment ratio m_s/m_m of the ejector. |
+| `nozzle_exit_velocity_m_per_s` | m/s | Motive nozzle exit velocity. |
+| `nozzle_exit_quality` | 1 | Vapor quality at the motive nozzle exit. |
+| `mixing_velocity_m_per_s` | m/s | Velocity in the ejector mixing section. |
+| `ejector_discharge_pressure_Pa` | Pa | Pressure at the ejector outlet (diffuser exit, zero velocity). |
+| `throat_area_m2` | m2 | Ejector motive-nozzle throat area. |
+| `nozzle_exit_area_m2` | m2 | Ejector motive-nozzle exit area. |
+| `mixing_area_m2` | m2 | Ejector mixing-section area. |
+| `nozzle_exit_to_throat_area_ratio` | 1 | Nozzle exit to throat area ratio. |
+| `mixing_to_throat_area_ratio` | 1 | Mixing to throat area ratio. |
+| `w_solver_iterations` | 1 | Number of iterations used by the entrainment-ratio solver. |
+| `n_roots` | 1 | Number of roots found by the ejector solver. |
+| `separator_quality` | 1 | Vapor quality in the separator. |
+| `discharge_to_evap_pressure_ratio` | 1 | Ejector discharge pressure divided by evaporator pressure. |
+| `pressure_lift_Pa` | Pa | Pressure lift provided by the ejector. |
+| `ejector_suction_volume_flow_m3_per_s` | m3/s | Suction volume flow at the ejector inlet. |
+| `cop_thermal` | 1 | Thermal COP (Q_evap / Q_gen). |
+| `heat_per_kW_cold` | 1 | Heat input per kW of cooling (W/W). |
+| `compressor_inlet_temperature_K` | K | Compressor inlet temperature. |
+| `compressor_inlet_superheat_K` | K | Compressor inlet superheat above saturation. |
+| `compressor_power_W` | W | Compressor electric power. |
+| `pump_power_W` | W | Pump electric power. |
+| `compressor_specific_work_J_per_kg` | J/kg | Compressor specific work. |
 
 ## Graph
 
-| Field | Meaning |
-|---|---|
-| `contract_version` | `"1.0"` |
-| `topology_id` | Topology id |
-| `params_echo` | Parameters the graph was built with (the cascades depend on `n_stages`) |
-| `nodes` | List of Node |
-| `edges` | List of Edge |
+| Field | Unit | Meaning |
+|---|---|---|
+| `contract_version` | - | string. `"1.0"`. |
+| `topology_id` | - | string. Topology id. |
+| `params_echo` | - | object. Parameters the graph was built with (the cascades depend on `n_stages`). |
+| `nodes` | - | list of Node. |
+| `edges` | - | list of Edge. |
 
-Node:
+### Node
 
-| Field | Meaning |
-|---|---|
-| `id` | Unique within the graph |
-| `type` | `evaporator`, `condenser`, `compressor`, `flash_tank`, `intercooler`, `expansion_valve`, `ejector`, `generator`, `pump`, `separator`, `mixer`, `heat_sink`, `heat_source`, `power_source`, `load` |
-| `label` | Display label |
-| `stage` | Stage index for compressors, tanks and intercoolers, else null |
-| `editable_params` | Parameter names shown in the node side panel |
-| `position` | Logical grid hint with integer `x` and `y`; the client may auto-layout |
+| Field | Unit | Meaning |
+|---|---|---|
+| `id` | - | string. Unique within the graph. |
+| `type` | - | string. Node type (`evaporator`, `condenser`, `compressor`, `flash_tank`, `intercooler`, `expansion_valve`, `ejector`, `generator`, `pump`, `separator`, `mixer`, `heat_sink`, `heat_source`, `power_source`, `load`). |
+| `label` | - | string. Display label. |
+| `stage` | - | integer or null. Stage index for compressors, tanks and intercoolers, else null. |
+| `editable_params` | - | list of string. Parameter names shown in the node side panel. |
+| `position` | - | object. Logical grid hint; the client may auto-layout. |
 
-Edge:
+### Position
 
-| Field | Meaning |
-|---|---|
-| `id` | Unique within the graph |
-| `source` | Source node id |
-| `target` | Target node id |
-| `kind` | `refrigerant`, `heat` or `work` |
-| `state_role` | Role of the state point on a refrigerant edge (the state leaving the source node), else null |
-| `flow_key` | Key into `flows` for heat and work edges, else null |
-| `mass_flow_kg_per_s` | Refrigerant flow on the edge, null for heat and work edges |
-| `label` | Display label |
+| Field | Unit | Meaning |
+|---|---|---|
+| `x` | - | integer. Logical grid x coordinate. |
+| `y` | - | integer. Logical grid y coordinate. |
 
-Rules:
+### Edge
+
+| Field | Unit | Meaning |
+|---|---|---|
+| `id` | - | string. Unique within the graph. |
+| `source` | - | string. Source node id. |
+| `target` | - | string. Target node id. |
+| `kind` | - | string. `refrigerant`, `heat` or `work`. |
+| `state_role` | - | string or null. Role of the state point on a refrigerant edge (the state leaving the source node), else null. |
+| `flow_key` | - | string or null. Key into `flows` for heat and work edges, else null. |
+| `mass_flow_kg_per_s` | kg/s | number or null. Refrigerant flow on the edge, null for heat and work edges. |
+| `label` | - | string. Display label. |
+
+Graph rules:
 
 - One `load` node per graph with a heat edge to the evaporator (`Q_evap_W`);
   one `power_source` node with a work edge to every compressor (`W_comp_k_W`)
@@ -227,15 +276,33 @@ Rules:
 - Internal roles, present in `state_points` but on no edge because they are
   inside the ejector: `nozzle_exit` and `mixing_section`.
 
-## Presets
+## Preset
 
 Presets live in `backend/api/presets.py`; the physics core never reads them.
 
-| Field | Meaning |
-|---|---|
-| `id` | Preset id, for example `illustrative_v1` |
-| `illustrative` | `true`: no value in the preset is a literature value |
-| `criteria_params` | `T0_rule`, `condenser_pinch_K`, `work_coefficient`, `tip_speed_m_per_s`, `primary_energy_per_electric`, `primary_energy_per_heat_scenarios` |
-| `efficiencies` | Efficiency name to IllustrativeValue |
+| Field | Unit | Meaning |
+|---|---|---|
+| `contract_version` | - | string. `"1.0"`. |
+| `id` | - | string. Preset id, for example `illustrative_v1`. |
+| `illustrative` | - | boolean. `true`: no value in the preset is a literature value. |
+| `criteria_params` | - | object. Criteria parameters (see PresetCriteria). |
+| `efficiencies` | - | object. Efficiency name to IllustrativeValue. |
 
-IllustrativeValue: `value` (number), `illustrative` (bool), `source` (string or null).
+### PresetCriteria
+
+| Field | Unit | Meaning |
+|---|---|---|
+| `T0_rule` | - | string. Rule giving the reference temperature T0 for exergy, for example `T_cond - condenser_pinch`. |
+| `condenser_pinch_K` | K | IllustrativeValue. Condenser pinch temperature difference. |
+| `work_coefficient` | 1 | IllustrativeValue. Compressor work coefficient. |
+| `tip_speed_m_per_s` | m/s | IllustrativeValue. Compressor tip speed. |
+| `primary_energy_per_electric` | 1 | IllustrativeValue. Primary-energy factor per unit electric input. |
+| `primary_energy_per_heat_scenarios` | 1 | object. Primary-energy factor per unit heat input, by scenario name. |
+
+### IllustrativeValue
+
+| Field | Unit | Meaning |
+|---|---|---|
+| `value` | - | number. The numeric value. |
+| `illustrative` | - | boolean. `true` when the value is not a literature value. |
+| `source` | - | string or null. Citation; `null` until a source is verified. |

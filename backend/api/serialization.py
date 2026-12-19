@@ -151,8 +151,6 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
             if inlet is not None and discharge is not None and flow is not None:
                 extras[f"W_comp_{i}_W"] = float(flow) * (discharge.h_J_per_kg - inlet.h_J_per_kg)
     duties = list(result.stage_intercooler_duties_W)
-    if not duties and result.intercooler_duty_W is not None:
-        duties = [result.intercooler_duty_W]
     for i, duty in enumerate(duties, start=1):
         extras[f"Q_int_{i}_W"] = float(duty)
     return FlowsOut(
