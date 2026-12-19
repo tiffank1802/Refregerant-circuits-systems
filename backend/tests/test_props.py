@@ -103,3 +103,11 @@ def test_default_backend_satisfies_protocol() -> None:
     state = DEFAULT_BACKEND.state("T", 278.15, "Q", 1.0)
     assert state.x == 1.0
     assert DEFAULT_BACKEND.h("T", 278.15, "Q", 1.0) == pytest.approx(state.h_J_per_kg)
+
+
+def test_triple_and_critical_temperature(backend: CoolPropBackend) -> None:
+    t_triple = backend.triple_point_temperature()
+    t_crit = backend.critical_temperature()
+    assert t_triple == pytest.approx(273.16, abs=1e-6)
+    assert t_crit == pytest.approx(647.096, abs=1e-3)
+    assert t_triple < t_crit

@@ -112,6 +112,14 @@ class PropertyBackend(Protocol):
         """
         ...
 
+    def triple_point_temperature(self) -> float:
+        """Triple-point temperature of water [K]."""
+        ...
+
+    def critical_temperature(self) -> float:
+        """Critical temperature of water [K]."""
+        ...
+
 
 class CoolPropBackend:
     """``PropertyBackend`` backed by CoolProp's built-in water correlation.
@@ -202,6 +210,26 @@ class CoolPropBackend:
             raise PropertyDomainError(str(exc) or type(exc).__name__, inputs) from exc
         if not math.isfinite(result) or result <= 0.0:
             raise PropertyDomainError("non-finite or non-positive speed of sound", inputs)
+        return result
+
+    def triple_point_temperature(self) -> float:
+        """Triple-point temperature of water [K]."""
+        try:
+            result = float(cp.PropsSI("Ttriple", "Water"))
+        except Exception as exc:
+            raise PropertyDomainError(str(exc) or type(exc).__name__, "Ttriple, Water") from exc
+        if not math.isfinite(result):
+            raise PropertyDomainError("non-finite triple-point temperature", "Ttriple, Water")
+        return result
+
+    def critical_temperature(self) -> float:
+        """Critical temperature of water [K]."""
+        try:
+            result = float(cp.PropsSI("Tcrit", "Water"))
+        except Exception as exc:
+            raise PropertyDomainError(str(exc) or type(exc).__name__, "Tcrit, Water") from exc
+        if not math.isfinite(result):
+            raise PropertyDomainError("non-finite critical temperature", "Tcrit, Water")
         return result
 
 
