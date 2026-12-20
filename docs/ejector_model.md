@@ -265,6 +265,10 @@ cette vapeur motrice).
 
 ## 7. Exemple chiffré (calcul à la main avec les tables de vapeur)
 
+> **Exemple chiffré, instantané daté, non généré.** Valeurs arrondies à la main (instantané du
+> 2026-12-20), vérifiées depuis le code par `backend/tests/test_ejector_model_example.py` à la
+> tolérance de 0,5 % près ; elles ne sont pas produites par un générateur.
+
 Cas : vapeur motrice saturée à 120 °C, aspiration saturée à 5 °C, η_n = 0,9, η_mix = 0,95, η_d = 0,9,
 w = 0,288 (valeur trouvée par le code pour P_cond = 45 °C). Valeurs arrondies, à confirmer.
 
