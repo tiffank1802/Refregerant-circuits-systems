@@ -38,9 +38,11 @@ class PropertyDomainError(ValueError):
     """Évaluation de propriété hors du domaine valide du backend.
 
 Rôle :
-    Signaler une entrée invalide (hors domaine, non numérique ou non
-    finie) en conservant les entrées fautives dans le message.
-
+    À utiliser implicitement : toute méthode des backends la lève
+    quand une propriété est demandée hors domaine. Elle conserve la
+    description des entrées fautives pour que l'appelant traduise
+    l'échec en statut out_of_domain avec une raison exploitable,
+    sans jamais substituer une valeur par défaut.
 Entrées (unités) :
     ``message`` (str) et ``inputs`` (str, description des entrées).
 
@@ -168,8 +170,11 @@ Références :
         """État complet depuis une paire valide..
 
 Rôle :
-    État complet depuis une paire valide.
-
+    À utiliser pour obtenir l'état complet en une seule notion
+    d'état : c'est la lecture de référence des cycles, qui en
+    déduisent toutes les autres propriétés si besoin. La paire
+    d'entrée choisie doit être physiquement complète pour l'état
+    visé.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -200,8 +205,10 @@ Références :
         """Enthalpie massique depuis une paire valide..
 
 Rôle :
-    Enthalpie massique depuis une paire valide.
-
+    À utiliser quand seule l'enthalpie est nécessaire (par exemple
+    une détente isentropique ou un bilan) : un seul appel au backend
+    plutôt qu'un état complet. La paire choisie doit définir l'état
+    de façon univoque.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -232,8 +239,9 @@ Références :
         """Entropie massique depuis une paire valide..
 
 Rôle :
-    Entropie massique depuis une paire valide.
-
+    À utiliser quand seule l'entropie est nécessaire, notamment dans
+    les recherches de racine sur s(P, h) où un appel mono-sortie
+    suffit. La paire choisie doit définir l'état de façon univoque.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -264,8 +272,9 @@ Références :
         """Pression depuis une paire valide..
 
 Rôle :
-    Pression depuis une paire valide.
-
+    À utiliser quand seule la pression est nécessaire, par exemple
+    pour inverser une saturation. La paire choisie doit définir
+    l'état de façon univoque.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -296,8 +305,9 @@ Références :
         """Température depuis une paire valide..
 
 Rôle :
-    Température depuis une paire valide.
-
+    À utiliser quand seule la température est nécessaire, par
+    exemple pour convertir un état (P, h) en température affichable.
+    La paire choisie doit définir l'état de façon univoque.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -328,8 +338,9 @@ Références :
         """Masse volumique depuis une paire valide..
 
 Rôle :
-    Masse volumique depuis une paire valide.
-
+    À utiliser quand seule la densité est nécessaire, notamment pour
+    les sections d'écoulement et les débits volumiques. La paire
+    choisie doit définir l'état de façon univoque.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -360,8 +371,10 @@ Références :
         """Titre de vapeur depuis une paire valide..
 
 Rôle :
-    Titre de vapeur depuis une paire valide.
-
+    À utiliser pour savoir si un état est dans le dôme et à quel
+    titre : le résultat None signale un état monophasique
+    (surchauffé ou liquide), jamais un nombre inventé. La paire
+    choisie doit définir l'état de façon univoque.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
 
@@ -392,8 +405,10 @@ Références :
         """Pression de saturation à température donnée..
 
 Rôle :
-    Pression de saturation à température donnée.
-
+    À utiliser pour passer d'une température de saturation à sa
+    pression, par exemple pour fixer les pressions d'évaporateur et
+    de condenseur d'un cycle. Attention : ce backend extrapole sous
+    le point triple au lieu d'échouer.
 Entrées (unités) :
     ``T_K`` (K).
 
@@ -424,8 +439,10 @@ Références :
         """Température de saturation à pression donnée..
 
 Rôle :
-    Température de saturation à pression donnée.
-
+    À utiliser pour passer d'une pression de saturation à sa
+    température, par exemple pour contrôler une température
+    d'aspiration ou lever une ambiguïté de phase. Attention :
+    extrapolation possible sous le point triple côté CoolProp.
 Entrées (unités) :
     ``P_Pa`` (Pa).
 
@@ -456,8 +473,11 @@ Références :
         """Vitesse du son depuis une paire valide..
 
 Rôle :
-    Vitesse du son depuis une paire valide.
-
+    À utiliser uniquement pour un nombre de Mach en entrée
+    monophasique d'un compresseur : les états diphasiques sont
+    refusés parce que le son y dépend de la répartition des phases.
+    Pour une vapeur saturée, appeler avec (P, Q=1) plutôt que (P, T)
+    au bord du dôme.
 Entrées (unités) :
     ``key1``/``value1`` et ``key2``/``value2`` : paire (P, T), (P, Q), (P, H) ou (P, S) et ses valeurs.
 
@@ -488,8 +508,10 @@ Références :
         """Température du point triple de l'eau..
 
 Rôle :
-    Température du point triple de l'eau.
-
+    À utiliser comme borne basse des propriétés liquide-vapeur : les
+    cycles s'en servent pour renvoyer out_of_domain en dessous,
+    plutôt que de faire confiance à une extrapolation. La valeur est
+    lue dans le backend, jamais recopiée en dur par les appelants.
 Entrées (unités) :
     Aucune entrée.
 
@@ -520,8 +542,9 @@ Références :
         """Température critique de l'eau..
 
 Rôle :
-    Température critique de l'eau.
-
+    À utiliser comme borne haute des courbes de saturation (par
+    exemple l'endpoint de la courbe d'eau du frontend). La valeur
+    est lue dans le backend, jamais recopiée en dur.
 Entrées (unités) :
     Aucune entrée.
 

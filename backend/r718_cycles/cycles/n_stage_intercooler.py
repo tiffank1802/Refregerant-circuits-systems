@@ -80,8 +80,11 @@ def run_n_stage_intercooler(
     """Exécute la cascade d'échangeurs intermédiaires à N étages.
 
 Rôle :
-    Exécute la cascade d'échangeurs intermédiaires à N étages
-
+    À utiliser pour balayer N avec un refroidissement intermédiaire
+    fermé à température de sortie commune : chaque étage voit la
+    même consigne T_int_out_K et le débit est unique. C'est
+    l'analogue fermé de la cascade flash, directement comparable à N
+    égal.
 Entrées (unités) :
     ``conditions`` (K, W) ; ``params`` : ``eta_is`` (1), ``n_stages``
     (entier >= 1), ``T_int_out_K`` (K) requis ; ``T_sink_K`` (K)

@@ -66,8 +66,11 @@ def run_two_stage_flash(
     """Exécute le cycle deux-étages à ballon flash ouvert.
 
 Rôle :
-    Exécute le cycle deux-étages à ballon flash ouvert
-
+    À utiliser pour comparer le désurchauffage par contact direct à
+    l'échangeur fermé : le premier compresseur refoule dans le
+    ballon, où le liquide détendu absorbe la surchauffe. La pression
+    intermédiaire est imposée par l'appelant ; le bilan du ballon
+    fixe le débit du second étage.
 Entrées (unités) :
     ``conditions`` (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
     ``params`` : ``eta_is`` (1, (0, 1], requis) et ``P_int_Pa`` (Pa,

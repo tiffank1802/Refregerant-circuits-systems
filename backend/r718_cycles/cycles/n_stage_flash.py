@@ -27,7 +27,7 @@ Points d'état (contigus 1..4N, soit M = 4N) et rôles stables :
 Pour N = 1, on retrouve la numérotation du cycle simple ; pour N = 2,
 celle du cycle à ballon flash à deux étages.
 
-Pression intermédiaires : par défaut, rapport de pression égal par étage,
+Pressions intermédiaires : par défaut, rapport de pression égal par étage,
 ``P_k = P_evap * (P_cond/P_evap)^(k/N)`` (k = 0..N, P_0 = P_evap,
 P_N = P_cond). Surcharge optionnelle : toutes les clés ``P_int_1_Pa`` …
 ``P_int_{N-1}_Pa`` ensemble, strictement croissantes et entre les
@@ -84,8 +84,11 @@ def run_n_stage_flash(
     """Exécute la cascade de ballons flash à N étages.
 
 Rôle :
-    Exécute la cascade de ballons flash à N étages
-
+    À utiliser pour balayer le nombre d'étages avec ballons flash en
+    cascade : chaque ballon alimente l'étage suivant en vapeur et
+    l'étage précédent en liquide détendu. Les pressions
+    intermédiaires sont égales par défaut, ou imposées par les clés
+    P_int_k_Pa.
 Entrées (unités) :
     ``conditions`` (K, W) ; ``params`` : ``eta_is`` (1, requis),
     ``n_stages`` (entier >= 1, requis, lu comme un nombre), et soit

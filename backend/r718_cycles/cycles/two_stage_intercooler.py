@@ -71,8 +71,11 @@ def run_two_stage_intercooler(
     """Exécute le cycle deux-étages à échangeur intermédiaire fermé.
 
 Rôle :
-    Exécute le cycle deux-étages à échangeur intermédiaire fermé
-
+    À utiliser pour évaluer la variante à échangeur fermé du deux-
+    étages : le refroidissement intermédiaire est une température de
+    sortie imposée et la chaleur part hors de la boucle. Elle sert
+    de référence au refroidissement direct par ballon à pression
+    intermédiaire égale.
 Entrées (unités) :
     ``conditions`` (K, W) ; ``params`` : ``eta_is`` (1), ``P_int_Pa`` (Pa),
     ``T_int_out_K`` (K) requis ; ``T_sink_K`` (K) optionnel ; ``backend``
