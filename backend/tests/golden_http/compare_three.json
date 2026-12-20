@@ -1,6 +1,6 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "criteria_provenance": {
       "T0_K": 308.15,
       "illustrative": true,
@@ -10,7 +10,7 @@
     "items": [
       {
         "criteria": {
-          "contract_version": "1.0",
+          "contract_version": "1.1",
           "cop_basis": "electric",
           "reasons": {
             "ejector_mixing_area_m2_per_kW": "cycle has no ejector (no ejector diagnostics)",
@@ -46,7 +46,7 @@
         "label": "simple_stage",
         "result": {
           "COP": 3.883110851526188,
-          "contract_version": "1.0",
+          "contract_version": "1.1",
           "cop_basis": "electric",
           "diagnostics": {},
           "discharge_temperature_K": 588.7041127097048,
@@ -144,7 +144,7 @@
       },
       {
         "criteria": {
-          "contract_version": "1.0",
+          "contract_version": "1.1",
           "cop_basis": "electric",
           "reasons": {
             "ejector_mixing_area_m2_per_kW": "cycle has no ejector (no ejector diagnostics)",
@@ -180,7 +180,7 @@
         "label": "n_stage_flash_cascade",
         "result": {
           "COP": 4.421029864910271,
-          "contract_version": "1.0",
+          "contract_version": "1.1",
           "cop_basis": "electric",
           "diagnostics": {},
           "discharge_temperature_K": 396.6490100746635,
@@ -384,7 +384,7 @@
       },
       {
         "criteria": {
-          "contract_version": "1.0",
+          "contract_version": "1.1",
           "cop_basis": "thermal",
           "reasons": {
             "carnot_ratio": "carnot_ratio is defined only for cop_basis='electric' (got 'thermal')",
@@ -421,7 +421,7 @@
         "label": "steam_jet_single",
         "result": {
           "COP": 0.2651861158584179,
-          "contract_version": "1.0",
+          "contract_version": "1.1",
           "cop_basis": "thermal",
           "diagnostics": {
             "ejector_discharge_pressure_Pa": 9594.998843729543,

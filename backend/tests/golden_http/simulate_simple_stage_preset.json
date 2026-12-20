@@ -1,8 +1,8 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "criteria": {
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "cop_basis": "electric",
       "reasons": {
         "ejector_mixing_area_m2_per_kW": "cycle has no ejector (no ejector diagnostics)",
@@ -42,7 +42,7 @@
       "scenario": "boiler"
     },
     "graph": {
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "edges": [
         {
           "flow_key": "Q_evap_W",
@@ -129,6 +129,7 @@
         },
         {
           "editable_params": [
+            "compressor_model",
             "eta_is"
           ],
           "id": "compressor_1",
@@ -203,7 +204,7 @@
     },
     "result": {
       "COP": 3.883110851526188,
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "cop_basis": "electric",
       "diagnostics": {},
       "discharge_temperature_K": 588.7041127097048,

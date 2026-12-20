@@ -1,4 +1,4 @@
-# JSON contract, version 1.0
+# JSON contract, version 1.1
 
 Single source of truth for the data exchanged between the physics backend
 and any client (the React Flow canvas, scripts, a future in-browser port).
@@ -51,7 +51,7 @@ des données publiées.
 - SI units everywhere: K, Pa, J/kg, J/(kg K), kg/m3, W, kg/s, m3/s, m2, m/s.
   Conversion for display is the client's job.
 - `NaN` and `Infinity` are never emitted. A value that is not available is `null`.
-- Every top-level object carries `contract_version` (`"1.0"`).
+- Every top-level object carries `contract_version` (`"1.1"`).
 - A failed computation is never hidden behind a number: `status` is one of
   `ok`, `not_converged`, `infeasible`, `out_of_domain`, with a `reason`.
 - The client must not assume that the computation runs on a server.
@@ -81,7 +81,7 @@ des données publiées.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | - | string. `"1.0"`. |
+| `contract_version` | - | string. `"1.1"`. |
 | `id` | - | string. Topology id (registry key). |
 | `label` | - | string. Human-readable name. |
 | `description` | - | string. Short description. |
@@ -106,6 +106,11 @@ des données publiées.
 | `illustrative` | - | boolean. `true` for efficiencies, factors and limits that are not literature values. |
 | `source` | - | string or null. Citation; `null` until a source is verified. |
 | `group` | - | string. Side-panel grouping (`compressor`, `ejector`, `pump`, `heat_exchanger`, `cycle`, `generator`). |
+| `depends_on` | - | string or null. Name of the integer selector parameter that activates this parameter (for example `compressor_model`, `ejector_model`), or `null` if always active. |
+| `active_values` | - | list of numbers or null. Selector values for which this parameter is active; `null` when `depends_on` is `null`. |
+| `choices` | - | list of strings or null. Display labels for integer selector parameters (`0..len(choices)-1`); `null` for non-selector parameters. |
+
+Inactive parameter rule (v1.1): a known parameter whose selector is not in `active_values` is accepted, ignored by the physics computation, and reported in `Result.warnings` (never silently ignored).
 
 ### DynamicParameterSpec
 
@@ -122,7 +127,7 @@ des données publiées.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | - | string. `"1.0"`. |
+| `contract_version` | - | string. `"1.1"`. |
 | `topology_id` | - | string. Topology id. |
 | `status` | - | string. `ok`, `not_converged`, `infeasible`, `out_of_domain`. |
 | `reason` | - | string or null. Explanation when `status` is not `ok`, else null. |
@@ -199,7 +204,7 @@ outgoing graph edges carry the two flows.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | - | string. `"1.0"`. |
+| `contract_version` | - | string. `"1.1"`. |
 | `values` | - | object. Criterion name to number or null. |
 | `reasons` | - | object. Criterion name to reason, for every null value. |
 | `warnings` | - | list of string. Advisories (for example a zero primary-energy factor for heat). |
@@ -262,7 +267,7 @@ outgoing graph edges carry the two flows.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | - | string. `"1.0"`. |
+| `contract_version` | - | string. `"1.1"`. |
 | `topology_id` | - | string. Topology id. |
 | `params_echo` | - | object. Parameters the graph was built with (the cascades depend on `n_stages`). |
 | `nodes` | - | list of Node. |
@@ -322,7 +327,7 @@ Presets live in `backend/api/presets.py`; the physics core never reads them.
 
 | Field | Unit | Meaning |
 |---|---|---|
-| `contract_version` | - | string. `"1.0"`. |
+| `contract_version` | - | string. `"1.1"`. |
 | `id` | - | string. Preset id, for example `illustrative_v1`. |
 | `illustrative` | - | boolean. `true`: no value in the preset is a literature value. |
 | `criteria_params` | - | object. Criteria parameters (see PresetCriteria). |

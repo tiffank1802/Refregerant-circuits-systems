@@ -38,6 +38,9 @@ Statuts autorisés : « vérifié par invariant », « vérifié par calcul à l
 | Conventions free-cooling et T0 | convention seulement | borne optimiste documentée | — | non validé | `tests/test_sweeps.py::test_free_cooling_logic` |
 | Dimensionnement éjecteur (aires des sections) | invariants seulement | `ejector_model.md` (E13)–(E16) | — | non validé | `tests/test_ejector.py::test_section_areas_positive_and_scale_linearly` |
 | Comportement hors design et transitoire | aucun modèle | — | — | non validé | aucune |
+| Équivalence ancien chemin / modèles par défaut (`compressor_model=0`, `ejector_model=0`) | invariant | préservation M0 sur grille déterministe | 1e-12 relatif | vérifié par invariant | `tests/test_model_equivalence.py::test_cycle_equivalence_seeded_grid` |
+| Modèle compresseur sélectionnable `constant_isentropic_efficiency` | aucune comparaison publiée | `docs/modeles/compresseur_eta_is_constant.md` | — | non validé | `tests/test_component_models.py` |
+| Modèle éjecteur sélectionnable `hem_constant_pressure` | aucune comparaison publiée | `docs/modeles/ejecteur_hem_pression_constante.md` | — | non validé | `tests/test_component_models.py` |
 
 ## Lecture des cartes de sélection
 

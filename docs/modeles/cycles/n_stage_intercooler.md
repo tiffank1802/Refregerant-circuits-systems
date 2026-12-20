@@ -15,7 +15,8 @@ Le rendement isentropique `eta_is` doit appartenir à ]0, 1] : le cycle refuse 0
 
 | Nom | Unité | Défaut | Bornes | Description |
 |---|---|---|---|---|
-| eta_is | dimensionless | requis | [0, 1] | Constant isentropic efficiency of all stages. Required. # TODO: verify source |
+| compressor_model | count | 0 | [0, 0] | Selected compressor model index (0 = constant isentropic efficiency). |
+| eta_is | dimensionless | requis | [0, 1] | Compressor constant isentropic efficiency. Required. # TODO: verify source |
 | n_stages | count | requis | ≥ 1 | Number of compression stages (integer >= 1). Intermediate pressures default to equal ratios; override with all of P_int_1_Pa..P_int_{N-1}_Pa. T_int_out_K is ignored when n_stages = 1. |
 | T_int_out_K | K | requis | - | Outlet temperature of every intercooler: >= Tsat(P_k) and <= stage discharge temperature per stage. Required; ignored when n_stages = 1. |
 | T_sink_K | K | requis | - | Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink. |

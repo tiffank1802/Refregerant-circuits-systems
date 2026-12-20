@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "graph": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": "Q_evap_W",
@@ -128,6 +128,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_1",
@@ -155,6 +156,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_2",
@@ -232,7 +234,7 @@
   },
   "result": {
     "COP": 4.275566168964901,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "cop_basis": "electric",
     "diagnostics": {},
     "discharge_temperature_K": 464.30096106205986,
@@ -366,7 +368,7 @@
       "T_cond_K",
       "Q_evap_W"
     ],
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "description": "Two-stage compression; stage-1 discharge cooled at constant P_int to T_int_out_K in a heat exchanger rejecting heat to an external sink. State points 1..6 contiguous (see module docstring).",
     "dynamic_parameters": [],
     "family": "electric",
@@ -374,8 +376,32 @@
     "label": "Two-stage compression, closed intercooler",
     "parameters": [
       {
+        "active_values": null,
+        "choices": [
+          "Rendement isentropique constant"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+        "group": "compressor",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Compressor model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "compressor_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source",
+        "depends_on": "compressor_model",
+        "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
         "group": "compressor",
         "illustrative": true,
         "kind": "float",
@@ -388,7 +414,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Intermediate pressure; must lie strictly between the saturation pressures at T_evap and T_cond. Required.",
         "group": "cycle",
         "illustrative": false,
@@ -402,7 +431,10 @@
         "unit": "Pa"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Intercooler outlet temperature: >= Tsat(P_int) and <= stage-1 discharge temperature. Required.",
         "group": "heat_exchanger",
         "illustrative": false,
@@ -416,7 +448,10 @@
         "unit": "K"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
         "group": "heat_exchanger",
         "illustrative": false,

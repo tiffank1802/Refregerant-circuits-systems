@@ -126,8 +126,8 @@
       "CompareResponse": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -301,8 +301,8 @@
       "CriteriaResultOut": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -604,8 +604,8 @@
       "GraphOut": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -687,8 +687,8 @@
             "unit": "-"
           },
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -835,8 +835,8 @@
       "MapIndexOut": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -934,6 +934,43 @@
       "ParameterSpecOut": {
         "description": "One topology parameter as described to the UI.",
         "properties": {
+          "active_values": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Values",
+            "unit": "-"
+          },
+          "choices": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choices",
+            "unit": "-"
+          },
           "default": {
             "anyOf": [
               {
@@ -944,6 +981,18 @@
               }
             ],
             "title": "Default",
+            "unit": "-"
+          },
+          "depends_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depends On",
             "unit": "-"
           },
           "description": {
@@ -1114,8 +1163,8 @@
       "PresetListOut": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1138,8 +1187,8 @@
       "PresetOut": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1211,8 +1260,8 @@
             "unit": "1"
           },
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1454,8 +1503,8 @@
             "unit": "K"
           },
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1584,8 +1633,8 @@
       "SimulateResponse": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1741,8 +1790,8 @@
       "TopologyListOut": {
         "properties": {
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1773,8 +1822,8 @@
             "unit": "-"
           },
           "contract_version": {
-            "const": "1.0",
-            "default": "1.0",
+            "const": "1.1",
+            "default": "1.1",
             "title": "Contract Version",
             "type": "string",
             "unit": "-"
@@ -1838,7 +1887,7 @@
   "info": {
     "description": "Water (R718) refrigeration cycles: simulation, comparison criteria, circuit graphs and precomputed selection maps. SI units everywhere; see docs/contract.md. Physics statuses other than 'ok' are HTTP 200.",
     "title": "R718 cycles API",
-    "version": "1.0"
+    "version": "1.1"
   },
   "openapi": "3.1.0",
   "paths": {

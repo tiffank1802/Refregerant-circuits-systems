@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "graph": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": "Q_evap_W",
@@ -138,6 +138,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_1",
@@ -164,6 +165,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_2",
@@ -250,7 +252,7 @@
   },
   "result": {
     "COP": 4.277236100469507,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "cop_basis": "electric",
     "diagnostics": {},
     "discharge_temperature_K": 440.2320388540581,
@@ -403,7 +405,7 @@
       "T_cond_K",
       "Q_evap_W"
     ],
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "description": "Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring).",
     "dynamic_parameters": [],
     "family": "electric",
@@ -411,8 +413,32 @@
     "label": "Two-stage compression, open flash-tank intercooler",
     "parameters": [
       {
+        "active_values": null,
+        "choices": [
+          "Rendement isentropique constant"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+        "group": "compressor",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Compressor model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "compressor_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source",
+        "depends_on": "compressor_model",
+        "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
         "group": "compressor",
         "illustrative": true,
         "kind": "float",
@@ -425,7 +451,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Intermediate (flash-tank) pressure; must lie strictly between the saturation pressures at T_evap and T_cond. Required.",
         "group": "cycle",
         "illustrative": false,

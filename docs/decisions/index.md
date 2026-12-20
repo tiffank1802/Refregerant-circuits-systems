@@ -22,3 +22,4 @@ Le contexte est limité à ce qui est écrit dans `AGENTS.md` et `docs/ROADMAP.m
 | 015 | [Pile technique et portage](015-pile-technique-et-portage.md) |
 | 016 | [Tolérances et invariants](016-tolerances-et-invariants.md) |
 | 017 | [Parcimonie et sélection](017-parcimonie-et-selection.md) |
+| 018 | [Modèles de composants sélectionnables (contrat 1.1)](018-modeles-composants-selectionnables.md) |

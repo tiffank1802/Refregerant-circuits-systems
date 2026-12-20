@@ -15,7 +15,8 @@ Le rendement isentropique `eta_is` doit appartenir à ]0, 1] : le cycle refuse 0
 
 | Nom | Unité | Défaut | Bornes | Description |
 |---|---|---|---|---|
-| eta_is | dimensionless | requis | [0, 1] | Compressor constant isentropic efficiency. Required — no default is assumed (see AGENTS.md Rule #3). |
+| compressor_model | count | 0 | [0, 0] | Selected compressor model index (0 = constant isentropic efficiency). |
+| eta_is | dimensionless | requis | [0, 1] | Compressor constant isentropic efficiency. Required. # TODO: verify source |
 
 ## Exemple documenté
 

@@ -154,6 +154,7 @@ def test_registry_entry() -> None:
     by_name = {p.name: p for p in spec.parameters}
     assert set(by_name) == {
         "T_gen_K",
+        "ejector_model",
         "eta_nozzle",
         "eta_mix",
         "eta_diffuser",

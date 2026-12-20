@@ -27,6 +27,7 @@ import {
   type TopologySpec,
 } from "../api/client";
 import type { SavedConfig } from "./config";
+import { stripInactiveParams } from "./parameterFilter";
 import {
   celsiusToKelvin,
   kelvinToCelsius,
@@ -163,8 +164,9 @@ export function buildRequestBody(
   conditions: ConditionsDisplay,
   params: Record<string, number>,
 ): SimulateRequest {
+  const activeParams = stripInactiveParams(spec.parameters, params);
   const converted: Record<string, number> = {};
-  for (const [name, value] of Object.entries(params)) {
+  for (const [name, value] of Object.entries(activeParams)) {
     converted[name] = siValue(spec, name, value);
   }
   return {
@@ -234,10 +236,15 @@ export function createStore(client: CycleClient) {
     },
 
     applyConfig(config) {
+      const spec = get().topologies.find((t) => t.id === config.topology_id);
+      const nextParams =
+        spec === undefined
+          ? { ...config.params }
+          : stripInactiveParams(spec.parameters, config.params);
       set({
         selectedTopologyId: config.topology_id,
         conditions: { ...config.conditions },
-        params: { ...config.params },
+        params: nextParams,
         result: null,
         phase: "idle",
         error: null,

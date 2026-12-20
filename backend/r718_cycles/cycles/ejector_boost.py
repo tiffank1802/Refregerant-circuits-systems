@@ -62,13 +62,15 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from r718_cycles.components.compressor import compress
-from r718_cycles.components.ejector import HEM_WARNING, EjectorPoint, ejector_point, ejector_sections
+from r718_cycles.components.compressor_models import resolve_compressor_model
+from r718_cycles.components.ejector import HEM_WARNING, EjectorPoint
+from r718_cycles.components.ejector_models import resolve_ejector_model
 from r718_cycles.cycles._roots import find_log_roots
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     failure_result,
+    model_inactive_warnings,
     parameters_used_dict,
     to_state_point,
     triple_point_problem,
@@ -154,13 +156,20 @@ Références :
         return failure_result(TOPOLOGY_ID, conditions, params, status, reason)
 
     check_param_types(params)
-    for name in _REQUIRED:
+    comp_spec, comp_model_reason = resolve_compressor_model(params)
+    if comp_model_reason is not None or comp_spec is None:
+        return fail("infeasible", comp_model_reason or "invalid compressor_model")
+    ej_spec, ej_model_reason = resolve_ejector_model(params)
+    if ej_model_reason is not None or ej_spec is None:
+        return fail("infeasible", ej_model_reason or "invalid ejector_model")
+    if (reason := comp_spec.model.validate_params(params) or ej_spec.model.validate_params(params)) is not None:
+        return fail("infeasible", reason)
+    for name in ("eta_pump", "T_gen_K", "P_mid_Pa"):
         if name not in params or params[name] is None:
             return fail("infeasible", f"missing required parameter: {name}")
-    for name in ("eta_is", "eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump"):
-        eta = float(params[name])
-        if not math.isfinite(eta) or not (0.0 < eta <= 1.0):
-            return fail("infeasible", f"{name} must lie in (0, 1], got {eta!r}")
+    eta_pump = float(params["eta_pump"])
+    if not math.isfinite(eta_pump) or not (0.0 < eta_pump <= 1.0):
+        return fail("infeasible", f"eta_pump must lie in (0, 1], got {eta_pump!r}")
     superheat_raw = params.get("motive_superheat_K", 0.0)
     superheat = float(superheat_raw) if superheat_raw is not None else 0.0
     if not math.isfinite(superheat) or superheat < 0.0:
@@ -176,10 +185,6 @@ Références :
         return fail("out_of_domain", f"{bad}={value!r} is below the water triple point (273.16 K)")
     if (reason := triple_point_problem(conditions)) is not None:
         return fail("out_of_domain", reason)
-
-    eta_is, eta_nozzle = float(params["eta_is"]), float(params["eta_nozzle"])
-    eta_mix, eta_diffuser = float(params["eta_mix"]), float(params["eta_diffuser"])
-    eta_pump = float(params["eta_pump"])
 
     props: PropertyBackend = backend if backend is not None else DEFAULT_BACKEND
     try:
@@ -205,8 +210,9 @@ Références :
 
     def evaluate(w: float) -> EjectorPoint:
         if w not in cache:
-            cache[w] = ejector_point(props, motive.h_J_per_kg, p_gen, evap_out.h_J_per_kg,
-                                     p_evap, w, eta_nozzle, eta_mix, eta_diffuser)
+            cache[w] = ej_spec.model.evaluate_point(
+                props, motive.h_J_per_kg, p_gen, evap_out.h_J_per_kg, p_evap, w, params
+            )
         return cache[w]
 
     # (E18) Résidu de fermeture : P_out(w) doit égaler P_mid.
@@ -234,7 +240,7 @@ Références :
             n_wet += 1
             continue
         try:
-            comp_out = compress(props, outlet, p_cond, eta_is)
+            comp_out = comp_spec.model.compress(props, outlet, p_cond, params)
         except PropertyDomainError:
             continue
         denom = (1.0 + w) * (comp_out.h_J_per_kg - outlet.h_J_per_kg) + pump_specific
@@ -275,7 +281,7 @@ Références :
         return fail("infeasible", f"non-positive generator duty Q_gen = {q_gen!r} W")
     q_cond = m_compressor * (best.comp_discharge.h_J_per_kg - cond_out.h_J_per_kg)
 
-    sections = ejector_sections(props, point, m_motive)
+    sections = ej_spec.model.size_sections(props, point, m_motive, params)
     if sections.status != "ok":
         return fail(sections.status, f"ejector sizing failed: {sections.reason}")
 
@@ -325,7 +331,7 @@ Références :
             to_state_point(9, "expansion outlet / evaporator inlet", evap_inlet, "evap_inlet"),
         ),
         parameters_used=parameters_used_dict(conditions, params),
-        warnings=(HEM_WARNING, HYBRID_COP_WARNING),
+        warnings=(HEM_WARNING, HYBRID_COP_WARNING, *model_inactive_warnings(params, has_compressor=True, has_ejector=True)),
         stage_pressure_ratios=(p_cond / p_mid,),
         stage_discharge_temperatures_K=(best.comp_discharge.T_K,),
         intercooler_duty_W=None,

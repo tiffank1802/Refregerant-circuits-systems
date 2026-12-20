@@ -42,12 +42,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from r718_cycles.components.compressor import compress
+from r718_cycles.components.compressor_models import resolve_compressor_model
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     eta_problem,
     failure_result,
+    model_inactive_warnings,
     parameters_used_dict,
     to_state_point,
     triple_point_problem,
@@ -107,7 +108,10 @@ Références :
     TODO: à compléter après vérification des sources.
 """
     check_param_types(params)
-    reason = eta_problem(params) or conditions_problem(conditions)
+    comp_spec, model_reason = resolve_compressor_model(params)
+    if model_reason is not None or comp_spec is None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", model_reason or "invalid compressor_model")
+    reason = comp_spec.model.validate_params(params) or conditions_problem(conditions)
     if reason is not None:
         return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", reason)
     if "P_int_Pa" not in params:
@@ -115,7 +119,6 @@ Références :
             TOPOLOGY_ID, conditions, params, "infeasible",
             "missing required parameter: P_int_Pa",
         )
-    eta_is = float(params["eta_is"])
     p_int = float(params["P_int_Pa"])
 
     domain_reason = triple_point_problem(conditions)
@@ -134,12 +137,12 @@ Références :
             )
 
         state1 = props.state("T", conditions.T_evap_K, "Q", 1.0)  # saturated vapour
-        state2 = compress(props, state1, p_int, eta_is)  # stage-1 discharge
+        state2 = comp_spec.model.compress(props, state1, p_int, params)  # stage-1 discharge
         state3 = props.state("T", conditions.T_cond_K, "Q", 0.0)  # saturated liquid
         state4 = props.state("P", p_int, "H", state3.h_J_per_kg)  # flash into tank
         state5 = props.state("P", p_int, "Q", 0.0)  # tank liquid outlet
         state6 = props.state("P", p_int, "Q", 1.0)  # tank vapour outlet
-        state7 = compress(props, state6, p_cond, eta_is)  # stage-2 discharge
+        state7 = comp_spec.model.compress(props, state6, p_cond, params)  # stage-2 discharge
         state8 = props.state("P", p_evap, "H", state5.h_J_per_kg)  # flash to evaporator
     except PropertyDomainError as exc:
         return failure_result(TOPOLOGY_ID, conditions, params, "out_of_domain", str(exc))
@@ -198,7 +201,7 @@ Références :
             to_state_point(8, "flash of tank 1 liquid to P_evap / evaporator inlet", state8, "evap_inlet"),
         ),
         parameters_used=parameters_used_dict(conditions, params),
-        warnings=(),
+        warnings=model_inactive_warnings(params, has_compressor=True),
         stage_pressure_ratios=(p_int / p_evap, p_cond / p_int),
         stage_discharge_temperatures_K=(state2.T_K, state7.T_K),
         stage_suction_volume_flows_m3_per_s=(

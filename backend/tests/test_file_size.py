@@ -22,8 +22,6 @@ MAX_CODE_LINES = 300
 # path (relative to the repository root) -> reason. Must shrink over time:
 # each exception must currently be over the limit (checked by the test).
 CODE_LINE_EXCEPTIONS: dict[str, str] = {
-    # Declarative registry of all 8 topologies (verbose ParameterSpec tuples).
-    "backend/r718_cycles/cycles/__init__.py": "registre déclaratif des 8 topologies",
     # Post-hoc constraints, selection, parsimony, sensitivity and break-even.
     "backend/r718_cycles/sweeps/selection.py": "contraintes, sélection, parcimonie, sensibilité, break-even",
 }

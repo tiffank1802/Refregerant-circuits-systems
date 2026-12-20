@@ -49,7 +49,7 @@ def test_result_serialization(
     text = json.dumps(payload, allow_nan=False)  # raises on NaN / Infinity
     assert json.loads(text) == payload
     assert set(payload) == RESULT_KEYS
-    assert payload["contract_version"] == "1.0"
+    assert payload["contract_version"] == "1.1"
     assert payload["COP"] == pytest.approx(result.cop, rel=1e-12)
     assert [sp["index"] for sp in payload["state_points"]] == list(
         range(1, len(result.state_points) + 1)
@@ -126,7 +126,7 @@ def test_criteria_serialization(
     criteria = evaluate_criteria(result, contract_conditions, CRITERIA_PARAMS)
     payload = _dump(criteria_to_json(criteria))
     json.dumps(payload, allow_nan=False)
-    assert payload["contract_version"] == "1.0" and payload["cop_basis"] == result.cop_basis
+    assert payload["contract_version"] == "1.1" and payload["cop_basis"] == result.cop_basis
     nulls = {k for k, v in payload["values"].items() if v is None}
     assert nulls == set(payload["reasons"])
 
@@ -143,11 +143,19 @@ def test_topology_spec(topology_id: str) -> None:
             assert "TODO: verify source" in param.description
         if param.name == "motive_superheat_K":
             assert param.default == 0.0 and not param.required
+        elif param.name in ("compressor_model", "ejector_model"):
+            assert param.default == 0.0 and not param.required
+            assert param.choices is not None and len(param.choices) >= 1
         elif param.name == "T_sink_K":
             assert param.default is None and not param.required
         else:
             assert param.default is None and param.required, param.name
-        assert param.kind == ("int" if param.name == "n_stages" else "float")
+        expected_kind = (
+            "int"
+            if param.name in ("n_stages", "compressor_model", "ejector_model")
+            else "float"
+        )
+        assert param.kind == expected_kind
     is_cascade = topology_id.startswith("n_stage_")
     assert [d.pattern for d in spec.dynamic_parameters] == (
         ["P_int_{k}_Pa"] if is_cascade else []
@@ -168,7 +176,7 @@ def test_presets_are_illustrative() -> None:
 
 def test_every_schema_field_is_documented() -> None:
     doc = (REPO_ROOT / "docs" / "contract.md").read_text(encoding="utf-8")
-    assert "version 1.0" in doc and "Versioning policy" in doc
+    assert "version 1.1" in doc and "Versioning policy" in doc
     missing: list[str] = []
     for name in schemas.__all__:
         model = getattr(schemas, name)

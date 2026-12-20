@@ -28,12 +28,12 @@ def _error(response, status: int, code: str, field: str | None) -> None:
 
 def test_health_topologies_presets(api_client: TestClient) -> None:
     health = api_client.get(f"{V1}/health").json()
-    assert health["status"] == "ok" and health["contract_version"] == "1.0"
+    assert health["status"] == "ok" and health["contract_version"] == "1.1"
     assert health["api_version"] == "v1" and health["coolprop_version"]
     listing = api_client.get(f"{V1}/topologies").json()
     assert [t["id"] for t in listing["topologies"]] == list(TOPOLOGIES)
     one = api_client.get(f"{V1}/topologies/ejector_boost").json()
-    assert one["family"] == "hybrid" and one["contract_version"] == "1.0"
+    assert one["family"] == "hybrid" and one["contract_version"] == "1.1"
     _error(api_client.get(f"{V1}/topologies/nope"), 404, "unknown_topology", "topology_id")
     presets = api_client.get(f"{V1}/presets").json()["presets"]
     assert [p["id"] for p in presets] == ["illustrative_v1"] and presets[0]["illustrative"]

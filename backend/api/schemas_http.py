@@ -90,7 +90,7 @@ class ErrorResponse(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class HealthOut(_Model):
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     status: Literal["ok"] = unit_field("-", "ok")
     api_version: str = unit_field("-")
     package_version: str = unit_field("-")
@@ -116,7 +116,7 @@ class HealthOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class TopologyListOut(_Model):
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     topologies: list[TopologySpecOut] = unit_field("-")
 
 
@@ -138,7 +138,7 @@ class TopologyListOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class PresetListOut(_Model):
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     presets: list[PresetOut] = unit_field("-")
 
 
@@ -282,7 +282,7 @@ class CriteriaProvenanceOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class SimulateResponse(_Model):
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     result: ResultOut = unit_field("-")
     criteria: CriteriaResultOut | None = unit_field("-", None)
     graph: GraphOut = unit_field("-")
@@ -378,7 +378,7 @@ class CompareItemOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class CompareResponse(_Model):
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     items: list[CompareItemOut] = unit_field("-")
     criteria_provenance: CriteriaProvenanceOut | None = unit_field("-", None)
 
@@ -403,7 +403,7 @@ class CompareResponse(_Model):
 class SaturationOut(_Model):
     """Saturation curve of water between the triple and the critical point."""
 
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     T_triple_K: float = unit_field("K")
     T_critical_K: float = unit_field("K")
     T_K: list[float] = unit_field("K")
@@ -460,7 +460,7 @@ class MapEntryOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class MapIndexOut(_Model):
-    contract_version: Literal["1.0"] = unit_field("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = unit_field("-", CONTRACT_VERSION)
     maps_dir_exists: bool = unit_field("-")
     maps: list[MapEntryOut] = unit_field("-", [])
 

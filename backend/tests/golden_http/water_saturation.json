@@ -18,7 +18,7 @@
     ],
     "T_critical_K": 647.0959999999873,
     "T_triple_K": 273.16,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "hf_J_per_kg": [
       21019.950998530858,
       100647.2358002777,

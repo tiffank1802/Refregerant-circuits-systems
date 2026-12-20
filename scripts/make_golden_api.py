@@ -43,7 +43,7 @@ def main() -> None:
         if result.status != "ok":
             raise SystemExit(f"{topology_id}: status={result.status} reason={result.reason}")
         bundle = {
-            "contract_version": "1.0",
+            "contract_version": "1.1",
             "topology": build_topology_spec(topology_id).model_dump(mode="json"),
             "graph": graph_to_json(graph_for(topology_id, params), result).model_dump(mode="json"),
             "result": result_to_json(result, conditions).model_dump(mode="json", by_alias=True),

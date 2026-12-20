@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "graph": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": null,
@@ -159,6 +159,7 @@
       },
       {
         "editable_params": [
+          "ejector_model",
           "eta_nozzle",
           "eta_mix",
           "eta_diffuser"
@@ -174,6 +175,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_1",
@@ -281,7 +283,7 @@
   },
   "result": {
     "COP": 3.3762547898023283,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "cop_basis": "hybrid",
     "diagnostics": {
       "compressor_inlet_superheat_K": 39.34419403082876,
@@ -475,7 +477,7 @@
       "T_cond_K",
       "Q_evap_W"
     ],
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "description": "Generator-driven ejector raises evaporator vapour to P_mid; a compressor takes the mixed stream to P_cond. COP counts electric power only (cop_basis='hybrid'). State points 1..9 with stable role ids (see module docstring).",
     "dynamic_parameters": [],
     "family": "hybrid",
@@ -483,8 +485,32 @@
     "label": "Ejector boost hybrid (compressor + ejector)",
     "parameters": [
       {
+        "active_values": null,
+        "choices": [
+          "Rendement isentropique constant"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+        "group": "compressor",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Compressor model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "compressor_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Compressor isentropic efficiency. Required. # TODO: verify source",
+        "depends_on": "compressor_model",
+        "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
         "group": "compressor",
         "illustrative": true,
         "kind": "float",
@@ -497,7 +523,31 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": [
+          "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected ejector model index (0 = HEM 1D constant-pressure mixing).",
+        "group": "ejector",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Ejector model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "ejector_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
+        "depends_on": "ejector_model",
         "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
@@ -511,7 +561,12 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
+        "depends_on": "ejector_model",
         "description": "Ejector mixing efficiency. Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
@@ -525,7 +580,12 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
+        "depends_on": "ejector_model",
         "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
@@ -539,7 +599,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Condensate pump efficiency. Required. # TODO: verify source",
         "group": "pump",
         "illustrative": true,
@@ -553,7 +616,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Generator (motive vapour saturation) temperature. Required.",
         "group": "generator",
         "illustrative": false,
@@ -567,7 +633,10 @@
         "unit": "K"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Compressor suction (ejector discharge) pressure; strictly between P_evap and P_cond. Required.",
         "group": "cycle",
         "illustrative": false,
@@ -581,8 +650,11 @@
         "unit": "Pa"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": 0.0,
-        "description": "Motive superheat above saturation at T_gen; 0 (default) means saturated.",
+        "depends_on": null,
+        "description": "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
         "group": "generator",
         "illustrative": false,
         "kind": "float",

@@ -1,10 +1,10 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "criteria": null,
     "criteria_provenance": null,
     "graph": {
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "edges": [
         {
           "flow_key": "Q_evap_W",
@@ -91,6 +91,7 @@
         },
         {
           "editable_params": [
+            "compressor_model",
             "eta_is"
           ],
           "id": "compressor_1",
@@ -165,7 +166,7 @@
     },
     "result": {
       "COP": null,
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "cop_basis": "electric",
       "diagnostics": {},
       "discharge_temperature_K": null,

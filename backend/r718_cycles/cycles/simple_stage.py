@@ -40,7 +40,9 @@ import math
 import numbers
 from collections.abc import Mapping
 
-from r718_cycles.components.compressor import compress, specific_work_J_per_kg
+from r718_cycles.components.compressor import specific_work_J_per_kg
+from r718_cycles.components.compressor_models import resolve_compressor_model
+from r718_cycles.cycles.common import model_inactive_warnings
 from r718_cycles.props import DEFAULT_BACKEND, FluidState, PropertyBackend, PropertyDomainError
 from r718_cycles.types import Conditions, Result, StatePoint, Status
 
@@ -160,13 +162,11 @@ Références :
             raise TypeError(f"parameter {key!r} must be a real number, got {type(value).__name__}")
 
     # --- Entrées physiquement infaisables : rapportées, jamais levées ----------
-    if "eta_is" not in params:
-        return _failure(conditions, params, "infeasible", "missing required parameter: eta_is")
-    eta_is = float(params["eta_is"])
-    if not math.isfinite(eta_is) or not (0.0 < eta_is <= 1.0):
-        return _failure(
-            conditions, params, "infeasible", f"eta_is must lie in (0, 1], got {eta_is!r}"
-        )
+    comp_spec, model_reason = resolve_compressor_model(params)
+    if model_reason is not None or comp_spec is None:
+        return _failure(conditions, params, "infeasible", model_reason or "invalid compressor_model")
+    if (comp_reason := comp_spec.model.validate_params(params)) is not None:
+        return _failure(conditions, params, "infeasible", comp_reason)
     if conditions.Q_evap_W <= 0.0:
         return _failure(
             conditions,
@@ -199,7 +199,7 @@ Références :
 
         state1 = props.state("T", conditions.T_evap_K, "Q", 1.0)  # saturated vapour
         state3 = props.state("T", conditions.T_cond_K, "Q", 0.0)  # saturated liquid
-        state2 = compress(props, state1, p_cond, eta_is)
+        state2 = comp_spec.model.compress(props, state1, p_cond, params)
         state4 = props.state("P", p_evap, "H", state3.h_J_per_kg)  # isenthalpic flash
     except PropertyDomainError as exc:
         return _failure(conditions, params, "out_of_domain", str(exc))
@@ -243,7 +243,7 @@ Références :
             _to_state_point(4, "expansion outlet / evaporator inlet", state4, "evap_inlet"),
         ),
         parameters_used=_parameters_used(conditions, params),
-        warnings=(),
+        warnings=model_inactive_warnings(params, has_compressor=True),
         stage_pressure_ratios=(p_cond / p_evap,),
         stage_discharge_temperatures_K=(state2.T_K,),
         stage_suction_volume_flows_m3_per_s=(mdot / state1.rho_kg_per_m3,),

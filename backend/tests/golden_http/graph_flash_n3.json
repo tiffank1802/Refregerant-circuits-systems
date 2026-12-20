@@ -1,6 +1,6 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": "Q_evap_W",
@@ -187,6 +187,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_1",
@@ -200,6 +201,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_2",
@@ -213,6 +215,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_3",

@@ -3,6 +3,86 @@
 Module : `backend/r718_cycles/cycles/common.py`
 
 <!-- GENERATED:begin -->
+## `def model_inactive_warnings(params: Mapping[str, object], *, has_compressor: bool = False, has_ejector: bool = False) -> tuple[str, ...]`
+
+Agrège les avertissements de paramètres inactifs des modèles actifs.
+
+À utiliser par chaque cycle lors de la construction de son ``Result`` pour collecter les avertissements sur les paramètres inactifs des modèles de compresseur et d'éjecteur sélectionnés, sans jamais ignorer silencieusement une entrée fournie.
+
+**Entrées (unités)**
+
+```text
+``params`` (mapping nom -> valeur) ; ``has_compressor`` et ``has_ejector`` (booléens indiquant les composants présents dans la topologie).
+```
+
+**Sorties (unités)**
+
+```text
+Tuple de chaînes d'avertissement (vide si aucun paramètre inactif n'a été fourni).
+```
+
+**Équations**
+
+```text
+Aucune : délègue à ``inactive_param_warnings`` sur les ``ParameterSpec`` des modèles concernés.
+```
+
+**Hypothèses**
+
+Les registres de modèles exposent leurs sélecteurs et dépendances via ``depends_on`` et ``active_values``.
+
+**Limites**
+
+Ne vérifie que les paramètres portés par les registres de modèles de compresseur et d'éjecteur.
+
+**Statuts**
+
+Aucun statut propre : les chaînes retournées sont ajoutées à ``Result.warnings``.
+
+**Références**
+
+TODO: à compléter après vérification des sources.
+
+## `def inactive_param_warnings(specs: tuple[ParameterSpec, ...], params: Mapping[str, object]) -> tuple[str, ...]`
+
+Signale tout paramètre inactif fourni pour les sélecteurs actifs (contrat 1.1).
+
+À utiliser pour détecter tout paramètre fourni dans ``params`` dont le sélecteur ``depends_on`` ne figure pas dans ``active_values``, afin d'émettre un avertissement explicite dans ``Result.warnings`` et de ne jamais ignorer silencieusement une entrée.
+
+**Entrées (unités)**
+
+```text
+``specs`` (tuple de ``ParameterSpec``) ; ``params`` (mapping nom -> valeur fournie par l'appelant).
+```
+
+**Sorties (unités)**
+
+```text
+Tuple de chaînes d'avertissement nommant chaque paramètre inactif présent et la valeur du sélecteur.
+```
+
+**Équations**
+
+```text
+Aucune : test d'appartenance de la valeur résolue du sélecteur à ``active_values``.
+```
+
+**Hypothèses**
+
+En l'absence du sélecteur dans ``params``, sa valeur par défaut déclarée dans ``specs`` est utilisée.
+
+**Limites**
+
+Ne modifie pas ``params`` et ne rejette aucun type : seuls les avertissements sont produits.
+
+**Statuts**
+
+Aucun statut propre : avertissements destinés à ``Result.warnings``.
+
+**Références**
+
+TODO: à compléter après vérification des sources.
+
 ## `def check_param_types(params: Mapping[str, object], allow_none: frozenset[str] = frozenset()) -> None`
 
 Contrôle de type des paramètres d'un cycle.

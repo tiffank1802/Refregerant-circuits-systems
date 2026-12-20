@@ -49,7 +49,7 @@ def test_golden_api_bundle(topology_id: str) -> None:
     params = {k: v for k, v in used.items() if k not in CONDITION_KEYS}
     result = TOPOLOGIES[topology_id].run(conditions, params)
     bundle = {
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "topology": build_topology_spec(topology_id).model_dump(mode="json"),
         "graph": graph_to_json(graph_for(topology_id, params), result).model_dump(mode="json"),
         "result": result_to_json(result, conditions).model_dump(mode="json", by_alias=True),

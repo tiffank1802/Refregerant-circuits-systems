@@ -69,7 +69,7 @@ def test_list_maps_returns_valid_entries(tmp_path: Path) -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert body["contract_version"] == "1.0"
+    assert body["contract_version"] == "1.1"
     assert body["maps_dir_exists"] is True
     assert [entry["name"] for entry in body["maps"]] == ["alpha_map", "zulu_map"]
 
@@ -142,7 +142,7 @@ def test_list_maps_missing_dir(tmp_path: Path) -> None:
 
     assert response.status_code == 200
     assert response.json() == {
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "maps_dir_exists": False,
         "maps": [],
     }

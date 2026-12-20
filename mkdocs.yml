@@ -20,10 +20,13 @@ markdown_extensions:
 nav:
   - Guides:
       - Conventions: guide/conventions.md
+      - Développeur: guide/developpeur.md
   - Modèles:
       - Éjecteur: ejector_model.md
+      - Éjecteur HEM pression constante: modeles/ejecteur_hem_pression_constante.md
       - Propriétés: modeles/proprietes.md
       - Compresseur: modeles/compresseur.md
+      - Compresseur rendement isentropique constant: modeles/compresseur_eta_is_constant.md
       - Critères: modeles/criteres.md
       - Balayages: modeles/balayages.md
       - Cycles:

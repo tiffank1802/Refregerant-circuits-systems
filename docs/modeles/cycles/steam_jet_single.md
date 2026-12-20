@@ -14,9 +14,10 @@ Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent de
 | Nom | Unité | Défaut | Bornes | Description |
 |---|---|---|---|---|
 | T_gen_K | K | requis | - | Generator (motive vapour saturation) temperature. Required. |
-| eta_nozzle | dimensionless | requis | [0, 1] | Motive nozzle efficiency. Required. # TODO: verify source |
-| eta_mix | dimensionless | requis | [0, 1] | Mixing (momentum) efficiency. Required. # TODO: verify source |
-| eta_diffuser | dimensionless | requis | [0, 1] | Diffuser efficiency. Required. # TODO: verify source |
+| ejector_model | count | 0 | [0, 0] | Selected ejector model index (0 = HEM 1D constant-pressure mixing). |
+| eta_nozzle | dimensionless | requis | [0, 1] | Ejector motive nozzle efficiency. Required. # TODO: verify source |
+| eta_mix | dimensionless | requis | [0, 1] | Ejector mixing efficiency. Required. # TODO: verify source |
+| eta_diffuser | dimensionless | requis | [0, 1] | Ejector diffuser efficiency. Required. # TODO: verify source |
 | eta_pump | dimensionless | requis | [0, 1] | Condensate pump efficiency. Required. # TODO: verify source |
 | motive_superheat_K | K | 0 | ≥ 0 | Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour. |
 

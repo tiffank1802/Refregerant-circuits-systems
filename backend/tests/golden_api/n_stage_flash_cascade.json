@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "graph": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": "Q_evap_W",
@@ -188,6 +188,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_1",
@@ -201,6 +202,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_2",
@@ -214,6 +216,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_3",
@@ -337,7 +340,7 @@
   },
   "result": {
     "COP": 4.421029864910271,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "cop_basis": "electric",
     "diagnostics": {},
     "discharge_temperature_K": 396.6490100746635,
@@ -543,7 +546,7 @@
       "T_cond_K",
       "Q_evap_W"
     ],
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring).",
     "dynamic_parameters": [
       {
@@ -560,8 +563,32 @@
     "label": "N-stage compression, flash-tank cascade",
     "parameters": [
       {
+        "active_values": null,
+        "choices": [
+          "Rendement isentropique constant"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+        "group": "compressor",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Compressor model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "compressor_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Constant isentropic efficiency of all stages. Required. # TODO: verify source",
+        "depends_on": "compressor_model",
+        "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
         "group": "compressor",
         "illustrative": true,
         "kind": "float",
@@ -574,7 +601,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Number of compression stages (integer >= 1). Intermediate pressures default to equal ratios; override with all of P_int_1_Pa..P_int_{N-1}_Pa.",
         "group": "cycle",
         "illustrative": false,

@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "graph": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": "Q_evap_W",
@@ -88,6 +88,7 @@
       },
       {
         "editable_params": [
+          "compressor_model",
           "eta_is"
         ],
         "id": "compressor_1",
@@ -162,7 +163,7 @@
   },
   "result": {
     "COP": 3.883110851526188,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "cop_basis": "electric",
     "diagnostics": {},
     "discharge_temperature_K": 588.7041127097048,
@@ -262,7 +263,7 @@
       "T_cond_K",
       "Q_evap_W"
     ],
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "description": "Single-stage compression, saturated vapour evaporator outlet, saturated liquid condenser outlet, isenthalpic expansion.",
     "dynamic_parameters": [],
     "family": "electric",
@@ -270,8 +271,32 @@
     "label": "Single-stage vapour compression",
     "parameters": [
       {
+        "active_values": null,
+        "choices": [
+          "Rendement isentropique constant"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+        "group": "compressor",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Compressor model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "compressor_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Compressor constant isentropic efficiency. Required \u2014 no default is assumed (see AGENTS.md Rule #3). TODO: verify source",
+        "depends_on": "compressor_model",
+        "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
         "group": "compressor",
         "illustrative": true,
         "kind": "float",

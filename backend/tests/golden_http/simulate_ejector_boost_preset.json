@@ -1,8 +1,8 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "criteria": {
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "cop_basis": "hybrid",
       "reasons": {
         "carnot_ratio": "carnot_ratio is defined only for cop_basis='electric' (got 'hybrid')"
@@ -38,7 +38,7 @@
       "scenario": "boiler"
     },
     "graph": {
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "edges": [
         {
           "flow_key": null,
@@ -196,6 +196,7 @@
         },
         {
           "editable_params": [
+            "ejector_model",
             "eta_nozzle",
             "eta_mix",
             "eta_diffuser"
@@ -211,6 +212,7 @@
         },
         {
           "editable_params": [
+            "compressor_model",
             "eta_is"
           ],
           "id": "compressor_1",
@@ -318,7 +320,7 @@
     },
     "result": {
       "COP": 3.3762547898023283,
-      "contract_version": "1.0",
+      "contract_version": "1.1",
       "cop_basis": "hybrid",
       "diagnostics": {
         "compressor_inlet_superheat_K": 39.34419403082876,

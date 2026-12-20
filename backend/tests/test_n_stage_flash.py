@@ -168,5 +168,7 @@ def test_infeasible_pressure_overrides(conditions: Conditions, params: dict[str,
 
 def test_registry_entry() -> None:
     spec = TOPOLOGIES["n_stage_flash_cascade"]
-    assert {p.name for p in spec.parameters} == {"eta_is", "n_stages"}
-    assert all(p.default is None for p in spec.parameters)
+    by_name = {p.name: p for p in spec.parameters}
+    assert set(by_name) == {"compressor_model", "eta_is", "n_stages"}
+    assert by_name["compressor_model"].default == 0.0
+    assert all(by_name[n].default is None for n in ("eta_is", "n_stages"))

@@ -39,7 +39,7 @@ def test_saturation_endpoint_returns_curve(client: TestClient) -> None:
     response = client.get(BASE_URL, params={"T_min_K": 278.15, "T_max_K": 373.15, "n": 20})
     assert response.status_code == 200
     data = response.json()
-    assert data["contract_version"] == "1.0"
+    assert data["contract_version"] == "1.1"
     assert data["T_triple_K"] == pytest.approx(273.16)
     for name in ARRAY_FIELDS:
         assert len(data[name]) == 20, name

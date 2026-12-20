@@ -15,11 +15,106 @@ import math
 import numbers
 from collections.abc import Mapping
 
+from r718_cycles.components.compressor_models import compressor_model_parameters
+from r718_cycles.components.ejector_models import ejector_model_parameters
 from r718_cycles.props import FluidState
-from r718_cycles.types import Conditions, Result, StatePoint, Status
+from r718_cycles.types import Conditions, ParameterSpec, Result, StatePoint, Status
 
 # Température du point triple de l'eau [K] ; aucun état liquide-vapeur n'existe en dessous.
 TRIPLE_POINT_K = 273.16
+
+
+def model_inactive_warnings(
+    params: Mapping[str, object],
+    *,
+    has_compressor: bool = False,
+    has_ejector: bool = False,
+) -> tuple[str, ...]:
+    """Agrège les avertissements de paramètres inactifs des modèles actifs.
+
+    Rôle :
+        À utiliser par chaque cycle lors de la construction de son ``Result`` pour collecter les avertissements sur les paramètres inactifs des modèles de compresseur et d'éjecteur sélectionnés, sans jamais ignorer silencieusement une entrée fournie.
+
+    Entrées (unités) :
+        ``params`` (mapping nom -> valeur) ; ``has_compressor`` et ``has_ejector`` (booléens indiquant les composants présents dans la topologie).
+
+    Sorties (unités) :
+        Tuple de chaînes d'avertissement (vide si aucun paramètre inactif n'a été fourni).
+
+    Équations :
+        Aucune : délègue à ``inactive_param_warnings`` sur les ``ParameterSpec`` des modèles concernés.
+
+    Hypothèses :
+        Les registres de modèles exposent leurs sélecteurs et dépendances via ``depends_on`` et ``active_values``.
+
+    Limites :
+        Ne vérifie que les paramètres portés par les registres de modèles de compresseur et d'éjecteur.
+
+    Statuts :
+        Aucun statut propre : les chaînes retournées sont ajoutées à ``Result.warnings``.
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
+    specs: list[ParameterSpec] = []
+    if has_compressor:
+        specs.extend(compressor_model_parameters())
+    if has_ejector:
+        specs.extend(ejector_model_parameters())
+    return inactive_param_warnings(tuple(specs), params)
+
+
+def inactive_param_warnings(
+    specs: tuple[ParameterSpec, ...],
+    params: Mapping[str, object],
+) -> tuple[str, ...]:
+    """Signale tout paramètre inactif fourni pour les sélecteurs actifs (contrat 1.1).
+
+    Rôle :
+        À utiliser pour détecter tout paramètre fourni dans ``params`` dont le sélecteur ``depends_on`` ne figure pas dans ``active_values``, afin d'émettre un avertissement explicite dans ``Result.warnings`` et de ne jamais ignorer silencieusement une entrée.
+
+    Entrées (unités) :
+        ``specs`` (tuple de ``ParameterSpec``) ; ``params`` (mapping nom -> valeur fournie par l'appelant).
+
+    Sorties (unités) :
+        Tuple de chaînes d'avertissement nommant chaque paramètre inactif présent et la valeur du sélecteur.
+
+    Équations :
+        Aucune : test d'appartenance de la valeur résolue du sélecteur à ``active_values``.
+
+    Hypothèses :
+        En l'absence du sélecteur dans ``params``, sa valeur par défaut déclarée dans ``specs`` est utilisée.
+
+    Limites :
+        Ne modifie pas ``params`` et ne rejette aucun type : seuls les avertissements sont produits.
+
+    Statuts :
+        Aucun statut propre : avertissements destinés à ``Result.warnings``.
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
+    by_name = {spec.name: spec for spec in specs}
+    warnings_list: list[str] = []
+    for spec in specs:
+        if spec.depends_on is None or spec.active_values is None:
+            continue
+        if spec.name not in params or params[spec.name] is None:
+            continue
+        selector_spec = by_name.get(spec.depends_on)
+        raw_sel = params.get(spec.depends_on)
+        if raw_sel is None:
+            sel_val = selector_spec.default if selector_spec is not None else None
+        elif isinstance(raw_sel, numbers.Real) and not isinstance(raw_sel, bool):
+            sel_val = float(raw_sel)
+        else:
+            sel_val = None
+        if sel_val is None or sel_val not in spec.active_values:
+            warnings_list.append(
+                f"parameter {spec.name!r} is inactive for "
+                f"{spec.depends_on}={sel_val!r} and was ignored"
+            )
+    return tuple(warnings_list)
 
 
 def check_param_types(params: Mapping[str, object], allow_none: frozenset[str] = frozenset()) -> None:

@@ -41,12 +41,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from r718_cycles.components.compressor import compress
+from r718_cycles.components.compressor_models import resolve_compressor_model
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     eta_problem,
     failure_result,
+    model_inactive_warnings,
     parameters_used_dict,
     to_state_point,
     triple_point_problem,
@@ -112,7 +113,10 @@ Références :
     TODO: à compléter après vérification des sources.
 """
     check_param_types(params, allow_none=frozenset({"T_sink_K"}))
-    reason = eta_problem(params) or conditions_problem(conditions)
+    comp_spec, model_reason = resolve_compressor_model(params)
+    if model_reason is not None or comp_spec is None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", model_reason or "invalid compressor_model")
+    reason = comp_spec.model.validate_params(params) or conditions_problem(conditions)
     if reason is not None:
         return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", reason)
     for required in ("P_int_Pa", "T_int_out_K"):
@@ -121,7 +125,6 @@ Références :
                 TOPOLOGY_ID, conditions, params, "infeasible",
                 f"missing required parameter: {required}",
             )
-    eta_is = float(params["eta_is"])
     p_int = float(params["P_int_Pa"])
     t_int_out = float(params["T_int_out_K"])
     t_sink_raw = params.get("T_sink_K")
@@ -151,7 +154,7 @@ Références :
             )
 
         state1 = props.state("T", conditions.T_evap_K, "Q", 1.0)  # saturated vapour
-        state2 = compress(props, state1, p_int, eta_is)  # stage-1 discharge
+        state2 = comp_spec.model.compress(props, state1, p_int, params)  # stage-1 discharge
         if t_int_out > state2.T_K + ZERO_DUTY_TOL_K:
             return failure_result(
                 TOPOLOGY_ID, conditions, params, "infeasible",
@@ -165,7 +168,7 @@ Références :
             state3 = props.state("P", p_int, "Q", 1.0)  # saturated vapour suction
         else:
             state3 = props.state("P", p_int, "T", t_int_out)  # intercooler outlet
-        state4 = compress(props, state3, p_cond, eta_is)  # stage-2 discharge
+        state4 = comp_spec.model.compress(props, state3, p_cond, params)  # stage-2 discharge
         state5 = props.state("T", conditions.T_cond_K, "Q", 0.0)  # saturated liquid
         state6 = props.state("P", p_evap, "H", state5.h_J_per_kg)  # isenthalpic flash
     except PropertyDomainError as exc:
@@ -190,9 +193,9 @@ Références :
         )
     condenser_duty = mdot * (state4.h_J_per_kg - state5.h_J_per_kg)
 
-    warnings: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = model_inactive_warnings(params, has_compressor=True)
     if t_sink is not None and t_int_out < t_sink:
-        warnings = (SINK_WARNING,)
+        warnings = (SINK_WARNING, *warnings)
 
     return Result(
         topology_id=TOPOLOGY_ID,

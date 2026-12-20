@@ -213,10 +213,11 @@ def test_registry_entry() -> None:
     spec = TOPOLOGIES["ejector_boost"]
     by_name = {p.name: p for p in spec.parameters}
     assert set(by_name) == {
+        "compressor_model", "ejector_model",
         "eta_is", "eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump",
         "T_gen_K", "P_mid_Pa", "motive_superheat_K",
     }
     assert by_name["motive_superheat_K"].default == 0.0
     for name in by_name:
-        if name != "motive_superheat_K":
+        if name not in ("motive_superheat_K", "compressor_model", "ejector_model"):
             assert by_name[name].default is None

@@ -53,13 +53,13 @@ from collections.abc import Mapping
 from r718_cycles.components.ejector import (
     HEM_WARNING,
     EjectorPoint,
-    ejector_point,
-    ejector_sections,
 )
+from r718_cycles.components.ejector_models import resolve_ejector_model
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     failure_result,
+    model_inactive_warnings,
     parameters_used_dict,
     to_state_point,
     triple_point_problem,
@@ -130,19 +130,26 @@ Références :
     TODO: à compléter après vérification des sources.
 """
     check_param_types(params)
-    for name in _REQUIRED:
+    ej_spec, ej_model_reason = resolve_ejector_model(params)
+    if ej_model_reason is not None or ej_spec is None:
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible",
+            ej_model_reason or "invalid ejector_model",
+        )
+    if (ej_param_reason := ej_spec.model.validate_params(params)) is not None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", ej_param_reason)
+    for name in ("T_gen_K", "eta_pump"):
         if name not in params or params[name] is None:
             return failure_result(
                 TOPOLOGY_ID, conditions, params, "infeasible",
                 f"missing required parameter: {name}",
             )
-    for name in ("eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump"):
-        eta = float(params[name])
-        if not math.isfinite(eta) or not (0.0 < eta <= 1.0):
-            return failure_result(
-                TOPOLOGY_ID, conditions, params, "infeasible",
-                f"{name} must lie in (0, 1], got {eta!r}",
-            )
+    eta_pump = float(params["eta_pump"])
+    if not math.isfinite(eta_pump) or not (0.0 < eta_pump <= 1.0):
+        return failure_result(
+            TOPOLOGY_ID, conditions, params, "infeasible",
+            f"eta_pump must lie in (0, 1], got {eta_pump!r}",
+        )
     superheat_raw = params.get("motive_superheat_K", 0.0)
     superheat = float(superheat_raw) if superheat_raw is not None else 0.0
     if not math.isfinite(superheat) or superheat < 0.0:
@@ -168,11 +175,6 @@ Références :
     triple_reason = triple_point_problem(conditions)
     if triple_reason is not None:
         return failure_result(TOPOLOGY_ID, conditions, params, "out_of_domain", triple_reason)
-
-    eta_nozzle = float(params["eta_nozzle"])
-    eta_mix = float(params["eta_mix"])
-    eta_diffuser = float(params["eta_diffuser"])
-    eta_pump = float(params["eta_pump"])
 
     props: PropertyBackend = backend if backend is not None else DEFAULT_BACKEND
     try:
@@ -200,16 +202,14 @@ Références :
 
     def evaluate(w: float) -> EjectorPoint:
         if w not in cache:
-            cache[w] = ejector_point(
+            cache[w] = ej_spec.model.evaluate_point(
                 props,
                 motive.h_J_per_kg,
                 p_gen,
                 evap_out.h_J_per_kg,
                 p_evap,
                 w,
-                eta_nozzle,
-                eta_mix,
-                eta_diffuser,
+                params,
             )
         return cache[w]
 
@@ -270,7 +270,7 @@ Références :
     m_suction = conditions.Q_evap_W / refrigerating_effect
     m_motive = m_suction / w_root
 
-    sections = ejector_sections(props, point, m_motive)
+    sections = ej_spec.model.size_sections(props, point, m_motive, params)
     if sections.status != "ok":
         return failure_result(
             TOPOLOGY_ID, conditions, params, sections.status,
@@ -336,7 +336,7 @@ Références :
             to_state_point(8, "expansion outlet / evaporator inlet", evap_inlet, "evap_inlet"),
         ),
         parameters_used=parameters_used_dict(conditions, params),
-        warnings=point.warnings or (HEM_WARNING,),
+        warnings=(*(point.warnings or (HEM_WARNING,)), *model_inactive_warnings(params, has_ejector=True)),
         stage_pressure_ratios=(),
         stage_discharge_temperatures_K=(),
         intercooler_duty_W=None,

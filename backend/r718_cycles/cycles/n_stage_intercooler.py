@@ -47,13 +47,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from r718_cycles.components.compressor import compress
+from r718_cycles.components.compressor_models import resolve_compressor_model
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     eta_problem,
     failure_result,
     intermediate_pressures,
+    model_inactive_warnings,
     parameters_used_dict,
     parse_n_stages,
     to_state_point,
@@ -122,7 +123,10 @@ Références :
     TODO: à compléter après vérification des sources.
 """
     check_param_types(params, allow_none=frozenset({"T_sink_K"}))
-    reason = eta_problem(params) or conditions_problem(conditions)
+    comp_spec, model_reason = resolve_compressor_model(params)
+    if model_reason is not None or comp_spec is None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", model_reason or "invalid compressor_model")
+    reason = comp_spec.model.validate_params(params) or conditions_problem(conditions)
     if reason is not None:
         return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", reason)
     n_stages, reason = parse_n_stages(params)
@@ -133,7 +137,6 @@ Références :
             TOPOLOGY_ID, conditions, params, "infeasible",
             "missing required parameter: T_int_out_K",
         )
-    eta_is = float(params["eta_is"])
     t_int_out = float(params["T_int_out_K"])
     t_sink_raw = params.get("T_sink_K")
     t_sink = float(t_sink_raw) if t_sink_raw is not None else None
@@ -157,7 +160,7 @@ Références :
         discharge: dict[int, FluidState] = {}
         after_intercooler: dict[int, FluidState] = {}
         for k in range(1, n + 1):
-            discharge[k] = compress(props, suction[k], pressures[k], eta_is)
+            discharge[k] = comp_spec.model.compress(props, suction[k], pressures[k], params)
             if k < n:
                 t_sat_k = props.saturation_temperature(pressures[k])
                 if t_int_out < t_sat_k - _SAT_TOL_K:
@@ -207,9 +210,9 @@ Références :
         )
     condenser_duty = mdot * (discharge[n].h_J_per_kg - cond_out.h_J_per_kg)
 
-    warnings: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = model_inactive_warnings(params, has_compressor=True)
     if n > 1 and t_sink is not None and t_int_out < t_sink:
-        warnings = (SINK_WARNING,)
+        warnings = (SINK_WARNING, *warnings)
 
     points: list[StatePoint] = []
 

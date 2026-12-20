@@ -54,13 +54,15 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from r718_cycles.components.compressor import compress
-from r718_cycles.components.ejector import EjectorPoint, ejector_point, ejector_sections
+from r718_cycles.components.compressor_models import resolve_compressor_model
+from r718_cycles.components.ejector import EjectorPoint
+from r718_cycles.components.ejector_models import resolve_ejector_model
 from r718_cycles.cycles._roots import find_log_roots
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     failure_result,
+    model_inactive_warnings,
     parameters_used_dict,
     to_state_point,
     triple_point_problem,
@@ -145,18 +147,18 @@ Références :
         return failure_result(TOPOLOGY_ID, conditions, params, status, reason)
 
     check_param_types(params)
-    for name in _REQUIRED_ETAS:
-        if name not in params or params[name] is None:
-            return fail("infeasible", f"missing required parameter: {name}")
-        eta = float(params[name])
-        if not math.isfinite(eta) or not (0.0 < eta <= 1.0):
-            return fail("infeasible", f"{name} must lie in (0, 1], got {eta!r}")
+    comp_spec, comp_model_reason = resolve_compressor_model(params)
+    if comp_model_reason is not None or comp_spec is None:
+        return fail("infeasible", comp_model_reason or "invalid compressor_model")
+    ej_spec, ej_model_reason = resolve_ejector_model(params)
+    if ej_model_reason is not None or ej_spec is None:
+        return fail("infeasible", ej_model_reason or "invalid ejector_model")
+    if (reason := comp_spec.model.validate_params(params) or ej_spec.model.validate_params(params)) is not None:
+        return fail("infeasible", reason)
     if (reason := conditions_problem(conditions)) is not None:
         return fail("infeasible", reason)
     if (reason := triple_point_problem(conditions)) is not None:
         return fail("out_of_domain", reason)
-    eta_is, eta_nozzle = float(params["eta_is"]), float(params["eta_nozzle"])
-    eta_mix, eta_diffuser = float(params["eta_mix"]), float(params["eta_diffuser"])
 
     props: PropertyBackend = backend if backend is not None else DEFAULT_BACKEND
     try:
@@ -173,8 +175,9 @@ Références :
         """(point, sep_vapor, sep_liquid, x_sep); sep/x are None when invalid."""
         if w in cache:
             return cache[w]
-        point = ejector_point(props, cond_out.h_J_per_kg, p_cond, evap_out.h_J_per_kg,
-                              p_evap, w, eta_nozzle, eta_mix, eta_diffuser)
+        point = ej_spec.model.evaluate_point(
+            props, cond_out.h_J_per_kg, p_cond, evap_out.h_J_per_kg, p_evap, w, params
+        )
         sep_vapor = sep_liquid = None
         x_sep = None
         if point.status == "ok" and point.P_out_Pa is not None and point.h0_mix_J_per_kg is not None:
@@ -214,7 +217,7 @@ Références :
         if point.status != "ok" or sep_vapor is None or sep_liquid is None or x_sep is None:
             continue
         try:
-            comp_out = compress(props, sep_vapor, p_cond, eta_is)
+            comp_out = comp_spec.model.compress(props, sep_vapor, p_cond, params)
         except PropertyDomainError:
             continue
         denom = comp_out.h_J_per_kg - sep_vapor.h_J_per_kg
@@ -239,7 +242,7 @@ Références :
         return fail("infeasible", f"non-positive compressor power W = {electric_power!r} W")
     condenser_duty = m_motive * (best.comp_discharge.h_J_per_kg - cond_out.h_J_per_kg)
 
-    sections = ejector_sections(props, point, m_motive)
+    sections = ej_spec.model.size_sections(props, point, m_motive, params)
     if sections.status != "ok":
         return fail(sections.status, f"ejector sizing failed: {sections.reason}")
     try:
@@ -287,7 +290,7 @@ Références :
             to_state_point(9, "expansion outlet / evaporator inlet", evap_inlet, "evap_inlet"),
         ),
         parameters_used=parameters_used_dict(conditions, params),
-        warnings=(FLASHING_WARNING,),
+        warnings=(FLASHING_WARNING, *model_inactive_warnings(params, has_compressor=True, has_ejector=True)),
         stage_pressure_ratios=(p_cond / p_d,),
         stage_discharge_temperatures_K=(best.comp_discharge.T_K,),
         intercooler_duty_W=None,

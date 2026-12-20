@@ -243,10 +243,10 @@ export interface components {
         CompareResponse: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             criteria_provenance?: components["schemas"]["CriteriaProvenanceOut"] | null;
             /** Items */
             items: components["schemas"]["CompareItemOut"][];
@@ -298,10 +298,10 @@ export interface components {
         CriteriaResultOut: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Cop Basis */
             cop_basis: string;
             /**
@@ -402,10 +402,10 @@ export interface components {
         GraphOut: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Edges */
             edges: components["schemas"]["EdgeOut"][];
             /** Nodes */
@@ -438,10 +438,10 @@ export interface components {
             api_version: string;
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Coolprop Version */
             coolprop_version: string;
             /** Git Commit */
@@ -492,10 +492,10 @@ export interface components {
         MapIndexOut: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /**
              * Maps
              * @default []
@@ -529,8 +529,14 @@ export interface components {
          * @description One topology parameter as described to the UI.
          */
         ParameterSpecOut: {
+            /** Active Values */
+            active_values?: (number)[] | null;
+            /** Choices */
+            choices?: string[] | null;
             /** Default */
             default?: number | null;
+            /** Depends On */
+            depends_on?: string | null;
             /** Description */
             description: string;
             /**
@@ -584,10 +590,10 @@ export interface components {
         PresetListOut: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Presets */
             presets: components["schemas"]["PresetOut"][];
         };
@@ -595,10 +601,10 @@ export interface components {
         PresetOut: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             criteria_params: components["schemas"]["PresetCriteriaOut"];
             /** Efficiencies */
             efficiencies: {
@@ -625,10 +631,10 @@ export interface components {
             COP?: number | null;
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Cop Basis */
             cop_basis: string;
             /**
@@ -717,10 +723,10 @@ export interface components {
             T_triple_K: number;
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Hf J Per Kg */
             hf_J_per_kg: number[];
             /** Hg J Per Kg */
@@ -753,10 +759,10 @@ export interface components {
         SimulateResponse: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             criteria?: components["schemas"]["CriteriaResultOut"] | null;
             criteria_provenance?: components["schemas"]["CriteriaProvenanceOut"] | null;
             graph: components["schemas"]["GraphOut"];
@@ -789,10 +795,10 @@ export interface components {
         TopologyListOut: {
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Topologies */
             topologies: components["schemas"]["TopologySpecOut"][];
         };
@@ -802,10 +808,10 @@ export interface components {
             conditions_used: string[];
             /**
              * Contract Version
-             * @default 1.0
+             * @default 1.1
              * @constant
              */
-            contract_version: "1.0";
+            contract_version: "1.1";
             /** Description */
             description: string;
             /**

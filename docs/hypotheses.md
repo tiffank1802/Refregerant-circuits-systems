@@ -475,6 +475,26 @@ les racines plus proches que 1e-7 en ln(w) sont fusionnées.
 
 ## backend/r718_cycles/cycles/common.py
 
+### `model_inactive_warnings`
+
+**Hypothèses**
+
+Les registres de modèles exposent leurs sélecteurs et dépendances via ``depends_on`` et ``active_values``.
+
+**Limites**
+
+Ne vérifie que les paramètres portés par les registres de modèles de compresseur et d'éjecteur.
+
+### `inactive_param_warnings`
+
+**Hypothèses**
+
+En l'absence du sélecteur dans ``params``, sa valeur par défaut déclarée dans ``specs`` est utilisée.
+
+**Limites**
+
+Ne modifie pas ``params`` et ne rejette aucun type : seuls les avertissements sont produits.
+
 ### `check_param_types`
 
 **Hypothèses**

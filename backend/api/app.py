@@ -70,7 +70,7 @@ Références :
     resolved = settings if settings is not None else Settings.from_env()
     app = FastAPI(
         title="R718 cycles API",
-        version="1.0",
+        version="1.1",
         description=(
             "Water (R718) refrigeration cycles: simulation, comparison criteria, "
             "circuit graphs and precomputed selection maps. SI units everywhere; "

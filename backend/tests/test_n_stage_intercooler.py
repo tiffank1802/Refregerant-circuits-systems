@@ -178,6 +178,6 @@ def test_infeasible_params(conditions: Conditions, params: dict[str, float]) -> 
 def test_registry_entry_states_t_int_out_ignored_at_n1() -> None:
     spec = TOPOLOGIES["n_stage_intercooler"]
     by_name = {p.name: p for p in spec.parameters}
-    assert set(by_name) == {"eta_is", "n_stages", "T_int_out_K", "T_sink_K"}
+    assert set(by_name) == {"compressor_model", "eta_is", "n_stages", "T_int_out_K", "T_sink_K"}
     assert "ignored when n_stages = 1" in by_name["n_stages"].description
     assert "ignored when n_stages = 1" in by_name["T_int_out_K"].description

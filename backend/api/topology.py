@@ -38,6 +38,8 @@ _PARAM_META: dict[str, tuple[str, str, bool]] = {
     "P_int_Pa": ("Intermediate pressure", "cycle", False),
     "P_mid_Pa": ("Intermediate (compressor suction) pressure", "cycle", False),
     "n_stages": ("Number of stages", "cycle", False),
+    "compressor_model": ("Compressor model", "compressor", False),
+    "ejector_model": ("Ejector model", "ejector", False),
 }
 
 # Paramètres optionnels bien que leur défaut de registre soit None.
@@ -63,7 +65,7 @@ def _parameter_out(topology_id: str, spec: CycleParameterSpec) -> ParameterSpecO
         name=spec.name,
         label=label,
         unit=spec.unit,
-        kind="int" if spec.name == "n_stages" else "float",
+        kind="int" if (spec.name == "n_stages" or spec.choices is not None) else "float",
         required=not optional,
         default=spec.default,
         min=spec.minimum,
@@ -72,6 +74,9 @@ def _parameter_out(topology_id: str, spec: CycleParameterSpec) -> ParameterSpecO
         illustrative=illustrative,
         source=None,
         group=group,  # type: ignore[arg-type]
+        depends_on=spec.depends_on,
+        active_values=list(spec.active_values) if spec.active_values is not None else None,
+        choices=list(spec.choices) if spec.choices is not None else None,
     )
 
 

@@ -84,6 +84,21 @@ Références :
     static = {parameter.name: parameter for parameter in spec.parameters}
     allows_dynamic = bool(spec.dynamic_parameters)
 
+    def _is_active(parameter: object) -> bool:
+        depends_on = getattr(parameter, "depends_on", None)
+        active_values = getattr(parameter, "active_values", None)
+        if depends_on is None or active_values is None:
+            return True
+        raw_sel = params.get(depends_on)
+        if raw_sel is None:
+            sel_spec = static.get(depends_on)
+            sel_val = sel_spec.default if sel_spec is not None else None
+        elif _is_number(raw_sel) and math.isfinite(raw_sel):
+            sel_val = float(raw_sel)
+        else:
+            return True  # le sélecteur invalide sera rejeté dans la boucle principale
+        return sel_val in active_values
+
     validated: dict[str, float] = {}
     for name, value in params.items():
         if value is None:
@@ -114,22 +129,23 @@ Références :
                     f"parameter {name!r} must be an integer",
                     field=f"params.{name}",
                 )
-            if parameter.min is not None and value < parameter.min:
-                raise ApiError(
-                    422,
-                    "out_of_bounds",
-                    f"parameter {name!r} value {value} is below the minimum "
-                    f"{parameter.min}",
-                    field=f"params.{name}",
-                )
-            if parameter.max is not None and value > parameter.max:
-                raise ApiError(
-                    422,
-                    "out_of_bounds",
-                    f"parameter {name!r} value {value} is above the maximum "
-                    f"{parameter.max}",
-                    field=f"params.{name}",
-                )
+            if _is_active(parameter):
+                if parameter.min is not None and value < parameter.min:
+                    raise ApiError(
+                        422,
+                        "out_of_bounds",
+                        f"parameter {name!r} value {value} is below the minimum "
+                        f"{parameter.min}",
+                        field=f"params.{name}",
+                    )
+                if parameter.max is not None and value > parameter.max:
+                    raise ApiError(
+                        422,
+                        "out_of_bounds",
+                        f"parameter {name!r} value {value} is above the maximum "
+                        f"{parameter.max}",
+                        field=f"params.{name}",
+                    )
         if name == "n_stages" and value > max_n_stages:
             raise ApiError(
                 422,
@@ -147,7 +163,7 @@ Références :
         validated[name] = float(value)
 
     for parameter in spec.parameters:
-        if parameter.required and parameter.name not in validated:
+        if parameter.required and _is_active(parameter) and parameter.name not in validated:
             raise ApiError(
                 422,
                 "missing_parameter",

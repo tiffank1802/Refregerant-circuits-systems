@@ -197,6 +197,6 @@ def test_below_triple_point_out_of_domain(params: dict[str, float]) -> None:
 def test_registry_entry() -> None:
     spec = TOPOLOGIES["two_stage_intercooler"]
     by_name = {p.name: p for p in spec.parameters}
-    assert set(by_name) == {"eta_is", "P_int_Pa", "T_int_out_K", "T_sink_K"}
+    assert set(by_name) == {"compressor_model", "eta_is", "P_int_Pa", "T_int_out_K", "T_sink_K"}
     assert by_name["T_sink_K"].default is None
     assert all(by_name[name].default is None for name in ("eta_is", "P_int_Pa", "T_int_out_K"))

@@ -13,7 +13,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
-CONTRACT_VERSION = "1.0"
+CONTRACT_VERSION = "1.1"
 _REQUIRED: Any = ...
 
 
@@ -122,6 +122,9 @@ class ParameterSpecOut(_Model):
     illustrative: bool = _f("-")
     source: str | None = _f("-", None)
     group: Literal["compressor", "ejector", "pump", "heat_exchanger", "cycle", "generator"] = _f("-")
+    depends_on: str | None = _f("-", None)
+    active_values: list[int | float] | None = _f("-", None)
+    choices: list[str] | None = _f("-", None)
 
 
 # Rôle : Description d'un paramètre indexé (pressions intermédiaires des
@@ -167,7 +170,7 @@ class DynamicParameterSpecOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class TopologySpecOut(_Model):
-    contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = _f("-", CONTRACT_VERSION)
     id: str = _f("-")
     label: str = _f("-")
     description: str = _f("-")
@@ -253,7 +256,7 @@ class FlowsOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class ResultOut(_Model):
-    contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = _f("-", CONTRACT_VERSION)
     topology_id: str = _f("-")
     status: str = _f("-")
     reason: str | None = _f("-", None)
@@ -294,7 +297,7 @@ class ResultOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class CriteriaResultOut(_Model):
-    contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = _f("-", CONTRACT_VERSION)
     values: dict[str, float | None] = _f("-", {})
     reasons: dict[str, str] = _f("-", {})
     warnings: list[str] = _f("-", [])
@@ -398,7 +401,7 @@ class EdgeOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class GraphOut(_Model):
-    contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = _f("-", CONTRACT_VERSION)
     topology_id: str = _f("-")
     params_echo: dict[str, float] = _f("-", {})
     nodes: list[NodeOut] = _f("-")
@@ -471,7 +474,7 @@ class PresetCriteriaOut(_Model):
 # Références :
 #     TODO: à compléter après vérification des sources
 class PresetOut(_Model):
-    contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
+    contract_version: Literal["1.1"] = _f("-", CONTRACT_VERSION)
     id: str = _f("-")
     illustrative: bool = _f("-", True)
     criteria_params: PresetCriteriaOut = _f("-")

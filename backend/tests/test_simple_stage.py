@@ -190,9 +190,10 @@ def test_conditions_optional_source_temperature() -> None:
 def test_registry_entry_and_required_parameter() -> None:
     assert "simple_stage" in TOPOLOGIES
     spec = TOPOLOGIES["simple_stage"]
-    (eta_spec,) = spec.parameters
-    assert eta_spec.name == "eta_is"
-    assert eta_spec.default is None  # required: no invented literature default
+    by_name = {p.name: p for p in spec.parameters}
+    assert set(by_name) == {"compressor_model", "eta_is"}
+    assert by_name["compressor_model"].default == 0.0
+    assert by_name["eta_is"].default is None  # required: no invented literature default
     conditions = Conditions.from_celsius(5.0, 45.0, 1000.0)
     via_registry = spec.run(conditions, {"eta_is": ETA_FIXTURE})
     direct = run_simple_stage(conditions, {"eta_is": ETA_FIXTURE})

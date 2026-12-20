@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "graph": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "edges": [
       {
         "flow_key": null,
@@ -139,6 +139,7 @@
       },
       {
         "editable_params": [
+          "ejector_model",
           "eta_nozzle",
           "eta_mix",
           "eta_diffuser"
@@ -246,7 +247,7 @@
   },
   "result": {
     "COP": 0.2651861158584179,
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "cop_basis": "thermal",
     "diagnostics": {
       "ejector_discharge_pressure_Pa": 9594.998843729543,
@@ -406,7 +407,7 @@
       "T_cond_K",
       "Q_evap_W"
     ],
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "description": "Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).",
     "dynamic_parameters": [],
     "family": "thermal",
@@ -414,7 +415,10 @@
     "label": "Steam-jet ejector (thermal, single ejector)",
     "parameters": [
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Generator (motive vapour saturation) temperature. Required.",
         "group": "generator",
         "illustrative": false,
@@ -428,8 +432,32 @@
         "unit": "K"
       },
       {
+        "active_values": null,
+        "choices": [
+          "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected ejector model index (0 = HEM 1D constant-pressure mixing).",
+        "group": "ejector",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Ejector model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "ejector_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Motive nozzle efficiency. Required. # TODO: verify source",
+        "depends_on": "ejector_model",
+        "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -442,8 +470,13 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Mixing (momentum) efficiency. Required. # TODO: verify source",
+        "depends_on": "ejector_model",
+        "description": "Ejector mixing efficiency. Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -456,8 +489,13 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": [
+          0
+        ],
+        "choices": null,
         "default": null,
-        "description": "Diffuser efficiency. Required. # TODO: verify source",
+        "depends_on": "ejector_model",
+        "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -470,7 +508,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": null,
+        "depends_on": null,
         "description": "Condensate pump efficiency. Required. # TODO: verify source",
         "group": "pump",
         "illustrative": true,
@@ -484,7 +525,10 @@
         "unit": "dimensionless"
       },
       {
+        "active_values": null,
+        "choices": null,
         "default": 0.0,
+        "depends_on": null,
         "description": "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
         "group": "generator",
         "illustrative": false,

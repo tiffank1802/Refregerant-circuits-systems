@@ -1,6 +1,6 @@
 # Référence de l'API HTTP
 
-API « R718 cycles API », version 1.0 (contrat v1.0). Page générée par `scripts/gen_api_reference.py` depuis le snapshot OpenAPI commité `backend/tests/golden_http/openapi.json`.
+API « R718 cycles API », version 1.1 (contrat v1.0). Page générée par `scripts/gen_api_reference.py` depuis le snapshot OpenAPI commité `backend/tests/golden_http/openapi.json`.
 
 Les titres et descriptions de champs restent en anglais : c'est le texte OpenAPI servi par l'API, donc le contrat public. Les unités sont celles de la clé `unit` des schémas (SI, voir `contract.md`).
 
@@ -408,7 +408,10 @@ One topology parameter as described to the UI.
 
 | Champ | Type | Unité | Requis |
 |---|---|---|---|
+| active_values | array[integer | number] | null | - | non |
+| choices | array[string] | null | - | non |
 | default | number | null | - | non |
+| depends_on | string | null | - | non |
 | description | string | - | oui |
 | group | string | - | oui |
 | illustrative | boolean | - | oui |

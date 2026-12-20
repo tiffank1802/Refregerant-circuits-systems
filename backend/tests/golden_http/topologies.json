@@ -1,6 +1,6 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "topologies": [
       {
         "conditions_used": [
@@ -8,7 +8,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "Single-stage compression, saturated vapour evaporator outlet, saturated liquid condenser outlet, isenthalpic expansion.",
         "dynamic_parameters": [],
         "family": "electric",
@@ -16,8 +16,32 @@
         "label": "Single-stage vapour compression",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Compressor constant isentropic efficiency. Required \u2014 no default is assumed (see AGENTS.md Rule #3). TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -37,7 +61,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring).",
         "dynamic_parameters": [],
         "family": "electric",
@@ -45,8 +69,32 @@
         "label": "Two-stage compression, open flash-tank intercooler",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -59,7 +107,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Intermediate (flash-tank) pressure; must lie strictly between the saturation pressures at T_evap and T_cond. Required.",
             "group": "cycle",
             "illustrative": false,
@@ -80,7 +131,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "Two-stage compression; stage-1 discharge cooled at constant P_int to T_int_out_K in a heat exchanger rejecting heat to an external sink. State points 1..6 contiguous (see module docstring).",
         "dynamic_parameters": [],
         "family": "electric",
@@ -88,8 +139,32 @@
         "label": "Two-stage compression, closed intercooler",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -102,7 +177,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Intermediate pressure; must lie strictly between the saturation pressures at T_evap and T_cond. Required.",
             "group": "cycle",
             "illustrative": false,
@@ -116,7 +194,10 @@
             "unit": "Pa"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Intercooler outlet temperature: >= Tsat(P_int) and <= stage-1 discharge temperature. Required.",
             "group": "heat_exchanger",
             "illustrative": false,
@@ -130,7 +211,10 @@
             "unit": "K"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
             "group": "heat_exchanger",
             "illustrative": false,
@@ -151,7 +235,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring).",
         "dynamic_parameters": [
           {
@@ -168,8 +252,32 @@
         "label": "N-stage compression, flash-tank cascade",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Constant isentropic efficiency of all stages. Required. # TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -182,7 +290,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Number of compression stages (integer >= 1). Intermediate pressures default to equal ratios; override with all of P_int_1_Pa..P_int_{N-1}_Pa.",
             "group": "cycle",
             "illustrative": false,
@@ -203,7 +314,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "N-stage compression with a closed intercooler after every stage except the last, single mass flow. State points 1..2N+2 contiguous with stable role ids (see module docstring).",
         "dynamic_parameters": [
           {
@@ -220,8 +331,32 @@
         "label": "N-stage compression, intercooler cascade",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Constant isentropic efficiency of all stages. Required. # TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -234,7 +369,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Number of compression stages (integer >= 1). Intermediate pressures default to equal ratios; override with all of P_int_1_Pa..P_int_{N-1}_Pa. T_int_out_K is ignored when n_stages = 1.",
             "group": "cycle",
             "illustrative": false,
@@ -248,7 +386,10 @@
             "unit": "count"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Outlet temperature of every intercooler: >= Tsat(P_k) and <= stage discharge temperature per stage. Required; ignored when n_stages = 1.",
             "group": "heat_exchanger",
             "illustrative": false,
@@ -262,7 +403,10 @@
             "unit": "K"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
             "group": "heat_exchanger",
             "illustrative": false,
@@ -283,7 +427,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).",
         "dynamic_parameters": [],
         "family": "thermal",
@@ -291,7 +435,10 @@
         "label": "Steam-jet ejector (thermal, single ejector)",
         "parameters": [
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Generator (motive vapour saturation) temperature. Required.",
             "group": "generator",
             "illustrative": false,
@@ -305,8 +452,32 @@
             "unit": "K"
           },
           {
+            "active_values": null,
+            "choices": [
+              "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected ejector model index (0 = HEM 1D constant-pressure mixing).",
+            "group": "ejector",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Ejector model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "ejector_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Motive nozzle efficiency. Required. # TODO: verify source",
+            "depends_on": "ejector_model",
+            "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
             "kind": "float",
@@ -319,8 +490,13 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Mixing (momentum) efficiency. Required. # TODO: verify source",
+            "depends_on": "ejector_model",
+            "description": "Ejector mixing efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
             "kind": "float",
@@ -333,8 +509,13 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Diffuser efficiency. Required. # TODO: verify source",
+            "depends_on": "ejector_model",
+            "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
             "kind": "float",
@@ -347,7 +528,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Condensate pump efficiency. Required. # TODO: verify source",
             "group": "pump",
             "illustrative": true,
@@ -361,7 +545,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": 0.0,
+            "depends_on": null,
             "description": "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
             "group": "generator",
             "illustrative": false,
@@ -382,7 +569,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. State points 1..9 with stable role ids (see module docstring).",
         "dynamic_parameters": [],
         "family": "electric",
@@ -390,8 +577,32 @@
         "label": "Ejector expansion cycle (ejector as expansion device)",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Compressor isentropic efficiency. Required. # TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -404,7 +615,31 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": [
+              "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected ejector model index (0 = HEM 1D constant-pressure mixing).",
+            "group": "ejector",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Ejector model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "ejector_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
+            "depends_on": "ejector_model",
             "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
@@ -418,7 +653,12 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
+            "depends_on": "ejector_model",
             "description": "Ejector mixing efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
@@ -432,7 +672,12 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
+            "depends_on": "ejector_model",
             "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
@@ -453,7 +698,7 @@
           "T_cond_K",
           "Q_evap_W"
         ],
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "description": "Generator-driven ejector raises evaporator vapour to P_mid; a compressor takes the mixed stream to P_cond. COP counts electric power only (cop_basis='hybrid'). State points 1..9 with stable role ids (see module docstring).",
         "dynamic_parameters": [],
         "family": "hybrid",
@@ -461,8 +706,32 @@
         "label": "Ejector boost hybrid (compressor + ejector)",
         "parameters": [
           {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
-            "description": "Compressor isentropic efficiency. Required. # TODO: verify source",
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
             "group": "compressor",
             "illustrative": true,
             "kind": "float",
@@ -475,7 +744,31 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": [
+              "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected ejector model index (0 = HEM 1D constant-pressure mixing).",
+            "group": "ejector",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Ejector model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "ejector_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
+            "depends_on": "ejector_model",
             "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
@@ -489,7 +782,12 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
+            "depends_on": "ejector_model",
             "description": "Ejector mixing efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
@@ -503,7 +801,12 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": [
+              0
+            ],
+            "choices": null,
             "default": null,
+            "depends_on": "ejector_model",
             "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
             "group": "ejector",
             "illustrative": true,
@@ -517,7 +820,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Condensate pump efficiency. Required. # TODO: verify source",
             "group": "pump",
             "illustrative": true,
@@ -531,7 +837,10 @@
             "unit": "dimensionless"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Generator (motive vapour saturation) temperature. Required.",
             "group": "generator",
             "illustrative": false,
@@ -545,7 +854,10 @@
             "unit": "K"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": null,
+            "depends_on": null,
             "description": "Compressor suction (ejector discharge) pressure; strictly between P_evap and P_cond. Required.",
             "group": "cycle",
             "illustrative": false,
@@ -559,8 +871,11 @@
             "unit": "Pa"
           },
           {
+            "active_values": null,
+            "choices": null,
             "default": 0.0,
-            "description": "Motive superheat above saturation at T_gen; 0 (default) means saturated.",
+            "depends_on": null,
+            "description": "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
             "group": "generator",
             "illustrative": false,
             "kind": "float",

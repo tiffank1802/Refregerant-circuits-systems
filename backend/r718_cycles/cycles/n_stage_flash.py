@@ -58,13 +58,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from r718_cycles.components.compressor import compress
+from r718_cycles.components.compressor_models import resolve_compressor_model
 from r718_cycles.cycles.common import (
     check_param_types,
     conditions_problem,
     eta_problem,
     failure_result,
     intermediate_pressures,
+    model_inactive_warnings,
     parameters_used_dict,
     parse_n_stages,
     to_state_point,
@@ -127,13 +128,15 @@ Références :
     TODO: à compléter après vérification des sources.
 """
     check_param_types(params)
-    reason = eta_problem(params) or conditions_problem(conditions)
+    comp_spec, model_reason = resolve_compressor_model(params)
+    if model_reason is not None or comp_spec is None:
+        return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", model_reason or "invalid compressor_model")
+    reason = comp_spec.model.validate_params(params) or conditions_problem(conditions)
     if reason is not None:
         return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", reason)
     n_stages, reason = parse_n_stages(params)
     if reason is not None or n_stages is None:
         return failure_result(TOPOLOGY_ID, conditions, params, "infeasible", reason or "invalid n_stages")
-    eta_is = float(params["eta_is"])
 
     domain_reason = triple_point_problem(conditions)
     if domain_reason is not None:
@@ -155,7 +158,7 @@ Références :
         # suction[k]/discharge[k] sont indexés par étage à partir de 1.
         suction: dict[int, FluidState] = {1: evap_out, **{k + 1: tank_vapor[k] for k in range(1, n)}}
         discharge = {
-            k: compress(props, suction[k], pressures[k], eta_is) for k in range(1, n + 1)
+            k: comp_spec.model.compress(props, suction[k], pressures[k], params) for k in range(1, n + 1)
         }
         cond_flash = props.state("P", pressures[n - 1], "H", cond_out.h_J_per_kg)
         down_stream = {
@@ -262,7 +265,7 @@ Références :
         discharge_temperature_K=discharge[n].T_K,
         state_points=tuple(points),
         parameters_used=parameters_used_dict(conditions, params),
-        warnings=(),
+        warnings=model_inactive_warnings(params, has_compressor=True),
         stage_pressure_ratios=tuple(
             pressures[k] / pressures[k - 1] for k in range(1, n + 1)
         ),

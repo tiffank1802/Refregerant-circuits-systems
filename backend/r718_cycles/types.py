@@ -317,3 +317,6 @@ Références :
     maximum: float | None
     description: str
     default: float | None = None  # None means: required, no invented default
+    depends_on: str | None = None
+    active_values: tuple[int | float, ...] | None = None
+    choices: tuple[str, ...] | None = None

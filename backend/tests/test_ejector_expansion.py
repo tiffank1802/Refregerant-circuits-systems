@@ -182,10 +182,16 @@ def test_no_feasible_root_infeasible_with_counts() -> None:
 
 def test_registry_entry() -> None:
     spec = TOPOLOGIES["ejector_expansion"]
-    assert {p.name for p in spec.parameters} == {
+    by_name = {p.name: p for p in spec.parameters}
+    assert set(by_name) == {
+        "compressor_model",
+        "ejector_model",
         "eta_is",
         "eta_nozzle",
         "eta_mix",
         "eta_diffuser",
     }
-    assert all(p.default is None for p in spec.parameters)
+    assert by_name["compressor_model"].default == 0.0
+    assert by_name["ejector_model"].default == 0.0
+    for name in ("eta_is", "eta_nozzle", "eta_mix", "eta_diffuser"):
+        assert by_name[name].default is None

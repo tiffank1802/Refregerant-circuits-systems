@@ -25,7 +25,9 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `api.validation` | [api.validation](api.validation.md) |
 | `api.water` | [api.water](api.water.md) |
 | `r718_cycles.components.compressor` | [r718_cycles.components.compressor](r718_cycles.components.compressor.md) |
+| `r718_cycles.components.compressor_models` | [r718_cycles.components.compressor_models](r718_cycles.components.compressor_models.md) |
 | `r718_cycles.components.ejector` | [r718_cycles.components.ejector](r718_cycles.components.ejector.md) |
+| `r718_cycles.components.ejector_models` | [r718_cycles.components.ejector_models](r718_cycles.components.ejector_models.md) |
 | `r718_cycles.components.ejector_point` | [r718_cycles.components.ejector_point](r718_cycles.components.ejector_point.md) |
 | `r718_cycles.components.ejector_sections` | [r718_cycles.components.ejector_sections](r718_cycles.components.ejector_sections.md) |
 | `r718_cycles.criteria.core` | [r718_cycles.criteria.core](r718_cycles.criteria.core.md) |

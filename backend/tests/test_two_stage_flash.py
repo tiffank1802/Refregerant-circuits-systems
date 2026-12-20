@@ -157,5 +157,7 @@ def test_below_triple_point_out_of_domain(pressures: tuple[float, float, float])
 
 def test_registry_entry() -> None:
     spec = TOPOLOGIES["two_stage_flash_tank"]
-    assert {p.name for p in spec.parameters} == {"eta_is", "P_int_Pa"}
-    assert all(p.default is None for p in spec.parameters)  # both required
+    by_name = {p.name: p for p in spec.parameters}
+    assert set(by_name) == {"compressor_model", "eta_is", "P_int_Pa"}
+    assert by_name["compressor_model"].default == 0.0
+    assert all(by_name[n].default is None for n in ("eta_is", "P_int_Pa"))  # both required

@@ -1,9 +1,9 @@
 {
   "body": {
-    "contract_version": "1.0",
+    "contract_version": "1.1",
     "presets": [
       {
-        "contract_version": "1.0",
+        "contract_version": "1.1",
         "criteria_params": {
           "T0_rule": "T_cond - condenser_pinch",
           "condenser_pinch_K": {

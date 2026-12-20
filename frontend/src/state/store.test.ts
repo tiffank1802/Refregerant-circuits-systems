@@ -24,7 +24,7 @@ class FakeClient implements CycleClient {
 
   getTopologies(): Promise<TopologyList> {
     return Promise.resolve({
-      contract_version: "1.0",
+      contract_version: "1.1",
       topologies: [SPEC_SIMPLE, SPEC_COMPLEX],
     });
   }
@@ -41,7 +41,7 @@ class FakeClient implements CycleClient {
     };
     // The store only reads presets[0].efficiencies; the rest is not needed.
     return Promise.resolve(
-      { contract_version: "1.0", presets: [preset] },
+      { contract_version: "1.1", presets: [preset] },
     ) as unknown as Promise<PresetList>;
   }
 
@@ -88,7 +88,7 @@ function parameter(
 }
 
 const SPEC_SIMPLE: TopologySpec = {
-  contract_version: "1.0",
+  contract_version: "1.1",
   id: "simple_stage",
   label: "Simple",
   description: "test",
@@ -168,6 +168,44 @@ describe("parameter prefill and unit conversion", () => {
       motive_superheat_K: 0,
     });
     expect(body.topology_id).toBe("ejector_boost");
+  });
+
+  it("ignores inactive parameters when applying a saved configuration", async () => {
+    const client = new FakeClient();
+    const specWithDep: TopologySpec = {
+      ...SPEC_SIMPLE,
+      parameters: [
+        parameter("compressor_model", "count", {
+          kind: "int",
+          required: false,
+          default: 0,
+          group: "compressor",
+          choices: ["M0", "M1"],
+        }),
+        parameter("eta_is", "dimensionless", {
+          illustrative: true,
+          group: "compressor",
+          depends_on: "compressor_model",
+          active_values: [0],
+        }),
+        parameter("eta_poly", "dimensionless", {
+          illustrative: true,
+          group: "compressor",
+          depends_on: "compressor_model",
+          active_values: [1],
+        }),
+      ],
+    };
+    client.getTopologies = () =>
+      Promise.resolve({ contract_version: "1.1", topologies: [specWithDep] });
+    const store = createStore(client);
+    await store.getState().loadMeta();
+    store.getState().applyConfig({
+      topology_id: "simple_stage",
+      conditions: { T_evap_C: 5, T_cond_C: 45, Q_evap_kW: 1 },
+      params: { compressor_model: 0, eta_is: 0.7, eta_poly: 0.8 },
+    });
+    expect(store.getState().params).toEqual({ compressor_model: 0, eta_is: 0.7 });
   });
 });
 

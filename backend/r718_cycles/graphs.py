@@ -148,7 +148,8 @@ INTERNAL_ROLES: dict[str, frozenset[str]] = {
     "ejector_boost": frozenset({"nozzle_exit", "mixing_section"}),
 }
 
-_EJECTOR_PARAMS = ("eta_nozzle", "eta_mix", "eta_diffuser")
+_COMPRESSOR_PARAMS = ("compressor_model", "eta_is")
+_EJECTOR_PARAMS = ("ejector_model", "eta_nozzle", "eta_mix", "eta_diffuser")
 
 class _Builder:
     """Assemble nœuds et arêtes dans l'ordre de création."""
@@ -202,7 +203,7 @@ def _n_stages(params: Mapping[str, float]) -> int:
 def _simple_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du cycle simple : évaporateur, compresseur, condenseur, détendeur."""
     b = _Builder("simple_stage", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=("eta_is",))
+    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
     b.node("condenser", "condenser", "Condenser", 3, 1); b.node("expansion_valve", "expansion_valve", "Expansion valve", 3, 2)
     b.utilities("evaporator", "condenser", sink_x=4)
     b.refr("evaporator", "compressor_1", "evap_outlet", "evaporator"); b.refr("compressor_1", "condenser", "comp1_discharge", "evaporator")
@@ -213,8 +214,8 @@ def _simple_graph(params: Mapping[str, float]) -> Graph:
 def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du deux-étages à ballon flash (deux détendeurs)."""
     b = _Builder("two_stage_flash_tank", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=("eta_is",))
-    b.node("flash_tank_1", "flash_tank", "Flash tank 1", 3, 1, stage=1, editable=("P_int_Pa",)); b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=("eta_is",))
+    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
+    b.node("flash_tank_1", "flash_tank", "Flash tank 1", 3, 1, stage=1, editable=("P_int_Pa",)); b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=_COMPRESSOR_PARAMS)
     b.node("condenser", "condenser", "Condenser", 5, 1); b.node("expansion_valve_1", "expansion_valve", "Expansion valve (to tank)", 5, 2)
     b.node("expansion_valve_2", "expansion_valve", "Expansion valve (to evaporator)", 2, 2)
     b.utilities("evaporator", "condenser", sink_x=6)
@@ -228,10 +229,10 @@ def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
 def _two_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du deux-étages à échangeur fermé."""
     b = _Builder("two_stage_intercooler", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=("eta_is",))
+    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
     b.node("intercooler_1", "intercooler", "Intercooler 1", 3, 1, stage=1,
            editable=("T_int_out_K", "T_sink_K"))
-    b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=("eta_is",)); b.node("condenser", "condenser", "Condenser", 5, 1)
+    b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 5, 1)
     b.node("expansion_valve", "expansion_valve", "Expansion valve", 5, 2)
     b.utilities("evaporator", "condenser", sink_x=6)
     b.refr("evaporator", "compressor_1", "evap_outlet", "evaporator"); b.refr("compressor_1", "intercooler_1", "comp1_discharge", "evaporator")
@@ -248,7 +249,7 @@ def _n_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     b.node("evaporator", "evaporator", "Evaporator", 1, 1)
     for k in range(1, n + 1):
         b.node(f"compressor_{k}", "compressor", f"Compressor {k}", k + 1, 1,
-               stage=k, editable=("eta_is",))
+               stage=k, editable=_COMPRESSOR_PARAMS)
     for k in range(1, n):
         b.node(f"flash_tank_{k}", "flash_tank", f"Flash tank {k}", k + 2, 1,
                stage=k, editable=(f"P_int_{k}_Pa",))
@@ -286,7 +287,7 @@ def _n_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     b.node("evaporator", "evaporator", "Evaporator", 1, 1)
     for k in range(1, n + 1):
         b.node(f"compressor_{k}", "compressor", f"Compressor {k}", 2 * k, 1,
-               stage=k, editable=("eta_is",))
+               stage=k, editable=_COMPRESSOR_PARAMS)
         if k < n:
             b.node(f"intercooler_{k}", "intercooler", f"Intercooler {k}", 2 * k + 1, 1,
                    stage=k, editable=("T_int_out_K", "T_sink_K"))
@@ -326,7 +327,7 @@ def _ejector_expansion_graph(params: Mapping[str, float]) -> Graph:
     b = _Builder("ejector_expansion", params)
     b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
     b.node("ejector", "ejector", "Ejector (expansion device)", 2, 1, editable=_EJECTOR_PARAMS); b.node("separator", "separator", "Separator", 3, 1)
-    b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=("eta_is",)); b.node("condenser", "condenser", "Condenser", 5, 1)
+    b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 5, 1)
     b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_sink", "heat_sink", "Heat sink", 6, 1)
     b.node("power_source", "power_source", "Electric supply", 4, 3); b.refr("evaporator", "ejector", "evap_outlet", "suction")
     b.refr("condenser", "ejector", "cond_outlet", "motive"); b.refr("ejector", "separator", "ejector_outlet", "total")
@@ -341,7 +342,7 @@ def _ejector_boost_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du boost hybride : générateur, éjecteur, compresseur, pompe."""
     b = _Builder("ejector_boost", params)
     b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
-    b.node("ejector", "ejector", "Ejector", 2, 1, editable=_EJECTOR_PARAMS); b.node("compressor_1", "compressor", "Compressor", 3, 1, stage=1, editable=("eta_is",))
+    b.node("ejector", "ejector", "Ejector", 2, 1, editable=_EJECTOR_PARAMS); b.node("compressor_1", "compressor", "Compressor", 3, 1, stage=1, editable=_COMPRESSOR_PARAMS)
     b.node("condenser", "condenser", "Condenser", 4, 1); b.node("heat_sink", "heat_sink", "Heat sink", 5, 1)
     b.node("generator", "generator", "Generator", 2, 2, editable=("T_gen_K", "motive_superheat_K")); b.node("pump", "pump", "Pump", 4, 2, editable=("eta_pump",))
     b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_source", "heat_source", "Heat source", 2, 3)

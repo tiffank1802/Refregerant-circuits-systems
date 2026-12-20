@@ -13,14 +13,16 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from r718_cycles.components.compressor_models import compressor_model_parameters
+from r718_cycles.components.ejector_models import ejector_model_parameters
+from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID
+from r718_cycles.cycles.ejector_boost import run_ejector_boost
+from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
+from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
 from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
 from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
 from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
-from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
-from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
-from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID
-from r718_cycles.cycles.ejector_boost import run_ejector_boost
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -70,6 +72,62 @@ class CycleSpec:
     parameters: tuple[ParameterSpec, ...]
 
 
+def _p_int(desc: str) -> ParameterSpec:
+    return ParameterSpec("P_int_Pa", "Pa", None, None, desc, default=None)
+
+
+def _n_stages(desc: str) -> ParameterSpec:
+    return ParameterSpec("n_stages", "count", 1.0, None, desc, default=None)
+
+
+def _t_int_out(desc: str) -> ParameterSpec:
+    return ParameterSpec("T_int_out_K", "K", None, None, desc, default=None)
+
+
+def _t_sink() -> ParameterSpec:
+    return ParameterSpec(
+        "T_sink_K",
+        "K",
+        None,
+        None,
+        "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
+        default=None,
+    )
+
+
+def _t_gen() -> ParameterSpec:
+    return ParameterSpec(
+        "T_gen_K",
+        "K",
+        None,
+        None,
+        "Generator (motive vapour saturation) temperature. Required.",
+        default=None,
+    )
+
+
+def _eta_pump() -> ParameterSpec:
+    return ParameterSpec(
+        "eta_pump",
+        "dimensionless",
+        0.0,
+        1.0,
+        "Condensate pump efficiency. Required. # TODO: verify source",
+        default=None,
+    )
+
+
+def _motive_superheat() -> ParameterSpec:
+    return ParameterSpec(
+        "motive_superheat_K",
+        "K",
+        0.0,
+        None,
+        "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
+        default=0.0,
+    )
+
+
 TOPOLOGIES: dict[str, CycleSpec] = {
     _SIMPLE_STAGE_ID: CycleSpec(
         topology_id=_SIMPLE_STAGE_ID,
@@ -79,20 +137,7 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "saturated liquid condenser outlet, isenthalpic expansion."
         ),
         run=run_simple_stage,
-        parameters=(
-            ParameterSpec(
-                name="eta_is",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description=(
-                    "Compressor constant isentropic efficiency. Required — "
-                    "no default is assumed (see AGENTS.md Rule #3)."
-                    # TODO: verify source (replace with a cited value if one is adopted)
-                ),
-                default=None,
-            ),
-        ),
+        parameters=compressor_model_parameters(),
     ),
     _FLASH_ID: CycleSpec(
         topology_id=_FLASH_ID,
@@ -104,27 +149,10 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_two_stage_flash,
         parameters=(
-            ParameterSpec(
-                name="eta_is",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description=(
-                    "Constant isentropic efficiency of both compressor stages. Required."
-                    " # TODO: verify source"
-                ),
-                default=None,
-            ),
-            ParameterSpec(
-                name="P_int_Pa",
-                unit="Pa",
-                minimum=None,
-                maximum=None,
-                description=(
-                    "Intermediate (flash-tank) pressure; must lie strictly "
-                    "between the saturation pressures at T_evap and T_cond. Required."
-                ),
-                default=None,
+            *compressor_model_parameters(),
+            _p_int(
+                "Intermediate (flash-tank) pressure; must lie strictly between "
+                "the saturation pressures at T_evap and T_cond. Required."
             ),
         ),
     ),
@@ -138,50 +166,16 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_two_stage_intercooler,
         parameters=(
-            ParameterSpec(
-                name="eta_is",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description=(
-                    "Constant isentropic efficiency of both compressor stages. Required."
-                    " # TODO: verify source"
-                ),
-                default=None,
+            *compressor_model_parameters(),
+            _p_int(
+                "Intermediate pressure; must lie strictly between the "
+                "saturation pressures at T_evap and T_cond. Required."
             ),
-            ParameterSpec(
-                name="P_int_Pa",
-                unit="Pa",
-                minimum=None,
-                maximum=None,
-                description=(
-                    "Intermediate pressure; must lie strictly between the "
-                    "saturation pressures at T_evap and T_cond. Required."
-                ),
-                default=None,
+            _t_int_out(
+                "Intercooler outlet temperature: >= Tsat(P_int) and <= "
+                "stage-1 discharge temperature. Required."
             ),
-            ParameterSpec(
-                name="T_int_out_K",
-                unit="K",
-                minimum=None,
-                maximum=None,
-                description=(
-                    "Intercooler outlet temperature: >= Tsat(P_int) and <= "
-                    "stage-1 discharge temperature. Required."
-                ),
-                default=None,
-            ),
-            ParameterSpec(
-                name="T_sink_K",
-                unit="K",
-                minimum=None,
-                maximum=None,
-                description=(
-                    "Optional external heat-sink temperature; a warning is "
-                    "reported if T_int_out_K is colder than the sink."
-                ),
-                default=None,
-            ),
+            _t_sink(),
         ),
     ),
     _N_FLASH_ID: CycleSpec(
@@ -194,28 +188,11 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_n_stage_flash,
         parameters=(
-            ParameterSpec(
-                name="eta_is",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description=(
-                    "Constant isentropic efficiency of all stages. Required."
-                    " # TODO: verify source"
-                ),
-                default=None,
-            ),
-            ParameterSpec(
-                name="n_stages",
-                unit="count",
-                minimum=1.0,
-                maximum=None,
-                description=(
-                    "Number of compression stages (integer >= 1). Intermediate "
-                    "pressures default to equal ratios; override with all of "
-                    "P_int_1_Pa..P_int_{N-1}_Pa."
-                ),
-                default=None,
+            *compressor_model_parameters(),
+            _n_stages(
+                "Number of compression stages (integer >= 1). Intermediate "
+                "pressures default to equal ratios; override with all of "
+                "P_int_1_Pa..P_int_{N-1}_Pa."
             ),
         ),
     ),
@@ -229,53 +206,19 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_n_stage_intercooler,
         parameters=(
-            ParameterSpec(
-                name="eta_is",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description=(
-                    "Constant isentropic efficiency of all stages. Required."
-                    " # TODO: verify source"
-                ),
-                default=None,
+            *compressor_model_parameters(),
+            _n_stages(
+                "Number of compression stages (integer >= 1). Intermediate "
+                "pressures default to equal ratios; override with all of "
+                "P_int_1_Pa..P_int_{N-1}_Pa. T_int_out_K is ignored when "
+                "n_stages = 1."
             ),
-            ParameterSpec(
-                name="n_stages",
-                unit="count",
-                minimum=1.0,
-                maximum=None,
-                description=(
-                    "Number of compression stages (integer >= 1). Intermediate "
-                    "pressures default to equal ratios; override with all of "
-                    "P_int_1_Pa..P_int_{N-1}_Pa. T_int_out_K is ignored when "
-                    "n_stages = 1."
-                ),
-                default=None,
+            _t_int_out(
+                "Outlet temperature of every intercooler: >= Tsat(P_k) and "
+                "<= stage discharge temperature per stage. Required; "
+                "ignored when n_stages = 1."
             ),
-            ParameterSpec(
-                name="T_int_out_K",
-                unit="K",
-                minimum=None,
-                maximum=None,
-                description=(
-                    "Outlet temperature of every intercooler: >= Tsat(P_k) and "
-                    "<= stage discharge temperature per stage. Required; "
-                    "ignored when n_stages = 1."
-                ),
-                default=None,
-            ),
-            ParameterSpec(
-                name="T_sink_K",
-                unit="K",
-                minimum=None,
-                maximum=None,
-                description=(
-                    "Optional external heat-sink temperature; a warning is "
-                    "reported if T_int_out_K is colder than the sink."
-                ),
-                default=None,
-            ),
+            _t_sink(),
         ),
     ),
     _STEAM_JET_ID: CycleSpec(
@@ -290,57 +233,10 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_steam_jet,
         parameters=(
-            ParameterSpec(
-                name="T_gen_K",
-                unit="K",
-                minimum=None,
-                maximum=None,
-                description="Generator (motive vapour saturation) temperature. Required.",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_nozzle",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Motive nozzle efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_mix",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Mixing (momentum) efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_diffuser",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Diffuser efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_pump",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Condensate pump efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="motive_superheat_K",
-                unit="K",
-                minimum=0.0,
-                maximum=None,
-                description=(
-                    "Superheat of motive vapour above saturation at T_gen; "
-                    "0 (default) means saturated vapour."
-                ),
-                default=0.0,
-            ),
+            _t_gen(),
+            *ejector_model_parameters(),
+            _eta_pump(),
+            _motive_superheat(),
         ),
     ),
     _EJECTOR_EXP_ID: CycleSpec(
@@ -354,38 +250,8 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_ejector_expansion,
         parameters=(
-            ParameterSpec(
-                name="eta_is",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Compressor isentropic efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_nozzle",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Ejector motive nozzle efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_mix",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Ejector mixing efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
-            ParameterSpec(
-                name="eta_diffuser",
-                unit="dimensionless",
-                minimum=0.0,
-                maximum=1.0,
-                description="Ejector diffuser efficiency. Required. # TODO: verify source",
-                default=None,
-            ),
+            *compressor_model_parameters(),
+            *ejector_model_parameters(),
         ),
     ),
     _BOOST_ID: CycleSpec(
@@ -399,22 +265,22 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         ),
         run=run_ejector_boost,
         parameters=(
-            ParameterSpec(name="eta_is", unit="dimensionless", minimum=0.0, maximum=1.0,
-                          description="Compressor isentropic efficiency. Required. # TODO: verify source", default=None),
-            ParameterSpec(name="eta_nozzle", unit="dimensionless", minimum=0.0, maximum=1.0,
-                          description="Ejector motive nozzle efficiency. Required. # TODO: verify source", default=None),
-            ParameterSpec(name="eta_mix", unit="dimensionless", minimum=0.0, maximum=1.0,
-                          description="Ejector mixing efficiency. Required. # TODO: verify source", default=None),
-            ParameterSpec(name="eta_diffuser", unit="dimensionless", minimum=0.0, maximum=1.0,
-                          description="Ejector diffuser efficiency. Required. # TODO: verify source", default=None),
-            ParameterSpec(name="eta_pump", unit="dimensionless", minimum=0.0, maximum=1.0,
-                          description="Condensate pump efficiency. Required. # TODO: verify source", default=None),
-            ParameterSpec(name="T_gen_K", unit="K", minimum=None, maximum=None,
-                          description="Generator (motive vapour saturation) temperature. Required.", default=None),
-            ParameterSpec(name="P_mid_Pa", unit="Pa", minimum=None, maximum=None,
-                          description="Compressor suction (ejector discharge) pressure; strictly between P_evap and P_cond. Required.", default=None),
-            ParameterSpec(name="motive_superheat_K", unit="K", minimum=0.0, maximum=None,
-                          description="Motive superheat above saturation at T_gen; 0 (default) means saturated.", default=0.0),
+            *compressor_model_parameters(),
+            *ejector_model_parameters(),
+            _eta_pump(),
+            _t_gen(),
+            ParameterSpec(
+                name="P_mid_Pa",
+                unit="Pa",
+                minimum=None,
+                maximum=None,
+                description=(
+                    "Compressor suction (ejector discharge) pressure; strictly "
+                    "between P_evap and P_cond. Required."
+                ),
+                default=None,
+            ),
+            _motive_superheat(),
         ),
     ),
 }
