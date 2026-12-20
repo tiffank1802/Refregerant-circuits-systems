@@ -1,34 +1,46 @@
-"""Thermally driven single-ejector (steam-jet) refrigeration cycle.
+"""Cycle frigorifique thermique à un seul éjecteur de vapeur (jet de vapeur).
 
-Generator motive vapour entrains evaporator vapour through the ejector
-and discharges to the condenser; condensate splits between a pump back
-to the generator and an isenthalpic valve to the evaporator.
+La vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans
+l'éjecteur, qui refoule au condenseur ; le condensat se divise entre la
+pompe vers le générateur et le détendeur vers l'évaporateur.
 
-State points (contiguous 1..8; role ids are part of the JSON contract):
-1 generator_outlet (sat. vapour at T_gen, or superheated),
-2 nozzle_exit, 3 evap_outlet (saturated suction), 4 mixing_section
-(constant-pressure mixed static state), 5 ejector_outlet (at P_cond),
-6 cond_outlet (saturated liquid; splits here), 7 pump_outlet,
-8 evap_inlet. Loop: 1->2->(mix 3)->4->5->condenser->6->[pump->7->
-generator->1] and [valve->8->evaporator->3].
+Boucle : 1 -> 2 -> (mélange avec 3) -> 4 -> 5 -> condenseur -> 6 ->
+[pompe -> 7 -> générateur -> 1] et [détendeur -> 8 -> évaporateur -> 3].
 
-Assumptions (Rule #6): all ejector assumptions of
-``components/ejector.py`` (HEM, constant-pressure mixing with u_s = 0,
-caller-supplied efficiencies); saturated evaporator outlet/condenser
-liquid outlet; incompressible pump ``h_f + v_f*(P_gen-P_cond)/eta_pump``;
-no other pressure drops; state 5 is probably superheated, so condenser
-duty includes desuperheating. ``T_source_K`` unused (echoed).
+Points d'état (contigus 1..8 ; rôles = identifiants stables du contrat) :
 
-w is solved by bisection in log(w) for P_out(w) = P_cond (P_out falls
-with w), relative tolerance ~1e-10, max 200 iterations (count in
-``diagnostics``). Search bounds w in (1e-4, 10]: w_max = 10 is a
-documented cap; realistic single-ejector values are much lower (order
-0.2-1.5). No root -> ``infeasible`` with reason ``NO_ROOT_REASON``.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `generator_outlet` | vapeur motrice stagnante (saturée à T_gen, ou surchauffée) |
+| 2 | `nozzle_exit` | jet moteur après la tuyère (interne à l'éjecteur) |
+| 3 | `evap_outlet` | vapeur aspirée saturée à P_evap |
+| 4 | `mixing_section` | état statique mélangé à P_evap (interne) |
+| 5 | `ejector_outlet` | sortie diffuseur à P_cond (probablement surchauffée) |
+| 6 | `cond_outlet` | liquide saturé à P_cond (se divise ici) |
+| 7 | `pump_outlet` | condensat pompé à P_gen |
+| 8 | `evap_inlet` | sortie du détendeur isenthalpique |
 
-Energy: ``Q_evap = m_s*(h_3-h_6)`` (given), ``Q_gen = m_m*(h_1-h_7)``,
-``Q_cond = (m_m+m_s)*(h_5-h_6)``, balance ``Q_evap+Q_gen+W_pump =
-Q_cond``. Thermal COP ``Q_evap/Q_gen`` (``cop_basis="thermal"``, not
-comparable with electric COPs). Ejector scalars in ``diagnostics``.
+Paramètres requis : ``T_gen_K`` (K), ``eta_nozzle``, ``eta_mix``,
+``eta_diffuser``, ``eta_pump`` (1) ; optionnel : ``motive_superheat_K``
+(K, défaut 0 = saturé). Voir docs/ejector_model.md pour le modèle
+d'éjecteur (E1)-(E16) et la fermeture (E17).
+
+Hypothèses : celles de ``components/ejector_point.py`` ; sorties saturées
+aux échangeurs ; pompe incompressible ; aucune autre perte de pression ;
+`T_source_K` inutilisé (recopié). La sortie éjecteur étant probablement
+surchauffée, le condenseur inclut une désurchauffe.
+
+Fermeture (E17) : w est résolu pour P_out(w) = P_cond par évaluation en
+w = 1e-4, doublement de la borne haute jusqu'à 10 (`w_max`, borne de
+recherche documentée ; valeurs réalistes très inférieures), puis
+bissection en ln(w) (tolérance ~1e-10, 200 itérations au plus).
+
+Énergie : ``Q_evap = m_s*(h_3-h_6)`` (duty donné),
+``Q_gen = m_m*(h_1-h_7)``,
+``Q_cond = (m_m+m_s)*(h_5-h_6)`` ; bilan
+``Q_evap + Q_gen + W_pompe = Q_cond``. COP thermique
+``Q_evap/Q_gen`` (`cop_basis="thermal"`, non comparable aux COP
+électriques). Les scalaires éjecteur sont dans ``diagnostics``.
 """
 
 from __future__ import annotations
@@ -72,12 +84,45 @@ def run_steam_jet(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the single-ejector steam-jet cycle. See module docstring.
+    """Exécute le cycle à jet de vapeur mono-éjecteur.
 
-    Required: ``T_gen_K``, ``eta_nozzle``, ``eta_mix``, ``eta_diffuser``,
-    ``eta_pump`` (each efficiency in (0, 1]). Optional:
-    ``motive_superheat_K`` (default 0.0 = saturated motive vapour).
-    """
+Rôle :
+    Résout w pour P_out(w) = P_cond (E17), puis les débits et les puissances du cycle.
+
+Entrées (unités) :
+    ``conditions`` (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
+    ``params`` : ``T_gen_K`` (K), ``eta_nozzle``, ``eta_mix``,
+    ``eta_diffuser``, ``eta_pump`` (1, requis, sans défaut),
+    ``motive_superheat_K`` (K, optionnel, défaut 0) ; ``backend`` optionnel.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP thermique (1), ``thermal_input_power_W`` (W),
+    puissance pompe électrique (W), débits (kg/s), sections et vitesses
+    éjecteur en ``diagnostics`` (m², m/s, 1).
+
+Équations :
+    Composant éjecteur (E1)-(E12), sections (E13)-(E16) et fermeture
+    (E17) de docs/ejector_model.md ; bilan
+    ``Q_evap + Q_gen + W_pompe = Q_cond``.
+
+Hypothèses :
+    Celles du module (HEM, mélange à pression constante, aspiration au
+    repos) ; géométrie issue du point calculé, jamais en entrée.
+
+Limites :
+    Voir le module : HEM à ~1000 m/s, pas de blocage sonique du flux
+    aspiré, rendement constants, point de conception unique.
+
+Statuts :
+    ``infeasible`` si un paramètre requis manque ou est hors bornes, si
+    ``P_gen <= P_cond``, si Q_evap/Q_gen ne sont pas positifs, ou sans
+    racine dans (1e-4, 10] (raison NO_ROOT_REASON) ; ``out_of_domain`` si
+    T_evap ou T_gen est sous le point triple ou hors domaine backend.
+    Les types faux lèvent ``TypeError``.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     check_param_types(params)
     for name in _REQUIRED:
         if name not in params or params[name] is None:
@@ -173,7 +218,7 @@ def run_steam_jet(
     if p_lo is None or p_lo <= p_cond:
         return _no_root()
 
-    # Grow the upper bracket (doubling, capped at w_max) until P_out < P_cond.
+    # (E17) Borne haute doublée jusqu'à P_out < P_cond (plafond w_max = 10).
     w_hi = 0.5
     while True:
         point_hi = evaluate(w_hi)
@@ -188,7 +233,7 @@ def run_steam_jet(
             )
         w_hi = min(_W_MAX, 2.0 * w_hi)
 
-    # Bisection in log(w): P_out decreases with w.
+    # (E17) Bissection en ln(w) : P_out décroît avec w, le signe borne la racine.
     log_lo, log_hi = math.log(_W_MIN), math.log(w_hi)
     iterations = 0
     for iterations in range(1, _ROOT_MAX_ITER + 1):
@@ -242,6 +287,8 @@ def run_steam_jet(
             TOPOLOGY_ID, conditions, params, "infeasible",
             f"non-positive generator duty Q_gen = {q_gen!r} W",
         )
+    # (E12) Sortie éjecteur probablement surchauffée : Q_cond inclut la désurchauffe.
+    # (E12) Sortie éjecteur probablement surchauffée : Q_cond inclut la désurchauffe.
     q_cond = (m_motive + m_suction) * (point.outlet_state.h_J_per_kg - cond_out.h_J_per_kg)
 
     diagnostics: dict[str, float] = {

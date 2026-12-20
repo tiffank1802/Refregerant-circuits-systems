@@ -1,42 +1,49 @@
-"""Ejector expansion refrigeration cycle (EERC) with a separator.
+"""Cycle d'expansion à éjecteur (EERC) avec séparateur.
 
-Condenser liquid expands through the ejector nozzle as the motive flow,
-entrains evaporator vapour, and the diffuser raises the pressure to a
-separator pressure P_d. Saturated vapour from the separator is compressed
-to condensing pressure; saturated liquid is throttled to the evaporator.
+Le liquide saturé du condenseur se détend dans la tuyère de l'éjecteur
+comme flux moteur, entraîne la vapeur de l'évaporateur, et le diffuseur
+élève la pression jusqu'à la pression du séparateur P_d. La vapeur saturée
+du séparateur est comprimée jusqu'au condenseur ; le liquide saturé est
+détendu vers l'évaporateur.
 
-State points (contiguous 1..9; role ids are part of the JSON contract):
-1 evap_outlet (sat. vapour, suction), 2 comp_discharge,
-3 cond_outlet (sat. liquid, motive inlet), 4 nozzle_exit,
-5 mixing_section, 6 ejector_outlet (stagnation at P_d, two-phase),
-7 sep_vapor_out, 8 sep_liquid_out, 9 evap_inlet (valve from 8).
-Loop: 3->4->(mix 1)->5->6->separator->7->compressor->2->condenser->3,
-and 8->9->evaporator->1.
+Boucle : 3 -> 4 -> (mélange avec 1) -> 5 -> 6 -> séparateur -> 7 ->
+compresseur -> 2 -> condenseur -> 3, et 8 -> 9 -> évaporateur -> 1.
 
-Assumptions (Rule #6): ejector model of ``components/ejector.py`` (HEM,
-constant-pressure mixing, u_s = 0, caller-supplied efficiencies; the
-warning is the flashing variant below); complete separation (vapour
-flow = compressor/motive flow m_m, liquid = suction flow m_s);
-saturated evaporator/condenser outlets; isenthalpic valve; constant
-``eta_is`` compressor; no pressure drops. ``T_source_K`` unused.
+Points d'état (contigus 1..9 ; rôles = identifiants stables du contrat) :
 
-Closure: separator quality must equal x_sep = m_m/(m_m+m_s) = 1/(1+w).
-For given w, ejector_point gives P_d and h0_mix, hence x_sep(w) from
-hf/hg at P_d; residual r(w) = x_sep(w) - 1/(1+w) is solved over
-w in (1e-3, 10] by a 40-point log scan plus bisection in log(w)
-(relative tol ~1e-10, max 200 iterations per root). Scan points that are
-not ok or have x_sep outside (0, 1) are excluded, never interpolated
-through. Multiple roots are counted in diagnostics; the highest-COP
-root is kept. No feasible root -> infeasible, reason includes the
-valid-point and root counts. Closure implies
-w = (hg(P_d) - h_3)/(h_1 - hf(P_d)).
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration) |
+| 2 | `comp_discharge` | refoulement compresseur à P_cond |
+| 3 | `cond_outlet` | liquide saturé à P_cond (entrée motrice) |
+| 4 | `nozzle_exit` | jet moteur détendu à P_evap (interne) |
+| 5 | `mixing_section` | état statique mélangé à P_evap (interne) |
+| 6 | `ejector_outlet` | sortie diffuseur stagnante à P_d (diphasique) |
+| 7 | `sep_vapor_out` | vapeur saturée à P_d (aspiration compresseur) |
+| 8 | `sep_liquid_out` | liquide saturé à P_d |
+| 9 | `evap_inlet` | détendeur isenthalpique depuis 8 |
 
-Energy: ``Q_evap = m_s*(h_1-h_8)`` (h_9 = h_8), ``W = m_m*(h_2-h_7)``,
-``Q_cond = m_m*(h_2-h_3)``, balance ``Q_cond = Q_evap + W``.
-Electric COP ``Q_evap/W``. Diagnostics use the same key names/units as
-``steam_jet_single`` (absolute areas at the given duty) plus separator
-quantities; ``Result.suction_volume_flow`` is the compressor suction
-flow at state 7. ``stage_pressure_ratios = (P_cond/P_d,)``.
+Paramètres requis : ``eta_is``, ``eta_nozzle``, ``eta_mix``,
+``eta_diffuser`` (1, sans défaut). Voir docs/ejector_model.md §6 (E19).
+
+Hypothèses : modèle éjecteur de ``components/ejector_point.py`` (HEM,
+mélange à pression constante, u_s = 0 ; avertissement « flashing ») ;
+séparation complète au séparateur (vapeur = m_m, liquide = m_s) ;
+sorties saturées ; détendeur isenthalpique ; compresseur à eta_is
+constant ; `T_source_K` inutilisé.
+
+Fermeture (E19) : le titre au séparateur doit égaler 1/(1+w). Pour w
+donné, le point éjecteur donne P_d et h0_mix, d'où x_sep(w) ; le résidu
+r(w) = x_sep(w) - 1/(1+w) est résolu sur (1e-3, 10] par balayage log
+(40 points) + bissection en ln(w) (tol. ~1e-10, 200 itér. par racine).
+Les points non-ok ou x_sep hors (0, 1) sont exclus, jamais interpolés.
+Racines multiples comptées en diagnostics ; COP maximal retenu.
+
+Énergie : ``Q_evap = m_s*(h_1-h_8)`` (h_9 = h_8),
+``W = m_m*(h_2-h_7)``, ``Q_cond = m_m*(h_2-h_3)`` ; bilan
+``Q_cond = Q_evap + W``. COP électrique ``Q_evap/W``. Les sections sont
+en `diagnostics` (mêmes clés que le jet de vapeur) ; le débit volumique
+aspiré du compresseur (état 7) est le champ Result.
 """
 
 from __future__ import annotations
@@ -70,6 +77,7 @@ _REQUIRED_ETAS = ("eta_is", "eta_nozzle", "eta_mix", "eta_diffuser")
 
 @dataclass
 class _Candidate:
+    """Racine de fermeture évaluée (point éjecteur + compresseur)."""
     w: float
     point: EjectorPoint
     sep_vapor: FluidState
@@ -89,12 +97,46 @@ def run_ejector_expansion(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the ejector expansion cycle. See module docstring for assumptions.
+    """Exécute le cycle d'expansion à éjecteur.
 
-    Required: ``eta_is``, ``eta_nozzle``, ``eta_mix``, ``eta_diffuser``
-    (each in (0, 1], no defaults).
-    """
+Rôle :
+    Résout la fermeture (E19) du séparateur, puis les débits et le COP.
+
+Entrées (unités) :
+    ``conditions`` (K, W) ; ``params`` : ``eta_is``, ``eta_nozzle``,
+    ``eta_mix``, ``eta_diffuser`` (1, requis, sans défaut) ; ``backend``
+    optionnel. Aucun paramètre de température de génération ni de pompe.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP électrique (1), puissance compresseur (W),
+    ``Q_cond`` (W), débits (kg/s) ; dans ``diagnostics`` : w (1), P_d (Pa),
+    lift (Pa), x_sep (1), nombre de racines (1), vitesses/sections éjecteur.
+
+Équations :
+    Composant éjecteur (E1)-(E12), sections (E13)-(E16), fermeture (E19)
+    de docs/ejector_model.md ; bilan ``Q_cond = Q_evap + W`` et identité
+    ``w = (hg(P_d) - h_3) / (h_1 - hf(P_d))``.
+
+Hypothèses :
+    Celles du module : séparation complète, HEM sur un liquide saturé qui
+    se détend (flashing), mélange à pression constante.
+
+Limites :
+    Voir le module et docs/ejector_model.md §9 : HEM de flashing,
+    col indicatif pour un liquide, pas de blocage du flux aspiré.
+
+Statuts :
+    ``infeasible`` si un paramètre requis manque/hors bornes, si Q_evap
+    ou W n'est pas positif, si le dimensionnement échoue, ou sans racine
+    faisable (la raison donne les points valides et le nombre de racines) ;
+    ``out_of_domain`` si T_evap est sous le point triple ou hors domaine
+    backend ; ``TypeError`` si un type est faux (programmation).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     def fail(status: Status, reason: str) -> Result:
+        """Construit un Result en échec pour ce cycle."""
         return failure_result(TOPOLOGY_ID, conditions, params, status, reason)
 
     check_param_types(params)
@@ -144,6 +186,7 @@ def run_ejector_expansion(
         cache[w] = (point, sep_vapor, sep_liquid, x_sep)
         return cache[w]
 
+    # (E19) Résidu de fermeture : x_sep(w) doit égaler 1/(1+w).
     def residual(w: float) -> float | None:
         x_sep = evaluate(w)[3]
         return None if x_sep is None else x_sep - 1.0 / (1.0 + w)
@@ -159,6 +202,7 @@ def run_ejector_expansion(
     if n_roots == 0:
         return fail("infeasible", f"{_NO_ROOT} (valid scan points: {n_valid}/{_N_SCAN}, roots found: 0)")
 
+    # Plusieurs racines possibles : on garde celle de COP maximal.
     candidates: list[_Candidate] = []
     for w in unique_roots:
         point, sep_vapor, sep_liquid, x_sep = evaluate(w)

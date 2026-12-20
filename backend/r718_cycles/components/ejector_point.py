@@ -1,53 +1,13 @@
-"""1-D ejector component (homogeneous equilibrium model, HEM).
+"""Composant éjecteur 1D (équilibre homogène, HEM) : point de fonctionnement.
 
-Constant-pressure mixing model at a single design point. Motive vapour
-expands through a nozzle to the suction pressure, mixes with the suction
-stream at constant pressure, and the mixture is recompressed in a diffuser.
+Modèle à mélange à pression constante, en un point de conception unique.
+Voir docs/ejector_model.md pour les équations (E1)-(E12), les hypothèses
+et les limites : tuyère motrice (E1-E4), écoulement secondaire au repos
+(E5), chambre de mélange (E6-E9), diffuseur (E10-E12). Le dimensionnement
+des sections (E13-E16) est dans ``ejector_sections.py``.
 
-Assumptions and limitations (Rule #6):
-- **HEM assumed; non-equilibrium condensation not modeled.** Both phases
-  share one temperature/velocity everywhere; flashing/condensation is in
-  thermodynamic equilibrium. Real two-phase ejector flow has nucleation
-  delay, shocks and slip that this model cannot represent.
-- Steady, one-dimensional flow; adiabatic nozzle/mixing/diffuser.
-- Suction stream enters with velocity u_s = 0 (stagnation state). This is
-  a documented simplification: a real suction inlet has finite velocity
-  and area, which changes the momentum balance.
-- Constant efficiencies supplied by the caller (no literature values are
-  asserted here, Rule #3): nozzle ``eta_nozzle`` on enthalpy drop, mixing
-  ``eta_mix`` as a momentum multiplier, diffuser ``eta_diffuser`` on the
-  kinetic-energy recovery (see below).
-- No mass-flow choking model for the suction/mixing sections: the
-  entrainment ratio w is an input (or solved for by the cycle), so the
-  model can return states a real mixing section could not pass.
-- **No Mach number is reported.** CoolProp provides no reliable two-phase
-  speed of sound (``AbstractState.speed_sound()`` refuses two-phase
-  states because it depends on the phase distribution); velocities only.
-- The ejector outlet is probably superheated (its static enthalpy
-  ``h0_mix`` typically exceeds the saturated-vapour enthalpy at the
-  discharge pressure), so a downstream condenser duty includes
-  desuperheating — handled by the cycle's condenser balance.
-- Throat area is computed from the maximum mass flux ``G = rho*u`` along
-  the *isentropic* HEM expansion. ``eta_nozzle`` is **not** applied to
-  the throat mass flux: the throat sits upstream of the exit, and the
-  HEM sizing convention uses the equilibrium isentropic flux there,
-  while ``eta_nozzle`` corrects the exit state/velocity actually used
-  for the exit area. The two areas therefore belong to slightly
-  different idealisations; treat the throat area as indicative.
-
-Model equations (per unit motive mass flow; w = m_s/m_m):
-1. Nozzle: ``h_1s`` = enthalpy at (P_s, s_m); ``h_1 = h_m - eta_nozzle *
-   (h_m - h_1s)``; ``u_m = sqrt(2*(h_m - h_1))``.
-2. Mixing at ``P_mix = P_s`` with ``u_s = 0``: ``u_mix = eta_mix * u_m /
-   (1 + w)``; total enthalpy ``h0_mix = (h_m + w*h_s)/(1 + w)`` (stagnation
-   enthalpies); static ``h_mix = h0_mix - u_mix^2/2``. If ``h_mix`` is
-   below the saturated-liquid enthalpy at ``P_s`` the point is infeasible.
-3. Diffuser: ``h_out_s = h_mix + eta_diffuser * u_mix^2/2``; ``P_out`` is
-   the pressure where a state with enthalpy ``h_out_s`` has the mixed
-   static entropy ``s_mix`` (found by bracketed bisection using only
-   ``(P, H)`` property calls — a direct ``(H, S)`` pressure call is never
-   trusted unverified). Actual outlet state: ``(P_out, h0_mix)`` at zero
-   velocity (adiabatic diffuser: static = stagnation enthalpy).
+Coordonnées : enthalpies en J/kg, pressions en Pa, vitesses en m/s,
+entropies en J/(kg K), titres sans dimension.
 """
 
 from __future__ import annotations
@@ -69,19 +29,55 @@ _SCAN_POINTS = 200
 
 @dataclass(frozen=True)
 class EjectorPoint:
-    """One ejector design point. Numeric/state fields are None unless ok."""
+    """Point de fonctionnement 1D d'un éjecteur (HEM).
+
+Rôle :
+    Tient les états calculés (sortie de tuyère, mélange statique, sortie
+    du diffuseur), les vitesses et la pression de sortie d'un point de conception.
+
+Entrées (champs recopiés, unités) :
+    ``status``/``reason``/``warnings`` ; ``h_motive_J_per_kg`` (J/kg),
+    ``P_motive_Pa`` (Pa), ``s_motive_J_per_kgK`` (J/(kg K)),
+    ``h_suction_J_per_kg`` (J/kg), ``P_suction_Pa`` (Pa), ``w`` (1).
+
+Sorties (champs, unités) :
+    ``nozzle_exit_state``, ``mixed_state``, ``outlet_state`` (FluidState, SI) ;
+    ``u_motive_m_per_s``, ``u_mix_m_per_s`` (m/s) ; ``x_nozzle_exit`` (1 ou None) ;
+    ``h0_mix_J_per_kg``, ``h_mix_J_per_kg``, ``h_out_s_J_per_kg`` (J/kg) ;
+    ``s_mix_J_per_kgK`` (J/(kg K)) ; ``P_out_Pa`` (Pa) ;
+    ``diffuser_root_iterations`` (1).
+
+Équations :
+    (E1)-(E12) de docs/ejector_model.md, calculées par ``_ejector_point_impl``.
+
+Hypothèses :
+    HEM, écoulement 1D permanent adiabatique, aspiration au repos (E5),
+    mélange à pression constante, sortie diffuseur stagnante (E12).
+
+Limites :
+    Aucun nombre de Mach (son diphasique non fiable dans CoolProp) ;
+    pas de choc ni de blocage de l'écoulement secondaire ; vitesses de
+    tuyère supérieures à 1000 m/s irréalistes en HEM.
+
+Statuts :
+    ``ok`` si les états sont calculés ; ``infeasible``/``out_of_domain``
+    sinon, avec ``reason`` (les champs numériques sont alors None).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     status: Status
     reason: str | None
     warnings: tuple[str, ...] = (HEM_WARNING,)
-    # Inputs echoed for downstream sizing (sections) use.
+    # Entrées recopiées pour le dimensionnement des sections.
     h_motive_J_per_kg: float | None = None
     P_motive_Pa: float | None = None
     h_suction_J_per_kg: float | None = None
     P_suction_Pa: float | None = None
     w: float | None = None
     s_motive_J_per_kgK: float | None = None
-    # Computed point.
+    # Point calculé.
     nozzle_exit_state: FluidState | None = None
     mixed_state: FluidState | None = None
     outlet_state: FluidState | None = None
@@ -97,10 +93,12 @@ class EjectorPoint:
 
 
 def _failure(point_status: Status, reason: str) -> EjectorPoint:
+    """Point en échec : statut et raison, aucun champ numérique."""
     return EjectorPoint(status=point_status, reason=reason)
 
 
 def _check_numbers(values: dict[str, float]) -> str | None:
+    """Rejette les types faux (TypeError) ; signale les valeurs non finies."""
     for name, value in values.items():
         if isinstance(value, bool) or not isinstance(value, numbers.Real):
             raise TypeError(f"{name} must be a real number, got {type(value).__name__}")
@@ -120,12 +118,50 @@ def _ejector_point_impl(
     eta_mix: float,
     eta_diffuser: float,
 ) -> EjectorPoint:
-    """Evaluate the ejector at entrainment ratio ``w = m_s/m_m``.
+    """Calcule le point éjecteur sans cache (voir ``ejector_point``).
 
-    Motive/suction inputs are stagnation states. Never raises for physics
-    reasons: returns ``status="infeasible"`` / ``"out_of_domain"`` with a
-    reason instead. Wrong-typed inputs raise ``TypeError``.
-    """
+Rôle :
+    Applique (E1)-(E12) pour un taux d'entraînement ``w`` donné.
+
+Entrées (unités) :
+    ``backend`` (PropertyBackend) ; ``h_motive_J_per_kg`` (J/kg) et
+    ``P_motive_Pa`` (Pa) : état d'arrêt moteur ; ``h_suction_J_per_kg``
+    (J/kg) et ``P_suction_Pa`` (Pa) : état d'arrêt aspiré ;
+    ``w`` (1) : rapport des débits aspiré/moteur ; ``eta_nozzle``,
+    ``eta_mix``, ``eta_diffuser`` (1) : rendements, requis, sans défaut.
+
+Sorties (unités) :
+    ``EjectorPoint`` (SAI : voir la classe) ; ``P_out_Pa`` (Pa).
+
+Équations :
+    (E1) entropie motrice ; (E2) détente isentropique ; (E3) enthalpie
+    réelle de sortie de tuyère ; (E4) vitesse de sortie ; (E5) aspiration
+    au repos ; (E6) quantité de mouvement du mélange ; (E7) énergie totale
+    du mélange ; (E8) enthalpie statique mélangée ; (E9) entropie mélangée ;
+    (E10) enthalpie de recompression partielle ; (E11) pression de sortie
+    par recherche de racine sur s(P, h) ; (E12) sortie stagnante h0_mix.
+
+Hypothèses :
+    HEM partout ; tuyère adaptée à P_s ; mélange à pression constante
+    P_s, complet et uniforme en fin de section ; diffuseur adiabatique à
+    vitesse de sortie nulle ; rendements constants fournis par l'appelant.
+
+Limites :
+    Condensation/flash hors équilibre non modélisés (vitesses ~1000 m/s) ;
+    pas de nombre de Mach en diphasique ; pas de choc explicite (absorbé
+    dans eta_mix/eta_diffuser) ; pas de blocage de l'écoulement secondaire.
+
+Statuts :
+    ``infeasible`` si un rendement est hors (0, 1], si ``w < 0``, si
+    ``P_m <= P_s``, si la chute isentropique est <= 0, si ``h_mix < hf(P_s)``
+    (E8) ou si le résidu en P_m est positif au-delà de la tolérance (E11 :
+    « P_out would exceed the motive pressure; not physical for an
+    adiabatic diffuser ») ; ``out_of_domain`` si un état sort du domaine
+    du backend. Les types faux lèvent ``TypeError``.
+
+Références :
+    TODO: à compléter après vérification des sources (voir docs/ejector_model.md, (E1)-(E12)).
+"""
     problem = _check_numbers(
         {
             "h_motive_J_per_kg": h_motive_J_per_kg,
@@ -133,9 +169,9 @@ def _ejector_point_impl(
             "h_suction_J_per_kg": h_suction_J_per_kg,
             "P_suction_Pa": P_suction_Pa,
             "w": w,
-            "eta_nozzle": eta_nozzle,
-            "eta_mix": eta_mix,
-            "eta_diffuser": eta_diffuser,
+            "eta_nozzle": eta_nozzle,  # rendement de tuyère (détente motrice)
+            "eta_mix": eta_mix,  # rendement de transfert de quantité de mouvement au mélange
+            "eta_diffuser": eta_diffuser,  # rendement de récupération cinétique du diffuseur
         }
     )
     if problem is not None:
@@ -163,24 +199,34 @@ def _ejector_point_impl(
         )
 
     try:
+        # (E1) Entropie de l'état moteur stagnant : elle fixe la détente isentropique.
         motive_state = backend.state("P", pm, "H", hm)
         s_m = motive_state.s_J_per_kgK
+        # (E2) Détente isentropique jusqu'à P_s : référence de la chute maximale.
         nozzle_isentropic = backend.state("P", ps, "S", s_m)
         dh_isentropic = hm - nozzle_isentropic.h_J_per_kg
+        # (E2/E3) Sans chute isentropique positive, la tuyère ne peut pas accélérer le jet.
         if dh_isentropic <= 0.0:
             return _failure(
                 "infeasible",
                 "isentropic nozzle enthalpy drop is non-positive "
                 f"(h_m - h_1s = {dh_isentropic!r} J/kg)",
             )
+        # (E3) Seule la fraction eta_nozzle de la chute devient de l'énergie cinétique utile.
         h_1 = hm - float(eta_nozzle) * dh_isentropic
+        # (E4) Vitesse issue du bilan d'énergie totale de la tuyère adiabatique.
         u_m = math.sqrt(2.0 * (hm - h_1))
+        # (E3/E4) État réel de sortie : titre et densité servent à (E15), les sections.
         nozzle_exit = backend.state("P", ps, "H", h_1)
 
+        # (E6) Quantité de mouvement : l'aspiration entre à vitesse nulle (E5), d'où 1/(1+w).
         u_mix = float(eta_mix) * u_m / (1.0 + w_f)
+        # (E7) Énergie totale du mélange : enthalpies d'arrêt pondérées par les débits.
         h0_mix = (hm + w_f * hs) / (1.0 + w_f)
+        # (E8) Enthalpie statique : l'énergie cinétique du mélange est soustraite du total.
         h_mix = h0_mix - 0.5 * u_mix**2
         saturated_liquid = backend.state("P", ps, "Q", 0.0)
+        # Garde (E8) : sous hf(P_s), l'état mélangé serait un liquide sous-refroidi incohérent.
         if h_mix < saturated_liquid.h_J_per_kg:
             return _failure(
                 "infeasible",
@@ -188,14 +234,18 @@ def _ejector_point_impl(
                 f"enthalpy at P_s (h_mix={h_mix!r} < hf(P_s)="
                 f"{saturated_liquid.h_J_per_kg!r} J/kg)",
             )
+        # (E9) Entropie de l'état statique mélangé : référence du diffuseur.
         mixed = backend.state("P", ps, "H", h_mix)
         s_mix = mixed.s_J_per_kgK
+        # (E10) Seule la fraction eta_diffuser de l'énergie cinétique est récupérée en pression.
         h_out_s = h_mix + float(eta_diffuser) * 0.5 * u_mix**2
 
         def entropy_residual(p_pa: float) -> float:
+            # (E11) Un seul appel mono-sortie suffit : seul s(P, h_out_s) est utilisé.
             # Single-output call: identical entropy value, ~6x fewer PropsSI calls.
             return backend.s("P", p_pa, "H", h_out_s) - s_mix
 
+        # (E11) Bracket [P_s, P_m] : le résidu décroît avec P à enthalpie fixée.
         # Bracket P_out in [P_s, P_m]: residual >= 0 at P_s, decreasing in P.
         # A positive residual at P_m beyond tolerance would mean P_out > P_m,
         # impossible for an adiabatic diffuser: infeasible, never widened.
@@ -224,6 +274,7 @@ def _ejector_point_impl(
                     if log_hi - log_lo <= _ROOT_REL_TOL:
                         break
                 p_out = math.exp(0.5 * (log_lo + log_hi))
+        # (E12) Sortie stagnante : h_out = h0_mix (diffuseur adiabatique, vitesse nulle).
         outlet = backend.state("P", p_out, "H", h0_mix)
     except PropertyDomainError as exc:
         return _failure("out_of_domain", str(exc))
@@ -264,13 +315,37 @@ def ejector_point(
     eta_mix: float,
     eta_diffuser: float,
 ) -> EjectorPoint:
-    """Memoised public entry point (see ``_ejector_point_impl`` for the model).
+    """Point éjecteur mémoïsé (voir ``_ejector_point_impl``).
 
-    The 40-point w scan is shared across sweep grid points with the same
-    (motive, suction) stagnation states, so caching exact float-input
-    calls (bounded, results immutable) avoids recomputation; returned
-    values are identical to the uncached computation.
-    """
+Rôle :
+    Point d'entrée public, identique à ``_ejector_point_impl`` mais mis en
+    cache : le balayage en w (40 points) est partagé entre tous les points
+    de grille ayant les mêmes états stagnants moteur/aspiré.
+
+Entrées (unités) :
+    Identiques à ``_ejector_point_impl`` (J/kg, Pa, 1).
+
+Sorties (unités) :
+    ``EjectorPoint`` (voir la classe) ; appels répétés aux mêmes entrées
+    exactes renvoient le même objet immuable.
+
+Équations :
+    (E1)-(E12) de docs/ejector_model.md, via ``_ejector_point_impl``.
+
+Hypothèses :
+    Celles de ``_ejector_point_impl`` ; le cache (50000 entrées) ne change
+    aucun résultat, seulement le temps de calcul.
+
+Limites :
+    Cache local au processus (perdu à l'arrêt, non partagé entre
+    processus) ; les types faux lèvent ``TypeError`` avant la mise en cache.
+
+Statuts :
+    Identiques à ``_ejector_point_impl``.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     return _ejector_point_impl(
         backend, h_motive_J_per_kg, P_motive_Pa, h_suction_J_per_kg,
         P_suction_Pa, w, eta_nozzle, eta_mix, eta_diffuser,

@@ -1,8 +1,9 @@
-"""Ejector component facade: point computation + section sizing.
+"""Façade du composant éjecteur : réexporte le point et les sections.
 
-The computation lives in ``ejector_point.py`` and the sizing in
-``ejector_sections.py``; this module re-exports both so the public import
-paths (``r718_cycles.components.ejector``) are preserved.
+Le calcul du point de fonctionnement vit dans ``ejector_point.py`` et le
+dimensionnement des sections dans ``ejector_sections.py`` (E1)-(E16) de
+docs/ejector_model.md. Ce module ne fait que réexporter les noms publics
+pour préserver les chemins d'import existants.
 """
 
 from __future__ import annotations

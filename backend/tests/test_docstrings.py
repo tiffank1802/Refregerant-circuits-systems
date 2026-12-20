@@ -1,0 +1,100 @@
+"""Documentation tests (Step DOC): French docstring template and equation labels.
+
+Every public function/class of a converted module must carry a docstring with
+the sections in ``SECTIONS``. Modules not yet converted are listed in
+``docstring_exemptions.txt``, which may only shrink — the batch-1 modules
+must never appear in it. Equation labels ``(E<n>)`` cited in the converted
+modules must exist in ``docs/ejector_model.md``.
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
+EXEMPTIONS_FILE = BACKEND_DIR / "tests" / "docstring_exemptions.txt"
+MODEL_DOC = REPO_ROOT / "docs" / "ejector_model.md"
+
+SECTIONS = (
+    "Rôle", "Entrées", "Sorties", "Équations", "Hypothèses", "Limites", "Statuts", "Références",
+)
+
+# Modules converted by DOC batch 1 — their exemptions must have been removed.
+BATCH1_MODULES = {
+    "r718_cycles/components/ejector.py",
+    "r718_cycles/components/ejector_point.py",
+    "r718_cycles/components/ejector_sections.py",
+    "r718_cycles/cycles/steam_jet.py",
+    "r718_cycles/cycles/ejector_expansion.py",
+    "r718_cycles/cycles/ejector_boost.py",
+}
+
+
+def _public_defs(path: Path) -> list[tuple[str, ast.AST]]:
+    """Top-level and class-level public functions/classes of a module."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    found: list[tuple[str, ast.AST]] = []
+
+    def visit(node: ast.AST, prefix: str, *, inside_function: bool) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                qualname = f"{prefix}{child.name}"
+                if not inside_function and not child.name.startswith("_"):
+                    found.append((qualname, child))
+                visit(child, f"{qualname}.", inside_function=isinstance(
+                    child, (ast.FunctionDef, ast.AsyncFunctionDef)))
+            elif not isinstance(child, ast.Lambda):
+                visit(child, prefix, inside_function=inside_function)
+
+    visit(tree, "", inside_function=False)
+    return found
+
+
+def _missing_sections(node: ast.AST) -> list[str]:
+    doc = ast.get_docstring(node) or ""
+    return [section for section in SECTIONS if section not in doc]
+
+
+def test_batch1_modules_have_the_full_template() -> None:
+    failures: dict[str, list[str]] = {}
+    for rel in sorted(BATCH1_MODULES):
+        path = BACKEND_DIR / rel
+        defs = _public_defs(path)
+        if rel.endswith("components/ejector.py"):
+            # Re-export facade: no public definition, but a French module docstring.
+            module_doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8"))) or ""
+            assert "Façade" in module_doc, rel
+            continue
+        assert defs, f"no public definition found in {rel}"
+        for qualname, node in defs:
+            missing = _missing_sections(node)
+            if missing:
+                failures[f"{rel}:{qualname}"] = missing
+    assert failures == {}
+
+
+def test_exemptions_file_shrinks_and_has_no_stale_entry() -> None:
+    lines = EXEMPTIONS_FILE.read_text(encoding="utf-8").splitlines()
+    listed = {line.strip() for line in lines if line.strip() and not line.startswith("#")}
+    assert listed.isdisjoint(BATCH1_MODULES), (
+        "batch-1 modules must be removed from the exemptions: "
+        f"{sorted(listed & BATCH1_MODULES)}"
+    )
+    stale = sorted(rel for rel in listed if not (BACKEND_DIR / rel).is_file())
+    assert stale == [], f"exempted modules that no longer exist: {stale}"
+
+
+def test_equation_labels_cited_exist_in_the_model_doc() -> None:
+    doc_text = MODEL_DOC.read_text(encoding="utf-8")
+    cited: set[str] = set()
+    referenced_docs: set[str] = set()
+    for rel in sorted(BATCH1_MODULES):
+        text = (BACKEND_DIR / rel).read_text(encoding="utf-8")
+        cited.update(re.findall(r"\(E(\d+)\)", text))
+        referenced_docs.update(re.findall(r"docs/[A-Za-z0-9_/.-]+\.md", text))
+    missing = sorted(n for n in cited if f"(E{n})" not in doc_text)
+    assert missing == [], f"equation labels cited in code but absent from the model doc: {missing}"
+    assert referenced_docs <= {"docs/ejector_model.md"}, referenced_docs

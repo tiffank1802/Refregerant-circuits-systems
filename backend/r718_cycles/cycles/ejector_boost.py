@@ -1,51 +1,57 @@
-"""Compressor + ejector-boost hybrid cycle.
+"""Cycle hybride compresseur + éjecteur en surpression (ejector boost).
 
-Generator motive vapour drives the ejector, which raises evaporator
-vapour from P_evap to an intermediate compressor-suction pressure
-P_mid; a compressor then takes the mixed stream to P_cond. Heat (Q_gen)
-and work (compressor + pump) both contribute, so the headline COP is
-electric-only (see warnings) and is not comparable with purely thermal
-or purely electric COPs without a common criterion.
+La vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans
+l'éjecteur, qui l'élève à une pression intermédiaire P_mid ; le compresseur
+prend alors le mélange stagnant de P_mid à P_cond. Chaleur (Q_gen) et
+travail (compresseur + pompe) contribuent tous deux : le COP affiché est
+électrique seul (voir les avertissements) et n'est comparable aux COP
+purement thermiques ou électriques qu'à critère commun (exergie, énergie
+primaire — voir ``criteria/``).
 
-State points (contiguous 1..9; role ids are part of the JSON contract):
+Boucle : 1 + (2 -> 3) -> mélange -> 4 -> diffuseur -> 5 -> compresseur ->
+6 -> condenseur -> 7 ; puis 7 -> pompe -> 8 -> générateur -> 2 (débit
+moteur) et 7 -> détendeur -> 9 -> évaporateur -> 1.
 
-    1  evap_outlet      saturated vapour at P_evap (ejector suction)
-    2  gen_outlet       motive stagnation state at P_gen
-    3  nozzle_exit      motive jet after expansion to P_evap
-    4  mixing_section   constant-pressure mixed static state at P_evap
-    5  ejector_outlet   stagnation state at P_mid (compressor inlet)
-    6  comp_discharge   compressor discharge at P_cond
-    7  cond_outlet      saturated liquid at P_cond (splits here)
-    8  pump_outlet      pumped condensate at P_gen (generator inlet)
-    9  evap_inlet       isenthalpic valve from 7 to P_evap
+Points d'état (contigus 1..9 ; rôles = identifiants stables du contrat) :
 
-Loop order: 1 + (2 -> 3) -> mixing -> 4 -> diffuser -> 5 -> compressor
--> 6 -> condenser -> 7; then 7 -> pump -> 8 -> generator -> 2 (motive
-flow) and 7 -> valve -> 9 -> evaporator -> 1.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration éjecteur) |
+| 2 | `gen_outlet` | état stagnant moteur à P_gen |
+| 3 | `nozzle_exit` | jet moteur détendu à P_evap (interne) |
+| 4 | `mixing_section` | état statique mélangé à P_evap (interne) |
+| 5 | `ejector_outlet` | sortie diffuseur stagnante à P_mid (entrée compresseur) |
+| 6 | `comp_discharge` | refoulement compresseur à P_cond |
+| 7 | `cond_outlet` | liquide saturé à P_cond (se divise ici) |
+| 8 | `pump_outlet` | condensat pompé à P_gen (entrée générateur) |
+| 9 | `evap_inlet` | détendeur isenthalpique depuis 7 |
 
-Assumptions (Rule #6): ejector model of ``components/ejector.py`` (HEM,
-constant-pressure mixing with u_s = 0, caller-supplied efficiencies,
-no choking constraint on w); saturated evaporator outlet and condenser
-liquid outlet; isenthalpic valve; incompressible pump as in
-``steam_jet``; state 5 enters the compressor as a stagnation state and
-must be vapour (superheated or saturated) — a two-phase (or liquid)
-state 5 is infeasible ("wet compression not modeled"), checked against
-hg(P_mid) with the existing 1e-6 saturation tolerance as a numerical
-guard. No pressure drops elsewhere. ``T_source_K`` unused (echoed).
+Paramètres requis : ``eta_is``, ``eta_nozzle``, ``eta_mix``,
+``eta_diffuser``, ``eta_pump``, ``T_gen_K`` (K), ``P_mid_Pa`` (Pa) ;
+optionnel : ``motive_superheat_K`` (K, défaut 0). Voir
+docs/ejector_model.md §6 (E18).
 
-w is solved so P_out(w) = P_mid with the shared log-w scan/bisection
-helper (``cycles/_roots``; P_out decreases with w). Multiple roots are
-counted in diagnostics and the highest electric COP is kept; wet roots
-are excluded before selection. No root -> infeasible with counts.
+Hypothèses : modèle éjecteur de ``components/ejector_point.py`` (HEM,
+mélange à pression constante, u_s = 0, pas de blocage de w) ; sorties
+saturées ; pompe incompressible comme le jet de vapeur ; l'état 5 entre
+au compresseur comme état stagnant et doit être de la vapeur
+(surchauffée ou saturée) — un état diphasique ou liquide est
+`infeasible` (« wet compression not modeled »), contrôlé contre
+hg(P_mid) avec la tolérance de saturation existante. `T_source_K` inutilisé.
 
-Energy: ``Q_evap = m_s*(h_1-h_7)``, ``Q_gen = m_m*(h_2-h_8)``,
-``W_comp = (1+w)*m_m*(h_6-h_5)``, ``W_pump = m_m*v_f*(P_gen-P_cond)/
-eta_pump``, ``Q_cond = (1+w)*m_m*(h_6-h_7)``; balance
-``Q_cond = Q_evap + Q_gen + W_comp + W_pump``. COP (electric only) is
-``Q_evap/(W_comp+W_pump)`` with ``cop_basis="hybrid"``; thermal COP and
-heat per kW cold are in diagnostics. Compressor suction volume flow
-(state 5) is the Result field; ejector suction flow (state 1) is in
-diagnostics. Areas are absolute at the given duty (3a/3b key names).
+Fermeture (E18) : w est résolu pour P_out(w) = P_mid par le balayage log
+partagé (``cycles/_roots`` ; P_out décroît avec w). Racines multiples
+comptées en diagnostics, COP électrique maximal retenu ; racines humides
+exclues avant sélection.
+
+Énergie : ``Q_evap = m_s*(h_1-h_7)``, ``Q_gen = m_m*(h_2-h_8)``,
+``W_comp = (1+w)*m_m*(h_6-h_5)``, ``W_pump = m_m*v_f*(P_gen-P_cond)/eta_pump``,
+``Q_cond = (1+w)*m_m*(h_6-h_7)`` ; bilan
+``Q_cond = Q_evap + Q_gen + W_comp + W_pump``. COP électrique
+``Q_evap/(W_comp+W_pump)`` (`cop_basis="hybrid"`) ; COP thermique et
+chaleur par kW froid en `diagnostics`. Le débit volumique aspiré du
+compresseur (état 5) est le champ Result ; celui de l'éjecteur (état 1)
+est en diagnostics. Les sections sont absolues au duty donné.
 """
 
 from __future__ import annotations
@@ -83,6 +89,7 @@ _REQUIRED = (
 
 @dataclass
 class _Candidate:
+    """Racine de fermeture évaluée (point éjecteur + compresseur)."""
     w: float
     point_outlet: FluidState
     comp_discharge: FluidState
@@ -94,13 +101,52 @@ def run_ejector_boost(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the ejector-boost hybrid cycle. See module docstring.
+    """Exécute le cycle hybride éjecteur-boost.
 
-    Required: ``eta_is``, ``eta_nozzle``, ``eta_mix``, ``eta_diffuser``,
-    ``eta_pump``, ``T_gen_K``, ``P_mid_Pa``. Optional:
-    ``motive_superheat_K`` (default 0.0).
-    """
+Rôle :
+    Résout w pour P_out(w) = P_mid (E18), exclut les racines humides, puis
+    calcule débits, COP électrique et COP thermique.
+
+Entrées (unités) :
+    ``conditions`` (K, W) ; ``params`` : ``eta_is``, ``eta_nozzle``,
+    ``eta_mix``, ``eta_diffuser``, ``eta_pump``, ``T_gen_K`` (K),
+    ``P_mid_Pa`` (Pa) — tous requis, sans défaut — et
+    ``motive_superheat_K`` (K, optionnel, défaut 0) ; ``backend`` optionnel.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP électrique (1, ``cop_basis="hybrid"``),
+    ``electric_power_W`` = W_comp + W_pump (W), ``thermal_input_W`` = Q_gen
+    (W) ; en ``diagnostics`` : w, COP thermique, chaleur/kW froid,
+    surchauffe d'entrée compresseur (K), puissances séparées (W),
+    vitesses/sections éjecteur.
+
+Équations :
+    Composant éjecteur (E1)-(E12), sections (E13)-(E16), fermeture (E18)
+    de docs/ejector_model.md ; bilan
+    ``Q_cond = Q_evap + Q_gen + W_comp + W_pump``.
+
+Hypothèses :
+    Celles du module ; l'état 5 est traité comme l'aspiration stagnante
+    du compresseur (modèle eta_is existant).
+
+Limites :
+    Le COP affiché exclut la chaleur (voir les avertissements) ; HEM et
+    absence de blocage hérités du composant ; entrée compresseur humide
+    exclue du domaine modélisé.
+
+Statuts :
+    ``infeasible`` si un paramètre requis manque/hors bornes, si ``P_mid``
+    n'est pas strictement entre P_evap et P_cond, si ``P_gen <= P_mid``,
+    sans racine, si toutes les racines sont humides (« wet compression
+    not modeled ») ou si Q_gen/W ne sont pas positifs ;
+    ``out_of_domain`` si T_evap ou T_gen est sous le point triple ou hors
+    domaine backend ; ``TypeError`` si un type est faux.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     def fail(status: Status, reason: str) -> Result:
+        """Construit un Result en échec pour ce cycle."""
         return failure_result(TOPOLOGY_ID, conditions, params, status, reason)
 
     check_param_types(params)
@@ -159,6 +205,7 @@ def run_ejector_boost(
                                      p_evap, w, eta_nozzle, eta_mix, eta_diffuser)
         return cache[w]
 
+    # (E18) Résidu de fermeture : P_out(w) doit égaler P_mid.
     def residual(w: float) -> float | None:
         point = evaluate(w)  # EjectorPoint; wet outlets still define P_out(w)
         return None if point.status != "ok" or point.P_out_Pa is None else point.P_out_Pa - p_mid
@@ -178,6 +225,7 @@ def run_ejector_boost(
         if point.status != "ok" or point.outlet_state is None:
             continue
         outlet = point.outlet_state
+        # (E12) h5 sous hg(P_mid) : état diphasique ou liquide, compression humide non modélisée.
         if outlet.h_J_per_kg < hg_mid - SATURATION_TOL_K:
             n_wet += 1
             continue
@@ -188,7 +236,7 @@ def run_ejector_boost(
         denom = (1.0 + w) * (comp_out.h_J_per_kg - outlet.h_J_per_kg) + pump_specific
         if denom <= 0.0:
             continue
-        # COP per unit suction flow: Q_evap/m_s divided by (W_comp+W_pump)/m_s.
+        # (E18) Par débit aspiré : Q_evap/m_s divisé par (W_comp+W_pump)/m_s.
         cop_el = w * (evap_out.h_J_per_kg - cond_out.h_J_per_kg) / denom
         candidates.append(_Candidate(w, outlet, comp_out, cop_el))
     if not candidates:

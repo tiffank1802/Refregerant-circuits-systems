@@ -36,6 +36,10 @@ refrigerant, aimed at industrial cooling and datacenter cooling. It has:
     reason only.
 15. All unit conversions live in frontend/src/units.ts; components never convert
     inline.
+16. Code comments, docstrings and documentation under docs/ are written in
+    French; identifiers and contract keys stay in English. Comments explain WHY
+    and refer to equation labels of the model documents (for example (E6)),
+    not just WHAT the line does.
 
 ## Tech stack
 - Backend: Python 3.11+, CoolProp, NumPy, SciPy, FastAPI, pydantic, pytest, uvicorn.
