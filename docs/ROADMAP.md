@@ -159,7 +159,7 @@ exported maps across physics changes (they carry the git commit and model versio
 
 ## Notes (suivi)
 
-- unify w root finding on _roots.find_log_roots; separate commit, tolerance test, golden check, iteration-count diagnostics change (steam_jet_single still uses its own bracket-doubling + bisection; see docs/modeles/ejecteur.md §6).
+- unify w root finding on _roots.find_log_roots; separate commit, tolerance test, golden check, iteration-count diagnostics change (steam_jet_single still uses its own bracket-doubling + bisection; see docs/ejector_model.md §6).
 
 ## STATUS
 
