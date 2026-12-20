@@ -1,0 +1,4275 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../../contract/">
+      
+      
+        <link rel="next" href="../python/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>API HTTP - Cycles frigorifiques R718 (eau)</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Cycles frigorifiques R718 (eau)" class="md-header__button md-logo" aria-label="Cycles frigorifiques R718 (eau)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Cycles frigorifiques R718 (eau)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              API HTTP
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Cycles frigorifiques R718 (eau)" class="md-nav__button md-logo" aria-label="Cycles frigorifiques R718 (eau)" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    Cycles frigorifiques R718 (eau)
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conventions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modèles
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Modèles
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ejector_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/proprietes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Propriétés
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/compresseur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/criteres/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Critères
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/balayages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Balayages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cycles
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Cycles
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/simple_stage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  simple_stage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/two_stage_flash_tank/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  two_stage_flash_tank
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/two_stage_intercooler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  two_stage_intercooler
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/n_stage_flash_cascade/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  n_stage_flash_cascade
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/n_stage_intercooler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  n_stage_intercooler
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/steam_jet_single/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  steam_jet_single
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/ejector_expansion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ejector_expansion
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modeles/cycles/ejector_boost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ejector_boost
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Référence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contrat JSON
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API HTTP
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API HTTP
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#points-dentree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Points d'entrée
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Points d&#x27;entrée">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1compare" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        POST /api/v1/compare
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        POST /api/v1/graph
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1health" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/health
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/maps
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1mapsname" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/maps/{name}
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/presets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1simulate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        POST /api/v1/simulate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1topologies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/topologies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1topologiestopology_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/topologies/{topology_id}
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1watersaturation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/water/saturation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#schemas-de-donnees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schémas de données
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Schémas de données">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compareitemin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareItemIn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compareitemout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareItemOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comparerequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareRequest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compareresponse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareResponse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conditionsin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ConditionsIn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criteriaparamsin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CriteriaParamsIn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criteriaprovenanceout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CriteriaProvenanceOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criteriaresultout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CriteriaResultOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dynamicparameterspecout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DynamicParameterSpecOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#edgeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EdgeOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errordetail" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ErrorDetail
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errorresponse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ErrorResponse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flowsout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FlowsOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#graphout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GraphOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#graphrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GraphRequest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#healthout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HealthOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#illustrativevalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IllustrativeValue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mapentryout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MapEntryOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mapindexout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MapIndexOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        NodeOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parameterspecout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ParameterSpecOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positionout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PositionOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetcriteriaout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetCriteriaOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetlistout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetListOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetref" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetRef
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resultout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ResultOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#saturationout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SaturationOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulaterequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SimulateRequest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulateresponse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SimulateResponse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statepointout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        StatePointOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topologylistout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TopologyListOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topologyspecout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TopologySpecOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence Python
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maps_schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Schéma des cartes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Décisions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossaire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossaire
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hypotheses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hypothèses
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ROADMAP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feuille de route
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#points-dentree" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Points d'entrée
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Points d&#x27;entrée">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1compare" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        POST /api/v1/compare
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        POST /api/v1/graph
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1health" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/health
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/maps
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1mapsname" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/maps/{name}
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1presets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/presets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiv1simulate" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        POST /api/v1/simulate
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1topologies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/topologies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1topologiestopology_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/topologies/{topology_id}
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiv1watersaturation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GET /api/v1/water/saturation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#schemas-de-donnees" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Schémas de données
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Schémas de données">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#compareitemin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareItemIn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compareitemout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareItemOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comparerequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareRequest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compareresponse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CompareResponse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conditionsin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ConditionsIn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criteriaparamsin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CriteriaParamsIn
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criteriaprovenanceout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CriteriaProvenanceOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#criteriaresultout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CriteriaResultOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dynamicparameterspecout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DynamicParameterSpecOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#edgeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EdgeOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errordetail" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ErrorDetail
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errorresponse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ErrorResponse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flowsout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        FlowsOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#graphout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GraphOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#graphrequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GraphRequest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#healthout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HealthOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#illustrativevalue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        IllustrativeValue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mapentryout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MapEntryOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mapindexout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MapIndexOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        NodeOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parameterspecout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ParameterSpecOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#positionout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PositionOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetcriteriaout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetCriteriaOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetlistout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetListOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#presetref" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PresetRef
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resultout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ResultOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#saturationout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SaturationOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulaterequest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SimulateRequest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#simulateresponse" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SimulateResponse
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#statepointout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        StatePointOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topologylistout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TopologyListOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topologyspecout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        TopologySpecOut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="reference-de-lapi-http">Référence de l'API HTTP</h1>
+<p>API « R718 cycles API », version 1.0 (contrat v1.0). Page générée par <code>scripts/gen_api_reference.py</code> depuis le snapshot OpenAPI commité <code>backend/tests/golden_http/openapi.json</code>.</p>
+<p>Les titres et descriptions de champs restent en anglais : c'est le texte OpenAPI servi par l'API, donc le contrat public. Les unités sont celles de la clé <code>unit</code> des schémas (SI, voir <code>contract.md</code>).</p>
+<p>Water (R718) refrigeration cycles: simulation, comparison criteria, circuit graphs and precomputed selection maps. SI units everywhere; see docs/contract.md. Physics statuses other than 'ok' are HTTP 200.</p>
+<!-- GENERATED:begin -->
+<h2 id="points-dentree">Points d'entrée</h2>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>Chemin</th>
+<th>Résumé</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td>/api/v1/compare</td>
+<td>Post Compare</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/v1/graph</td>
+<td>Post Graph</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/health</td>
+<td>Get Health</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/maps</td>
+<td>Get Maps</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/maps/{name}</td>
+<td>Get Map</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/presets</td>
+<td>Get Presets</td>
+</tr>
+<tr>
+<td>POST</td>
+<td>/api/v1/simulate</td>
+<td>Post Simulate</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/topologies</td>
+<td>Get Topologies</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/topologies/{topology_id}</td>
+<td>Get Topology</td>
+</tr>
+<tr>
+<td>GET</td>
+<td>/api/v1/water/saturation</td>
+<td>Get Saturation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apiv1compare">POST /api/v1/compare</h3>
+<p>Post Compare</p>
+<p>Run several topologies at the same conditions (no ranking).</p>
+<p>Corps de requête : <a href="#comparerequest">CompareRequest</a> (requis)</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>CompareResponse</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apiv1graph">POST /api/v1/graph</h3>
+<p>Post Graph</p>
+<p>Circuit graph of a topology for the given parameters (no simulation).</p>
+<p>Corps de requête : <a href="#graphrequest">GraphRequest</a> (requis)</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>GraphOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1health">GET /api/v1/health</h3>
+<p>Get Health</p>
+<p>Liveness and the versions every result depends on.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>HealthOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1maps">GET /api/v1/maps</h3>
+<p>Get Maps</p>
+<p>List the available precomputed selection maps.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>MapIndexOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1mapsname">GET /api/v1/maps/{name}</h3>
+<p>Get Map</p>
+<p>Return one precomputed selection map by name.</p>
+<ul>
+<li>Paramètre <code>name</code> (path, requis) : string</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>object</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1presets">GET /api/v1/presets</h3>
+<p>Get Presets</p>
+<p>Named illustrative presets (none of their values is a literature value).</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>PresetListOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apiv1simulate">POST /api/v1/simulate</h3>
+<p>Post Simulate</p>
+<p>Run one cycle; optionally evaluate the comparison criteria.</p>
+<p>Corps de requête : <a href="#simulaterequest">SimulateRequest</a> (requis)</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>SimulateResponse</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1topologies">GET /api/v1/topologies</h3>
+<p>Get Topologies</p>
+<p>Every registered topology with its parameters.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>TopologyListOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1topologiestopology_id">GET /api/v1/topologies/{topology_id}</h3>
+<p>Get Topology</p>
+<p>One topology with its parameters.</p>
+<ul>
+<li>Paramètre <code>topology_id</code> (path, requis) : string</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>TopologySpecOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-apiv1watersaturation">GET /api/v1/water/saturation</h3>
+<p>Get Saturation</p>
+<p>Saturation curve of water between the triple and critical points.</p>
+<ul>
+<li>Paramètre <code>T_min_K</code> (query, requis) : number</li>
+<li>Paramètre <code>T_max_K</code> (query, requis) : number</li>
+<li>Paramètre <code>n</code> (query, optionnel) : integer</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Description</th>
+<th>Schéma de réponse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Successful Response</td>
+<td>SaturationOut</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Unknown topology, preset or map</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>422</td>
+<td>Invalid request</td>
+<td>ErrorResponse</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Computation exceeded the request timeout</td>
+<td>ErrorResponse</td>
+</tr>
+</tbody>
+</table>
+<h2 id="schemas-de-donnees">Schémas de données</h2>
+<table>
+<thead>
+<tr>
+<th>Schéma</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#compareitemin">CompareItemIn</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#compareitemout">CompareItemOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#comparerequest">CompareRequest</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#compareresponse">CompareResponse</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#conditionsin">ConditionsIn</a></td>
+<td>SI operating conditions (contract v1.0).</td>
+</tr>
+<tr>
+<td><a href="#criteriaparamsin">CriteriaParamsIn</a></td>
+<td>Explicit comparison inputs (all required; none has a default).</td>
+</tr>
+<tr>
+<td><a href="#criteriaprovenanceout">CriteriaProvenanceOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#criteriaresultout">CriteriaResultOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#dynamicparameterspecout">DynamicParameterSpecOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#edgeout">EdgeOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#errordetail">ErrorDetail</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#errorresponse">ErrorResponse</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#flowsout">FlowsOut</a></td>
+<td>Energy/mass flows of a result [W]. Per-stage keys (W_comp_k_W,</td>
+</tr>
+<tr>
+<td>Q_int_k_W) are additive extras allowed here.</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#graphout">GraphOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#graphrequest">GraphRequest</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#healthout">HealthOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#illustrativevalue">IllustrativeValue</a></td>
+<td>A numeric input that is NOT a literature value (source stays null).</td>
+</tr>
+<tr>
+<td><a href="#mapentryout">MapEntryOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#mapindexout">MapIndexOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#nodeout">NodeOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#parameterspecout">ParameterSpecOut</a></td>
+<td>One topology parameter as described to the UI.</td>
+</tr>
+<tr>
+<td><a href="#positionout">PositionOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#presetcriteriaout">PresetCriteriaOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#presetlistout">PresetListOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#presetout">PresetOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#presetref">PresetRef</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#resultout">ResultOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#saturationout">SaturationOut</a></td>
+<td>Saturation curve of water between the triple and the critical point.</td>
+</tr>
+<tr>
+<td><a href="#simulaterequest">SimulateRequest</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#simulateresponse">SimulateResponse</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#statepointout">StatePointOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#topologylistout">TopologyListOut</a></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="#topologyspecout">TopologySpecOut</a></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="compareitemin">CompareItemIn</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>params</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>topology_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="compareitemout">CompareItemOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>criteria</td>
+<td><a href="#criteriaresultout">CriteriaResultOut</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>result</td>
+<td><a href="#resultout">ResultOut</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>topology_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comparerequest">CompareRequest</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>conditions</td>
+<td><a href="#conditionsin">ConditionsIn</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>criteria_params</td>
+<td><a href="#criteriaparamsin">CriteriaParamsIn</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>items</td>
+<td>array[<a href="#compareitemin">CompareItemIn</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>preset</td>
+<td><a href="#presetref">PresetRef</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="compareresponse">CompareResponse</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>criteria_provenance</td>
+<td><a href="#criteriaprovenanceout">CriteriaProvenanceOut</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>items</td>
+<td>array[<a href="#compareitemout">CompareItemOut</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conditionsin">ConditionsIn</h3>
+<p>SI operating conditions (contract v1.0).</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q_evap_W</td>
+<td>number</td>
+<td>W</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>T_cond_K</td>
+<td>number</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>T_evap_K</td>
+<td>number</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>T_source_K</td>
+<td>number</td>
+<td>null</td>
+<td>K</td>
+</tr>
+</tbody>
+</table>
+<h3 id="criteriaparamsin">CriteriaParamsIn</h3>
+<p>Explicit comparison inputs (all required; none has a default).</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T0_K</td>
+<td>number</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>heat_source_temperature_K</td>
+<td>number</td>
+<td>null</td>
+<td>K</td>
+</tr>
+<tr>
+<td>primary_energy_per_electric</td>
+<td>number</td>
+<td>1</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>primary_energy_per_heat</td>
+<td>number</td>
+<td>1</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>tip_speed_m_per_s</td>
+<td>number</td>
+<td>m/s</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>work_coefficient</td>
+<td>number</td>
+<td>1</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="criteriaprovenanceout">CriteriaProvenanceOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T0_K</td>
+<td>number</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>illustrative</td>
+<td>boolean</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>preset_id</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>scenario</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="criteriaresultout">CriteriaResultOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>cop_basis</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>reasons</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>values</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>warnings</td>
+<td>array[string]</td>
+<td>-</td>
+<td>non</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dynamicparameterspecout">DynamicParameterSpecOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>description</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>index_from</td>
+<td>integer</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>index_to_expr</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>optional</td>
+<td>boolean</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>pattern</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>unit</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="edgeout">EdgeOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>flow_key</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>mass_flow_kg_per_s</td>
+<td>number</td>
+<td>null</td>
+<td>kg/s</td>
+</tr>
+<tr>
+<td>source</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>state_role</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>target</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="errordetail">ErrorDetail</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>code</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>field</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>message</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="errorresponse">ErrorResponse</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>error</td>
+<td><a href="#errordetail">ErrorDetail</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flowsout">FlowsOut</h3>
+<p>Energy/mass flows of a result [W]. Per-stage keys (W_comp_k_W,
+Q_int_k_W) are additive extras allowed here.</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q_cond_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>Q_evap_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>Q_gen_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>Q_int_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>W_comp_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>W_pump_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+</tbody>
+</table>
+<h3 id="graphout">GraphOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>edges</td>
+<td>array[<a href="#edgeout">EdgeOut</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>nodes</td>
+<td>array[<a href="#nodeout">NodeOut</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>params_echo</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>topology_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="graphrequest">GraphRequest</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>params</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>topology_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="healthout">HealthOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>api_version</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>coolprop_version</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>git_commit</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>package_version</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>status</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+</tbody>
+</table>
+<h3 id="illustrativevalue">IllustrativeValue</h3>
+<p>A numeric input that is NOT a literature value (source stays null).</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>illustrative</td>
+<td>boolean</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>source</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>value</td>
+<td>number</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mapentryout">MapEntryOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>constraint_set</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>criterion</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>illustrative</td>
+<td>boolean</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>name</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>parsimonious</td>
+<td>boolean</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>scenario</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mapindexout">MapIndexOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>maps</td>
+<td>array[<a href="#mapentryout">MapEntryOut</a>]</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>maps_dir_exists</td>
+<td>boolean</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nodeout">NodeOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>editable_params</td>
+<td>array[string]</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>position</td>
+<td><a href="#positionout">PositionOut</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>stage</td>
+<td>integer</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>type</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="parameterspecout">ParameterSpecOut</h3>
+<p>One topology parameter as described to the UI.</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td>number</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>description</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>group</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>illustrative</td>
+<td>boolean</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>max</td>
+<td>number</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>min</td>
+<td>number</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>name</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>required</td>
+<td>boolean</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>source</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>unit</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="positionout">PositionOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x</td>
+<td>integer</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>y</td>
+<td>integer</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="presetcriteriaout">PresetCriteriaOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T0_rule</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>condenser_pinch_K</td>
+<td><a href="#illustrativevalue">IllustrativeValue</a></td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>primary_energy_per_electric</td>
+<td><a href="#illustrativevalue">IllustrativeValue</a></td>
+<td>1</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>primary_energy_per_heat_scenarios</td>
+<td>object</td>
+<td>1</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>tip_speed_m_per_s</td>
+<td><a href="#illustrativevalue">IllustrativeValue</a></td>
+<td>m/s</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>work_coefficient</td>
+<td><a href="#illustrativevalue">IllustrativeValue</a></td>
+<td>1</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="presetlistout">PresetListOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>presets</td>
+<td>array[<a href="#presetout">PresetOut</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="presetout">PresetOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>criteria_params</td>
+<td><a href="#presetcriteriaout">PresetCriteriaOut</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>efficiencies</td>
+<td>object</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>illustrative</td>
+<td>boolean</td>
+<td>-</td>
+<td>non</td>
+</tr>
+</tbody>
+</table>
+<h3 id="presetref">PresetRef</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>preset_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>scenario</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="resultout">ResultOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COP</td>
+<td>number</td>
+<td>null</td>
+<td>1</td>
+</tr>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>cop_basis</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>diagnostics</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>discharge_temperature_K</td>
+<td>number</td>
+<td>null</td>
+<td>K</td>
+</tr>
+<tr>
+<td>electric_power_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>flows</td>
+<td><a href="#flowsout">FlowsOut</a></td>
+<td>W</td>
+<td>non</td>
+</tr>
+<tr>
+<td>intercooler_duty_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>mass_flows_kg_per_s</td>
+<td>object</td>
+<td>kg/s</td>
+<td>non</td>
+</tr>
+<tr>
+<td>parameters</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>pressure_ratio</td>
+<td>number</td>
+<td>null</td>
+<td>1</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>string</td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>stage_discharge_temperatures_K</td>
+<td>array[number]</td>
+<td>K</td>
+<td>non</td>
+</tr>
+<tr>
+<td>stage_intercooler_duties_W</td>
+<td>array[number]</td>
+<td>W</td>
+<td>non</td>
+</tr>
+<tr>
+<td>stage_pressure_ratios</td>
+<td>array[number]</td>
+<td>1</td>
+<td>non</td>
+</tr>
+<tr>
+<td>stage_suction_volume_flows_m3_per_s</td>
+<td>array[number]</td>
+<td>m3/s</td>
+<td>non</td>
+</tr>
+<tr>
+<td>state_points</td>
+<td>array[<a href="#statepointout">StatePointOut</a>]</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>status</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>suction_volume_flow_m3_per_s</td>
+<td>number</td>
+<td>null</td>
+<td>m3/s</td>
+</tr>
+<tr>
+<td>thermal_input_W</td>
+<td>number</td>
+<td>null</td>
+<td>W</td>
+</tr>
+<tr>
+<td>topology_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>warnings</td>
+<td>array[string]</td>
+<td>-</td>
+<td>non</td>
+</tr>
+</tbody>
+</table>
+<h3 id="saturationout">SaturationOut</h3>
+<p>Saturation curve of water between the triple and the critical point.</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P_Pa</td>
+<td>array[number]</td>
+<td>Pa</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>T_K</td>
+<td>array[number]</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>T_critical_K</td>
+<td>number</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>T_triple_K</td>
+<td>number</td>
+<td>K</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>hf_J_per_kg</td>
+<td>array[number]</td>
+<td>J/kg</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>hg_J_per_kg</td>
+<td>array[number]</td>
+<td>J/kg</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>sf_J_per_kgK</td>
+<td>array[number]</td>
+<td>J/(kg K)</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>sg_J_per_kgK</td>
+<td>array[number]</td>
+<td>J/(kg K)</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>vf_m3_per_kg</td>
+<td>array[number]</td>
+<td>m3/kg</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>vg_m3_per_kg</td>
+<td>array[number]</td>
+<td>m3/kg</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="simulaterequest">SimulateRequest</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>conditions</td>
+<td><a href="#conditionsin">ConditionsIn</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>criteria_params</td>
+<td><a href="#criteriaparamsin">CriteriaParamsIn</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>params</td>
+<td>object</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>preset</td>
+<td><a href="#presetref">PresetRef</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>topology_id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="simulateresponse">SimulateResponse</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>criteria</td>
+<td><a href="#criteriaresultout">CriteriaResultOut</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>criteria_provenance</td>
+<td><a href="#criteriaprovenanceout">CriteriaProvenanceOut</a></td>
+<td>null</td>
+<td>-</td>
+</tr>
+<tr>
+<td>graph</td>
+<td><a href="#graphout">GraphOut</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>result</td>
+<td><a href="#resultout">ResultOut</a></td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="statepointout">StatePointOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P_Pa</td>
+<td>number</td>
+<td>null</td>
+<td>Pa</td>
+</tr>
+<tr>
+<td>T_K</td>
+<td>number</td>
+<td>null</td>
+<td>K</td>
+</tr>
+<tr>
+<td>h_J_per_kg</td>
+<td>number</td>
+<td>null</td>
+<td>J/kg</td>
+</tr>
+<tr>
+<td>index</td>
+<td>integer</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>mass_flow_kg_per_s</td>
+<td>number</td>
+<td>null</td>
+<td>kg/s</td>
+</tr>
+<tr>
+<td>rho_kg_per_m3</td>
+<td>number</td>
+<td>null</td>
+<td>kg/m3</td>
+</tr>
+<tr>
+<td>role</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>s_J_per_kgK</td>
+<td>number</td>
+<td>null</td>
+<td>J/(kg K)</td>
+</tr>
+<tr>
+<td>x</td>
+<td>number</td>
+<td>null</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="topologylistout">TopologyListOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>topologies</td>
+<td>array[<a href="#topologyspecout">TopologySpecOut</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<h3 id="topologyspecout">TopologySpecOut</h3>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Type</th>
+<th>Unité</th>
+<th>Requis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>conditions_used</td>
+<td>array[string]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>contract_version</td>
+<td>string</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>description</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>dynamic_parameters</td>
+<td>array[<a href="#dynamicparameterspecout">DynamicParameterSpecOut</a>]</td>
+<td>-</td>
+<td>non</td>
+</tr>
+<tr>
+<td>family</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>id</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>label</td>
+<td>string</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+<tr>
+<td>parameters</td>
+<td>array[<a href="#parameterspecout">ParameterSpecOut</a>]</td>
+<td>-</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<!-- GENERATED:end -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":[],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>

@@ -1,0 +1,4 @@
+# Dépendances directes du site de documentation (versions résolues dans
+# requirements.txt par scripts/resolve_docs_deps.sh).
+zensical
+pymdown-extensions
