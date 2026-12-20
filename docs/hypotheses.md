@@ -1,0 +1,1142 @@
+# Hypothèses et limites
+
+Page générée par `scripts/gen_hypotheses.py` depuis les sections « Hypothèses » et « Limites » des docstrings du code (`backend/r718_cycles` et `backend/api`). Le code est la source de vérité.
+
+<!-- GENERATED:begin -->
+## backend/api/app.py
+
+### `create_app`
+
+**Hypothèses**
+
+Le processus sert le code du dépôt ; le commit git affiché par
+/health est celui du dépôt au démarrage (mis en cache).
+
+**Limites**
+
+Usage local mono-processus : cache en mémoire, pas d'authentification,
+aucun balayage à la demande (cartes précalculées servies telles quelles).
+
+## backend/api/criteria_inputs.py
+
+### `resolve_criteria`
+
+**Hypothèses**
+
+Les valeurs explicites du client ont une provenance illustrative
+inconnue (None) : le serveur ne peut pas les certifier sourcées.
+
+**Limites**
+
+Ne lit que le preset nommé ; ne touche jamais au cœur physique.
+
+## backend/api/errors.py
+
+### `ApiError`
+
+**Hypothèses**
+
+Le champ est un nom de champ du contrat, jamais une valeur physique.
+
+**Limites**
+
+Ne porte ni corps de requête ni en-têtes.
+
+### `error_body`
+
+**Hypothèses**
+
+Le champ null signifie « pas de champ précis » (404, 500, timeout).
+
+**Limites**
+
+Ne formate ni ne traduit les messages (ils sont en anglais, littéraux du contrat).
+
+### `install_error_handlers`
+
+**Hypothèses**
+
+L'exception inattendue est journalisée (trace complète) et répondue en 500 générique.
+
+**Limites**
+
+Ne masque jamais les statuts physiques, qui ne passent pas par ces handlers.
+
+## backend/api/logging_mw.py
+
+### `JsonLogMiddleware`
+
+**Hypothèses**
+
+Aucun corps ni en-tête n'est journalisé (vie privée et volume).
+
+**Limites**
+
+Ne modifie ni la réponse ni le flux de contrôle (relance les exceptions).
+
+### `install_logging`
+
+**Hypothèses**
+
+À installer avant le CORS pour que tout soit journalisé.
+
+**Limites**
+
+Sans effet sur les réponses.
+
+## backend/api/maps_store.py
+
+### `list_maps`
+
+**Hypothèses**
+
+La provenance de chaque carte est lue dans son champ « provenance ».
+
+**Limites**
+
+Ne crée ni ne modifie aucun fichier.
+
+### `load_map`
+
+**Hypothèses**
+
+« index » et tout nom avec « .. » sont refusés avant tout accès disque.
+
+**Limites**
+
+Ne modifie aucun fichier ; ne recalcule rien.
+
+## backend/api/runtime.py
+
+### `run_with_timeout`
+
+**Hypothèses**
+
+Le calcul continue après un dépassement, mais sa réponse est abandonnée.
+
+**Limites**
+
+Ne met pas en cache et ne relance pas le calcul.
+
+## backend/api/schemas.py
+
+### `unit_field`
+
+**Hypothèses**
+
+Le texte de l'unité est recopié tel quel ; sa validité est testée contre les tables d'unités.
+
+**Limites**
+
+Ne valide pas la chaîne d'unité ni le défaut fourni.
+
+## backend/api/serialization.py
+
+### `result_to_json`
+
+**Hypothèses**
+
+Les valeurs non finies deviennent null ; en statut non-ok, les champs
+numériques sont null et les points d'état sont ceux du Result (vides).
+
+**Limites**
+
+Le débit massique d'un état est null aux rôles de branchement
+(cond_outlet du jet de vapeur et du boost) ; les champs par étage
+absents restent des listes vides (voir les lacunes connues du contrat).
+
+### `criteria_to_json`
+
+**Hypothèses**
+
+Chaque valeur null conserve sa raison.
+
+**Limites**
+
+Ne recalcule aucun critère.
+
+### `graph_to_json`
+
+**Hypothèses**
+
+Sans résultat, tous les débits d'arêtes sont null.
+
+**Limites**
+
+Ne recalcule ni ne modifie la structure du graphe.
+
+### `topology_to_json`
+
+**Hypothèses**
+
+Aucune physique n'est évaluée.
+
+**Limites**
+
+Lève ValueError si la topologie est inconnue (via le builder).
+
+## backend/api/service.py
+
+### `SimulationBundle`
+
+**Hypothèses**
+
+Les objets sont ceux produits par ``_compute`` puis mis en cache.
+
+**Limites**
+
+Ne porte ni les entrées ni la provenance des critères (enveloppe HTTP).
+
+### `SimulationService`
+
+**Hypothèses**
+
+Le calcul reste déterministe : un hit est exact, jamais périmé
+dans la vie du processus.
+
+**Limites**
+
+Cache local au processus : perdu à l'arrêt, non partagé entre processus.
+
+### `SimulationService.simulate`
+
+**Hypothèses**
+
+Les paramètres sont supposés déjà validés par la couche HTTP.
+
+**Limites**
+
+Un hit ne relance aucun calcul ; un miss calcule hors verrou.
+
+## backend/api/settings.py
+
+### `Settings`
+
+**Hypothèses**
+
+Le dossier de cartes est un chemin local ; absent = liste vide côté API.
+
+**Limites**
+
+Ne valide pas les variables d'environnement (une valeur non numérique
+lève l'erreur standard de conversion au démarrage).
+
+## backend/api/topology.py
+
+### `build_topology_spec`
+
+**Hypothèses**
+
+Les efficacités et facteurs sans source sont marqués illustrative
+avec source null (règle 12) ; seul un défaut définitoire est permis.
+
+**Limites**
+
+Ne lit aucun preset et ne calcule aucun cycle.
+
+## backend/api/validation.py
+
+### `validate_params`
+
+**Hypothèses**
+
+La spec est construite par ``build_topology_spec`` (source unique).
+
+**Limites**
+
+Ne calcule aucun cycle et ne juge aucune faisabilité physique.
+
+## backend/api/water.py
+
+### `saturation_curve`
+
+**Hypothèses**
+
+Le dernier point est forcé à exactement T_max_K.
+
+**Limites**
+
+Aucun point au-delà du critique (exclu) ni sous le triple.
+
+## backend/r718_cycles/components/compressor.py
+
+### `compress`
+
+**Hypothèses**
+
+Celles du module : adiabatique, rendements constants, pas de perte
+de pression interne, énergies cinétique/potentielle négligées.
+
+**Limites**
+
+Rendement constant indépendant du point (pas de carte de compresseur) ;
+aucun couplage géométrie/performance (voir la feuille de route, D1).
+
+### `specific_work_J_per_kg`
+
+**Hypothèses**
+
+Celles du module (adiabatique, énergies négligées).
+
+**Limites**
+
+Ne dit rien du rendement ni de la puissance (débit × w).
+
+## backend/r718_cycles/components/ejector_point.py
+
+### `EjectorPoint`
+
+**Hypothèses**
+
+HEM, écoulement 1D permanent adiabatique, aspiration au repos (E5),
+mélange à pression constante, sortie du diffuseur à l'arrêt (E12).
+
+**Limites**
+
+Aucun nombre de Mach (son diphasique non fiable dans CoolProp) ;
+pas de choc ni de blocage de l'écoulement secondaire ; vitesses de
+tuyère supérieures à 1000 m/s irréalistes en HEM.
+
+### `_ejector_point_impl`
+
+**Hypothèses**
+
+HEM partout ; tuyère adaptée à P_s ; mélange à pression constante
+P_s, complet et uniforme en fin de section ; diffuseur adiabatique à
+vitesse de sortie nulle ; rendements constants fournis par l'appelant.
+
+**Limites**
+
+Condensation/flash hors équilibre non modélisés (vitesses ~1000 m/s) ;
+pas de nombre de Mach en diphasique ; pas de choc explicite (absorbé
+dans eta_mix/eta_diffuser) ; pas de blocage de l'écoulement secondaire.
+
+### `ejector_point`
+
+**Hypothèses**
+
+Équilibre homogène (HEM) ; écoulement 1D permanent adiabatique ;
+tuyère adaptée à P_s ; mélange à pression constante avec u_s = 0 (E5) ;
+rendements constants fournis par l'appelant ; sortie du diffuseur à
+vitesse nulle (E12). Le cache (50000 entrées) ne change aucun résultat.
+
+**Limites**
+
+Condensation/flash hors équilibre non modélisés (vitesses de tuyère
+~1000 m/s) ; aucun nombre de Mach (son diphasique non fiable) ;
+pas de choc explicite ; pas de blocage de l'écoulement secondaire
+(w algébrique) ; cache local au processus (perdu à l'arrêt).
+
+## backend/r718_cycles/components/ejector_sections.py
+
+### `EjectorSections`
+
+**Hypothèses**
+
+Col sur la détente isentropique HEM, sans eta_nozzle (choix documenté
+en §5 du modèle) ; aires proportionnelles au débit moteur.
+
+**Limites**
+
+Le col isentropique est indicatif (le col réel est en amont de la
+sortie, où les pertes existent déjà partiellement) ; aucun nombre de
+Mach ; les sections sont des conséquences du point calculé et ne
+contraignent pas w.
+
+### `ejector_sections`
+
+**Hypothèses**
+
+Col isentropique HEM sans eta_nozzle ; sortie de tuyère sur l'état
+réel (eta_nozzle appliqué via le point) ; mélange sur l'état statique.
+
+**Limites**
+
+Voir la classe : col indicatif, pas de Mach, sections non contraignantes.
+
+## backend/r718_cycles/criteria/core.py
+
+### `CriteriaParams`
+
+**Hypothèses**
+
+Les valeurs invalides sont des erreurs de programmation (voir Statuts) ;
+la faisabilité physique est jugée par ``evaluate_criteria`` critère
+par critère, jamais par exception.
+ILLUSTRATIVE : T0_K, primary_energy_per_electric,
+primary_energy_per_heat, tip_speed_m_per_s, work_coefficient.
+
+**Limites**
+
+Ne porte ni scénario nommé ni conversion d'unités d'affichage.
+
+### `CriteriaResult`
+
+**Hypothèses**
+
+Un ``None`` a toujours une raison dans ``reasons`` ; les COPs de bases
+différentes ne sont jamais classés les uns contre les autres.
+
+**Limites**
+
+Ne porte ni le résultat source ni les paramètres d'entrée (pour la
+provenance complète, voir le preset et ses champs illustratifs).
+
+### `evaluate_criteria`
+
+**Hypothèses**
+
+Chaleur supposée fournie de façon isotherme à T_heat (optimiste :
+le préchauffage du liquide se fait sous T_gen — voir le module) ;
+paramètres ILLUSTRATIVE (choix de l'appelant, pas des valeurs de
+littérature) : T0_K, les facteurs d'énergie primaire,
+tip_speed_m_per_s et work_coefficient ;
+travaux par étage dérivés des points d'état et des rôles
+(stage_map) ; vitesse du son du backend (gaz seulement).
+
+**Limites**
+
+Le rendement exergétique suppose la chaleur isotherme ci-dessus ;
+le COP primaire à pe_heat = 0 ne reflète que la pompe (avertissement) ;
+le comptage de roues est un modèle simple en psi et u_tip imposés.
+
+## backend/r718_cycles/criteria/stage_map.py
+
+### `StageSpec`
+
+**Hypothèses**
+
+Les rôles existent dans les résultats du cycle concerné (testé).
+
+**Limites**
+
+Pour les cascades, les rôles sont générés par ``stage_specs_for``
+selon le nombre d'étages présent dans le résultat.
+
+### `TopologyStages`
+
+**Hypothèses**
+
+``steam_jet_single`` est explicitement « none » (pas de compresseur,
+seulement une pompe).
+
+**Limites**
+
+Les cascades n'ont pas de liste fixe : leurs rôles sont générés.
+
+### `stage_specs_for`
+
+**Hypothèses**
+
+Les rôles et clés suivent la convention des cycles (contrat v1.0).
+
+**Limites**
+
+Une topologie future sans entrée ici renvoie une raison explicite
+plutôt qu'un travail inventé.
+
+## backend/r718_cycles/cycles/__init__.py
+
+### `CycleSpec`
+
+**Hypothèses**
+
+Chaque fonction de cycle suit la signature canonique et renvoie un Result avec statut ; les paramètres sans défaut sont requis (pas de valeur de littérature inventée).
+
+**Limites**
+
+Le registre est l'unique endroit où une topologie se déclare ; un CycleSpec incomplet serait détecté par les tests de contrat.
+
+## backend/r718_cycles/cycles/_roots.py
+
+### `RootScanResult`
+
+**Hypothèses**
+
+Les racines sont dédoublonnées à 1e-7 près en ln(w).
+
+**Limites**
+
+Une racine située entièrement dans une zone invalide du résidu
+n'est pas détectée (pas de bracket à travers un trou).
+
+### `find_log_roots`
+
+**Hypothèses**
+
+Le résidu est continu sur les zones valides ; un point médian invalide
+rétrécit la borne haute (heuristique documentée) ; un résidu nul exact
+sur la grille compte comme une racine et supprime les brackets voisins.
+
+**Limites**
+
+Une racine uniquement dans une zone invalide n'est pas trouvée ;
+les racines plus proches que 1e-7 en ln(w) sont fusionnées.
+
+## backend/r718_cycles/cycles/common.py
+
+### `check_param_types`
+
+**Hypothèses**
+
+Les booléens sont refusés bien qu'entiers en Python ; les types des autres paramètres sont supposés ensuite vérifiés par les appelants.
+
+**Limites**
+
+Ne juge ni bornes ni faisabilité : seuls les types sont contrôlés ici.
+
+### `eta_problem`
+
+**Hypothèses**
+
+Appartenance ouverte en 0 : un rendement nul n'a pas de sens physique.
+
+**Limites**
+
+Ne vérifie pas les autres paramètres du cycle.
+
+### `conditions_problem`
+
+**Hypothèses**
+
+La vérification du point triple est séparée (``triple_point_problem``).
+
+**Limites**
+
+Ne juge pas la faisabilité thermodynamique fine (pincements, titres).
+
+### `triple_point_problem`
+
+**Hypothèses**
+
+Borne lue dans la constante du module (273.16 K, valeur du backend).
+
+**Limites**
+
+Ne couvre que l'évaporateur ; les températures intermédiaires plus hautes héritent de la même garde par construction des cycles.
+
+### `parameters_used_dict`
+
+**Hypothèses**
+
+Les opérations booléennes sont omises ; None est conservé tel quel.
+
+**Limites**
+
+Ne complète aucun défaut du registre : seuls les paramètres fournis et effectivement présents sont étalés.
+
+### `failure_result`
+
+**Hypothèses**
+
+Les listes par étage restent vides (défauts du Result).
+
+**Limites**
+
+Ne tente aucune valeur de repli ni aucun calcul partiel.
+
+### `to_state_point`
+
+**Hypothèses**
+
+Le titre x reste None hors saturation (sentinelle du backend traduite en amont).
+
+**Limites**
+
+Ne calcule ni ne valide aucune propriété : le backend a déjà répondu.
+
+### `parse_n_stages`
+
+**Hypothèses**
+
+Les types ont été vérifiés par ``check_param_types`` en amont.
+
+**Limites**
+
+N'impose aucune borne haute : le nombre d'étages est borné par la couche API (garde de ressource), pas ici.
+
+### `intermediate_pressures`
+
+**Hypothèses**
+
+Types supposés vérifiés en amont ; une clé P_int_* inattendue est infeasible plutôt qu'ignorée.
+
+**Limites**
+
+N = 1 donne [p_evap, p_cond] sans pression intermédiaire.
+
+## backend/r718_cycles/cycles/ejector_boost.py
+
+### `run_ejector_boost`
+
+**Hypothèses**
+
+Celles du module ; l'état 5 est traité comme l'aspiration à l'arrêt
+du compresseur (modèle eta_is existant).
+
+**Limites**
+
+Le COP affiché exclut la chaleur (voir les avertissements) ; HEM et
+absence de blocage hérités du composant ; entrée compresseur humide
+exclue du domaine modélisé.
+
+## backend/r718_cycles/cycles/ejector_expansion.py
+
+### `run_ejector_expansion`
+
+**Hypothèses**
+
+Celles du module : séparation complète, HEM sur un liquide saturé qui
+se détend (flashing), mélange à pression constante.
+
+**Limites**
+
+Voir le module et docs/ejector_model.md §9 : HEM de flashing,
+col indicatif pour un liquide, pas de blocage du débit aspiré.
+
+## backend/r718_cycles/cycles/n_stage_flash.py
+
+### `run_n_stage_flash`
+
+**Hypothèses**
+
+Celles du module : même eta_is partout, séparation complète,
+détentes isenthalpiques, sorties saturées.
+
+**Limites**
+
+Pour N = 1, aucun ballon : le cycle se réduit au cycle simple.
+Les pressions intermédiaires ne sont pas optimisées ici (2c ne
+concerne que le cas à deux étages).
+
+## backend/r718_cycles/cycles/n_stage_intercooler.py
+
+### `run_n_stage_intercooler`
+
+**Hypothèses**
+
+Celles du module ; à N = 1, T_int_out_K est ignoré (aucun échangeur,
+aucun avertissement de puits, duty total None).
+
+**Limites**
+
+Même température de sortie pour tous les échangeurs ; puits externe
+non modélisé ; pressions intermédiaires non optimisées.
+
+## backend/r718_cycles/cycles/simple_stage.py
+
+### `run_simple_stage`
+
+**Hypothèses**
+
+Celles du module : sorties saturées, détendeur isenthalpique,
+aucune perte de pression.
+
+**Limites**
+
+Un seul étage (refoulement très chaud aux forts rapports de
+pression) ; rendement constant sans carte de compresseur ; pas de
+surchauffe ni de sous-refroidissement imposés.
+
+## backend/r718_cycles/cycles/steam_jet.py
+
+### `run_steam_jet`
+
+**Hypothèses**
+
+Celles du module (HEM, mélange à pression constante, aspiration au
+repos) ; géométrie issue du point calculé, jamais en entrée.
+
+**Limites**
+
+Voir le module : HEM à ~1000 m/s, pas de blocage sonique du débit aspiré
+aspiré, rendement constants, point de conception unique.
+
+## backend/r718_cycles/cycles/two_stage_flash.py
+
+### `run_two_stage_flash`
+
+**Hypothèses**
+
+Celles du module : même eta_is aux deux étages, séparation complète
+au ballon, détentes isenthalpiques, sorties saturées.
+
+**Limites**
+
+Gain de l'expansion éjectée ici remplacée par un ballon : voir les
+limites du module ; la pression intermédiaire est imposée, pas optimisée.
+
+## backend/r718_cycles/cycles/two_stage_intercooler.py
+
+### `run_two_stage_intercooler`
+
+**Hypothèses**
+
+Celles du module ; à T_int_out_K = Tsat(P_int) l'aspiration du
+compresseur 2 est une vapeur saturée (évaluée par (P, x=1)).
+
+**Limites**
+
+Le puits externe n'est pas modélisé (ni débit ni température variable) ;
+l'échangeur est réduit à sa température de sortie imposée.
+
+## backend/r718_cycles/graphs.py
+
+### `GraphNode`
+
+**Hypothèses**
+
+``position`` n'est qu'un indice pour le frontend, qui peut re-disposer.
+
+**Limites**
+
+Les noms de paramètres éditables doivent exister dans la spec de la topologie.
+
+### `GraphEdge`
+
+**Hypothèses**
+
+Seules les arêtes réfrigérantes portent un débit massique.
+
+**Limites**
+
+Un rôle inconnu des points d'état serait détecté par les tests de contrat.
+
+### `Graph`
+
+**Hypothèses**
+
+``params_echo`` est recopié, jamais interprété au-delà de n_stages.
+
+**Limites**
+
+Les invariants sont testés par topologie dans les tests de contrat.
+
+### `graph_for`
+
+**Hypothèses**
+
+Aucune physique n'est recalculée : seules la structure et les références
+(state_role, flow_key, mass_flow_key) sont construites.
+
+**Limites**
+
+Sans résultat associé, les débits massiques des arêtes restent à résoudre
+(null côté API) ; les positions sont des indices grossiers.
+
+## backend/r718_cycles/optimization/intermediate_pressure.py
+
+### `IntermediatePressureOptimum`
+
+**Hypothèses**
+
+``at_feasibility_boundary`` n'est vrai que si le candidat retenu est le
+point de frontière Tsat(P_int) = T_int_out_K du cycle intercooler.
+
+**Limites**
+
+Ne porte ni la courbe complète ni les autres paramètres (dans ``result``).
+
+### `optimize_P_int`
+
+**Hypothèses**
+
+Recherche déterministe (aucun aléatoire) ; les autres paramètres sont
+figés pendant l'optimisation ; le COP à la moyenne géométrique
+vient du point 13 de la grille (None s'il est infaisable).
+Garantie : l'optimum retenu ne peut pas être inférieur au meilleur
+point de grille ni à la moyenne géométrique quand elle est faisable
+(les candidats sont comparés avant la sélection).
+
+**Limites**
+
+Affinage seulement autour du meilleur point de grille : un objectif
+multimodal pourrait donc faire manquer un optimum situé ailleurs.
+Seuls les deux cycles à deux étages sont optimisés ; objectif = COP
+électrique (pas l'exergie) ; tous les autres paramètres sont figés.
+
+## backend/r718_cycles/props.py
+
+### `PropertyDomainError`
+
+**Hypothèses**
+
+Aucune sur les valeurs : toute entrée peut être signalée.
+
+**Limites**
+
+Ne porte pas la valeur fautive normalisée, seulement sa description.
+
+### `FluidState`
+
+**Hypothèses**
+
+État d'équilibre homogène défini par deux propriétés indépendantes.
+
+**Limites**
+
+``x`` est None en monophasique (surchauffe ou liquide sous-refroidi).
+
+### `PropertyBackend`
+
+**Hypothèses**
+
+Toute implémentation respecte les mêmes conventions d'unités et la
+convention de titre (None hors du dôme).
+
+**Limites**
+
+Les domaines valides dépendent du backend (par exemple l'extrapolation
+CoolProp sous le point triple n'est pas du contrat). La vitesse du son
+n'est définie qu'en phase gazeuse (``PropertyDomainError`` sinon, y
+compris en diphasique). La garde du point triple (températures
+>= 273,16 K) est appliquée par les cycles, pas par le backend :
+``saturation_pressure`` peut extrapoler en dessous du point triple.
+
+### `PropertyBackend.state`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.h`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.s`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.p`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.T`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.rho`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.quality`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.saturation_pressure`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.saturation_temperature`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.sound_speed`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.triple_point_temperature`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `PropertyBackend.critical_temperature`
+
+**Hypothèses**
+
+La paire d'entrée est une paire valide pour le fluide ; les unités
+sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+**Limites**
+
+Domaine de validité propre au backend (par exemple CoolProp près du
+point triple).
+
+### `CoolPropBackend`
+
+**Hypothèses**
+
+Celles du protocole, plus les domaines de validité de CoolProp.
+
+**Limites**
+
+Extrapolation silencieuse sous le point triple pour les saturations
+(les cycles protègent ce point) ; vitesse du son refusée en diphasique.
+
+## backend/r718_cycles/sweeps/maps.py
+
+### `to_map`
+
+**Hypothèses**
+
+Les points de grille absents donnent des cellules nulles, pas des erreurs.
+
+**Limites**
+
+Ne recalcule ni ne classe : reflète exactement ``df_best``.
+
+## backend/r718_cycles/sweeps/selection.py
+
+### `apply_constraints`
+
+**Hypothèses**
+
+Les contraintes compresseur ne s'appliquent que si has_compressor.
+
+**Limites**
+
+Ne modifie pas le DataFrame d'entrée (copie).
+
+### `compute_breakeven`
+
+**Hypothèses**
+
+Sans contrainte passée, la faisabilité vient de la colonne du
+DataFrame si présente, sinon du seul statut ok.
+
+**Limites**
+
+Négatif = ne gagne jamais, même avec chaleur gratuite ; NaN si pas
+de référence électrique ou pas de Q_gen > 0 (raison dans la colonne).
+
+### `select_best`
+
+**Hypothèses**
+
+Les NaN de critère sont exclus ; les contraintes passées sont
+réappliquées (la colonne feasible stockée n'est crue que sans
+argument constraints).
+
+**Limites**
+
+Aucun classement inter-bases implicite : restreindre avec
+restrict_basis pour comparer des familles séparément.
+
+### `best_per_family`
+
+**Hypothèses**
+
+Chaque famille conserve son propre gagnant (jamais de classement
+entre bases).
+
+**Limites**
+
+Sans candidat faisable dans une famille : ligne avec winner None.
+
+### `smallest_feasible_limits`
+
+**Hypothèses**
+
+Sensibilité à une contrainte à la fois (pas de combinaison conjointe).
+
+**Limites**
+
+NaN si aucune limite listée ne suffit, ou aucun critère présent.
+
+## backend/r718_cycles/sweeps/sweep.py
+
+### `Constraints`
+
+**Hypothèses**
+
+Une contrainte sur un critère absent (NaN) vaut violation « unknown »,
+sauf les contraintes compresseur pour les cycles sans compresseur
+(non applicables = satisfaites, voir la sélection).
+
+**Limites**
+
+Le compteur continu (pas l'entier) est contraint pour max_n_wheels.
+
+### `run_sweep`
+
+**Hypothèses**
+
+Ordre déterministe et résultats déterministes (deux exécutions
+identiques) ; le cache backend des propriétés est partagé.
+
+**Limites**
+
+Aucun classement : une ligne par point, les échecs inclus ; la
+sélection est un traitement séparé (selection.py).
+
+## backend/r718_cycles/sweeps/variants.py
+
+### `Variant`
+
+**Hypothèses**
+
+Les constructeurs sont purs et déterministes (pressions de saturation
+lues via le backend pour les exposants de P_mid).
+
+**Limites**
+
+Les noms sont stables (ils apparaissent dans les cartes exportées) :
+les changer est un changement de schéma pour les lecteurs des cartes.
+
+### `default_variants`
+
+**Hypothèses**
+
+Les températures de génération basses (liste en °C) sont volontaires :
+les points infaisables qui en résultent sont de l'information.
+
+**Limites**
+
+Les noms de variantes font partie du schéma des cartes exportées.
+
+## backend/r718_cycles/types.py
+
+### `Conditions`
+
+**Hypothèses**
+
+Les températures sont celles des saturations évaporateur/condenseur ;
+``Q_evap_W`` est le duty frigorifique requis (> 0 pour un résultat ok).
+
+**Limites**
+
+Ne valide pas la faisabilité physique (voir le module) ; ne convertit
+pas d'unités (``from_celsius`` est un constructeur de confort).
+
+### `Conditions.from_celsius`
+
+**Hypothèses**
+
+La conversion est exacte par définition de l'échelle Celsius.
+
+**Limites**
+
+N'applique aucune validation physique supplémentaire.
+
+### `StatePoint`
+
+**Hypothèses**
+
+Les points sont numérotés contigu de 1 à N (règle du projet) ; l'ordre
+de boucle est documenté par chaque module de cycle.
+
+**Limites**
+
+``x`` est None en monophasique ; aucun débit massique ici (il se
+déduit des rôles côté sérialisation, voir docs/contract.md).
+
+### `Result`
+
+**Hypothèses**
+
+``mass_flow_kg_per_s`` est le débit d'évaporateur (primaire) ;
+les champs par étage sont alignés sur les étages de compression.
+
+**Limites**
+
+Pas de champ pour les puissances compresseur/pompe séparées (voir
+``diagnostics`` des cycles concernés) ni pour les aires éjecteur.
+
+### `Result.COP`
+
+**Hypothèses**
+
+``cop`` est déjà calculé par le cycle.
+
+**Limites**
+
+Ne dit rien de la base (voir ``cop_basis``).
+
+### `ParameterSpec`
+
+**Hypothèses**
+
+``default is None`` signifie « requis, sans valeur inventée » pour les
+paramètres physiques (règle du projet) ; les défauts définitoires
+(par ex. une surchauffe nulle) sont explicites dans la description.
+
+**Limites**
+
+Ne porte ni groupe ni indicateur « illustrative » : ces métadonnées
+d'interface sont ajoutées dans ``api/topology.py``.
+<!-- GENERATED:end -->

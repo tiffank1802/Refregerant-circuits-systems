@@ -1,13 +1,14 @@
 """Graphes de circuits par topologie (fonctions pures, sans pydantic).
 
 Le canvas du frontend rend ces graphes tels quels : aucun schéma de circuit
-n'est codé en dur côté client (règle 13). Chaque constructeur reçoit les
+n'est codé en dur côté client (voir ``docs/decisions/006-dessins-serveur.md``). Chaque constructeur reçoit les
 paramètres du cycle et produit les nœuds et arêtes du contrat v1.0 ; les
 cascades sont construites par boucles sur N (aucune logique N=2 codée en dur).
 
 Types de nœuds : ``evaporator``, ``condenser``, ``compressor``, ``flash_tank``,
 ``intercooler``, ``expansion_valve``, ``ejector``, ``generator``, ``pump``,
-``separator``, ``mixer``, ``heat_sink``, ``heat_source``, ``power_source``, ``load``.
+``separator``, ``mixer`` (réservé, utilisé par aucune topologie),
+``heat_sink``, ``heat_source``, ``power_source``, ``load``.
 Arêtes : ``refrigerant`` (avec ``state_role`` et une clé de débit massique
 résolue par la sérialisation), ``heat`` et ``work`` (avec ``flow_key`` vers
 les flux du résultat). Un nœud ``load`` alimente l'évaporateur (chaleur) et un

@@ -1,12 +1,9 @@
-# Dépendances du site de documentation (MkDocs).
-# Rédigé le 2026-12-20 — Python 3.12.
-# Les versions exactes et le verrouillage par hashes (uv pip compile
-# --generate-hashes ou équivalent) seront produits lors de la première
-# installation réelle : le poste de développement du 2026-12-20 n'avait
-# pas d'accès PyPI (résolution DNS impossible), donc aucune version
-# n'est épinglée ici à titre provisoire.
-mkdocs
-mkdocs-material
+# À RÉSOUDRE: lancer scripts/resolve_docs_deps.sh
+#
+# Dépendances du site de documentation (MkDocs/Zensical).
+# Les versions exactes et les hashes ne sont pas encore résolus : le poste de
+# développement du 2026-12-20 n'avait pas d'accès PyPI. requirements.in liste
+# les paquets directs ; ce fichier sera remplacé par la sortie de
+# scripts/resolve_docs_deps.sh (uv pip compile --generate-hashes).
+zensical
 pymdown-extensions
-# mkdocstrings[python] : à ajouter seulement si le contrôle de rendu du
-# gabarit de docstrings le confirme (voir mkdocs.yml).

@@ -32,10 +32,20 @@ jobs:
       - name: Backend tests
         working-directory: backend
         run: uv run pytest -q
-      - name: Documentation site (strict build)
+      - name: Generated documentation freshness
+        run: |
+          uv run --project backend python scripts/gen_python_reference.py --check
+          uv run --project backend python scripts/gen_hypotheses.py --check
+          uv run --project backend python scripts/gen_api_reference.py --check
+          uv run --project backend python scripts/gen_cycle_pages.py --check
+      # Site generator: Zensical (target); our own documentation tests are
+      # blocking and replace a strict build. Not yet confirmed by a local
+      # build, hence continue-on-error until the owner confirms one.
+      - name: Documentation site (zensical build)
+        continue-on-error: true
         run: |
           uv pip install --system -r docs/requirements.txt
-          mkdocs build --strict
+          zensical build
 
   frontend:
     runs-on: ubuntu-latest
