@@ -1,4 +1,4 @@
-"""Read-only description endpoints: health, topologies, presets."""
+"""Endpoints de description en lecture seule : santé, topologies, presets."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ router = APIRouter(tags=["meta"])
 
 @lru_cache(maxsize=1)
 def _git_commit() -> str | None:
-    """Commit of the running code, or None outside a git checkout."""
+    """Commit git du code exécuté, ou None hors dépôt (mis en cache)."""
     try:
         completed = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True,
@@ -35,6 +35,22 @@ def _git_commit() -> str | None:
     return commit if completed.returncode == 0 and commit else None
 
 
+# Rôle : Expose l'état du service et les versions qui conditionnent les résultats
+#     (contrat, paquet, CoolProp, git).
+# Entrées (unités) :
+#     Aucun paramètre.
+# Sorties (unités) :
+#     HealthOut (contrat, statut, versions, commit git ou null).
+# Équations :
+#     Aucune dans la route : voir le service et le cœur physique.
+# Hypothèses :
+#     Aucune.
+# Limites :
+#     Ne calcule rien par elle-même.
+# Statuts :
+#     Statuts physiques en 200 ; problèmes de requête en 4xx enveloppés ; 504
+#     si délai dépassé.
+# Références : TODO: à compléter après vérification des sources
 @router.get("/health", response_model=HealthOut)
 def get_health() -> HealthOut:
     """Liveness and the versions every result depends on."""
@@ -46,12 +62,42 @@ def get_health() -> HealthOut:
     )
 
 
+# Rôle : Liste toutes les topologies enregistrées avec leurs paramètres.
+# Entrées (unités) :
+#     Aucun paramètre.
+# Sorties (unités) :
+#     TopologyListOut (les TopologySpec dans l'ordre du registre).
+# Équations :
+#     Aucune dans la route : voir le service et le cœur physique.
+# Hypothèses :
+#     Aucune.
+# Limites :
+#     Ne calcule rien par elle-même.
+# Statuts :
+#     Statuts physiques en 200 ; problèmes de requête en 4xx enveloppés ; 504
+#     si délai dépassé.
+# Références : TODO: à compléter après vérification des sources
 @router.get("/topologies", response_model=TopologyListOut)
 def get_topologies() -> TopologyListOut:
     """Every registered topology with its parameters."""
     return TopologyListOut(topologies=[build_topology_spec(tid) for tid in TOPOLOGIES])
 
 
+# Rôle : Décrit une topologie et ses paramètres éditables pour l'interface.
+# Entrées (unités) :
+#     topology_id (str) en chemin.
+# Sorties (unités) :
+#     TopologySpecOut de la topologie demandée.
+# Équations :
+#     Aucune dans la route : voir le service et le cœur physique.
+# Hypothèses :
+#     Aucune.
+# Limites :
+#     Ne calcule rien par elle-même.
+# Statuts :
+#     Statuts physiques en 200 ; problèmes de requête en 4xx enveloppés ; 504
+#     si délai dépassé.
+# Références : TODO: à compléter après vérification des sources
 @router.get("/topologies/{topology_id}", response_model=TopologySpecOut)
 def get_topology(topology_id: str) -> TopologySpecOut:
     """One topology with its parameters."""
@@ -62,6 +108,21 @@ def get_topology(topology_id: str) -> TopologySpecOut:
     return build_topology_spec(topology_id)
 
 
+# Rôle : Liste les presets illustratifs nommés (valeurs non sourcées).
+# Entrées (unités) :
+#     Aucun paramètre.
+# Sorties (unités) :
+#     PresetListOut (presets avec leurs valeurs emballées illustratives).
+# Équations :
+#     Aucune dans la route : voir le service et le cœur physique.
+# Hypothèses :
+#     Aucune.
+# Limites :
+#     Ne calcule rien par elle-même.
+# Statuts :
+#     Statuts physiques en 200 ; problèmes de requête en 4xx enveloppés ; 504
+#     si délai dépassé.
+# Références : TODO: à compléter après vérification des sources
 @router.get("/presets", response_model=PresetListOut)
 def get_presets() -> PresetListOut:
     """Named illustrative presets (none of their values is a literature value)."""

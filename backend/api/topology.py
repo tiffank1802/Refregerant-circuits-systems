@@ -1,4 +1,4 @@
-"""TopologySpec construction from the physics registry (api layer only)."""
+"""Construction des TopologySpec depuis le registre physique (couche api)."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from api.schemas import (
     TopologySpecOut,
 )
 
-# cop_basis family per topology (contract: family == Result.cop_basis).
-# Every registered topology must have an explicit entry (tested).
+# Famille cop_basis par topologie (contrat : family == Result.cop_basis).
+# Chaque topologie enregistrée doit avoir une entrée explicite (testé).
 FAMILY_BY_TOPOLOGY: dict[str, str] = {
     "simple_stage": "electric",
     "two_stage_flash_tank": "electric",
@@ -24,7 +24,7 @@ FAMILY_BY_TOPOLOGY: dict[str, str] = {
     "ejector_boost": "hybrid",
 }
 
-# (label, group, illustrative) by parameter name.
+# (libellé, groupe, illustrative) par nom de paramètre.
 _PARAM_META: dict[str, tuple[str, str, bool]] = {
     "eta_is": ("Isentropic efficiency", "compressor", True),
     "eta_nozzle": ("Nozzle efficiency", "ejector", True),
@@ -40,7 +40,7 @@ _PARAM_META: dict[str, tuple[str, str, bool]] = {
     "n_stages": ("Number of stages", "cycle", False),
 }
 
-# Parameters that are optional even though their registry default is None.
+# Paramètres optionnels bien que leur défaut de registre soit None.
 _OPTIONAL_PARAMS: set[tuple[str, str]] = {
     ("two_stage_intercooler", "T_sink_K"),
     ("n_stage_intercooler", "T_sink_K"),
@@ -76,7 +76,38 @@ def _parameter_out(topology_id: str, spec: CycleParameterSpec) -> ParameterSpecO
 
 
 def build_topology_spec(topology_id: str) -> TopologySpecOut:
-    """Build the contract TopologySpec for a registered topology."""
+    """Construit la TopologySpec d'une topologie enregistrée.
+
+Rôle :
+    À utiliser côté API pour exposer les métadonnées d'une topologie
+    au client (paramètres, défauts, bornes, groupe illustrative). La
+    conversion lit uniquement le registre physique : aucun preset
+    n'est lu et aucun cycle n'est calculé.
+Entrées (unités) :
+    ``topology_id`` (str, clé du registre TOPOLOGIES).
+
+Sorties (unités) :
+    ``TopologySpecOut`` : id, libellé, description, family, paramètres
+    (unités du contrat, défauts et bornes du registre), paramètres
+    dynamiques des cascades, conditions utilisées.
+
+Équations :
+    Aucune équation : conversion des métadonnées du registre.
+
+Hypothèses :
+    Les efficacités et facteurs sans source sont marqués illustrative
+    avec source null (règle 12) ; seul un défaut définitoire est permis.
+
+Limites :
+    Ne lit aucun preset et ne calcule aucun cycle.
+
+Statuts :
+    ``ValueError`` si la topologie est inconnue ou sans entrée de famille
+    (erreur de programmation : toute topologie doit être déclarée).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     try:
         cycle_spec = TOPOLOGIES[topology_id]
     except KeyError:

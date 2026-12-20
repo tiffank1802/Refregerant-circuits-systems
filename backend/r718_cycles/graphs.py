@@ -1,20 +1,32 @@
-"""Circuit graph descriptions per topology (pure functions, no pydantic).
+"""Graphes de circuits par topologie (fonctions pures, sans pydantic).
 
-The frontend canvas renders these graphs; it never hard-codes circuit
-drawings. Builders are loop-based for the N-stage cascades (no N=2-only
-logic). Edges carry ``state_role`` (the Result state point at the stream,
-after the upstream component) and ``mass_flow_key`` — a reference key the
-api serialization layer resolves against ``Result.mass_flows_kg_per_s``
-(keys are cycle flow names, plus the derived ``"total"`` = motive+suction
-where a cycle defines both). Heat/work edges have ``mass_flow_key=None``.
+Le canvas du frontend rend ces graphes tels quels : aucun schéma de circuit
+n'est codé en dur côté client (règle 13). Chaque constructeur reçoit les
+paramètres du cycle et produit les nœuds et arêtes du contrat v1.0 ; les
+cascades sont construites par boucles sur N (aucune logique N=2 codée en dur).
 
-Internal roles (states inside the ejector or separator, not separate
-graph edges): ``nozzle_exit`` and ``mixing_section`` in the three ejector
-cycles — see ``INTERNAL_ROLES``. Every other state role appears on at
-least one refrigerant edge. Utility nodes ``load`` (cooling load),
-``power_source`` (electric supply), ``heat_source`` and ``heat_sink``
-carry only heat/work edges; refrigerant mass conservation is therefore
-only asserted at refrigerant nodes by the contract tests.
+Types de nœuds : ``evaporator``, ``condenser``, ``compressor``, ``flash_tank``,
+``intercooler``, ``expansion_valve``, ``ejector``, ``generator``, ``pump``,
+``separator``, ``mixer``, ``heat_sink``, ``heat_source``, ``power_source``, ``load``.
+Arêtes : ``refrigerant`` (avec ``state_role`` et une clé de débit massique
+résolue par la sérialisation), ``heat`` et ``work`` (avec ``flow_key`` vers
+les flux du résultat). Un nœud ``load`` alimente l'évaporateur (chaleur) et un
+nœud ``power_source`` alimente chaque compresseur et pompe (travail).
+
+Rôles internes (dans les points d'état, sur aucune arête) : ``nozzle_exit``
+et ``mixing_section`` des trois cycles éjecteur (``INTERNAL_ROLES``).
+
+Comptages (nœuds/arêtes) : simple_stage 7/7 ; two_stage_flash_tank 10/12 ;
+two_stage_intercooler 9/11 ; n_stage_flash_cascade (3N+4)/(5N+2) ;
+n_stage_intercooler (2N+5)/(4N+3) ; steam_jet_single 10/11 ;
+ejector_expansion 9/10 ; ejector_boost 11/13. À N=1, les deux cascades
+donnent la même structure que simple_stage (7/7).
+
+Invariants (testés) : identifiants uniques ; extrémités d'arêtes existantes ;
+tout rôle d'arête existe dans les points d'état du même cycle évalué aux
+mêmes paramètres ; tout rôle d'état apparaît sur une arête ou est interne ;
+la masse est conservée à chaque nœud mécaniquement connecté au réfrigérant
+(entrées = sorties, y compris éjecteur, ballons flash et séparateur).
 """
 
 from __future__ import annotations
@@ -26,6 +38,32 @@ NodeType = str  # evaporator|condenser|compressor|flash_tank|intercooler|expansi
 
 @dataclass(frozen=True)
 class GraphNode:
+    """Nœud d'un graphe de circuit.
+
+    Rôle :
+        À utiliser dans les builders de graphs.py pour décrire un composant du circuit (évaporateur, compresseur, éjecteur, ballon flash, pompe, etc.) vu par le canvas. La position n'est qu'un indice de disposition : le frontend peut réorganiser librement les nœuds.
+
+    Entrées (unités) :
+        ``id`` (str unique) ; ``type`` (voir le module) ; ``label`` (str) ; ``stage`` (entier ou None) ; ``editable_params`` (noms) ; ``position`` (x, y entiers, grille logique).
+
+    Sorties (unités) :
+        Même objet immuable (dataclass frozen).
+
+    Équations :
+        Aucune : donnée de présentation construite par les builders.
+
+    Hypothèses :
+        ``position`` n'est qu'un indice pour le frontend, qui peut re-disposer.
+
+    Limites :
+        Les noms de paramètres éditables doivent exister dans la spec de la topologie.
+
+    Statuts :
+        Aucun statut propre : la construction est totale pour des paramètres valides.
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
     id: str
     type: NodeType
     label: str
@@ -35,17 +73,69 @@ class GraphNode:
 
 @dataclass(frozen=True)
 class GraphEdge:
+    """Arête d'un graphe de circuit.
+
+    Rôle :
+        À utiliser pour relier deux nœuds du circuit : arête réfrigérante portant le rôle d'état et la clé de débit, ou arête de chaleur/travail portant la clé de flux du résultat. La référence est résolue plus tard par la sérialisation, jamais ici.
+
+    Entrées (unités) :
+        ``id``/``source``/``target``/``kind``/``label`` ; ``state_role`` (str ou None, arêtes réfrigérantes) ; ``flow_key`` (str ou None, arêtes chaleur/travail, clé dans les flux du résultat) ; ``mass_flow_key`` (str ou None, clé de débit pour la sérialisation).
+
+    Sorties (unités) :
+        Même objet immuable (dataclass frozen).
+
+    Équations :
+        Aucune : la référence est résolue par la couche de sérialisation.
+
+    Hypothèses :
+        Seules les arêtes réfrigérantes portent un débit massique.
+
+    Limites :
+        Un rôle inconnu des points d'état serait détecté par les tests de contrat.
+
+    Statuts :
+        Aucun statut propre.
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
     id: str
     source: str
     target: str
-    kind: str  # refrigerant|heat|work
+    kind: str  # refrigerant|heat|work (réfrigérant|chaleur|travail)
     label: str
     state_role: str | None = None
-    flow_key: str | None = None  # key into Result.flows (heat/work edges)
-    mass_flow_key: str | None = None  # key into Result.mass_flows (refrigerant edges)
+    flow_key: str | None = None  # clé dans Result.flows (arêtes chaleur/travail)
+    mass_flow_key: str | None = None  # clé dans Result.mass_flows (arêtes réfrigérantes)
 
 @dataclass(frozen=True)
 class Graph:
+    """Graphe complet d'une topologie pour des paramètres donnés.
+
+    Rôle :
+        À utiliser comme résultat complet d'un builder de graphe : identifiant de topologie, paramètres étalés tels quels, et les nœuds et arêtes du circuit. Il ne contient ni physique ni débits résolus, seulement la structure servie au frontend.
+
+    Entrées (unités) :
+        ``topology_id`` (str) ; ``params_echo`` (mapping) ; ``nodes`` et ``edges`` (tuples de GraphNode/GraphEdge).
+
+    Sorties (unités) :
+        Même objet immuable (dataclass frozen).
+
+    Équations :
+        Aucune : assemblage des nœuds et arêtes par les builders.
+
+    Hypothèses :
+        ``params_echo`` est recopié, jamais interprété au-delà de n_stages.
+
+    Limites :
+        Les invariants sont testés par topologie dans les tests de contrat.
+
+    Statuts :
+        ``ValueError`` depuis ``graph_for`` si la topologie est inconnue ou si n_stages est absent/non entier/< 1 (cascades).
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
     topology_id: str
     params_echo: dict[str, float]
     nodes: tuple[GraphNode, ...]
@@ -60,6 +150,7 @@ INTERNAL_ROLES: dict[str, frozenset[str]] = {
 _EJECTOR_PARAMS = ("eta_nozzle", "eta_mix", "eta_diffuser")
 
 class _Builder:
+    """Assemble nœuds et arêtes dans l'ordre de création."""
     def __init__(self, topology_id: str, params: Mapping[str, float]) -> None:
         self.topology_id = topology_id
         self.params = dict(params)
@@ -68,39 +159,47 @@ class _Builder:
 
     def node(self, node_id: str, node_type: str, label: str, x: int, y: int,
              stage: int | None = None, editable: tuple[str, ...] = ()) -> str:
+        """Ajoute un nœud au graphe en cours de construction."""
         self.nodes.append(GraphNode(node_id, node_type, label, stage, editable, (x, y)))
         return node_id
 
     def edge(self, source: str, target: str, kind: str, label: str,
              state_role: str | None = None, flow_key: str | None = None,
              mass_flow_key: str | None = None) -> None:
+        """Ajoute une arête entre deux nœuds déjà construits."""
         self.edges.append(GraphEdge(f"edge_{len(self.edges) + 1}", source, target, kind,
                                     label, state_role, flow_key, mass_flow_key))
 
     def refr(self, source: str, target: str, role: str, mass_key: str) -> None:
+        """Ajoute une arête réfrigérante (rôle d'état + clé de débit massique)."""
         self.edge(source, target, "refrigerant", role, state_role=role, mass_flow_key=mass_key)
 
     def utilities(self, evap: str, cond: str, sink_x: int) -> None:
+        """Ajoute les nœuds utilitaires charge et puits de chaleur."""
         self.node("load", "load", "Cooling load", 0, 1)
         self.node("heat_sink", "heat_sink", "Heat sink", sink_x, 1)
         self.edge("load", evap, "heat", "cooling load", flow_key="Q_evap_W")
         self.edge(cond, "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
 
     def power(self, targets: list[tuple[str, str]], x: int = 2) -> None:
+        """Ajoute la source électrique et ses arêtes de travail."""
         self.node("power_source", "power_source", "Electric supply", x, 3)
         for node_id, flow_key in targets:
             self.edge("power_source", node_id, "work", "electric work", flow_key=flow_key)
 
     def build(self) -> Graph:
+        """Fige les nœuds et arêtes accumulés en un Graph immuable."""
         return Graph(self.topology_id, dict(self.params), tuple(self.nodes), tuple(self.edges))
 
 def _n_stages(params: Mapping[str, float]) -> int:
+    """Lit et valide n_stages (entier >= 1) depuis les paramètres."""
     raw = params.get("n_stages")
     if raw is None or isinstance(raw, bool) or float(raw) != int(float(raw)) or int(float(raw)) < 1:
         raise ValueError(f"graph builder requires integer n_stages >= 1, got {raw!r}")
     return int(float(raw))
 
 def _simple_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe du cycle simple : évaporateur, compresseur, condenseur, détendeur."""
     b = _Builder("simple_stage", params)
     b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=("eta_is",))
     b.node("condenser", "condenser", "Condenser", 3, 1); b.node("expansion_valve", "expansion_valve", "Expansion valve", 3, 2)
@@ -111,6 +210,7 @@ def _simple_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe du deux-étages à ballon flash (deux détendeurs)."""
     b = _Builder("two_stage_flash_tank", params)
     b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=("eta_is",))
     b.node("flash_tank_1", "flash_tank", "Flash tank 1", 3, 1, stage=1, editable=("P_int_Pa",)); b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=("eta_is",))
@@ -125,6 +225,7 @@ def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _two_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe du deux-étages à échangeur fermé."""
     b = _Builder("two_stage_intercooler", params)
     b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=("eta_is",))
     b.node("intercooler_1", "intercooler", "Intercooler 1", 3, 1, stage=1,
@@ -140,6 +241,7 @@ def _two_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _n_stage_flash_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe de la cascade flash pour N étages (boucle sur k)."""
     n = _n_stages(params)
     b = _Builder("n_stage_flash_cascade", params)
     b.node("evaporator", "evaporator", "Evaporator", 1, 1)
@@ -177,6 +279,7 @@ def _n_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _n_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe de la cascade intercooler pour N étages (boucle sur k)."""
     n = _n_stages(params)
     b = _Builder("n_stage_intercooler", params)
     b.node("evaporator", "evaporator", "Evaporator", 1, 1)
@@ -200,6 +303,7 @@ def _n_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _steam_jet_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe du jet de vapeur : générateur, éjecteur, pompe, détendeur."""
     b = _Builder("steam_jet_single", params)
     b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
     b.node("ejector", "ejector", "Steam-jet ejector", 2, 1, editable=_EJECTOR_PARAMS); b.node("condenser", "condenser", "Condenser", 3, 1)
@@ -217,6 +321,7 @@ def _steam_jet_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _ejector_expansion_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe de l'expansion éjecteur : éjecteur, séparateur, compresseur."""
     b = _Builder("ejector_expansion", params)
     b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
     b.node("ejector", "ejector", "Ejector (expansion device)", 2, 1, editable=_EJECTOR_PARAMS); b.node("separator", "separator", "Separator", 3, 1)
@@ -232,6 +337,7 @@ def _ejector_expansion_graph(params: Mapping[str, float]) -> Graph:
     return b.build()
 
 def _ejector_boost_graph(params: Mapping[str, float]) -> Graph:
+    """Graphe du boost hybride : générateur, éjecteur, compresseur, pompe."""
     b = _Builder("ejector_boost", params)
     b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
     b.node("ejector", "ejector", "Ejector", 2, 1, editable=_EJECTOR_PARAMS); b.node("compressor_1", "compressor", "Compressor", 3, 1, stage=1, editable=("eta_is",))
@@ -262,7 +368,41 @@ GRAPH_BUILDERS: dict[str, Callable[[Mapping[str, float]], Graph]] = {
 }
 
 def graph_for(topology_id: str, params: Mapping[str, float]) -> Graph:
-    """Build the circuit graph for ``topology_id`` at ``params``."""
+    """Construit le graphe d'une topologie aux paramètres donnés.
+
+Rôle :
+    À utiliser côté construction de graphe (API ou tests de contrat)
+    pour obtenir la structure d'un circuit aux paramètres donnés,
+    sans lancer aucun cycle. Le résultat ne contient ni débits ni
+    physique : la sérialisation les résoudra ensuite depuis le
+    Result associé.
+Entrées (unités) :
+    ``topology_id`` (str enregistrée) ; ``params`` (mapping, unités du
+    contrat ; n_stages entier >= 1 pour les cascades).
+
+Sorties (unités) :
+    ``Graph`` : topology_id, params_echo, nœuds et arêtes du contrat v1.0
+    (nœuds, arêtes, débits résolus plus tard par la sérialisation).
+
+Équations :
+    Formules de comptage par topologie dans la docstring du module ;
+    les arêtes suivent la boucle et les rôles de chaque cycle.
+
+Hypothèses :
+    Aucune physique n'est recalculée : seules la structure et les références
+    (state_role, flow_key, mass_flow_key) sont construites.
+
+Limites :
+    Sans résultat associé, les débits massiques des arêtes restent à résoudre
+    (null côté API) ; les positions sont des indices grossiers.
+
+Statuts :
+    ``ValueError`` si la topologie est inconnue ou si n_stages est invalide
+    (erreur de programmation côté API).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     try:
         builder = GRAPH_BUILDERS[topology_id]
     except KeyError:

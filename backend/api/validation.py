@@ -1,16 +1,14 @@
-"""Request-parameter validation at the HTTP boundary.
+"""Validation des paramètres de requête à la frontière HTTP.
 
-This module checks the parameters of a cycle request before they reach the
-physics core. Only request problems are reported here, as :class:`ApiError`
-with a 4xx status: an unknown topology, an unknown parameter name, a value
-that is not a finite number, an integer parameter given a fractional value,
-a value outside the declared bounds, or a missing required parameter.
+Seuls les problèmes de requête sont signalés ici, en ``ApiError`` 4xx :
+topologie inconnue, nom de paramètre inconnu, valeur non numérique/non
+finie, paramètre entier non entier, valeur hors bornes déclarées, ou
+paramètre requis manquant.
 
-Physics problems are deliberately NOT checked here. For example an
-intermediate pressure outside the cycle range, or an intercooler outlet
-temperature that is thermodynamically impossible, depend on the operating
-conditions; the cycle itself evaluates them and reports them in the result
-with status ``"infeasible"`` (HTTP 200), not as an error.
+Les problèmes physiques ne sont PAS vérifiés ici : par exemple une pression
+intermédiaire hors de la plage du cycle, ou une température de sortie
+d'échangeur thermodynamiquement impossible, dépendent des conditions ; le
+cycle les évalue et les rapporte en statut ``infeasible`` (HTTP 200).
 """
 
 from __future__ import annotations
@@ -38,14 +36,42 @@ def validate_params(
     params: Mapping[str, float | None],
     max_n_stages: int,
 ) -> dict[str, float]:
-    """Validate request parameters for a topology and return them as floats.
+    """Valide les paramètres d'une requête contre la TopologySpec.
 
-    Entries whose value is ``None`` are dropped. Keys keep the order in which
-    they were given. Raises :class:`ApiError` for an unknown topology (404),
-    an unknown parameter, a non-finite or non-numeric value, a fractional
-    integer parameter, a value out of bounds, or a missing required
-    parameter (422).
-    """
+Rôle :
+    À utiliser à la frontière HTTP, avant toute simulation, pour
+    rejeter les paramètres de requête malformés ou hors bornes
+    déclarées. Elle ne juge jamais la faisabilité physique, qui
+    dépend des conditions et reste du ressort du cycle.
+Entrées (unités) :
+    ``topology_id`` (str) ; ``params`` (mapping nom -> nombre ou None) ;
+    ``max_n_stages`` (entier, garde de ressource). Les entrées None
+    sont ignorées ; les clés dynamiques ``P_int_{k}_Pa`` ne sont
+    acceptées que pour les cascades.
+
+Sorties (unités) :
+    Dict des paramètres convertis en float (unités du contrat),
+    dans l'ordre fourni, sans les entrées None.
+
+Équations :
+    Bornes inclusives des ParameterSpec ; n_stages entier et <= max_n_stages ;
+    clés dynamiques strictement positives (la stricte croissance est
+    jugée par le cycle, pas ici).
+
+Hypothèses :
+    La spec est construite par ``build_topology_spec`` (source unique).
+
+Limites :
+    Ne calcule aucun cycle et ne juge aucune faisabilité physique.
+
+Statuts :
+    ``ApiError`` 404 unknown_topology ; 422 unknown_parameter /
+    validation_error / out_of_bounds / missing_parameter, avec le champ
+    ``params.<nom>`` concerné.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if topology_id not in TOPOLOGIES:
         raise ApiError(
             404,

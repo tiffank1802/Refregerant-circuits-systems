@@ -1,13 +1,14 @@
-"""FastAPI application factory for the R718 cycles API (version v1).
+"""Application FastAPI de l'API v1 des cycles R718 (fabrique ``create_app``).
 
-Run locally from ``backend/`` with::
+Lancement local depuis ``backend/`` ::
 
     uv run uvicorn api.app:create_app --factory --reload
 
-Interactive documentation: ``/api/v1/docs``; OpenAPI: ``/api/v1/openapi.json``.
-The server is meant for local use: CORS allows localhost origins only, and
-there is no authentication. Selection maps are precomputed offline by
-``scripts/build_maps.py``; the server never runs a sweep.
+Documentation interactive : ``/api/v1/docs`` ; OpenAPI :
+``/api/v1/openapi.json``. Serveur prévu pour un usage local : CORS limité
+aux origines localhost, aucune authentification. Les cartes de sélection
+sont précalculées hors ligne par ``scripts/build_maps.py`` ; le serveur ne
+lance jamais de balayage.
 """
 
 from __future__ import annotations
@@ -35,7 +36,37 @@ _ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the application; ``settings`` default to the environment."""
+    """Construit l'application FastAPI v1 complète.
+
+Rôle :
+    Assemble routeurs, enveloppe d'erreur, journalisation, CORS local,
+    délai de requête et cache de simulation, sous le préfixe /api/v1.
+
+Entrées (unités) :
+    ``settings`` (Settings ou None = environnement). Les autres valeurs
+    sont celles du contrat v1.0, portées par les modèles de schemas.
+
+Sorties (unités) :
+    Application FastAPI prête à servir (voir /api/v1/docs).
+
+Équations :
+    Aucune : assemblage uniquement.
+
+Hypothèses :
+    Le processus sert le code du dépôt ; le commit git affiché par
+    /health est celui du dépôt au démarrage (mis en cache).
+
+Limites :
+    Usage local mono-processus : cache en mémoire, pas d'authentification,
+    aucun balayage à la demande (cartes précalculées servies telles quelles).
+
+Statuts :
+    Les statuts physiques restent dans les réponses 200 ; les erreurs de
+    requête/timeout passent par l'enveloppe d'erreur installée ici.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     resolved = settings if settings is not None else Settings.from_env()
     app = FastAPI(
         title="R718 cycles API",

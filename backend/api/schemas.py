@@ -1,8 +1,10 @@
-"""Pydantic v2 schemas for contract v1.0 (see docs/contract.md).
+"""Schémas pydantic du contrat v1.0 (voir docs/contract.md).
 
-Pydantic is confined to ``backend/api/``; the physics core never imports
-it. All quantities are SI. Every model carries ``contract_version`` where
-it is a top-level response object.
+Pydantic est confiné à ``backend/api/`` ; le cœur physique ne l'importe
+jamais. Toutes les quantités sont en unités SI. Chaque modèle de réponse
+porte ``contract_version``. Les docstrings des classes alimentent OpenAPI :
+elles restent donc en anglais, et la documentation française de chaque
+classe est le bloc de commentaires juste au-dessus d'elle.
 """
 
 from __future__ import annotations
@@ -16,7 +18,32 @@ _REQUIRED: Any = ...
 
 
 def unit_field(unit: str, default: Any = _REQUIRED, **kwargs: Any) -> Any:
-    """Field carrying its unit in json_schema_extra (see docs/contract.md)."""
+    """Fabrique un champ pydantic portant son unité dans json_schema_extra.
+
+    Rôle :
+        À utiliser dans les modèles pydantic pour déclarer un champ en portant son unité dans json_schema_extra, conformément au contrat v1.0. La fabrique applique le défaut fourni ou l'exigence du champ, sans calculer aucune valeur.
+
+    Entrées (unités) :
+        ``unit`` (str, unité du contrat) ; ``default`` (valeur par défaut ou état requis) ; ``**kwargs`` transmis à ``Field``.
+
+    Sorties (unités) :
+        Un ``Field`` pydantic avec ``json_schema_extra={"unit": unit}``.
+
+    Équations :
+        Aucune : métadonnée d'annotation uniquement.
+
+    Hypothèses :
+        Le texte de l'unité est recopié tel quel ; sa validité est testée contre les tables d'unités.
+
+    Limites :
+        Ne valide pas la chaîne d'unité ni le défaut fourni.
+
+    Statuts :
+        Aucun statut propre : un mauvais appel est une erreur de programmation.
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
     if default is _REQUIRED:
         return Field(json_schema_extra={"unit": unit}, **kwargs)
     return Field(default, json_schema_extra={"unit": unit}, **kwargs)
@@ -26,7 +53,7 @@ _f = unit_field
 
 
 def _number(value: Any) -> Any:
-    """Reject booleans and strings where a JSON number is required."""
+    """Rejette booléens et chaînes là où un nombre JSON est requis."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError("must be a number")
     return value
@@ -39,6 +66,22 @@ class _Model(BaseModel):
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
 
+# Rôle : Conditions de fonctionnement en SI, côté requête. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class ConditionsIn(_Model):
     """SI operating conditions (contract v1.0)."""
 
@@ -48,6 +91,22 @@ class ConditionsIn(_Model):
     T_source_K: FiniteNumber | None = _f("K", None)
 
 
+# Rôle : Description d'un paramètre de topologie pour l'interface. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class ParameterSpecOut(_Model):
     """One topology parameter as described to the UI."""
 
@@ -65,6 +124,23 @@ class ParameterSpecOut(_Model):
     group: Literal["compressor", "ejector", "pump", "heat_exchanger", "cycle", "generator"] = _f("-")
 
 
+# Rôle : Description d'un paramètre indexé (pressions intermédiaires des
+#     cascades).
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class DynamicParameterSpecOut(_Model):
     pattern: str = _f("-")
     index_from: int = _f("-")
@@ -74,6 +150,22 @@ class DynamicParameterSpecOut(_Model):
     optional: bool = _f("-", True)
 
 
+# Rôle : Description complète d'une topologie pour le client. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class TopologySpecOut(_Model):
     contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
     id: str = _f("-")
@@ -85,6 +177,22 @@ class TopologySpecOut(_Model):
     conditions_used: list[str] = _f("-")
 
 
+# Rôle : Un point d'état sérialisé (SI, null si indisponible). Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class StatePointOut(_Model):
     index: int = _f("-")
     role: str = _f("-")
@@ -98,6 +206,22 @@ class StatePointOut(_Model):
     mass_flow_kg_per_s: float | None = _f("kg/s", None)
 
 
+# Rôle : Flux énergétiques d'un résultat (W), totaux et par étage. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class FlowsOut(_Model):
     """Energy/mass flows of a result [W]. Per-stage keys (W_comp_k_W,
     Q_int_k_W) are additive extras allowed here."""
@@ -112,6 +236,22 @@ class FlowsOut(_Model):
     Q_int_W: float | None = _f("W", None)
 
 
+# Rôle : Résultat sérialisé d'un cycle (contrat v1.0). Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class ResultOut(_Model):
     contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
     topology_id: str = _f("-")
@@ -137,6 +277,22 @@ class ResultOut(_Model):
     flows: FlowsOut = _f("W", default_factory=FlowsOut)
 
 
+# Rôle : Critères sérialisés (valeurs, raisons, avertissements). Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class CriteriaResultOut(_Model):
     contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
     values: dict[str, float | None] = _f("-", {})
@@ -145,6 +301,22 @@ class CriteriaResultOut(_Model):
     cop_basis: str = _f("-")
 
 
+# Rôle : Coordonnées logiques d'un nœud dans la grille du canvas. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class PositionOut(_Model):
     x: int = _f("-")
     y: int = _f("-")
@@ -157,6 +329,22 @@ NodeType = Literal[
 ]
 
 
+# Rôle : Nœud du graphe de circuit sérialisé. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class NodeOut(_Model):
     id: str = _f("-")
     type: NodeType = _f("-")
@@ -166,6 +354,22 @@ class NodeOut(_Model):
     position: PositionOut = _f("-")
 
 
+# Rôle : Arête du graphe de circuit sérialisée, avec débit massique résolu.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class EdgeOut(_Model):
     id: str = _f("-")
     source: str = _f("-")
@@ -177,6 +381,22 @@ class EdgeOut(_Model):
     label: str = _f("-")
 
 
+# Rôle : Graphe de circuit d'une topologie aux paramètres donnés. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class GraphOut(_Model):
     contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
     topology_id: str = _f("-")
@@ -185,6 +405,22 @@ class GraphOut(_Model):
     edges: list[EdgeOut] = _f("-")
 
 
+# Rôle : Valeur illustrative emballée (jamais une valeur de littérature).
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class IllustrativeValue(_Model):
     """A numeric input that is NOT a literature value (source stays null)."""
 
@@ -193,6 +429,22 @@ class IllustrativeValue(_Model):
     source: str | None = _f("-", None)
 
 
+# Rôle : Paramètres de critères d'un preset illustratif. Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class PresetCriteriaOut(_Model):
     T0_rule: str = _f("-")
     condenser_pinch_K: IllustrativeValue = _f("K")
@@ -202,6 +454,22 @@ class PresetCriteriaOut(_Model):
     primary_energy_per_heat_scenarios: dict[str, IllustrativeValue] = _f("1")
 
 
+# Rôle : Preset nommé illustratif (critères + efficacités). Ce modèle décrit la forme des données du contrat v1.0, sans aucun calcul.
+# Entrées (unités) :
+#     Champs du modèle (unités selon les champs, en métadonnées unit).
+# Sorties (unités) :
+#     Objet JSON du contrat v1.0 (mêmes champs).
+# Équations :
+#     Aucune : forme des données du contrat.
+# Hypothèses :
+#     Unités SI ; null = valeur absente, jamais NaN.
+# Limites :
+#     Ne calcule rien ; voir les modules de simulation.
+# Statuts :
+#     Validation pydantic à la frontière HTTP (422) ; les statuts physiques
+#     restent dans Result.
+# Références :
+#     TODO: à compléter après vérification des sources
 class PresetOut(_Model):
     contract_version: Literal["1.0"] = _f("-", CONTRACT_VERSION)
     id: str = _f("-")

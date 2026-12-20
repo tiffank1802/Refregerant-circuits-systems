@@ -1,8 +1,8 @@
-"""Named illustrative presets (api layer only — physics never reads these).
+"""Presets illustratifs nommés (couche api seulement — le cœur physique ne les lit jamais).
 
-Every numeric value is wrapped in ``IllustrativeValue`` with
-``illustrative=True`` and ``source=None``: none of these are literature
-values (AGENTS.md Rule 12).
+Chaque valeur numérique est emballée dans ``IllustrativeValue`` avec
+``illustrative=True`` et ``source=None`` : aucune n'est une valeur de la
+littérature (règle 12).
 """
 
 from __future__ import annotations

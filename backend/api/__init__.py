@@ -1,4 +1,4 @@
-"""API layer (contract v1.0 schemas + serialization). No FastAPI yet (5b)."""
+"""Couche API du contrat v1.0 : schémas, sérialisation et presets illustratifs."""
 
 from api.presets import ILLUSTRATIVE_V1, PRESETS
 from api.serialization import (

@@ -6,6 +6,42 @@ The pydantic models in `backend/api/schemas.py` implement it; tests check
 that every schema field is documented here with the same unit string as in
 the schema metadata.
 
+## Résumé (français)
+
+Le contrat v1.0 décrit toutes les données échangées entre le backend de
+physique et ses clients (interface web, scripts, futur port navigateur).
+Il est en unités SI partout (températures en K, pressions en Pa, énergies
+et puissances en W, débits massiques en kg/s, débits volumiques en m3/s,
+aires en m2) ; la conversion pour l'affichage (par exemple °C, kPa, kW)
+est du ressort du client. Un nombre indisponible vaut `null`, jamais
+`NaN` : un calcul qui échoue se signale par `status` (`ok`,
+`not_converged`, `infeasible`, `out_of_domain`) et une `reason`, sans
+aucun chiffre de substitution.
+
+Chaque topologie est décrite par une `TopologySpec` (paramètres, défauts
+et bornes, groupes, drapeau « illustrative » quand la valeur n'est pas
+issue de la littérature). Une simulation renvoie un `Result` : COP avec sa
+base (`cop_basis` : `electric`, `thermal` ou `hybrid` — les COPs de bases
+différentes ne se classent jamais entre eux), puissances, débits nommés,
+points d'état numérotés avec rôles stables et débit massique par état
+(null aux points de branchement connus), diagnostics propres au cycle et
+flux énergétiques (`flows`, totaux et par étage). Les critères communs
+(exergie, énergie primaire) sont dans `CriteriaResult`, chaque valeur
+`null` accompagnée de sa raison.
+
+Le `Graph` décrit le circuit sans qu'aucun dessin ne soit codé en dur côté
+client : nœuds typés par composant (évaporateur, compresseur, éjecteur,
+ballon flash, séparateur, pompe, générateur, charge, source/sink de
+chaleur, alimentation électrique) et arêtes réfrigérantes, de chaleur ou
+de travail. La masse est conservée à chaque nœud réfrigérant, y compris
+les nœuds de mélange et de séparation.
+
+Côté HTTP, l'API v1 sert ces objets sous `/api/v1` : un statut physique
+non-ok reste une réponse 200, tandis que les problèmes de requête sont
+des 4xx avec l'enveloppe `{error: {code, message, field}}`. Les cartes de
+sélection sont précalculées hors ligne et servies avec leur provenance ;
+aucune ne porte de valeur de littérature sans source vérifiée.
+
 ## General rules
 
 - SI units everywhere: K, Pa, J/kg, J/(kg K), kg/m3, W, kg/s, m3/s, m2, m/s.

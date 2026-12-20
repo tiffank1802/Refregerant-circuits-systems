@@ -1,12 +1,13 @@
-"""Simulation orchestration for the HTTP API: cycle, criteria, graph, cache.
+"""Orchestration des simulations pour l'API HTTP : cycle, critères, graphe, cache.
 
-The service calls the pure physics functions and serializes their output.
-It never recomputes physics and never raises for a physics status: an
-``infeasible`` or ``out_of_domain`` cycle is a normal result.
+Le service appelle les fonctions physiques pures et sérialise leur sortie ;
+il ne recalcule aucune physique formellement (les dérivations de sérialisation
+sont dans ``serialization.py``) et ne lève jamais pour un statut physique :
+``infeasible``/``out_of_domain`` sont des résultats normaux.
 
-Identical requests are answered from a process-local, bounded, thread-safe
-cache. The physics is deterministic, so a cached answer is exact. The cache
-is lost when the process stops and is not shared between processes.
+Les requêtes identiques sont répondues depuis un cache local borné et
+sûr en thread (HIT/MISS) ; la physique étant déterministe, une réponse
+en cache est exacte. Cache perdu à l'arrêt du processus, non partagé.
 """
 
 from __future__ import annotations
@@ -28,7 +29,36 @@ from api.serialization import criteria_to_json, graph_to_json, result_to_json
 
 @dataclass(frozen=True)
 class SimulationBundle:
-    """Serialized outcome of one simulation."""
+    """Sortie sérialisée d'une simulation (résultat, critères, graphe).
+
+Rôle :
+    À utiliser comme conteneur intermédiaire entre le calcul
+    physique et les modèles de réponse HTTP. Il regroupe les trois
+    sérialisations (résultat, critères éventuels, graphe) sans
+    porter ni les entrées ni la provenance, qui vivent dans
+    l'enveloppe HTTP.
+Entrées (unités) :
+    ``result``/``criteria``/``graph`` : objets du contrat v1.0 (SI) ;
+    ``criteria`` est None sans paramètres de critères.
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen).
+
+Équations :
+    Aucune : assemblage des trois sérialisations.
+
+Hypothèses :
+    Les objets sont ceux produits par ``_compute`` puis mis en cache.
+
+Limites :
+    Ne porte ni les entrées ni la provenance des critères (enveloppe HTTP).
+
+Statuts :
+    Aucun statut propre.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     result: ResultOut
     criteria: CriteriaResultOut | None
@@ -36,7 +66,38 @@ class SimulationBundle:
 
 
 class SimulationService:
-    """Runs simulations and remembers the answers to identical requests."""
+    """Exécute les simulations et mémorise les réponses aux requêtes identiques.
+
+Rôle :
+    À utiliser pour exécuter les simulations de l'API en réponse aux
+    requêtes HTTP, avec mémorisation des requêtes identiques. Le
+    cache local borné rend les réponses répétées exactes et
+    immédiates dans la durée de vie du processus.
+Entrées (unités) :
+    ``cache_size`` (entier >= 0 ; 0 désactive le cache).
+
+Sorties (unités) :
+    Méthodes ``simulate`` (bundle + indicateur de hit) et compteurs
+    ``hits``/``misses`` (1).
+
+Équations :
+    Clé de cache : JSON canonique (topologie, conditions, paramètres
+    triés, critères) ; insertion en fin de file LRU bornée.
+
+Hypothèses :
+    Le calcul reste déterministe : un hit est exact, jamais périmé
+    dans la vie du processus.
+
+Limites :
+    Cache local au processus : perdu à l'arrêt, non partagé entre processus.
+
+Statuts :
+    ``simulate`` ne lève que ``ApiError`` 422 pour un graphe non
+    constructible (paramètres déjà validés en amont normalement).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     def __init__(self, cache_size: int) -> None:
         self._cache_size = max(0, int(cache_size))
@@ -68,7 +129,37 @@ class SimulationService:
         params: dict[str, float],
         criteria: CriteriaParams | None = None,
     ) -> tuple[SimulationBundle, bool]:
-        """Return ``(bundle, cache_hit)`` for validated inputs."""
+        """Simule un cycle (avec cache) et renvoie bundle et hit/miss.
+
+Rôle :
+    À utiliser côté routes pour simuler un cycle déjà validé et
+    savoir si la réponse vient du cache. La méthode ne lève pas pour
+    un statut physique : infeasible ou out_of_domain sont des
+    résultats normaux rapportés dans le Result.
+Entrées (unités) :
+    ``topology_id`` (str) ; ``conditions`` (K, W) ; ``params`` (mapping
+    validé, unités du contrat) ; ``criteria`` (CriteriaParams ou None).
+
+Sorties (unités) :
+    ``(SimulationBundle, cache_hit)`` : résultat/critères/graphe
+    sérialisés (SI) et booléen d hit de cache.
+
+Équations :
+    Clé = dump JSON de [topologie, conditions, paramètres triés,
+    critères] ; calcul délégué à ``_compute`` en cas de miss.
+
+Hypothèses :
+    Les paramètres sont supposés déjà validés par la couche HTTP.
+
+Limites :
+    Un hit ne relance aucun calcul ; un miss calcule hors verrou.
+
+Statuts :
+    Aucune exception pour les statuts physiques (ils sont dans le Result).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         key = self._key(topology_id, conditions, params, criteria)
         with self._lock:
             cached = self._cache.get(key)

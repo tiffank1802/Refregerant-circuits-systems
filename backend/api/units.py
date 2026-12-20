@@ -1,12 +1,12 @@
-"""Unit strings of contract v1.0 (see docs/contract.md).
+"""Chaînes d'unités du contrat v1.0 (voir docs/contract.md).
 
-Schema fields carry their unit in ``json_schema_extra["unit"]``
-(``api/schemas.py``). The keys of the open dictionaries (criteria values,
-diagnostics, flows) get their units here. A test checks that these tables,
-the schema metadata and docs/contract.md agree.
+Les champs des schémas portent leur unité dans ``json_schema_extra["unit"]``
+(``api/schemas.py``). Les clés des dictionnaires ouverts (valeurs de
+critères, diagnostics, flux) reçoivent leurs unités ici. Un test vérifie que
+ces tables, les métadonnées des schémas et docs/contract.md concordent.
 
-``"1"`` is a dimensionless number; ``"-"`` marks a field that is not a
-physical quantity (identifier, text, flag, nested object).
+``"1"`` désigne un nombre sans dimension ; ``"-"`` marque un champ qui n'est
+pas une grandeur physique (identifiant, texte, drapeau, objet imbriqué).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ ALLOWED_UNITS: frozenset[str] = frozenset({
     "m2", "m/s", "m3/s/kW", "m2/kW", "m3/kg",
 })
 
-# Unit implied by a name suffix; the longest matching suffix wins.
+# Unité impliquée par un suffixe de nom ; le suffixe le plus long gagne.
 UNIT_BY_SUFFIX: dict[str, str] = {
     "_m3_per_s_per_kW": "m3/s/kW",
     "_m2_per_kW": "m2/kW",
@@ -34,7 +34,7 @@ UNIT_BY_SUFFIX: dict[str, str] = {
 }
 
 FLOW_UNIT = "W"
-# Keys allowed in Result.flows: totals and per-stage keys (W_comp_2_W, Q_int_1_W).
+# Clés autorisées dans Result.flows : totaux et clés par étage (W_comp_2_W, Q_int_1_W).
 FLOW_KEY_PATTERN = r"(?:Q|W)_[a-z]+(?:_\d+)?_W"
 
 CRITERIA_UNITS: dict[str, str] = {

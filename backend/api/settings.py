@@ -1,7 +1,8 @@
-"""Runtime settings of the HTTP API (process configuration, not physics).
+"""Configuration d'exécution de l'API HTTP (limites de processus, pas de physique).
 
-The defaults are operational limits chosen for a local single-user server.
-They are not literature values and do not influence any physical result.
+Les valeurs par défaut sont des limites opérationnelles pour un serveur
+local mono-utilisateur ; elles n'influencent aucun résultat physique et
+sont surchargeables par variables d'environnement (voir ``Settings.from_env``).
 """
 
 from __future__ import annotations
@@ -15,18 +16,52 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 @dataclass(frozen=True)
 class Settings:
-    """API limits and locations, overridable by environment variables."""
+    """Réglages du processus de l'API, surchargeables par l'environnement.
+
+Rôle :
+    À utiliser au démarrage du processus pour fixer les limites
+    opérationnelles de l'API (délai, cache, gardes de ressources,
+    dossier des cartes). Ces réglages n'influencent aucun résultat
+    physique et restent surchargeables par l'environnement.
+    Limites et emplacements de l'API, surchargeables par l'environnement
+
+Entrées (unités) :
+    ``request_timeout_s`` (s) ; ``cache_size`` (1, entrées) ;
+    ``max_compare_items`` (1) ; ``max_n_stages`` (1, garde de ressource) ;
+    ``max_saturation_points`` (1) ; ``maps_dir`` (chemin des cartes JSON).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen) ; ``from_env`` lit
+    R718_API_TIMEOUT_S, R718_API_CACHE_SIZE, R718_API_MAX_N_STAGES et
+    R718_MAPS_DIR.
+
+Équations :
+    Aucune : valeurs par défaut explicites, jamais de physique.
+
+Hypothèses :
+    Le dossier de cartes est un chemin local ; absent = liste vide côté API.
+
+Limites :
+    Ne valide pas les variables d'environnement (une valeur non numérique
+    lève l'erreur standard de conversion au démarrage).
+
+Statuts :
+    Aucun statut propre : construction au démarrage du processus.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     request_timeout_s: float = 10.0  # R718_API_TIMEOUT_S
-    cache_size: int = 256  # R718_API_CACHE_SIZE (identical simulate requests)
+    cache_size: int = 256  # R718_API_CACHE_SIZE (requêtes de simulation identiques)
     max_compare_items: int = 8
-    max_n_stages: int = 20  # R718_API_MAX_N_STAGES (resource guard, not physics)
+    max_n_stages: int = 20  # R718_API_MAX_N_STAGES (garde de ressource, pas de physique)
     max_saturation_points: int = 500
     maps_dir: Path = REPO_ROOT / "output" / "maps"  # R718_MAPS_DIR
 
     @classmethod
     def from_env(cls) -> Settings:
-        """Build settings from the environment, falling back to the defaults."""
+        """Construit les réglages depuis l'environnement, avec repli sur les défauts."""
         defaults = cls()
         return cls(
             request_timeout_s=float(

@@ -1,12 +1,10 @@
-"""Pure serialization helpers: physics Result/Criteria/graph -> contract v1.0.
+"""Helpers de sérialisation purs : Result/critères/graphe physique -> contrat v1.0.
 
-No physics is recomputed here. Per-state-point mass flows are derived from
-the Result's named mass flows and role ids (documented in
-docs/contract.md); they are ``null`` at branch-point roles (a junction
-state feeding several streams: ``cond_outlet`` in the steam-jet and boost
-cycles). Edge mass flows are resolved from the core graph edge's
-``mass_flow_key`` against the same flows (plus the derived ``"total"`` =
-motive + suction where both exist). Non-finite numbers become ``null``.
+Aucune physique n'est recalculée ici. Les débits massiques par point d'état
+se déduisent des débits nommés du Result et des rôles (null aux points de
+branchement : ``cond_outlet`` des cycles à jet de vapeur et boost, où le
+condensat se divise) ; les débits des arêtes se résolvent depuis la clé de
+référence portée par l'arête centrale. Les nombres non finis deviennent null.
 """
 
 from __future__ import annotations
@@ -41,7 +39,7 @@ __all__ = [
     "topology_to_json",
 ]
 
-# Roles whose stream flow is ambiguous at a junction (documented in contract.md).
+# Rôles dont le débit est ambigu à une jonction (documenté dans le contrat).
 BRANCH_ROLES: dict[str, frozenset[str]] = {
     "steam_jet_single": frozenset({"cond_outlet"}),
     "ejector_boost": frozenset({"cond_outlet"}),
@@ -76,6 +74,7 @@ _COMP_RE = re.compile(r"^comp(\d+)_discharge$")
 
 
 def _clean(value: float | None) -> float | None:
+    """Convertit en float fini, sinon None (jamais NaN/Infini en JSON)."""
     if value is None:
         return None
     number = float(value)
@@ -83,11 +82,12 @@ def _clean(value: float | None) -> float | None:
 
 
 def _flow(result: Result, key: str) -> float | None:
+    """Lit un débit nommé du Result, converti en float fini ou None."""
     return _clean(result.mass_flows_kg_per_s.get(key))
 
 
 def _state_mass_flow(result: Result, sp: StatePoint) -> float | None:
-    """Mass flow of the stream at this state point (null at branch points)."""
+    """Débit massique de l'écoulement à cet état (None aux branchements)."""
     if sp.role in BRANCH_ROLES.get(result.topology_id, frozenset()):
         return None
     tid, role = result.topology_id, sp.role
@@ -128,6 +128,7 @@ def _state_mass_flow(result: Result, sp: StatePoint) -> float | None:
 
 
 def _flows(result: Result, conditions: Conditions) -> FlowsOut:
+    """Flux énergétiques : totaux et par étage, dérivés des champs existants."""
     extras: dict[str, float] = {}
     if result.status != "ok":
         return FlowsOut(Q_evap_W=_clean(conditions.Q_evap_W))
@@ -140,7 +141,7 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
         w_pump = _clean(result.diagnostics.get("pump_power_W"))
     else:
         w_comp, w_pump = _clean(result.electric_power_W), None
-    # Per-stage compressor powers from state points + stage flows.
+    # Puissances compresseur par étage depuis points d'état et débits d'étage.
     specs, _reason = stage_specs_for(result)
     if specs:
         by_role = {sp.role: sp for sp in result.state_points}
@@ -165,7 +166,43 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
 
 
 def result_to_json(result: Result, conditions: Conditions) -> ResultOut:
-    """Serialize a cycle Result to contract v1.0 (pure; no recomputation)."""
+    """Sérialise un Result de cycle en objet du contrat v1.0.
+
+Rôle :
+    À utiliser pour transformer le Result physique en objet JSON du
+    contrat v1.0 renvoyé au client. La fonction copie les champs
+    existants et dérive les flux par étage des débits nommés, sans
+    jamais recalculer la physique du cycle.
+Entrées (unités) :
+    ``result`` (Result physique) ; ``conditions`` (Conditions : T_evap_K,
+    T_cond_K en K ; Q_evap_W en W ; T_source_K en K ou None).
+
+Sorties (unités) :
+    ``ResultOut`` : statut, COP (alias COP, 1), puissances et duties (W),
+    débits nommés (kg/s), points d'état (SI, débit massique par état
+    ou null aux branchements), listes par étage, diagnostics (SI),
+    paramètres utilisés et ``flows`` (W, totaux et par étage).
+
+Équations :
+    Copie des champs existants ; flux par étage = débit d'étage fois
+    (h_refoulement − h_aspiration) de ses deux états ; Q_int_k.. depuis
+    les duties d'échangeur existants. Aucun recalcul physique.
+
+Hypothèses :
+    Les valeurs non finies deviennent null ; en statut non-ok, les champs
+    numériques sont null et les points d'état sont ceux du Result (vides).
+
+Limites :
+    Le débit massique d'un état est null aux rôles de branchement
+    (cond_outlet du jet de vapeur et du boost) ; les champs par étage
+    absents restent des listes vides (voir les lacunes connues du contrat).
+
+Statuts :
+    Aucune exception propre : toute entrée physique donne un objet sérialisé.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     return ResultOut(
         topology_id=result.topology_id,
         status=result.status,
@@ -202,7 +239,36 @@ def result_to_json(result: Result, conditions: Conditions) -> ResultOut:
 
 
 def criteria_to_json(criteria: CriteriaResult) -> CriteriaResultOut:
-    """Serialize a CriteriaResult (NaN/Inf values become null)."""
+    """Sérialise un CriteriaResult en objet du contrat v1.0.
+
+Rôle :
+    À utiliser pour sérialiser les critères calculés en conservant,
+    pour chaque valeur absente, la raison de son absence. Les
+    nombres non finis deviennent null afin que le JSON reste valide
+    et que le client ne lise jamais un nombre inventé.
+Entrées (unités) :
+    ``criteria`` (CriteriaResult : valeurs en SI ou None, raisons,
+    avertissements, cop_basis).
+
+Sorties (unités) :
+    ``CriteriaResultOut`` : valeurs nettoyées (NaN/Infini -> null),
+    raisons filtrées sur les clés nulles, avertissements, cop_basis.
+
+Équations :
+    Aucune : conversion des non-finis en null seulement.
+
+Hypothèses :
+    Chaque valeur null conserve sa raison.
+
+Limites :
+    Ne recalcule aucun critère.
+
+Statuts :
+    Aucune exception propre.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     values = {k: _clean(v) for k, v in criteria.values.items()}
     return CriteriaResultOut(
         values=values,
@@ -213,6 +279,7 @@ def criteria_to_json(criteria: CriteriaResult) -> CriteriaResultOut:
 
 
 def _edge_mass_flow(result: Result | None, mass_flow_key: str | None) -> float | None:
+    """Résout le débit d'une arête depuis sa clé de référence (dont « total »)."""
     if mass_flow_key is None or result is None:
         return None
     if mass_flow_key == "total":
@@ -222,11 +289,39 @@ def _edge_mass_flow(result: Result | None, mass_flow_key: str | None) -> float |
 
 
 def graph_to_json(graph: Graph, result: Result | None = None) -> GraphOut:
-    """Serialize a core Graph, resolving edge mass flows from the Result.
+    """Sérialise un graphe central en résolvant les débits de ses arêtes.
 
-    Without a result (graph requested before any simulation) the edge mass
-    flows are null.
-    """
+Rôle :
+    À utiliser pour préparer un graphe à l'affichage en résolvant le
+    débit massique de chaque arête réfrigérante. Sans Result associé
+    (graphe demandé seul), tous les débits restent null plutôt que
+    d'être estimés.
+Entrées (unités) :
+    ``graph`` (Graph de graphs.py : nœuds, arêtes avec state_role,
+    flow_key et mass_flow_key) ; ``result`` (Result associé, ou None
+    pour un graphe demandé sans simulation).
+
+Sorties (unités) :
+    ``GraphOut`` : nœuds (id, type, libellé, stage, editable_params,
+    position) et arêtes (kind, state_role, flow_key,
+    mass_flow_kg_per_s résolu ou null, label).
+
+Équations :
+    Débit d'arête = mass_flows[mass_flow_key] (ou motive+suction pour la
+    clé « total »), null pour les arêtes chaleur/travail.
+
+Hypothèses :
+    Sans résultat, tous les débits d'arêtes sont null.
+
+Limites :
+    Ne recalcule ni ne modifie la structure du graphe.
+
+Statuts :
+    Aucune exception propre : les clés inconnues donnent null.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     return GraphOut(
         topology_id=graph.topology_id,
         params_echo=dict(graph.params_echo),
@@ -251,5 +346,32 @@ def graph_to_json(graph: Graph, result: Result | None = None) -> GraphOut:
 
 
 def topology_to_json(topology_id: str):
-    """Serialize a TopologySpec (see api.topology.build_topology_spec)."""
+    """Sérialise la TopologySpec d'une topologie.
+
+Rôle :
+    À utiliser pour renvoyer la description d'une topologie au
+    client, par exemple pour construire les formulaires de
+    paramètres. La fonction délègue au builder de spécifications et
+    ne lance aucune simulation.
+Entrées (unités) :
+    ``topology_id`` (str, clé du registre).
+
+Sorties (unités) :
+    ``TopologySpecOut`` (voir api/topology.py).
+
+Équations :
+    Aucune : conversion directe du builder de spécifications.
+
+Hypothèses :
+    Aucune physique n'est évaluée.
+
+Limites :
+    Lève ValueError si la topologie est inconnue (via le builder).
+
+Statuts :
+    ``ValueError`` pour un identifiant inconnu (erreur de programmation).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     return build_topology_spec(topology_id)

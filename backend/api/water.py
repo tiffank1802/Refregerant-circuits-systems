@@ -1,7 +1,7 @@
-"""Saturation curve of water for the p-h, T-s and p-v diagrams; properties only through PropertyBackend.
+"""Courbe de saturation de l'eau pour les diagrammes p-h, T-s et p-v.
 
-All properties are obtained via the :class:`PropertyBackend` protocol
-(portability rule): this module never imports CoolProp directly.
+Toutes les propriétés passent par ``PropertyBackend`` (le module ne connaît
+pas CoolProp) ; les bornes triple-point/critique sont lues dans le backend.
 """
 
 from __future__ import annotations
@@ -21,12 +21,39 @@ def saturation_curve(
     max_points: int,
     backend: PropertyBackend | None = None,
 ) -> SaturationOut:
-    """Saturation curve of water between the triple and critical point.
+    """Courbe de saturation de l'eau entre T_min et T_max.
 
-    ``n`` temperatures are linearly spaced from ``T_min_K`` to ``T_max_K``
-    (inclusive, the last one exactly ``T_max_K``). At each temperature the
-    saturated liquid and vapour states are read from the backend.
-    """
+Rôle :
+    À utiliser pour fournir aux diagrammes p-h, T-s et p-v les deux
+    branches de la courbe de saturation de l'eau. Toutes les
+    propriétés passent par PropertyBackend, et les températures
+    extrêmes restent dans le domaine liquide-vapeur.
+Entrées (unités) :
+    ``T_min_K``/``T_max_K`` (K) avec T_min >= point triple et
+    T_max < point critique ; ``n`` (1, 2..max_points) ; ``max_points``
+    (1) ; ``backend`` optionnel.
+
+Sorties (unités) :
+    ``SaturationOut`` : tableaux T_K (K), P_Pa (Pa), hf/hg (J/kg),
+    sf/sg (J/(kg K)), vf/vg (m3/kg), et les deux températures de borne.
+
+Équations :
+    Aux températures linéairement espacées : états (T, Q=0) et (T, Q=1) du
+    backend ; P, h, s lus directement, v = 1/rho de chaque état saturé.
+
+Hypothèses :
+    Le dernier point est forcé à exactement T_max_K.
+
+Limites :
+    Aucun point au-delà du critique (exclu) ni sous le triple.
+
+Statuts :
+    ``ApiError`` 422 out_of_bounds (champ fautif nommé) ; 422
+    out_of_domain si un état saturé sort du domaine du backend.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if backend is None:
         backend = DEFAULT_BACKEND
     t_triple = backend.triple_point_temperature()

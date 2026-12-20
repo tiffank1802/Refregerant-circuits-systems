@@ -1,10 +1,9 @@
-"""Resolve the criteria inputs of a request: explicit parameters or a preset.
+"""Résolution des entrées de critères d'une requête : explicites ou preset.
 
-A request gives either ``criteria_params`` (explicit numbers supplied by the
-client) or ``preset`` (a named illustrative preset and one of its heat
-scenarios), or neither (no criteria are evaluated). With a preset, the
-reference temperature follows the preset's rule
-``T0_K = T_cond_K - condenser_pinch_K``.
+Une requête donne soit ``criteria_params`` (nombres explicites du client),
+soit ``preset`` (preset illustratif nommé + un de ses scénarios de chaleur),
+soit ni l'un ni l'autre (aucun critère évalué). Avec un preset, la
+température de référence suit sa règle ``T0_K = T_cond_K - pinch``.
 """
 
 from __future__ import annotations
@@ -22,7 +21,42 @@ def resolve_criteria(
     criteria_params: CriteriaParamsIn | None,
     preset: PresetRef | None,
 ) -> tuple[CriteriaParams | None, CriteriaProvenanceOut | None]:
-    """Return the criteria parameters to use and where they come from."""
+    """Résout les paramètres de critères et leur provenance.
+
+Rôle :
+    À utiliser avant une simulation pour obtenir les paramètres de
+    critères effectifs et leur provenance (explicites du client ou
+    preset illustratif nommé). Les deux sources à la fois sont
+    refusées, et aucune valeur par défaut du serveur n'est jamais
+    substituée.
+Entrées (unités) :
+    ``conditions`` (K, W) ; ``criteria_params`` (modèle de requête ou
+    None) ; ``preset`` (référence preset+scénario ou None). Les deux
+    à la fois sont refusés.
+
+Sorties (unités) :
+    (CriteriaParams ou None, provenance ou None) : explicites tels quels,
+    ou construits depuis le preset (T0 = T_cond - pinch du preset,
+    facteur de chaleur du scénario choisi).
+
+Équations :
+    Preset : T0_K = T_cond_K - condenser_pinch_K ; les autres nombres
+    viennent du preset illustratif (jamais de défaut du serveur).
+
+Hypothèses :
+    Les valeurs explicites du client ont une provenance illustrative
+    inconnue (None) : le serveur ne peut pas les certifier sourcées.
+
+Limites :
+    Ne lit que le preset nommé ; ne touche jamais au cœur physique.
+
+Statuts :
+    ``ApiError`` 422 si les deux sources sont données ou si les nombres
+    explicites sont hors domaine ; 404 si preset/scénario inconnus.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if criteria_params is not None and preset is not None:
         raise ApiError(
             422, "validation_error",
@@ -40,7 +74,7 @@ def resolve_criteria(
             )
         except (TypeError, ValueError) as exc:
             raise ApiError(422, "out_of_bounds", str(exc), field="criteria_params") from exc
-        # Client-supplied values: the server cannot tell whether they are sourced.
+        # Valeurs fournies par le client : le serveur ne peut pas dire si elles sont sourcées.
         return params, CriteriaProvenanceOut(illustrative=None, T0_K=params.T0_K)
     if preset is None:
         return None, None

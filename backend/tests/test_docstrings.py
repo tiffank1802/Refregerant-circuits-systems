@@ -54,8 +54,7 @@ def _public_defs(path: Path) -> list[tuple[str, str | None, ast.AST]]:
     return found
 
 
-def _missing_sections(node: ast.AST) -> list[str]:
-    doc = ast.get_docstring(node) or ""
+def _missing_sections(doc: str) -> list[str]:
     return [section for section in SECTIONS if section not in doc]
 
 
@@ -84,7 +83,38 @@ BATCH4_MODULES = {
     "r718_cycles/optimization/__init__.py",
     "r718_cycles/optimization/intermediate_pressure.py",
 }
-CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES | BATCH4_MODULES
+BATCH5_MODULES = {
+    "r718_cycles/graphs.py",
+    *(f"api/{name}" for name in (
+        "__init__.py", "app.py", "criteria_inputs.py", "errors.py", "logging_mw.py",
+        "maps_store.py", "presets.py", "routes_maps.py", "routes_meta.py",
+        "routes_simulate.py", "routes_water.py", "runtime.py", "schemas.py",
+        "schemas_http.py", "serialization.py", "service.py", "settings.py",
+        "topology.py", "units.py", "validation.py", "water.py",
+    )),
+}
+CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES | BATCH4_MODULES | BATCH5_MODULES
+
+
+def _api_comment_text(path: Path, node: ast.AST) -> str:
+    """Comment block directly above the node (skipping decorators) + its docstring."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    index = node.lineno - 1  # 0-based index of the def/class line
+    collected: list[str] = []
+    i = index - 1
+    while i >= 0:
+        stripped = lines[i].strip()
+        if stripped.startswith("@"):
+            i -= 1
+            continue
+        if stripped.startswith("#"):
+            collected.append(stripped.lstrip("#").strip())
+            i -= 1
+            continue
+        break
+    collected.reverse()
+    doc = ast.get_docstring(node) or ""
+    return "\n".join([*collected, doc])
 
 
 def test_converted_modules_have_the_full_template() -> None:
@@ -107,7 +137,9 @@ def test_converted_modules_have_the_full_template() -> None:
                 or isinstance(node, ast.ClassDef)
             )
             if template_required:
-                missing = _missing_sections(node)
+                doc = _api_comment_text(path, node) if rel.startswith("api/") \
+                    else (ast.get_docstring(node) or "")
+                missing = _missing_sections(doc)
             else:
                 missing = [] if (ast.get_docstring(node) or "") else ["<docstring>"]
             if missing:
@@ -150,20 +182,26 @@ def _role_text(doc: str) -> str:
          if any(lines[i].strip().startswith(s) for s in SECTIONS if s != "Rôle")),
         len(lines),
     )
-    return " ".join(line.strip() for line in lines[start + 1:stop]).strip()
+    heading = lines[start].strip()
+    remainder = heading.split(":", 1)[1].strip() if ":" in heading else ""
+    parts = [remainder, *(line.strip() for line in lines[start + 1:stop])]
+    return " ".join(part for part in parts if part).strip()
 
 
 def test_role_sections_are_substantive_and_distinct() -> None:
     failures: list[str] = []
     for rel in sorted(CONVERTED_MODULES):
-        for qualname, parent, node in _public_defs(BACKEND_DIR / rel):
+        path = BACKEND_DIR / rel
+        for qualname, parent, node in _public_defs(path):
             # Same scope as the template test: module-level definitions,
             # classes, and PropertyBackend protocol methods.
             if parent is not None and parent != "PropertyBackend" \
                     and not isinstance(node, ast.ClassDef):
                 continue
-            doc = ast.get_docstring(node) or ""
-            summary = doc.splitlines()[0].strip().rstrip(".") if doc.splitlines() else ""
+            doc = _api_comment_text(path, node) if rel.startswith("api/") \
+                else (ast.get_docstring(node) or "")
+            summary = (ast.get_docstring(node) or "").splitlines()
+            summary = summary[0].strip().rstrip(".") if summary else ""
             role = _role_text(doc).rstrip(".")
             if len(role) < 60 or role == summary:
                 failures.append(f"{rel}:{qualname} role_len={len(role)}")

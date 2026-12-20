@@ -1,7 +1,7 @@
-"""Read precomputed selection-map JSON files (no computation).
+"""Lecture des cartes de sélection précalculées (JSON seulement, aucun calcul).
 
-The API serves maps as-is; it never runs sweeps. Maps are produced offline by
-``scripts/build_maps.py`` and stored under ``Settings.maps_dir``.
+L'API sert les fichiers tels quels ; elle ne lance jamais de balayage.
+Les cartes sont produites hors ligne par ``scripts/build_maps.py``.
 """
 
 from __future__ import annotations
@@ -46,12 +46,35 @@ def _entry_from_data(name: str, data: dict[str, Any]) -> MapEntryOut:
 
 
 def list_maps(maps_dir: Path) -> MapIndexOut:
-    """List the available precomputed maps in *maps_dir*.
+    """Liste les cartes précalculées disponibles dans un dossier.
 
-    Returns an empty index (``maps_dir_exists=False``) when the directory is
-    missing. ``index.json`` is excluded; unreadable or non-object JSON files are
-    skipped silently.
-    """
+Rôle :
+    À utiliser pour découvrir quelles cartes de sélection
+    précalculées sont servables par l'API. La lecture est purement
+    déclarative : aucun fichier n'est créé, modifié ou recalculé.
+Entrées (unités) :
+    ``maps_dir`` (Path) : dossier des fichiers JSON de cartes.
+
+Sorties (unités) :
+    ``MapIndexOut`` : existence du dossier (bool) et une entrée par
+    carte valide (nom, critère, scénario, ensemble de contraintes,
+    drapeau parcimonieux, drapeau illustrative).
+
+Équations :
+    index.json est exclu ; les fichiers illisibles ou non-objet sont ignorés.
+
+Hypothèses :
+    La provenance de chaque carte est lue dans son champ « provenance ».
+
+Limites :
+    Ne crée ni ne modifie aucun fichier.
+
+Statuts :
+    Aucune exception propre : dossier absent => liste vide avec exists=False.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if not maps_dir.is_dir():
         return MapIndexOut(maps_dir_exists=False, maps=[])
 
@@ -70,11 +93,36 @@ def list_maps(maps_dir: Path) -> MapIndexOut:
 
 
 def load_map(maps_dir: Path, name: str) -> dict[str, Any]:
-    """Load a single precomputed map by *name* (file stem).
+    """Charge une carte précalculée par son nom.
 
-    Raises :class:`ApiError` (404, ``unknown_map``) for invalid names, missing
-    files, or non-object/invalid JSON content.
-    """
+Rôle :
+    À utiliser pour servir une carte précalculée par son nom,
+    provenance comprise. Le nom est validé avant tout accès au
+    disque afin d'empêcher tout chemin sortant du dossier des
+    cartes.
+Entrées (unités) :
+    ``maps_dir`` (Path) ; ``name`` (str, nom de fichier sans extension,
+    caractères alphanumériques, « . », « - », « _ » uniquement).
+
+Sorties (unités) :
+    Le dict JSON de la carte, inchangé (clés du schéma de cartes).
+
+Équations :
+    Aucune : lecture et parsing JSON du fichier nommé.
+
+Hypothèses :
+    « index » et tout nom avec « .. » sont refusés avant tout accès disque.
+
+Limites :
+    Ne modifie aucun fichier ; ne recalcule rien.
+
+Statuts :
+    ``ApiError`` 404 unknown_map si le nom est invalide, absent, ou si le
+    fichier n'est pas un objet JSON valide.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if not _NAME_RE.match(name) or ".." in name or name == "index":
         raise ApiError(404, "unknown_map", f"unknown map {name!r}", field="name")
 

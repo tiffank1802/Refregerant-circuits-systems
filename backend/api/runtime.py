@@ -1,4 +1,9 @@
-"""Run blocking physics off the event loop, with a request timeout."""
+"""Exécution bloquante de la physique hors boucle d'événements, avec délai.
+
+Un thread Python ne peut pas être interrompu : après un dépassement, la
+réponse 504 est envoyée et le calcul se termine en arrière-plan, son
+résultat inutilisé.
+"""
 
 from __future__ import annotations
 
@@ -14,11 +19,35 @@ T = TypeVar("T")
 
 
 async def run_with_timeout(func: Callable[[], T], timeout_s: float) -> T:
-    """Run ``func`` in the thread pool; HTTP 504 if it exceeds ``timeout_s``.
+    """Exécute un calcul bloquant dans le thread pool, avec délai de requête.
 
-    A Python thread cannot be interrupted: after a timeout the response is
-    sent and the computation finishes in the background, its result unused.
-    """
+Rôle :
+    À utiliser pour protéger la boucle d'événements contre un calcul
+    physique bloquant qui dépasserait le délai de requête. Le fil de
+    calcul ne pouvant pas être interrompu, son résultat est
+    simplement abandonné après l'envoi du 504.
+Entrées (unités) :
+    ``func`` (callable sans argument, synchrone) ; ``timeout_s`` (s, > 0).
+
+Sorties (unités) :
+    La valeur retournée par ``func`` (génériquement typée).
+
+Équations :
+    Attente bornée par asyncio.wait_for sur le thread pool de Starlette.
+
+Hypothèses :
+    Le calcul continue après un dépassement, mais sa réponse est abandonnée.
+
+Limites :
+    Ne met pas en cache et ne relance pas le calcul.
+
+Statuts :
+    ``ApiError`` 504 code timeout si le délai est dépassé ; les autres
+    exceptions de ``func`` se propagent inchangées.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     try:
         return await asyncio.wait_for(run_in_threadpool(func), timeout=timeout_s)
     except TimeoutError as exc:
