@@ -1,13 +1,31 @@
-"""Post-hoc constraints, selection, sensitivity and break-even valuation.
+"""Contraintes, sélection, parcimonie, sensibilité et seuil de rentabilité.
 
-``run_sweep`` itself is constraint-free (computed once); everything here
-operates on a finished sweep DataFrame and can be re-applied with
-different constraint sets. Compressor-quantity constraints
-(``max_tip_mach``, ``max_n_wheels_continuous``,
-``max_compressor_suction_volume_...``) are *not applicable* — treated as
-satisfied — for cycles with no compressor (``has_compressor`` from
-``criteria/stage_map``). A needed criterion that is NaN under an active
-constraint is violated as ``"<field>=unknown"``, never satisfied.
+Tout est postérieur au balayage : ``run_sweep`` ne prend aucune contrainte
+et se calcule une fois ; ici on applique les contraintes, on choisit le
+meilleur par point, on mesure la sensibilité aux limites et on valorise
+la chaleur au seuil de rentabilité.
+
+Règles des contraintes :
+
+- les contraintes sur des grandeurs compresseur (Mach de pointe, roues,
+  volume aspiré) ne sont **pas applicables** (donc satisfaites) pour les
+  cycles sans compresseur (`has_compressor` issu de la carte des étages) ;
+- un critère nécessaire absent (NaN) sous une contrainte active vaut
+  violation ``"<champ>=unknown"``, jamais une satisfaction ;
+- ``feasible`` = statut ok et aucune violation.
+
+Parcimonie : parmi les candidats faisables dont la valeur est à
+``parsimony_tol`` (relatif) du meilleur, on choisit le plus simple selon
+l'ordre lexicographique ``complexity_order`` (défaut : has_heat_input,
+n_ejectors, n_compression_stages — un choix de modélisation réordonnable).
+Le sens de la tolérance suit le sens d'optimisation : pour un critère à
+minimiser, éligible = valeur <= meilleur + tol*|meilleur|.
+
+Seuil de rentabilité (par scénario, facteur électrique pe_el) : référence
+= meilleure variante électrique faisable au même point (énergie primaire
+minimale) ; ``pe_heat_breakeven = (PE_ref - P_el*pe_el)/Q_gen`` — en
+dessous, la variante thermique/hybride gagne ; négatif = jamais, même
+avec chaleur gratuite (`wins_with_free_heat` le dit directement).
 """
 
 from __future__ import annotations
@@ -55,7 +73,36 @@ def _row_has_compressor(df: pd.DataFrame, idx: object) -> bool:
 
 
 def apply_constraints(df: pd.DataFrame, constraints: Constraints | None = None) -> pd.DataFrame:
-    """Return a copy with ``violations`` (list) and ``feasible`` (bool) added."""
+    """Applique des bornes supérieures et calcule faisabilité par ligne.
+
+Rôle :
+    Applique des bornes supérieures et calcule faisabilité par ligne
+
+Entrées (unités) :
+    ``df`` (balayage) ; ``constraints`` (Constraints ou None = aucune).
+
+Sorties (unités) :
+    Copie du DataFrame avec ``violations`` (liste de noms de contraintes
+    violées, ``<champ>=unknown`` si le critère requis est absent) et
+    ``feasible`` (bool : statut ok et aucune violation).
+
+Équations :
+    Pour chaque contrainte active : valeur > limite => violation ;
+    valeur NaN => violation unknown, sauf grandeurs compresseur sur
+    cycle sans compresseur (non applicables = satisfaites).
+
+Hypothèses :
+    Les contraintes compresseur ne s'appliquent que si has_compressor.
+
+Limites :
+    Ne modifie pas le DataFrame d'entrée (copie).
+
+Statuts :
+    Aucune exception propre : les absences deviennent des violations.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     limits = constraints or Constraints()
     out = df.copy()
     violations_col: list[list[str]] = []
@@ -85,22 +132,47 @@ def compute_breakeven(
     scenarios: Mapping[str, CriteriaParams],
     constraints: Constraints | None = None,
 ) -> pd.DataFrame:
-    """Add per-scenario break-even heat-valuation columns.
+    """Ajoute les colonnes de seuil de rentabilité de la chaleur, par scénario.
 
-    For each thermal/hybrid row and scenario: reference = best electric
-    variant at the same grid point (minimum primary energy, alphabetical
-    tie-break), computed both under ``constraints`` (the original columns)
-    and ignoring constraints (``*_unconstrained`` columns);
-    ``pe_heat_breakeven = (PE_ref - P_el*pe_el)/Q_gen`` (negative = never
-    wins, even with free heat) and ``wins_with_free_heat = P_el*pe_el <
-    PE_ref``. ``electric_feasible_under_constraints`` (per grid point)
-    disambiguates NaN break-evens. Unavailable cases are NaN with a
-    reason in ``breakeven_reason__<scenario>``.
-    """
+Rôle :
+    Ajoute les colonnes de seuil de rentabilité de la chaleur, par scénario
+
+Entrées (unités) :
+    ``df`` (balayage, avec electric_power_W, thermal_input_power_W et les
+    colonnes primary_energy_W__<scénario>) ; ``scenarios`` (noms ->
+    CriteriaParams, seul pe_el est lu) ; ``constraints`` optionnel
+    pour la référence contrainte.
+
+Sorties (unités) :
+    Copie avec, par scénario : ``pe_heat_breakeven__<s>`` (1 ou NaN),
+    ``wins_with_free_heat__<s>`` (bool), ``breakeven_reason__<s>`` (str),
+    les mêmes colonnes suffixées ``_unconstrained``, et
+    ``electric_feasible_under_constraints`` (bool par point).
+
+Équations :
+    PE_ref = min énergie primaire électrique faisable (égalité : nom) ;
+    pe_heat_breakeven = (PE_ref - P_el*pe_el)/Q_gen ;
+    wins_with_free_heat = (P_el*pe_el < PE_ref). La version
+    unconstrained ignore les contraintes pour la référence.
+
+Hypothèses :
+    Sans contrainte passée, la faisabilité vient de la colonne du
+    DataFrame si présente, sinon du seul statut ok.
+
+Limites :
+    Négatif = ne gagne jamais, même avec chaleur gratuite ; NaN si pas
+    de référence électrique ou pas de Q_gen > 0 (raison dans la colonne).
+
+Statuts :
+    Aucune exception propre : les cas indisponibles sont NaN + raison.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     out = apply_constraints(df, constraints) if constraints is not None else (
         df.copy() if "feasible" in df.columns else apply_constraints(df, None)
     )
-    # Per-grid-point: is any electric variant feasible under the constraints?
+    # Par point de grille : une variante électrique est-elle faisable ?
     electric_feasible: dict[tuple[object, object], bool] = {}
     for (te, tc), group in out.groupby(["T_evap_C", "T_cond_C"], sort=False):
         electric_feasible[(te, tc)] = bool(
@@ -223,20 +295,50 @@ def select_best(
     complexity_order: Sequence[str] = DEFAULT_COMPLEXITY_ORDER,
     maximize: bool | None = None,
 ) -> pd.DataFrame:
-    """Best feasible variant per grid point by ``criterion``.
+    """Meilleure variante faisable par point de grille, pour un critère.
 
-    Direction: maximise by default; minimise for known cost-like criteria
-    (``n_wheels*``, volume flows, discharge temperature, primary energy)
-    unless ``maximize`` is given explicitly. Parsimony: among feasible
-    candidates within ``parsimony_tol`` (relative) of the best value,
-    pick the lexicographically simplest by ``complexity_order`` (fewer =
-    simpler; a modelling choice the caller may reorder), then best
-    value, then variant name. Ties are deterministic (alphabetical).
-    Output: T_evap_C, T_cond_C, winner, winner_basis, value, runner_up,
-    runner_up_value, margin (relative), n_feasible,
-    free_cooling_possible, parsimonious_winner/basis/value,
-    parsimony_applied, n_compression_stages (of the parsimonious pick).
-    """
+Rôle :
+    Meilleure variante faisable par point de grille, pour un critère
+
+Entrées (unités) :
+    ``df`` (balayage) ; ``criterion`` (str) et ``scenario`` (str ou None) :
+    colonne préférée ``<criterion>__<scenario>`` sinon ``<criterion>`` ;
+    ``constraints`` optionnel (réappliqué ici) ; ``restrict_basis``
+    (str ou séquence, bases COP autorisées) ; ``parsimony_tol`` (1 ou
+    None) et ``complexity_order`` ; ``maximize`` (bool ou None = auto :
+    minimisation pour n_wheels*, volumes, température de refoulement
+    et primary_energy_W).
+
+Sorties (unités) :
+    DataFrame une ligne par point : winner, winner_basis, value,
+    runner_up, runner_up_value, margin (relatif, signé selon le sens),
+    n_feasible, free_cooling_possible, parsimonious_winner/basis/value,
+    parsimony_applied, n_compression_stages (du choix parcimonieux).
+
+Équations :
+    Tri : valeur dans le sens choisi, puis nom alphabétique. Parcimonie :
+    éligibles à tolérance inclusive du meilleur (max : >= best - tol*|best| ;
+    min : <= best + tol*|best|), puis plus simple selon complexity_order
+    (défaut has_heat_input, n_ejectors, n_compression_stages — choix de
+    modélisation réordonnable), puis meilleure valeur, puis nom.
+
+Hypothèses :
+    Les NaN de critère sont exclus ; les contraintes passées sont
+    réappliquées (la colonne feasible stockée n'est crue que sans
+    argument constraints).
+
+Limites :
+    Aucun classement inter-bases implicite : restreindre avec
+    restrict_basis pour comparer des familles séparément.
+
+Statuts :
+    ``KeyError`` si la colonne du critère (suffixée ou non) n'existe pas ;
+    ``ValueError``/``TypeError`` si parsimony_tol est invalide ou si
+    complexity_order nomme un champ inconnu (programmation).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if parsimony_tol is not None:
         if isinstance(parsimony_tol, bool) or not isinstance(parsimony_tol, (int, float)):
             raise TypeError("parsimony_tol must be a real number or None")
@@ -299,7 +401,7 @@ def select_best(
                     gap = (best["value"] - runner["value"]) if maximize \
                         else (runner["value"] - best["value"])
                     out_row["margin"] = gap / abs(best["value"])
-            # Parsimonious pick among candidates within tolerance of the best.
+            # Choix parcimonieux parmi les candidats à tolérance du meilleur.
             pick = best
             if parsimony_tol is not None:
                 tol_abs = float(parsimony_tol) * abs(best["value"])
@@ -326,7 +428,36 @@ def best_per_family(
     complexity_order: Sequence[str] = DEFAULT_COMPLEXITY_ORDER,
     maximize: bool | None = None,
 ) -> pd.DataFrame:
-    """Best variant per grid point *and* cop_basis family (electric/thermal/hybrid)."""
+    """Meilleure variante par point de grille et par famille de base COP.
+
+Rôle :
+    Meilleure variante par point de grille et par famille de base COP
+
+Entrées (unités) :
+    ``df``, ``criterion``, ``scenario``, ``constraints`` : comme
+    ``select_best`` ; ``parsimony_tol``/``complexity_order``/``maximize``
+    transmis tels quels.
+
+Sorties (unités) :
+    Concaténation des sélections par famille, avec colonne ``cop_basis``
+    (electric, hybrid, thermal — ordre alphabétique déterministe).
+
+Équations :
+    Celles de ``select_best``, appliquées séparément par famille.
+
+Hypothèses :
+    Chaque famille conserve son propre gagnant (jamais de classement
+    entre bases).
+
+Limites :
+    Sans candidat faisable dans une famille : ligne avec winner None.
+
+Statuts :
+    Celles de ``select_best``.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     parts: list[pd.DataFrame] = []
     for basis in sorted({str(b) for b in df["cop_basis"].dropna().unique()}):
         part = select_best(df, criterion, scenario, constraints, restrict_basis=basis,
@@ -350,12 +481,35 @@ def smallest_feasible_limits(
     wheel_limits: Sequence[float],
     discharge_limits_K: Sequence[float],
 ) -> pd.DataFrame:
-    """Per grid point: smallest single limits making ≥1 electric variant feasible.
+    """Plus petites limites simples rendant une variante électrique faisable.
 
-    Wheels and discharge are scanned independently (single-constraint
-    sensitivity). A limit works if some electric, ok variant has the
-    criterion present and ≤ limit. NaN where no listed limit works.
-    """
+Rôle :
+    Plus petites limites simples rendant une variante électrique faisable
+
+Entrées (unités) :
+    ``df`` (balayage) ; ``wheel_limits`` (1) et ``discharge_limits_K``
+    (K) : listes de limites testées en croissant, séparément.
+
+Sorties (unités) :
+    DataFrame par point : ``smallest_max_n_wheels_continuous`` (1 ou NaN)
+    et ``smallest_max_discharge_temperature_K`` (K ou NaN).
+
+Équations :
+    Pour chaque dimension seule : première limite L telle qu'au moins une
+    variante électrique ok ait le critère <= L (présent requis).
+
+Hypothèses :
+    Sensibilité à une contrainte à la fois (pas de combinaison conjointe).
+
+Limites :
+    NaN si aucune limite listée ne suffit, ou aucun critère présent.
+
+Statuts :
+    Aucune exception propre.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     wheels_sorted = sorted(float(v) for v in wheel_limits)
     discharge_sorted = sorted(float(v) for v in discharge_limits_K)
     rows: list[dict[str, object]] = []

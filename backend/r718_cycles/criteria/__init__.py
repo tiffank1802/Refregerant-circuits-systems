@@ -1,4 +1,4 @@
-"""Cross-cycle comparison criteria (pure functions; see ``core.py``)."""
+"""Critères de comparaison inter-cycles (fonctions pures ; voir ``core``)."""
 
 from r718_cycles.criteria.core import CriteriaParams, CriteriaResult, evaluate_criteria
 from r718_cycles.criteria.stage_map import TOPOLOGY_STAGE_MAP, stage_specs_for

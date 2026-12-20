@@ -1,18 +1,26 @@
-"""Sweep execution: variants x (T_evap, T_cond) grid -> long DataFrame.
+"""Exécution des balayages : variantes x grille (T_evap, T_cond) -> DataFrame long.
 
-This is the only layer (besides example scripts) allowed to import pandas.
-``run_sweep`` takes **no constraints** and is computed once; constraints,
-selection and break-even are applied post hoc (``sweeps/selection.py``) so
-one sweep can serve many constraint sets. Failed points are rows, never
-dropped and never exceptions: ``T_cond_K <= T_evap_K + 1 K`` short-circuits
-to an infeasible row. Per grid point, ``T0_K = T_cond_K -
-condenser_pinch_K`` overrides each scenario template's T0 (documented);
-``free_cooling_possible`` (T0 <= T_evap) is an optimistic bound — a real
-exchanger needs an approach temperature on top of the pinch.
+C'est la seule couche (avec les scripts d'exemple) autorisée à importer
+pandas. ``run_sweep`` ne prend **aucune contrainte** et se calcule une
+seule fois ; contraintes, sélection et seuil de rentabilité s'appliquent
+après coup (``sweeps/selection.py``), pour réutiliser le même balayage.
 
-All scenarios must share the same ``work_coefficient`` and
-``tip_speed_m_per_s`` (``ValueError`` otherwise — programmer error), because
-the plain (unsuffixed) sizing columns are taken from the first scenario.
+Par point de grille : ``T0_K = T_cond_K - condenser_pinch_K`` remplace le
+T0 des scénarios fournis (documenté), et ``free_cooling_possible`` vaut
+``T0_K <= T_evap_K`` (borne optimiste : un échangeur réel exige en plus
+un pincement). ``T_cond_K <= T_evap_K + 1 K`` donne une ligne
+`infeasible`, jamais une exception. Tous les scénarios doivent partager
+le même ``work_coefficient`` et ``tip_speed_m_per_s`` (sinon ValueError,
+erreur de programmation), car les colonnes non suffixées viennent du
+premier scénario.
+
+Colonnes du DataFrame : variant, topology, cop_basis, T_evap_C, T_cond_C,
+T_evap_K, T_cond_K, T0_K, T_gen_C, P_mid_exponent, N, status, reason, COP,
+electric_power_W, thermal_input_power_W, has_compressor, has_heat_input,
+n_ejectors, n_compression_stages, free_cooling_possible,
+free_cooling_margin_K (= T_evap_K - T0_K), T_heat_K, warnings (jointes),
+criteria_reasons (JSON), toutes les valeurs de critères en clair (premier
+scénario) puis suffixées ``__<scénario>``.
 """
 
 from __future__ import annotations
@@ -41,7 +49,38 @@ _EJECTOR_TOPOLOGIES = {"steam_jet_single", "ejector_expansion", "ejector_boost"}
 
 @dataclass(frozen=True)
 class Constraints:
-    """Optional upper-bound constraints (None = unconstrained)."""
+    """Bornes supérieures optionnelles appliquées après coup.
+
+Rôle :
+    Bornes supérieures optionnelles appliquées après coup
+
+Entrées (unités) :
+    ``max_discharge_temperature_K`` (K), ``max_tip_mach`` (1),
+    ``max_n_wheels_continuous`` (1, compteur continu), et
+    ``max_compressor_suction_volume_m3_per_s_per_kW`` (m3/s/kW) —
+    tous optionnels (None = sans contrainte).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen).
+
+Équations :
+    Aucune : appliquées par ``apply_constraints`` (sélection).
+
+Hypothèses :
+    Une contrainte sur un critère absent (NaN) vaut violation « unknown »,
+    sauf les contraintes compresseur pour les cycles sans compresseur
+    (non applicables = satisfaites, voir la sélection).
+
+Limites :
+    Le compteur continu (pas l'entier) est contraint pour max_n_wheels.
+
+Statuts :
+    ``TypeError``/``ValueError`` si un champ n'est pas un nombre fini
+    (ou <= 0 pour Mach/roues/volume) : erreur de programmation.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     max_discharge_temperature_K: float | None = None
     max_tip_mach: float | None = None
@@ -87,11 +126,47 @@ def run_sweep(
     condenser_pinch_K: float,
     backend: PropertyBackend | None = None,
 ) -> pd.DataFrame:
-    """Run all variants over the grid; one row per (variant, T_evap, T_cond).
+    """Exécute toutes les variantes sur toute la grille (une ligne par point).
 
-    Returns a long DataFrame with ``df.attrs["elapsed_s"]`` and
-    ``df.attrs["n_evaluations"]`` (cycle evaluations actually performed).
-    """
+Rôle :
+    Exécute toutes les variantes sur toute la grille (une ligne par point)
+
+Entrées (unités) :
+    ``variants`` ; ``T_evap_K_list``/``T_cond_K_list`` (K, listes) ;
+    ``Q_evap_W`` (W) ; ``criteria_scenarios`` : scénarios nommés
+    (CriteriaParams, T0 remplacé par point) ; ``condenser_pinch_K``
+    (K, écart, requis) ; ``backend`` optionnel.
+
+Sorties (unités) :
+    DataFrame long (une ligne par variante x T_evap x T_cond, ordre
+    d'entrée déterministe) : métadonnées, statuts, COP, puissances,
+    critères en clair et suffixés par scénario, raisons JSON,
+    avertissements joints ; ``df.attrs['elapsed_s']`` et
+    ``df.attrs['n_evaluations']`` donnent le temps et le nombre
+    d'évaluations de cycles réellement effectués.
+
+Équations :
+    Par point : T0_K = T_cond_K - pinch ; free_cooling_possible =
+    (T0_K <= T_evap_K) ; critères via evaluate_criteria avec le T0 du
+    point ; lignes courtes T_cond <= T_evap + 1 K en infeasible.
+
+Hypothèses :
+    Ordre déterministe et résultats déterministes (deux exécutions
+    identiques) ; le cache backend des propriétés est partagé.
+
+Limites :
+    Aucun classement : une ligne par point, les échecs inclus ; la
+    sélection est un traitement séparé (selection.py).
+
+Statuts :
+    Ne lève jamais pour la physique : les points infaisables gardent
+    status/reason et des critères NaN. ``ValueError`` si les scénarios
+    n'ont pas le même psi/u_tip (programmation) ; ``TypeError`` si les
+    listes ne contiennent pas de nombres finis.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if not criteria_scenarios:
         raise ValueError("criteria_scenarios must not be empty")
     signatures = {
@@ -152,7 +227,7 @@ def run_sweep(
                 }
                 first_crit = crit_by_scenario[first_scenario]
 
-                # Resolved heat-source temperature (for the T_heat_K column).
+                # Température de source de chaleur résolue (colonne T_heat_K).
                 t_heat_K: float | None = None
                 if result.thermal_input_power_W not in (None, 0.0):
                     template = criteria_scenarios[first_scenario]

@@ -56,3 +56,33 @@ et rôles restent en anglais (AGENTS.md, Rule 16).
 `pump_outlet`, `sep_vapor_out`, `sep_liquid_out`, `tank{k}_inlet`,
 `tank{k}_liquid_out`, `tank{k}_vapor_out`, `intercooler{k}_outlet`.
 Voir `docs/contract.md` et `docs/ejector_model.md`.
+
+## Termes des lots 3-4 (brouillon)
+
+| Terme FR | Term EN | Symbole / unité |
+|---|---|---|
+| ballon flash | flash tank | — |
+| détendeur | expansion valve | — |
+| échangeur intermédiaire | intercooler | — |
+| grille de balayage | sweep grid | — |
+| balayage (paramètres) | sweep | — |
+| variante | variant | — |
+| contrainte | constraint | — |
+| violation | violation | — |
+| inconnu (critère absent) | unknown | — |
+| faisable | feasible | — |
+| parcimonie | parsimony | — |
+| seuil de rentabilité | break-even | — |
+| carte de sélection | selection map | JSON |
+| gagnant /dauphin | winner / runner-up | — |
+| marge relative | margin | 1 |
+| énergie primaire | primary energy | W |
+| exergie | exergy | W |
+| rendement exergétique | exergy efficiency | 1 |
+| roue (de compresseur) | wheel | 1 |
+| nombre de Mach en tête | tip (Mach) | 1 |
+| optimum | optimum | — |
+| pression intermédiaire | intermediate pressure | Pa |
+| moyenne géométrique | geometric mean | Pa |
+| frontière de faisabilité | feasibility boundary | — |
+| sensibilité aux limites | constraint sensitivity | — |

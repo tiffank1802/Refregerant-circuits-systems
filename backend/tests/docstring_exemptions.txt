@@ -4,19 +4,9 @@
 # to the template. Adding a converted module here fails the test.
 r718_cycles/__init__.py
 r718_cycles/components/__init__.py
-r718_cycles/criteria/__init__.py
-r718_cycles/criteria/core.py
-r718_cycles/criteria/stage_map.py
 r718_cycles/cycles/__init__.py
 r718_cycles/cycles/common.py
 r718_cycles/graphs.py
-r718_cycles/optimization/__init__.py
-r718_cycles/optimization/intermediate_pressure.py
-r718_cycles/sweeps/__init__.py
-r718_cycles/sweeps/maps.py
-r718_cycles/sweeps/selection.py
-r718_cycles/sweeps/sweep.py
-r718_cycles/sweeps/variants.py
 api/__init__.py
 api/app.py
 api/criteria_inputs.py

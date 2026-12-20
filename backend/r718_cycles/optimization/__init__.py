@@ -1,4 +1,4 @@
-"""Cycle optimisation helpers (SciPy lives only in this subpackage)."""
+"""Optimisation des cycles (SciPy seulement dans intermediate_pressure)."""
 
 from r718_cycles.optimization.intermediate_pressure import (
     SUPPORTED_CYCLES,

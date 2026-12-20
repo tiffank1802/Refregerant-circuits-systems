@@ -1,14 +1,20 @@
-"""Cross-cycle criteria (Step 4a): exergy, primary energy, Carnot ratio,
-compressor/ejector sizing. Pure functions over a cycle ``Result`` — no
-pandas, no SciPy, properties only via ``PropertyBackend``. Uncomputable
-values are ``None`` with a reason; physics never raises (invalid
-``CriteriaParams`` are programmer errors and do raise).
+"""Critères de comparaison inter-cycles (étape 4a) : exergie, énergie
+primaire, rapport de Carnot, dimensionnement compresseur/éjecteur.
 
-Heat-exergy limitation: heat is assumed supplied isothermally at
-``T_heat``. That overestimates the exergy input a little because the
-liquid is preheated from pump-outlet temperature up to ``T_gen`` (part
-of the duty is delivered below ``T_gen`` by any real source). Documented
-limitation only; the formula is unchanged.
+Fonctions pures sur un ``Result`` de cycle — ni pandas ni SciPy, et les
+propriétés passent uniquement par ``PropertyBackend``.
+
+Limitation de l'exergie de chaleur : la chaleur est supposée fournie de
+façon isotherme à ``T_heat``. Cela surestime un peu l'exergie fournie,
+car le liquide est préchauffé depuis la température de sortie de pompe
+jusqu'à ``T_gen`` (une partie du duty du générateur est donc fournie sous
+``T_gen`` par toute source réelle). Limitation documentée seulement ;
+la formule est inchangée.
+
+Paramètres illustratifs : ``T0_K``, les facteurs d'énergie primaire,
+``tip_speed_m_per_s`` et ``work_coefficient`` (psi) sont des entrées
+requises choisies par l'appelant — aucune valeur par défaut, aucune
+valeur de littérature affirmée (voir ``CriteriaParams``).
 """
 
 from __future__ import annotations
@@ -33,11 +39,47 @@ def _num(name: str, value: object) -> float:
 
 @dataclass(frozen=True)
 class CriteriaParams:
-    """Required comparison inputs (no defaults except the heat source).
+    """Paramètres d'entrée des critères (tous requis, sans défaut).
 
-    These are not literature values: callers must supply them explicitly
-    (fixtures in tests/examples are marked `# TODO: verify source`).
-    """
+Rôle :
+    Paramètres d'entrée des critères (tous requis, sans défaut)
+
+Entrées (unités) :
+    ``T0_K`` (K, température de référence/puits) ;
+    ``primary_energy_per_electric`` (1, > 0) et
+    ``primary_energy_per_heat`` (1, >= 0 ; 0 = chaleur gratuite) ;
+    ``tip_speed_m_per_s`` (m/s, > 0) ; ``work_coefficient`` psi (1,
+    dans (0, 1]) ; ``heat_source_temperature_K`` (K ou None, calculé
+    depuis T_gen du résultat s'il est None et s'il y a de la chaleur).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen), champs en float finis (SI).
+    ILLUSTRATIVE (choix de l'appelant, pas des valeurs de littérature) :
+    T0_K, les deux facteurs d'énergie primaire, tip_speed_m_per_s et
+    work_coefficient. heat_source_temperature_K est une donnée
+    physique du scénario, pas une constante universelle.
+
+Équations :
+    Aucune : conteneur de paramètres validé par ``__post_init__``.
+
+Hypothèses :
+    Les valeurs invalides sont des erreurs de programmation (voir Statuts) ;
+    la faisabilité physique est jugée par ``evaluate_criteria`` critère
+    par critère, jamais par exception.
+    ILLUSTRATIVE : T0_K, primary_energy_per_electric,
+    primary_energy_per_heat, tip_speed_m_per_s, work_coefficient.
+
+Limites :
+    Ne porte ni scénario nommé ni conversion d'unités d'affichage.
+
+Statuts :
+    ``TypeError`` si un champ n'est pas un nombre réel (booléens inclus) ;
+    ``ValueError`` si non fini ou hors domaine (pe_elec <= 0, pe_heat < 0,
+    tip_speed <= 0, psi hors (0, 1], températures <= 0).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     T0_K: float
     primary_energy_per_electric: float
@@ -73,7 +115,38 @@ class CriteriaParams:
 
 @dataclass(frozen=True)
 class CriteriaResult:
-    """Criteria values by key; every ``None`` value has a reason."""
+    """Valeurs des critères pour un résultat de cycle.
+
+Rôle :
+    Valeurs des critères pour un résultat de cycle
+
+Entrées (unités) :
+    ``values`` (critère -> nombre ou None), ``reasons`` (critère ->
+    raison, pour chaque valeur None), ``warnings`` (tuple de str),
+    ``cop_basis`` (str : electric/thermal/hybrid, recopié du résultat).
+
+Sorties (unités) :
+    Même objet immuable ; ``values`` contient toutes les clés de
+    ``_VALUE_KEYS`` en unités SI (voir ``evaluate_criteria``).
+
+Équations :
+    Définies par ``evaluate_criteria`` (formules en docstring de module).
+
+Hypothèses :
+    Un ``None`` a toujours une raison dans ``reasons`` ; les COPs de bases
+    différentes ne sont jamais classés les uns contre les autres.
+
+Limites :
+    Ne porte ni le résultat source ni les paramètres d'entrée (pour la
+    provenance complète, voir le preset et ses champs illustratifs).
+
+Statuts :
+    Aucun statut propre : en résultat non-ok, toutes les valeurs sont
+    None avec la raison du cycle.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     values: dict[str, float | None]
     reasons: dict[str, str] = field(default_factory=dict)
@@ -114,19 +187,60 @@ def evaluate_criteria(
     params: CriteriaParams,
     backend: PropertyBackend | None = None,
 ) -> CriteriaResult:
-    """Evaluate all Step 4a criteria for one cycle result.
+    """Évalue tous les critères de l'étape 4a pour un résultat de cycle.
 
-    Formulas (per kW cooling; Q_evap = conditions duty): cold exergy
-    ``Q_evap*(T0/T_evap-1)``; electric exergy = electric power; heat
-    exergy ``Q_gen*(1-T0/T_heat)`` clamped at 0 (isothermal-supply
-    limitation: see module docstring); exergy efficiency =
-    cold/(electric+heat); primary energy ``P_el*pe_el+Q_gen*pe_heat``
-    and its COP; Carnot ratio (electric COPs only); compressor sizing
-    from per-stage works via ``criteria.stage_map`` (wheels
-    ``ceil(w_k/(psi*u_tip^2))`` summed; first-wheel tip Mach from the
-    backend sound speed — saturated vapour via PQ, superheated via PT,
-    two-phase → None); ejector areas per kW from diagnostics.
-    """
+Rôle :
+    Évalue tous les critères de l'étape 4a pour un résultat de cycle
+
+Entrées (unités) :
+    ``result`` (Result d'un cycle) ; ``conditions`` (T_evap_K, T_cond_K en
+    K ; Q_evap_W en W) ; ``params`` (CriteriaParams : T0_K en K,
+    facteurs d'énergie primaire (1), tip_speed_m_per_s (m/s),
+    work_coefficient psi (1), heat_source_temperature_K (K ou None)) ;
+    ``backend`` optionnel (défaut : backend partagé).
+
+Sorties (unités) :
+    ``CriteriaResult`` : valeurs (W, m3/s/kW, J/kg, K, 1, m2/kW selon la clé),
+    raisons pour chaque None, avertissements, ``cop_basis`` recopiée.
+    Paramètres ILLUSTRATIVE : T0_K, les facteurs d'énergie primaire,
+    tip_speed_m_per_s et work_coefficient (choix de l'appelant).
+
+Équations :
+    Par kW de froid (Q_evap = conditions.Q_evap_W) :
+    exergie du froid = Q_evap*(T0/T_evap - 1) (None si T0 <= T_evap) ;
+    exergie électrique = puissance électrique ; exergie de chaleur =
+    Q_gen*(1 - T0/T_heat) bornée à 0 (+ avertissement si T_heat <= T0),
+    T_heat = paramètre explicite ou T_gen_K du résultat ;
+    rendement exergétique = exergie_froid/(électrique + chaleur) ;
+    énergie primaire = P_el*pe_el + Q_gen*pe_heat, COP primaire =
+    Q_evap/énergie_primaire (None si dénominateur nul) ;
+    rapport de Carnot (base électrique seulement) =
+    COP / (T_evap/(T_cond - T_evap)) ;
+    roues : somme sur les étages de ceil(w_k/(psi*u_tip^2)) et somme
+    continue somme_k w_k/(psi*u_tip^2), w_k = travail massique réel
+    de l'étage k (J/kg) ; Mach de pointe = u_tip/a(entrée du premier
+    compresseur) ; aires éjecteur par kW = diagnostics / (Q_evap en kW).
+
+Hypothèses :
+    Chaleur supposée fournie de façon isotherme à T_heat (optimiste :
+    le préchauffage du liquide se fait sous T_gen — voir le module) ;
+    travaux par étage dérivés des points d'état et des rôles
+    (stage_map) ; vitesse du son du backend (gaz seulement).
+
+Limites :
+    Le rendement exergétique suppose la chaleur isotherme ci-dessus ;
+    le COP primaire à pe_heat = 0 ne reflète que la pompe (avertissement) ;
+    le comptage de roues est un modèle simple en psi et u_tip imposés.
+
+Statuts :
+    Aucune exception pour la physique : un Result non-ok donne toutes les
+    valeurs à None avec la raison du cycle ; chaque critère non
+    applicable est None avec sa raison (jamais de nombre inventé).
+    Le résultat d'entrée n'est jamais muté.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     props: PropertyBackend = backend if backend is not None else DEFAULT_BACKEND
     values: dict[str, float | None] = {}
     reasons: dict[str, str] = {}
@@ -147,7 +261,7 @@ def evaluate_criteria(
     q_evap = conditions.Q_evap_W
     q_kw = q_evap / 1000.0
     t0, t_evap, t_cond = params.T0_K, conditions.T_evap_K, conditions.T_cond_K
-    # --- exergy ----------------------------------------------------------
+    # --- Exergie : froid, électrique, chaleur, rendement ----------------------------------------------------------
     cold_exergy = None
     if t0 <= t_evap:
         put("cold_exergy_W", None, f"T0_K ({t0!r}) <= T_evap_K ({t_evap!r}): no refrigeration exergy")
@@ -189,7 +303,7 @@ def evaluate_criteria(
         denom = electric_exergy + heat_exergy
         put("exergy_efficiency", cold_exergy / denom if denom > 0.0 else None,
             None if denom > 0.0 else "exergy input is zero")
-    # --- primary energy ----------------------------------------------------
+    # --- Énergie primaire et COP primaire ----------------------------------------------------
     if params.primary_energy_per_heat == 0.0:
         warnings.append(_PE_HEAT_ZERO_WARNING)
     primary_energy: float | None = None
@@ -205,7 +319,7 @@ def evaluate_criteria(
         put("primary_cop", None, "primary energy denominator is zero")
     else:
         put("primary_cop", q_evap / primary_energy)
-    # --- Carnot ratio (electric COPs only) ---------------------------------
+    # --- Rapport de Carnot (COP électriques seulement) (electric COPs only) ---------------------------------
     if result.cop_basis != "electric":
         put("carnot_ratio", None,
             f"carnot_ratio is defined only for cop_basis='electric' (got {result.cop_basis!r})")
@@ -215,7 +329,7 @@ def evaluate_criteria(
         put("carnot_ratio", None, "T_cond_K <= T_evap_K: Carnot COP undefined")
     else:
         put("carnot_ratio", result.cop / (t_evap / (t_cond - t_evap)))
-    # --- evaporator vapour volume (all cycles) -----------------------------
+    # --- Volume de vapeur évaporée (tous cycles) (all cycles) -----------------------------
     by_role = {sp.role: sp for sp in result.state_points}
     evap_state = by_role.get("evap_outlet")
     if evap_state is None or result.mass_flow_kg_per_s is None or q_kw <= 0.0:
@@ -224,7 +338,7 @@ def evaluate_criteria(
     else:
         put("evaporator_vapor_volume_flow_m3_per_s_per_kW",
             result.mass_flow_kg_per_s / evap_state.rho_kg_per_m3 / q_kw)
-    # --- compressor size -----------------------------------------------------
+    # --- Dimensionnement compresseur -----------------------------------------------------
     specs, map_reason = stage_specs_for(result)
     if specs is None:
         for key in _COMPRESSOR_KEYS:
@@ -271,7 +385,7 @@ def evaluate_criteria(
                     put("tip_mach_first_wheel", params.tip_speed_m_per_s / a_sound)
                 except PropertyDomainError as exc:
                     put("tip_mach_first_wheel", None, f"sound speed unavailable: {exc}")
-    # --- ejector size --------------------------------------------------------
+    # --- Dimensionnement éjecteur --------------------------------------------------------
     diag = result.diagnostics
     area_map = {
         "ejector_throat_area_m2_per_kW": "throat_area_m2",
@@ -288,7 +402,7 @@ def evaluate_criteria(
                 None if q_kw > 0.0 else "non-positive cooling duty")
         else:
             put(key, diag[diag_key])
-    # --- pass-through ----------------------------------------------------------
+    # --- Recopie directe ----------------------------------------------------------
     put("discharge_temperature_K", result.discharge_temperature_K,
         None if result.discharge_temperature_K is not None else "result has no discharge temperature")
     put("pressure_ratio", result.pressure_ratio,

@@ -1,32 +1,16 @@
-"""Optimisation of the intermediate pressure for the two-stage cycles.
+"""Optimisation de la pression intermédiaire des cycles à deux étages.
 
-``optimize_P_int`` maximises COP over ``P_int_Pa`` for
-``two_stage_flash_tank`` and ``two_stage_intercooler``, strictly inside
-``(P_evap, P_cond)``, searching over ``log(P_int)`` with a bounded scalar
-method (SciPy — confined to this module; no pandas anywhere here).
+Objectif : maximiser le COP sur ``P_int_Pa`` pour ``two_stage_flash_tank``
+et ``two_stage_intercooler``, strictement entre P_evap et P_cond. La
+variable optimisée est ln(P_int) ; tous les autres paramètres sont fixés
+par l'appelant. SciPy est confiné à ce module ; aucun pandas.
 
-All other parameters (``eta_is`` and, for the intercooler cycle,
-``T_int_out_K``/``T_sink_K``) are fixed by the caller via ``params``; any
-``P_int_Pa`` the caller passes is overwritten by the search.
-
-Robustness contract:
-- The objective is first evaluated on a coarse log-spaced grid (25 interior
-  points; grid point #13 is exactly the geometric mean). Only points whose
-  cycle call returns ``status == "ok"`` are kept. Infeasible points are
-  *excluded* — never converted into a penalty COP and never raised.
-- If fewer than 3 grid points are ok, the result is
-  ``status="infeasible"`` with a reason (including per-status counts).
-- If grid point #13 (geometric mean) is not ok, ``cop_geometric_mean`` and
-  ``relative_gain_vs_geometric_mean`` are ``None``; optimisation proceeds.
-- The bounded search runs on the bracket around the best ok grid point.
-  For the intercooler cycle, the feasibility-boundary pressure
-  ``Psat(T_int_out_K)`` (where ``T_int_out_K == Tsat(P_int)``) is evaluated
-  as an extra candidate when it lies inside the bounds, because the
-  optimum can sit exactly on that boundary; ``at_feasibility_boundary``
-  records whether that candidate won.
-- Physics problems never raise. Wrong-typed parameters propagate as
-  ``TypeError`` from the cycles, and an unsupported ``cycle_id`` raises
-  ``ValueError`` — both are programmer errors, not physics.
+Méthode (déterministe) : balayage grossier de 25 points en ln(P) — le
+point 13 est exactement la moyenne géométrique — seules les évaluations
+``ok`` sont gardées ; puis recherche bornée (méthode « bounded » de
+SciPy) sur le bracket des voisins du meilleur point de grille, plus le
+candidat de frontière de faisabilité du cycle intercooler. Les points
+infaisables sont exclus, jamais transformés en COP fictif.
 """
 
 from __future__ import annotations
@@ -52,7 +36,41 @@ _LOG_INSET = 1e-12  # keeps edge brackets strictly inside the open bounds
 
 @dataclass(frozen=True)
 class IntermediatePressureOptimum:
-    """Result of :func:`optimize_P_int` (numeric fields None unless ok)."""
+    """Résultat de l'optimisation de la pression intermédiaire.
+
+Rôle :
+    Résultat de l'optimisation de la pression intermédiaire
+
+Entrées (unités) :
+    ``topology_id``/``status``/``reason`` ; optimum ``P_int_optimum_Pa``
+    (Pa), ``cop_optimum``/``cop_geometric_mean`` (1),
+    ``relative_gain_vs_geometric_mean`` (1) ; ``n_evaluations`` (1),
+    ``converged`` (bool), ``result`` (Result complet à l'optimum) ;
+    bornes ``P_evap_Pa``/``P_cond_Pa`` (Pa) ;
+    ``at_feasibility_boundary`` (bool, cas intercooler).
+
+Sorties (unités) :
+    Même objet immuable ; champs numériques None sauf si ``status`` vaut ok
+    (le COP à la moyenne géométrique peut exister même sans optimum).
+
+Équations :
+    Définis par ``optimize_P_int`` (objectif, grille et candidats ci-dessous).
+
+Hypothèses :
+    ``at_feasibility_boundary`` n'est vrai que si le candidat retenu est le
+    point de frontière Tsat(P_int) = T_int_out_K du cycle intercooler.
+
+Limites :
+    Ne porte ni la courbe complète ni les autres paramètres (dans ``result``).
+
+Statuts :
+    ``ok`` avec candidat valide ; ``infeasible`` si moins de 3 points de
+    grille sont ok ; ``out_of_domain`` sous le point triple ;
+    ``converged`` reflète le succès de SciPy sur le point retenu.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     topology_id: str
     status: Status
@@ -75,7 +93,52 @@ def optimize_P_int(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> IntermediatePressureOptimum:
-    """Maximise COP over ``P_int_Pa`` for a two-stage cycle (see module docstring)."""
+    """Maximise le COP sur P_int_Pa pour un cycle à deux étages.
+
+Rôle :
+    Maximise le COP sur P_int_Pa pour un cycle à deux étages
+
+Entrées (unités) :
+    ``cycle_id`` (two_stage_flash_tank ou two_stage_intercooler) ;
+    ``conditions`` (K, W) ; ``params`` (mapping : eta_is requis, et
+    pour l'intercooler T_int_out_K/T_sink_K fixés par l'appelant ;
+    toute clé P_int_Pa est remplacée par la recherche) ; ``backend``
+    optionnel.
+
+Sorties (unités) :
+    ``IntermediatePressureOptimum`` : optimum P_int_Pa (Pa), COP à
+    l'optimum et à la moyenne géométrique (1), gain relatif (1),
+    nombre d'évaluations (1), drapeau de convergence, Result complet.
+
+Équations :
+    Objectif : maximiser COP(ln P_int) par minimize_scalar « bounded »
+    sur le bracket des voisins du meilleur point de grille (tolérance
+    xatol 1e-10 en ln(P)) ; grille de 25 points en ln(P) entre P_evap
+    et P_cond (point 13 = moyenne géométrique) ; candidats comparés :
+    point affiné SciPy, frontière de faisabilité intercooler
+    Psat(T_int_out_K) si dans les bornes, meilleur point de grille.
+    Points non-ok ou x_sep hors (0, 1) exclus (+infini interne,
+    jamais un COP rapporté).
+
+Hypothèses :
+    Recherche déterministe (aucun aléatoire) ; les autres paramètres sont
+    figés pendant l'optimisation ; le COP à la moyenne géométrique
+    vient du point 13 de la grille (None s'il est infaisable).
+
+Limites :
+    Le optimum retenu est le meilleur des candidats évalués : il ne peut
+    pas être pire que la grille ni que la moyenne géométrique.
+
+Statuts :
+    Ne lève jamais pour la physique : ``infeasible`` si < 3 points de
+    grille ok (raison avec les comptages par statut) ;
+    ``out_of_domain`` sous le point triple ou hors domaine backend.
+    ``ValueError`` pour un cycle_id non supporté, ``TypeError`` pour
+    des paramètres faux typés (erreurs de programmation).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if cycle_id not in SUPPORTED_CYCLES:
         raise ValueError(
             f"optimize_P_int supports {SUPPORTED_CYCLES}, got cycle_id={cycle_id!r}"
@@ -133,7 +196,7 @@ def optimize_P_int(
         math.exp(log_lo + i * (log_hi - log_lo) / (N_GRID + 1)) for i in range(1, N_GRID + 1)
     ]
     grid_results = [evaluate(p) for p in grid_p]
-    # Grid point #13 is the geometric mean sqrt(P_evap*P_cond) by construction.
+    # Le point 13 de la grille est la moyenne géométrique par construction.
     geo_result = grid_results[GEOMETRIC_INDEX]
     cop_geo = geo_result.cop if geo_result.status == "ok" else None
 
@@ -164,7 +227,7 @@ def optimize_P_int(
 
     best_idx, best_grid_p, best_grid_result = max(ok_points, key=lambda item: item[2].cop)  # type: ignore[arg-type]
 
-    # --- bounded refinement in log(P_int) around the best grid point -------
+    # --- Affinage borné en ln(P_int) autour du meilleur point de grille -------
     def _objective(log_p: float) -> float:
         res = evaluate(math.exp(log_p))
         if res.status != "ok" or res.cop is None:
@@ -191,8 +254,8 @@ def optimize_P_int(
     except Exception:  # SciPy failure: fall back to the best grid point below.
         converged = False
 
-    # --- candidates: refined point, feasibility boundary (2b), best grid ---
-    # Order matters for ties: refined/boundary candidates win exact ties.
+    # --- Candidats : point affiné, frontière de faisabilité (2b), meilleure grille ---
+    # L'ordre départage les égalités : les candidats affinés/frontière gagnent.
     candidates: list[tuple[str, float, Result]] = []
     if scipy_candidate is not None:
         candidates.append(("optimum", scipy_candidate[0], scipy_candidate[1]))

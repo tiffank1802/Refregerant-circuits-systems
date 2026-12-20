@@ -1,4 +1,4 @@
-"""Parameter sweeps, constraints, selection maps (pandas lives only here)."""
+"""Balayages, contraintes, sélection et cartes (pandas seulement ici)."""
 
 from r718_cycles.sweeps.maps import to_map
 from r718_cycles.sweeps.selection import (

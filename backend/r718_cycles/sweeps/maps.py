@@ -1,7 +1,6 @@
-"""Selection result -> JSON-ready map matrices (no plotting dependency).
+"""Résultat de sélection -> matrices JSON prêtes à servir (aucune dépendance graphique).
 
-See ``docs/maps_schema.md`` for the exported schema, including the
-``provenance`` block every exported map carries.
+Voir ``docs/maps_schema.md`` pour le schéma v1 (clés, unités, provenance).
 """
 
 from __future__ import annotations
@@ -30,15 +29,39 @@ def to_map(
     provenance: Mapping[str, object] | None = None,
     value_unit: str = "dimensionless",
 ) -> dict[str, object]:
-    """Convert a ``select_best`` result into plain-list matrices.
+    """Convertit un résultat de sélection en dictionnaire de matrices JSON.
 
-    Axes are the sorted unique temperatures; matrix rows follow the
-    T_evap axis, columns the T_cond axis. Missing grid points (or NaN
-    values) become ``None`` so the structure is JSON-serialisable as-is.
-    Always includes ``provenance`` (caller-supplied, or a minimal default
-    marking the map illustrative) and ``units`` (a unit string per axis
-    and per matrix).
-    """
+Rôle :
+    Convertit un résultat de sélection en dictionnaire de matrices JSON
+
+Entrées (unités) :
+    ``df_best`` (sortie de ``select_best`` : T_evap_C, T_cond_C, winner,
+    parsimonious_winner, value, margin, n_compression_stages,
+    free_cooling_possible) ; ``provenance`` optionnel (sinon un défaut
+    minimal marqué illustratif) ; ``value_unit`` (str).
+
+Sorties (unités) :
+    Dict sérialisable en JSON : axes T_evap_C/T_cond_C triés, matrices
+    winner, winner_basis, parsimonious_winner, value, margin,
+    n_compression_stages, free_cooling_possible (lignes = T_evap,
+    colonnes = T_cond ; None si absent/NaN), plus ``units`` et
+    ``provenance``.
+
+Équations :
+    Aucune : simple transposition du DataFrame en listes alignées sur axes.
+
+Hypothèses :
+    Les points de grille absents donnent des cellules nulles, pas des erreurs.
+
+Limites :
+    Ne recalcule ni ne classe : reflète exactement ``df_best``.
+
+Statuts :
+    Aucune exception propre pour des entrées bien formées.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     t_evap_axis = sorted(float(v) for v in df_best["T_evap_C"].unique())
     t_cond_axis = sorted(float(v) for v in df_best["T_cond_C"].unique())
     lookup: dict[tuple[float, float], object] = {}

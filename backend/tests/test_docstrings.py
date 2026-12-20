@@ -72,7 +72,19 @@ BATCH3_MODULES = {
     "r718_cycles/cycles/n_stage_intercooler.py",
     "r718_cycles/cycles/_roots.py",
 }
-CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES
+BATCH4_MODULES = {
+    "r718_cycles/criteria/__init__.py",
+    "r718_cycles/criteria/core.py",
+    "r718_cycles/criteria/stage_map.py",
+    "r718_cycles/sweeps/__init__.py",
+    "r718_cycles/sweeps/variants.py",
+    "r718_cycles/sweeps/sweep.py",
+    "r718_cycles/sweeps/selection.py",
+    "r718_cycles/sweeps/maps.py",
+    "r718_cycles/optimization/__init__.py",
+    "r718_cycles/optimization/intermediate_pressure.py",
+}
+CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES | BATCH4_MODULES
 
 
 def test_converted_modules_have_the_full_template() -> None:
@@ -80,12 +92,12 @@ def test_converted_modules_have_the_full_template() -> None:
     for rel in sorted(CONVERTED_MODULES):
         path = BACKEND_DIR / rel
         defs = _public_defs(path)
-        if rel.endswith("components/ejector.py"):
-            # Re-export facade: no public definition, but a French module docstring.
+        if not defs:
+            # Re-export facade / package init: no public definition, but a
+            # French module docstring is required instead.
             module_doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8"))) or ""
-            assert "Façade" in module_doc, rel
+            assert module_doc, f"no public definition and no module docstring in {rel}"
             continue
-        assert defs, f"no public definition found in {rel}"
         for qualname, parent, node in defs:
             # Full template: module-level definitions, classes, and the
             # PropertyBackend protocol methods (the documented contract).

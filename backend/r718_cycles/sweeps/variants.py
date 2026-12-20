@@ -1,10 +1,9 @@
-"""Named cycle variants for sweeps.
+"""Variantes nommées de cycles pour les balayages.
 
-A :class:`Variant` bundles a topology with a parameter builder mapping
-``(T_evap_K, T_cond_K)`` to the cycle parameter mapping, plus the metadata
-(generator temperature, P_mid exponent, stage count) recorded per sweep
-row. Efficiencies and ejector/pump fixtures are **required** arguments of
-:func:`default_variants` — never defaults (AGENTS.md Rule 12).
+Une ``Variant`` associe une topologie à un constructeur de paramètres
+``(T_evap_K, T_cond_K) -> mapping`` et aux métadonnées recopiées dans le
+DataFrame. Les rendements et fixtures éjecteur/pompe sont des arguments
+**requis** de ``default_variants`` — jamais de défauts (règle 12).
 """
 
 from __future__ import annotations
@@ -19,7 +18,38 @@ CELSIUS_OFFSET_K = 273.15
 
 @dataclass(frozen=True)
 class Variant:
-    """One named sweep variant of a registered topology."""
+    """Une variante nommée d'une topologie enregistrée.
+
+Rôle :
+    Une variante nommée d'une topologie enregistrée
+
+Entrées (unités) :
+    ``name``/``topology_id`` (str) ; ``params_builder`` (callable
+    (K, K) -> mapping) ; ``t_gen_K`` (K ou None), ``p_mid_exponent``
+    (1 ou None), ``n_stages`` (entier ou None).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen).
+
+Équations :
+    Aucune : le constructeur encapsule les formules (par exemple
+    P_mid = P_evap*(P_cond/P_evap)^exposant pour le boost).
+
+Hypothèses :
+    Les constructeurs sont purs et déterministes (pressions de saturation
+    lues via le backend pour les exposants de P_mid).
+
+Limites :
+    Les noms sont stables (ils apparaissent dans les cartes exportées) :
+    les changer est un changement de schéma pour les lecteurs des cartes.
+
+Statuts :
+    Aucun statut propre : la validation des paramètres est faite par
+    ``validate_params`` côté API et par les cycles côté physique.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     name: str
     topology_id: str
@@ -42,12 +72,40 @@ def default_variants(
     boost_p_mid_exponents: Sequence[float] = (1.0 / 3.0, 0.5, 2.0 / 3.0),
     backend: PropertyBackend | None = None,
 ) -> list[Variant]:
-    """Build the standard variant set. All efficiencies are required inputs.
+    """Construit l'ensemble de variantes standard des balayages.
 
-    ``t_gen_C`` is the generator-temperature list in Celsius (low values
-    on purpose: datacenter heat at 30-60 C means many low-T_gen points
-    will be infeasible — that is information, not an error).
-    """
+Rôle :
+    Construit l'ensemble de variantes standard des balayages
+
+Entrées (unités) :
+    Tous requis, sans défaut : ``eta_is``, ``eta_nozzle``, ``eta_mix``,
+    ``eta_diffuser``, ``eta_pump`` (1) ; ``intercooler_sink_K`` (K) et
+    ``intercooler_approach_K`` (K, écart) ; ``t_gen_C`` (liste, °C).
+    Optionnel : ``boost_p_mid_exponents`` (1, défaut (1/3, 1/2, 2/3)) et
+    ``backend``. Les rendements sont des fixtures ILLUSTRATIVE.
+
+Sorties (unités) :
+    Liste de ``Variant`` : simple_stage ; flash N=2..5 ; intercooler
+    N=2..4 (T_int_out_K = sink + approach) ; ejector_expansion ;
+    steam_jet par T_gen ; ejector_boost par T_gen x exposant.
+
+Équations :
+    P_mid(Te, Tc) = Psat(Te) * (Psat(Tc)/Psat(Te))**exposant pour le boost ;
+    T_int_out = intercooler_sink_K + intercooler_approach_K (K, écart).
+
+Hypothèses :
+    Les températures de génération basses (liste en °C) sont volontaires :
+    les points infaisables qui en résultent sont de l'information.
+
+Limites :
+    Les noms de variantes font partie du schéma des cartes exportées.
+
+Statuts :
+    Aucun statut propre : les valeurs sont validées par les cycles.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     props: PropertyBackend = backend if backend is not None else DEFAULT_BACKEND
     variants: list[Variant] = [
         Variant(

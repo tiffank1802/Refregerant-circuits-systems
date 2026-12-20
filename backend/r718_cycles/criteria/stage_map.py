@@ -1,12 +1,12 @@
-"""Per-topology compressor stage map (role ids + mass-flow keys).
+"""Carte des étages de compression par topologie (rôles + clés de débit).
 
-Criteria derive per-stage specific work from the cycle ``Result`` itself:
-stage work = h(discharge state) − h(inlet state) for the states identified
-by their stable role ids, and the stage mass flow from
-``Result.mass_flows_kg_per_s`` (or ``mass_flow_kg_per_s`` when the flow key
-is ``None``). Every registered topology must have an entry here — either
-its compressor stages or an explicit no-compressor marker — enforced by a
-test iterating over ``TOPOLOGIES``.
+Les critères dérivent le travail massique de chaque étage du ``Result``
+lui-même : travail = h(état de refoulement) − h(état d'aspiration), les
+états étant identifiés par leurs rôles stables, et le débit de l'étage
+ses ``mass_flows_kg_per_s`` (ou ``mass_flow_kg_per_s`` quand la clé est
+None). Chaque topologie enregistrée doit avoir une entrée ici — ses
+étages, ou un marqueur explicite « pas de compresseur » — ce qu'un test
+vérifie en parcourant ``TOPOLOGIES``.
 """
 
 from __future__ import annotations
@@ -20,7 +20,35 @@ from r718_cycles.types import Result
 
 @dataclass(frozen=True)
 class StageSpec:
-    """One compressor stage: inlet/discharge role ids and mass-flow key."""
+    """Un étage de compression : rôles d'entrée/sortie et clé de débit.
+
+Rôle :
+    Un étage de compression : rôles d'entrée/sortie et clé de débit
+
+Entrées (unités) :
+    ``inlet_role``/``discharge_role`` (str, rôles du contrat) ;
+    ``flow_key`` (str dans mass_flows, ou None = débit primaire du Result).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen).
+
+Équations :
+    Aucune : données de correspondance seulement.
+
+Hypothèses :
+    Les rôles existent dans les résultats du cycle concerné (testé).
+
+Limites :
+    Pour les cascades, les rôles sont générés par ``stage_specs_for``
+    selon le nombre d'étages présent dans le résultat.
+
+Statuts :
+    Aucun statut propre : ``stage_specs_for`` renvoie (None, raison)
+    quand la topologie n'a pas de compresseur ou pas d'entrée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     inlet_role: str
     discharge_role: str
@@ -29,7 +57,35 @@ class StageSpec:
 
 @dataclass(frozen=True)
 class TopologyStages:
-    """Compressor layout of one topology (stages, generated, or none)."""
+    """Disposition des compresseurs d'une topologie.
+
+Rôle :
+    Disposition des compresseurs d'une topologie
+
+Entrées (unités) :
+    ``kind`` (fixed / n_flash / n_intercooler / none) ; ``stages``
+    (tuple de StageSpec, pour le cas fixe) ; ``reason`` (str ou None,
+    pour le cas sans compresseur).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen).
+
+Équations :
+    Aucune : données de correspondance seulement.
+
+Hypothèses :
+    ``steam_jet_single`` est explicitement « none » (pas de compresseur,
+    seulement une pompe).
+
+Limites :
+    Les cascades n'ont pas de liste fixe : leurs rôles sont générés.
+
+Statuts :
+    Aucun statut propre.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     kind: Literal["fixed", "n_flash", "n_intercooler", "none"]
     stages: tuple[StageSpec, ...] = ()
@@ -72,11 +128,38 @@ _COMP_STAGE_RE = re.compile(r"^comp(\d+)_discharge$")
 
 
 def stage_specs_for(result: Result) -> tuple[tuple[StageSpec, ...] | None, str | None]:
-    """Compressor stage specs for ``result``, or ``(None, reason)``.
+    """Spécifications des étages de compression d'un résultat donné.
 
-    For the N-stage cascades the stage count is read from the numbered
-    ``comp{k}_discharge`` roles actually present in the result.
-    """
+Rôle :
+    Spécifications des étages de compression d'un résultat donné
+
+Entrées (unités) :
+    ``result`` (Result d'un cycle, états en SI).
+
+Sorties (unités) :
+    ``(specs, None)`` : tuple de StageSpec (rôles + clé de débit) ; ou
+    ``(None, raison)`` si pas de compresseur ou topologie absente de la carte.
+
+Équations :
+    Pour les cascades : le nombre d'étages est lu dans les rôles
+    ``comp{k}_discharge`` présents ; entrée du compresseur k :
+    `evap_outlet` (k=1) ou `tank{k-1}_vapor_out` (flash) /
+    `intercooler{k-1}_outlet` (intercooler) ; débit ``m{k}``.
+
+Hypothèses :
+    Les rôles et clés suivent la convention des cycles (contrat v1.0).
+
+Limites :
+    Une topologie future sans entrée ici renvoie une raison explicite
+    plutôt qu'un travail inventé.
+
+Statuts :
+    ``(None, raison)`` pour une topologie sans compresseur, absente de la
+    carte, ou sans rôle numéroté dans le résultat.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     entry = TOPOLOGY_STAGE_MAP.get(result.topology_id)
     if entry is None:
         return None, f"no compressor stage map for topology {result.topology_id!r}"
