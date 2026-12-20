@@ -2,6 +2,12 @@
 
 Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).
 
+Principe : la vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans l'éjecteur, qui refoule au condenseur ; le condensat se divise entre la pompe vers le générateur et le détendeur vers l'évaporateur. Le modèle d'éjecteur est celui de `ejector_model.md` (E1)–(E16), la fermeture (E17).
+
+Bilans (docstring du module) : `Q_evap = m_s·(h3 − h6)` (duty donné) ; `Q_gen = m_m·(h1 − h7)` ; `Q_cond = (m_m + m_s)·(h5 − h6)` ; bilan `Q_evap + Q_gen + W_pompe = Q_cond`. `COP` thermique = `Q_evap/Q_gen` (`cop_basis="thermal"`, non comparable aux COP électriques) ; les scalaires éjecteur sont dans `diagnostics`.
+
+Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
 <!-- GENERATED:begin -->
 ## Paramètres
 

@@ -1,6 +1,6 @@
 # Modèle 1D de l'éjecteur à vapeur d'eau (R718)
 
-> **Statut du document.** Il décrit le modèle tel que je l'ai spécifié à l'agent (étapes 3a à 3c).
+> **Statut du document.** Il décrit le modèle tel que je l'ai spécifié à l'agent.
 > Les équations suivent la théorie 1D classique des éjecteurs (tuyère, mélange, diffuseur),
 > mais **les choix de modélisation sont ceux du projet, pas ceux d'un article précis**, et le modèle
 > n'est pas encore validé sur un cas publié. L'agent doit confronter ce document au code réel

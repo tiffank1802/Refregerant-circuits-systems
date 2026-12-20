@@ -2,6 +2,12 @@
 
 Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. State points 1..9 with stable role ids (see module docstring).
 
+Principe : le liquide saturé du condenseur se détend dans la tuyère de l'éjecteur comme débit moteur, entraîne la vapeur de l'évaporateur, et le diffuseur élève la pression jusqu'à celle du séparateur `P_d` ; la vapeur du séparateur est comprimée jusqu'au condenseur, le liquide est détendu vers l'évaporateur. Modèle d'éjecteur : `ejector_model.md` §6 (E19).
+
+Bilans (docstring du module) : `Q_evap = m_s·(h1 − h8)` (avec `h9 = h8`) ; `W = m_m·(h2 − h7)` ; `Q_cond = m_m·(h2 − h3)` ; bilan `Q_cond = Q_evap + W`. `COP` électrique = `Q_evap/W`. Fermeture : le titre au séparateur doit égaler `1/(1+w)` ; les points non-ok ou de titre hors (0, 1) sont exclus, jamais interpolés.
+
+Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
 <!-- GENERATED:begin -->
 ## Paramètres
 

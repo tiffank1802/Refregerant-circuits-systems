@@ -1,7 +1,7 @@
 # 017 — Parcimonie et sélection
 
 ## Contexte
-docs/ROADMAP.md : étape 4c « speed/parsimony/sensitivity/JSON maps » ; D4
+docs/ROADMAP.md (4c) : « speed/parsimony/sensitivity/JSON maps » ; D4
 prévoit un rapport de parcimonie. La raison du critère de parcimonie
 n'est pas écrite dans AGENTS.md ni dans le ROADMAP.
 

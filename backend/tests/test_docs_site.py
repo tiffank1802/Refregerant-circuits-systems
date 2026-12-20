@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -75,3 +76,69 @@ def test_every_topology_has_a_cycle_page() -> None:
         if not (DOCS_DIR / "modeles" / "cycles" / f"{tid}.md").exists()
     ]
     assert missing == [], f"topologies without a cycle page: {missing}"
+
+
+_STEP_REFERENCE = re.compile(
+    r"\b(?:step|steps|batch|batches|lot|lots)\b|\bétapes?\s+\d", re.IGNORECASE
+)
+
+# The roadmap is the one page whose subject IS the project steps (phases and
+# their status), so it is excluded from the vocabulary check, like the
+# generated Python reference pages that quote no step references.
+_STEP_EXCLUDED = {"ROADMAP.md", "PROJECT_OVERVIEW_FR.md"}
+
+
+def test_no_project_step_references_in_docs() -> None:
+    offenders: dict[str, list[int]] = {}
+    for md in _markdown_files():
+        if md.name in _STEP_EXCLUDED:
+            continue
+        hits = [
+            number
+            for number, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1)
+            if _STEP_REFERENCE.search(line)
+        ]
+        if hits:
+            offenders[str(md.relative_to(REPO_ROOT))] = hits
+    assert offenders == {}, f"project-step vocabulary in docs: {offenders}"
+
+
+def test_validation_page_citations_exist() -> None:
+    page = DOCS_DIR / "validation.md"
+    assert page.exists(), "validation.md is missing"
+    citations = re.findall(
+        r"(tests/[\w/]+\.py)(?:::(\w+))?", page.read_text(encoding="utf-8")
+    )
+    assert citations, "validation.md cites no test"
+    missing: list[str] = []
+    for rel, function in sorted(set(citations)):
+        path = BACKEND_DIR / rel
+        if not path.exists():
+            missing.append(rel)
+            continue
+        if function:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            names = {
+                node.name
+                for node in ast.walk(tree)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            }
+            if function not in names:
+                missing.append(f"{rel}::{function}")
+    assert missing == [], f"cited tests that do not exist: {missing}"
+
+
+def test_validation_statuses_are_restricted() -> None:
+    allowed = {
+        "vérifié par invariant",
+        "vérifié par calcul à la main (tables de vapeur)",
+        "non validé",
+    }
+    rows = [
+        line for line in (DOCS_DIR / "validation.md").read_text(encoding="utf-8").splitlines()
+        if line.startswith("|") and line.count("|") >= 7 and "---" not in line
+    ][1:]  # drop the header row
+    statuses = {row.split("|")[5].strip() for row in rows}
+    assert statuses, "no status row parsed in validation.md"
+    assert statuses <= allowed, f"unexpected statuses: {statuses - allowed}"
+    assert "validé" not in (statuses - allowed | {s for s in statuses if s == "validé"})

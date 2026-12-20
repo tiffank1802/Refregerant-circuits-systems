@@ -1,7 +1,7 @@
 # Selection map JSON schema (v1)
 
 Exported by `examples/step4b_selection_map.py` into `output/maps/` — these
-files are what the future API (Step 5) will serve. One file per
+files are what the API serves. One file per
 (criterion, scenario, constraint set) combination, plus a
 `__parsimonious` variant per combination:
 

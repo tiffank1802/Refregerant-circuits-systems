@@ -22,6 +22,10 @@ nav:
       - Conventions: guide/conventions.md
   - Modèles:
       - Éjecteur: ejector_model.md
+      - Propriétés: modeles/proprietes.md
+      - Compresseur: modeles/compresseur.md
+      - Critères: modeles/criteres.md
+      - Balayages: modeles/balayages.md
       - Cycles:
           - simple_stage: modeles/cycles/simple_stage.md
           - two_stage_flash_tank: modeles/cycles/two_stage_flash_tank.md
@@ -39,4 +43,5 @@ nav:
   - Décisions: decisions/index.md
   - Glossaire: glossaire.md
   - Hypothèses: hypotheses.md
+  - Validation: validation.md
   - Feuille de route: ROADMAP.md

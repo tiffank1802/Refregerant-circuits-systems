@@ -150,6 +150,7 @@ def mermaid(graph: Graph) -> str:
 def render_page(topology_id: str) -> str:
     spec = TOPOLOGIES[topology_id]
     params = example_params(topology_id)
+    path = OUT_DIR / f"{topology_id}.md"
     block = [
         "## Paramètres", "", *parameters_table(topology_id), "",
         "## Exemple documenté", "", *example_table(params), "",
@@ -159,6 +160,9 @@ def render_page(topology_id: str) -> str:
         *state_table(topology_id, params), "",
         "## Schéma du circuit", "", "```mermaid", mermaid(graph_for(topology_id, params)), "```",
     ]
+    if path.exists():
+        # Prose hand-written around the block is preserved (never inside it).
+        return apply_markers(path.read_text(encoding="utf-8"), "\n".join(block))
     return (
         f"# {spec.label}\n\n{spec.description}\n\n"
         + apply_markers(None, "\n".join(block))

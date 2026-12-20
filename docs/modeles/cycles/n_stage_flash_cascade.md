@@ -2,6 +2,14 @@
 
 N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring).
 
+Principe : généralisation du ballon flash à N étages ; entre chaque paire de compresseurs, un ballon à la pression intermédiaire `P_k`, alimenté par la détente du liquide de l'étage supérieur. La vapeur du ballon k alimente le compresseur k+1, son liquide est détendu vers le ballon k-1 (ou l'évaporateur pour k = 1).
+
+Pressions par défaut (docstring du module) : `P_k = P_evap·(P_cond/P_evap)^(k/N)` pour k = 0..N ; surcharge possible par toutes les clés `P_int_1_Pa … P_int_{N-1}_Pa` ensemble, strictement croissantes et entre les saturations.
+
+Bilans par ballon (`hf_k`/`hg_k` saturés à `P_k`, convention `hf_N := h3`) : récurrence `m_{k+1} = m_k·(h_out_k − hf_k)/(hg_k − hf_{k+1})` pour k = 1..N−1, avec `m_1 = Q_evap/(h_in_1 − h_evap_inlet)` ; `W = Σ_k m_k·(h_out_k − h_in_k)` ; `Q_cond = m_N·(h_out_N − h3)` ; bilan `Q_cond = Q_evap + W`. Un dénominateur <= 0 ou un débit <= 0 donne `infeasible`.
+
+Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
 <!-- GENERATED:begin -->
 ## Paramètres
 

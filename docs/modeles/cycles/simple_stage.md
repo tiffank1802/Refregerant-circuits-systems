@@ -2,6 +2,12 @@
 
 Single-stage compression, saturated vapour evaporator outlet, saturated liquid condenser outlet, isenthalpic expansion.
 
+Principe : le fluide s'évapore à basse pression, est comprimé en une étape, condensé, puis détendu isenthalpiquement jusqu'à l'évaporateur. Boucle : 1 → compresseur → 2 → condenseur → 3 → détendeur → 4 → évaporateur → 1.
+
+Bilans (docstring du module) : `m = Q_evap/(h1 − h4)` [kg/s] ; `W = m·(h2 − h1)` [W] ; `COP = Q_evap/W` ; débit volumique aspiré `m/ρ1` [m3/s] ; rapport de pression `P_cond/P_evap` (pressions de saturation). Cycle électrique : `thermal_input_power_W = 0`.
+
+Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
 <!-- GENERATED:begin -->
 ## Paramètres
 

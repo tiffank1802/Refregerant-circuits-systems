@@ -2,6 +2,12 @@
 
 Generator-driven ejector raises evaporator vapour to P_mid; a compressor takes the mixed stream to P_cond. COP counts electric power only (cop_basis='hybrid'). State points 1..9 with stable role ids (see module docstring).
 
+Principe : la vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans l'éjecteur, qui l'élève à une pression intermédiaire `P_mid` ; le compresseur achève la compression jusqu'au condenseur. Chaleur et travail contribuent : le `COP` affiché est électrique seul (`cop_basis="hybrid"`), comparable aux autres bases uniquement via les critères communs (exergie, énergie primaire). Fermeture (E18) : `w` résolu pour `P_out(w) = P_mid` ; un état 5 diphasique ou liquide est `infeasible` (« wet compression not modeled »).
+
+Bilans (docstring du module) : `Q_evap = m_s·(h1 − h7)` ; `Q_gen = m_m·(h2 − h8)` ; `W_comp = (1+w)·m_m·(h6 − h5)` ; `W_pump = m_m·v_f·(P_gen − P_cond)/eta_pump` ; `Q_cond = (1+w)·m_m·(h6 − h7)` ; bilan `Q_cond = Q_evap + Q_gen + W_comp + W_pump`. `COP` électrique = `Q_evap/(W_comp + W_pump)` ; COP thermique et chaleur par kW froid dans `diagnostics`.
+
+Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
 <!-- GENERATED:begin -->
 ## Paramètres
 
