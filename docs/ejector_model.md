@@ -13,23 +13,25 @@
 Le modèle est découpé en **quatre parties physiques**, auxquelles s'ajoutent **deux couches de calcul**
 qui n'ont pas de sens physique propre mais servent à l'exploiter.
 
-```
-   vapeur motrice (h_m, P_m)                 aspiration (h_s, P_s)
-   état d'arrêt                              état d'arrêt, vitesse nulle
-          │                                            │
-   [1] TUYÈRE MOTRICE                          [2] ÉCOULEMENT SECONDAIRE
-   détente jusqu'à P_s                         au repos à P_s
-          │  u_1, état 1 (P_s, h_1)                    │
-          └────────────►  [3] MÉLANGE  ◄───────────────┘
-                          pression constante = P_s
-                                 │  u_mix, état (P_s, h_mix)
-                          [4] DIFFUSEUR
-                          ralentissement + recompression
-                                 │
-                       sortie (P_out, h0_mix), vitesse ≈ 0
-
-   [5] DIMENSIONNEMENT : sections col, sortie de tuyère, mélange (à partir des états ci-dessus)
-   [6] FERMETURE DU CYCLE : on cherche le taux d'entraînement w qui satisfait une condition du cycle
+```mermaid
+flowchart LR
+    M["Vapeur motrice (h_m, P_m)<br/>état d'arrêt"]
+    S["Aspiration (h_s, P_s)<br/>état d'arrêt, vitesse nulle"]
+    N1["[1] Tuyère motrice<br/>détente jusqu'à P_s"]
+    N2["[2] Écoulement secondaire<br/>au repos à P_s"]
+    MIX["[3] Mélange<br/>pression constante = P_s"]
+    DIFF["[4] Diffuseur<br/>ralentissement + recompression"]
+    OUT["Sortie (P_out, h0_mix)<br/>vitesse ≈ 0"]
+    M --> N1
+    S --> N2
+    N1 -->|"u_1, état 1 (P_s, h_1)"| MIX
+    N2 --> MIX
+    MIX -->|"u_mix, état (P_s, h_mix)"| DIFF
+    DIFF --> OUT
+    subgraph CALC["Couches de calcul"]
+        DIM["[5] Dimensionnement : sections col, sortie de tuyère, mélange<br/>(à partir des états ci-dessus)"]
+        CLOSE["[6] Fermeture du cycle : taux d'entraînement w satisfaisant<br/>une condition du cycle"]
+    end
 ```
 
 | N° | Partie | Rôle | Type de calcul |
