@@ -13,6 +13,11 @@ Usage (from the repository root)::
     uv run python scripts/check_code_unchanged.py            # changed files
     uv run python scripts/check_code_unchanged.py FILE.py    # specific files
     uv run python scripts/check_code_unchanged.py --cross-module
+    uv run python scripts/check_code_unchanged.py --exclude-tests
+
+``--exclude-tests`` reports changed files under a ``tests/`` directory in a
+separate section and does not count them in the verdict: extending a test is
+a deliberate code change, not a documentation-only change.
 
 ``--cross-module`` compares, over the whole tree, the stripped AST of every
 function/class by qualified name (and every module-level assignment by
@@ -87,6 +92,18 @@ def build_qualified_map(sources: dict[str, str]) -> dict[str, set[str]]:
     return merged
 
 
+def is_test_path(rel_path: str) -> bool:
+    """True when a ``tests`` directory is a component of ``rel_path``."""
+    return "tests" in Path(rel_path).parts
+
+
+def split_test_files(files: list[str]) -> tuple[list[str], list[str]]:
+    """Split ``files`` into (non-test files, test files), order preserved."""
+    code_files = [f for f in files if not is_test_path(f)]
+    test_files = [f for f in files if is_test_path(f)]
+    return code_files, test_files
+
+
 def changed_py_files(repo: Path = REPO_ROOT) -> list[str]:
     """Tracked ``.py`` files differing from HEAD (staged or unstaged)."""
     completed = subprocess.run(
@@ -115,7 +132,7 @@ def check_file(repo: Path, rel_path: str) -> bool:
     return normalized_dump(head) == normalized_dump(worktree)
 
 
-def _tree_sources(repo: Path, at_head: bool) -> dict[str, str]:
+def _tree_sources(repo: Path, at_head: bool, exclude_tests: bool = False) -> dict[str, str]:
     """All Python sources of backend/ and scripts/, from HEAD or the worktree."""
     roots = [repo / "backend", repo / "scripts"]
     sources: dict[str, str] = {}
@@ -127,7 +144,7 @@ def _tree_sources(repo: Path, at_head: bool) -> dict[str, str]:
                 capture_output=True, text=True, check=True,
             )
             for rel in completed.stdout.splitlines():
-                if rel.endswith(".py"):
+                if rel.endswith(".py") and not (exclude_tests and is_test_path(rel)):
                     source = head_source(repo, rel)
                     if source is not None:
                         sources[rel] = source
@@ -135,14 +152,17 @@ def _tree_sources(repo: Path, at_head: bool) -> dict[str, str]:
             for path in sorted(root.rglob("*.py")):
                 if "__pycache__" in path.parts or ".venv" in path.parts:
                     continue
-                sources[str(path.relative_to(repo))] = path.read_text(encoding="utf-8")
+                rel = str(path.relative_to(repo))
+                if exclude_tests and is_test_path(rel):
+                    continue
+                sources[rel] = path.read_text(encoding="utf-8")
     return sources
 
 
-def check_cross_module(repo: Path = REPO_ROOT) -> list[str]:
+def check_cross_module(repo: Path = REPO_ROOT, exclude_tests: bool = False) -> list[str]:
     """Differences between HEAD and worktree qualified-name maps (empty = ok)."""
-    head_map = build_qualified_map(_tree_sources(repo, at_head=True))
-    work_map = build_qualified_map(_tree_sources(repo, at_head=False))
+    head_map = build_qualified_map(_tree_sources(repo, at_head=True, exclude_tests=exclude_tests))
+    work_map = build_qualified_map(_tree_sources(repo, at_head=False, exclude_tests=exclude_tests))
     differences: list[str] = []
     for qualname in sorted(set(head_map) | set(work_map)):
         if head_map.get(qualname) != work_map.get(qualname):
@@ -153,9 +173,10 @@ def check_cross_module(repo: Path = REPO_ROOT) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     cross_module = "--cross-module" in args
-    args = [a for a in args if a != "--cross-module"]
+    exclude_tests = "--exclude-tests" in args
+    args = [a for a in args if a not in ("--cross-module", "--exclude-tests")]
     if cross_module:
-        differences = check_cross_module()
+        differences = check_cross_module(exclude_tests=exclude_tests)
         if differences:
             print("executable differences by qualified name:")
             for qualname in differences:
@@ -165,7 +186,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     files = args or changed_py_files()
-    if not files:
+    if exclude_tests:
+        files, test_files = split_test_files(files)
+    else:
+        test_files = []
+    if not files and not test_files:
         print("no changed .py files")
         return 0
     failures: list[str] = []
@@ -181,6 +206,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"CHANGED (executable difference): {rel}")
             failures.append(rel)
+    if test_files:
+        print("tests/ changes (excluded from the doc-only verdict, --exclude-tests):")
+        for rel_path in test_files:
+            print(f"  {rel_path}")
     return 1 if failures else 0
 
 

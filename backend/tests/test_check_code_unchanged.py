@@ -68,3 +68,55 @@ def test_changed_function_detected_in_qualified_map() -> None:
 )
 def test_normalized_dump_cases(before: str, after: str, equal: bool) -> None:
     assert (checker.normalized_dump(before) == checker.normalized_dump(after)) is equal
+
+
+def test_is_test_path() -> None:
+    assert checker.is_test_path("backend/tests/test_x.py") is True
+    assert checker.is_test_path("tests/test_x.py") is True
+    assert checker.is_test_path("backend/api/app.py") is False
+    assert checker.is_test_path("backend/r718_cycles/tests_utils.py") is False
+
+
+def test_split_test_files_preserves_order() -> None:
+    files = ["backend/tests/a.py", "backend/mod.py", "scripts/tool.py", "backend/tests/b.py"]
+    code_files, test_files = checker.split_test_files(files)
+    assert code_files == ["backend/mod.py", "scripts/tool.py"]
+    assert test_files == ["backend/tests/a.py", "backend/tests/b.py"]
+
+
+def test_exclude_tests_option_separates_test_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Fake repo: one doc-only module and one test file with a code change.
+    (tmp_path / "backend" / "tests").mkdir(parents=True)
+    (tmp_path / "backend" / "mod.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "backend" / "tests" / "test_x.py").write_text("y = 2\n", encoding="utf-8")
+    monkeypatch.setattr(checker, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(
+        checker, "changed_py_files",
+        lambda repo=tmp_path: ["backend/mod.py", "backend/tests/test_x.py"],
+    )
+    monkeypatch.setattr(checker, "check_file", lambda repo, rel: rel == "backend/mod.py")
+
+    # Without the option, the test-file code change fails the verdict.
+    assert checker.main([]) == 1
+
+    # With the option, the test file is reported separately and passes.
+    assert checker.main(["--exclude-tests"]) == 0
+    out = capsys.readouterr().out
+    assert "tests/ changes (excluded from the doc-only verdict" in out
+    assert "backend/tests/test_x.py" in out
+
+
+def test_exclude_tests_option_reaches_cross_module_sources(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[bool] = []
+
+    def fake_sources(repo: Path, at_head: bool, exclude_tests: bool = False) -> dict[str, str]:
+        seen.append(exclude_tests)
+        return {}
+
+    monkeypatch.setattr(checker, "_tree_sources", fake_sources)
+    assert checker.check_cross_module(Path("."), exclude_tests=True) == []
+    assert seen == [True, True]
