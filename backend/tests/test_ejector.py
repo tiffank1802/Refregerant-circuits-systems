@@ -142,3 +142,35 @@ def test_section_areas_positive_and_scale_linearly(
     assert small.mixing_to_throat_ratio == pytest.approx(
         large.mixing_to_throat_ratio, rel=1e-9  # type: ignore[arg-type]
     )
+
+
+def test_ideal_limit_all_efficiencies_one(motive_suction) -> None:
+    """All efficiencies 1 and w = 0: the diffuser root is exactly P_m."""
+    hm, pm, hs, ps = motive_suction
+    point = ejector_point(DEFAULT_BACKEND, hm, pm, hs, ps, 0.0, 1.0, 1.0, 1.0)
+    assert point.status == "ok", point.reason
+    assert point.P_out_Pa == pytest.approx(pm, rel=1e-9)
+
+
+def test_positive_residual_at_motive_pressure_infeasible() -> None:
+    """Constructed case with s(P_m, h_out_s) > s_mix beyond tolerance:
+    superheated motive (1 MPa, 400 K) with a hot suction (101 kPa, 350 K)
+    at w = 0.5 gives a positive residual at P_m, i.e. the formal root
+    would exceed the motive pressure -> infeasible with the exact reason."""
+    motive = DEFAULT_BACKEND.state("P", 1e6, "T", 400.0)
+    suction = DEFAULT_BACKEND.state("P", 101325.0, "T", 350.0)
+    point = ejector_point(
+        DEFAULT_BACKEND,
+        motive.h_J_per_kg,
+        1e6,
+        suction.h_J_per_kg,
+        101325.0,
+        0.5,
+        ETA_NOZZLE,
+        ETA_MIX,
+        ETA_DIFFUSER,
+    )
+    assert point.status == "infeasible"
+    assert point.reason == (
+        "P_out would exceed the motive pressure; not physical for an adiabatic diffuser"
+    )

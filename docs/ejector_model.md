@@ -181,10 +181,13 @@ dépend de la pression atteinte — plus basse quand η_d < 1, d'où une entropi
   donc désurchauffer) et peut être diphasique selon les conditions.
 - Aucun choc explicite : l'effet d'un éventuel choc dans la chambre de mélange est absorbé dans η_mix et η_d.
 - Numérique : E11 est résolue par une recherche de racine bornée utilisant uniquement l'entrée (P, H) de
-  CoolProp, car l'entrée (H, S) est fragile en zone diphasique. Le bracket initial est
-  `[P_s, P_m]`, élargi par doublements (60 au plus) si le résidu en `P_m` reste positif ; si le
-  résidu à `P_s` est quasi nul (≤ 1e-9 · max(1, |s_mix|)), `P_out = P_s` est renvoyée directement.
-  Bissection en ln(P), largeur tolérée 1e-12, 200 itérations au plus.
+  CoolProp, car l'entrée (H, S) est fragile en zone diphasique. Le bracket est `[P_s, P_m]` : si le
+  résidu à `P_s` est quasi nul (≤ 1e-9 · max(1, |s_mix|)), `P_out = P_s` est renvoyée directement ;
+  si le résidu en `P_m` est positif au-delà de la même tolérance, le calcul renvoie `infeasible`
+  (« P_out would exceed the motive pressure; not physical for an adiabatic diffuser ») — un diffuseur
+  adiabatique ne peut pas dépasser la pression d'arrêt motrice ; s'il est nul à la tolérance près
+  (limite idéale : rendements à 1, w → 0), `P_out = P_m`. Bissection en ln(P), largeur tolérée
+  1e-12, 200 itérations au plus.
 
 ---
 

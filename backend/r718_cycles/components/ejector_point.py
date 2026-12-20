@@ -65,7 +65,6 @@ HEM_WARNING = "HEM assumed; non-equilibrium condensation not modeled"
 _ROOT_REL_TOL = 1e-12  # log-space width tolerance for the diffuser root find
 _ROOT_MAX_ITER = 200
 _SCAN_POINTS = 200
-_MAX_BRACKET_EXPANSIONS = 60
 
 
 @dataclass(frozen=True)
@@ -197,33 +196,34 @@ def _ejector_point_impl(
             # Single-output call: identical entropy value, ~6x fewer PropsSI calls.
             return backend.s("P", p_pa, "H", h_out_s) - s_mix
 
-        # Bracket P_out: residual >= 0 at P_s, decreasing in P.
+        # Bracket P_out in [P_s, P_m]: residual >= 0 at P_s, decreasing in P.
+        # A positive residual at P_m beyond tolerance would mean P_out > P_m,
+        # impossible for an adiabatic diffuser: infeasible, never widened.
         iterations = 0
-        lo = ps
-        if abs(entropy_residual(lo)) <= 1e-9 * max(1.0, abs(s_mix)):
-            p_out = lo
+        tol = 1e-9 * max(1.0, abs(s_mix))
+        if abs(entropy_residual(ps)) <= tol:
+            p_out = ps
         else:
-            hi = pm
-            expansions = 0
-            while entropy_residual(hi) > 0.0:
-                hi *= 2.0
-                expansions += 1
-                if expansions > _MAX_BRACKET_EXPANSIONS:
-                    return _failure(
-                        "out_of_domain",
-                        "could not bracket the diffuser outlet pressure "
-                        f"(residual still positive at P={hi!r} Pa)",
-                    )
-            log_lo, log_hi = math.log(lo), math.log(hi)
-            for iterations in range(1, _ROOT_MAX_ITER + 1):
-                log_mid = 0.5 * (log_lo + log_hi)
-                if entropy_residual(math.exp(log_mid)) > 0.0:
-                    log_lo = log_mid
-                else:
-                    log_hi = log_mid
-                if log_hi - log_lo <= _ROOT_REL_TOL:
-                    break
-            p_out = math.exp(0.5 * (log_lo + log_hi))
+            residual_pm = entropy_residual(pm)
+            if residual_pm > tol:
+                return _failure(
+                    "infeasible",
+                    "P_out would exceed the motive pressure; not physical "
+                    "for an adiabatic diffuser",
+                )
+            if residual_pm >= -tol:
+                p_out = pm  # ideal limit (all efficiencies 1, w -> 0)
+            else:
+                log_lo, log_hi = math.log(ps), math.log(pm)
+                for iterations in range(1, _ROOT_MAX_ITER + 1):
+                    log_mid = 0.5 * (log_lo + log_hi)
+                    if entropy_residual(math.exp(log_mid)) > 0.0:
+                        log_lo = log_mid
+                    else:
+                        log_hi = log_mid
+                    if log_hi - log_lo <= _ROOT_REL_TOL:
+                        break
+                p_out = math.exp(0.5 * (log_lo + log_hi))
         outlet = backend.state("P", p_out, "H", h0_mix)
     except PropertyDomainError as exc:
         return _failure("out_of_domain", str(exc))
