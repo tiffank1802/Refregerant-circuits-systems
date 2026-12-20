@@ -157,6 +157,10 @@ D4, D5, E1-E3, F3, C4, C5, B6, G1, G2, G3, F4.
 Re-run the full sweep and maps after C1-C3 and after D1/D2 (results change): never reuse
 exported maps across physics changes (they carry the git commit and model versions).
 
+## Notes (suivi)
+
+- unify w root finding on _roots.find_log_roots; separate commit, tolerance test, golden check, iteration-count diagnostics change (steam_jet_single still uses its own bracket-doubling + bisection; see docs/modeles/ejecteur.md §6).
+
 ## STATUS
 
 Updated after every step. Values: `done`, `planned` (plan awaiting approval),
