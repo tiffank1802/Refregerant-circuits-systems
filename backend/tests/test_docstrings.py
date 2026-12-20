@@ -93,7 +93,16 @@ BATCH5_MODULES = {
         "topology.py", "units.py", "validation.py", "water.py",
     )),
 }
-CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES | BATCH4_MODULES | BATCH5_MODULES
+BATCH6A1_MODULES = {
+    "r718_cycles/__init__.py",
+    "r718_cycles/components/__init__.py",
+    "r718_cycles/cycles/__init__.py",
+    "r718_cycles/cycles/common.py",
+}
+CONVERTED_MODULES = (
+    BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES | BATCH4_MODULES
+    | BATCH5_MODULES | BATCH6A1_MODULES
+)
 
 
 def _api_comment_text(path: Path, node: ast.AST) -> str:

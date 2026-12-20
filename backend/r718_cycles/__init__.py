@@ -1,9 +1,11 @@
-"""Water (R718) refrigeration cycle physics core.
+"""Cœur physique des cycles frigorifiques à l'eau (R718).
 
-Submodules: ``props`` (property backend), ``types`` (Conditions/Result
-contract), ``components`` (pure component models), ``cycles`` (topologies
-and the ``TOPOLOGIES`` registry). Top-level names are imported lazily to
-avoid import cycles between the package and its submodules.
+Sous-modules : ``props`` (backend de propriétés), ``types`` (contrat
+Conditions/Result), ``components`` (modèles de composants purs), ``cycles``
+(topologies et registre ``TOPOLOGIES``), ``criteria``, ``sweeps`` et
+``optimization``. Les noms de premier niveau sont importés paresseusement
+(``__getattr__``) pour éviter les cycles d'import entre le paquet et ses
+sous-modules.
 """
 
 from __future__ import annotations

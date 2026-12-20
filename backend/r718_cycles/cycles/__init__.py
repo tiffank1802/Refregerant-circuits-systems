@@ -1,8 +1,11 @@
-"""Cycle topologies and the TOPOLOGIES registry (Rule #7).
+"""Topologies de cycles et registre TOPOLOGIES (règle 7).
 
-Every cycle is a function with the canonical signature
-``run(conditions, params) -> Result``; adding a cycle means adding one
-``CycleSpec`` entry here — the API (Step 5) and frontend never change.
+Chaque cycle est une fonction de signature canonique
+``run(conditions, params) -> Result`` ; ajouter un cycle revient à ajouter
+une entrée ``CycleSpec`` ici — l'API et le frontend ne changent jamais.
+Les points d'état de chaque cycle sont numérotés de façon contiguë à partir
+de 1, avec des rôles stables (règle 11) ; l'ordre de boucle est documenté
+dans la docstring de module de chaque cycle.
 """
 
 from __future__ import annotations
@@ -33,7 +36,32 @@ CycleFn = Callable[[Conditions, Mapping[str, float]], Result]
 
 @dataclass(frozen=True)
 class CycleSpec:
-    """One registered topology: identity, callable, and parameter metadata."""
+    """Enregistrement d'une topologie dans le registre TOPOLOGIES.
+
+    Rôle :
+        À utiliser pour déclarer une topologie dans le registre TOPOLOGIES : identité, fonction de cycle et métadonnées des paramètres en un seul enregistrement. L'API et le frontend lisent ce registre sans jamais être modifiés lors de l'ajout d'un cycle (règle 7).
+
+    Entrées (unités) :
+        ``topology_id`` (str) ; ``label`` (str) ; ``description`` (str) ; ``run`` (callable Conditions, params -> Result) ; ``parameters`` (tuple de ParameterSpec : noms, unités SI, défauts éventuels et bornes).
+
+    Sorties (unités) :
+        Même objet immuable (dataclass frozen), stocké dans ``TOPOLOGIES`` sous la clé ``topology_id``.
+
+    Équations :
+        Aucune : donnée déclarative du registre.
+
+    Hypothèses :
+        Chaque fonction de cycle suit la signature canonique et renvoie un Result avec statut ; les paramètres sans défaut sont requis (pas de valeur de littérature inventée).
+
+    Limites :
+        Le registre est l'unique endroit où une topologie se déclare ; un CycleSpec incomplet serait détecté par les tests de contrat.
+
+    Statuts :
+        Aucun statut propre : la construction est totale pour des champs valides.
+
+    Références :
+        TODO: à compléter après vérification des sources.
+    """
 
     topology_id: str
     label: str

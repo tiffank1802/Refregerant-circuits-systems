@@ -2,7 +2,3 @@
 # (backend/tests/test_docstrings.py), one relative path per line.
 # This list may only SHRINK: remove a module when its batch is converted
 # to the template. Adding a converted module here fails the test.
-r718_cycles/__init__.py
-r718_cycles/components/__init__.py
-r718_cycles/cycles/__init__.py
-r718_cycles/cycles/common.py

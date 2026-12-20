@@ -1,0 +1,35 @@
+# Site de documentation du projet (MkDocs + Material).
+# Navigation : une entrée n'est ajoutée qu'avec sa page (pas de stub).
+# Les pages des lots suivants compléteront la navigation au fur et à mesure.
+# Équations : texte brut en blocs de code, comme docs/ejector_model.md
+# (pas de rendu LaTeX). Schémas : Mermaid via pymdownx.superfences.
+# TODO(6a1) : le contrôle de rendu mkdocstrings (gabarit Rôle/Entrées/…)
+# n'a pas pu être exécuté le 2026-12-20 (pas d'accès PyPI sur le poste de
+# développement) ; la génération des pages de référence Python sera
+# confirmée ou remplacée par un générateur AST selon le résultat.
+site_name: Cycles frigorifiques R718 (eau)
+site_description: Plateforme interactive de comparaison de cycles frigorifiques utilisant l'eau (R718).
+docs_dir: docs
+
+theme:
+  name: material
+  language: fr
+
+markdown_extensions:
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search  # langue de recherche (fr) à confirmer au premier build réel
+
+nav:
+  - Modèles:
+      - Éjecteur: ejector_model.md
+  - Référence:
+      - Contrat JSON: contract.md
+      - Schéma des cartes: maps_schema.md
+  - Glossaire: glossaire.md
+  - Feuille de route: ROADMAP.md

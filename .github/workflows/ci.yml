@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v4
+      - name: Documentation-only change check (against the base branch)
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "Direct push to the base branch: no merge-base diff exists; checking the last commit instead."
+            BASE="HEAD~1"
+            FILES=$(git diff --name-only "$BASE" HEAD -- '*.py')
+          else
+            MB=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
+            BASE="$MB"
+            FILES=$(git diff --name-only "$MB" HEAD -- '*.py')
+          fi
+          if [ -z "$FILES" ]; then
+            echo "no changed .py files"
+            exit 0
+          fi
+          # shellcheck disable=SC2086
+          uv run python scripts/check_code_unchanged.py --exclude-tests --base "$BASE" $FILES
+      - name: Backend tests
+        working-directory: backend
+        run: uv run pytest -q
+      - name: Documentation site (strict build)
+        run: |
+          uv pip install --system -r docs/requirements.txt
+          mkdocs build --strict
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install (locked)
+        working-directory: frontend
+        run: npm ci
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Unit tests
+        working-directory: frontend
+        run: npm test
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+      - name: Generated types unchanged
+        working-directory: frontend
+        run: |
+          npm run gen:types
+          git diff --exit-code -- src/api/generated.ts
