@@ -8,12 +8,7 @@ r718_cycles/criteria/__init__.py
 r718_cycles/criteria/core.py
 r718_cycles/criteria/stage_map.py
 r718_cycles/cycles/__init__.py
-r718_cycles/cycles/_roots.py
 r718_cycles/cycles/common.py
-r718_cycles/cycles/n_stage_flash.py
-r718_cycles/cycles/n_stage_intercooler.py
-r718_cycles/cycles/two_stage_flash.py
-r718_cycles/cycles/two_stage_intercooler.py
 r718_cycles/graphs.py
 r718_cycles/optimization/__init__.py
 r718_cycles/optimization/intermediate_pressure.py

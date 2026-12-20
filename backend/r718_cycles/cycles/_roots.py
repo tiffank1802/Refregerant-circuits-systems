@@ -1,19 +1,13 @@
-"""Shared log-w root finding for ejector cycles (pure function).
+"""Recherche de racines partagée des cycles éjecteur (balayage log + bissection).
 
-``find_log_roots`` scans a residual over w in ``(w_min, w_max]`` on a
-log-spaced grid, brackets sign changes between *adjacent valid* scan
-points, and refines each bracket by bisection in log(w) — the same
-algorithm previously inline in ``ejector_expansion`` (Step 3b), now
-shared with ``ejector_boost`` (Step 3c).
+``find_log_roots`` évalue un résidu r(w) sur une grille logarithmique,
+encadre les changements de signe entre points valides adjacents et affine
+chaque bracket par bissection en ln(w). Fonction pure : le résidu est
+fourni par l'appelant (point éjecteur ou fermeture de cycle), les points
+invalides (None) sont exclus et ne forment jamais de bracket.
 
-Residual contract: the callable returns the residual value, or ``None``
-for points that are excluded (non-ok ejector point, or a state outside
-its valid range). Excluded points never form brackets: a sign change
-across an excluded gap is not a bracket, and bisection midpoints that
-evaluate excluded shrink the upper bracket (documented heuristic).
-An exact-zero residual at a scan point counts as a root and suppresses
-brackets adjacent to it. Roots are deduplicated in log space
-(closer than 1e-7 in log(w) counts once).
+Utilisé par ``ejector_expansion`` et ``ejector_boost`` ; le cycle à jet de
+vapeur garde sa propre méthode (voir sa docstring).
 """
 
 from __future__ import annotations
@@ -25,7 +19,34 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class RootScanResult:
-    """Outcome of :func:`find_log_roots`."""
+    """Résultat d'un balayage de racines en w.
+
+Rôle :
+    Porte les racines trouvées, leur nombre et le coût de la recherche.
+
+Entrées (champs, unités) :
+    ``roots`` (tuple de float, rapports w sans dimension) ;
+    ``n_valid``/``n_scan``/``total_iterations`` (comptages, 1).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen) ; ``roots`` trié croissant.
+
+Équations :
+    Aucune : produit de ``find_log_roots``.
+
+Hypothèses :
+    Les racines sont dédoublonnées à 1e-7 près en ln(w).
+
+Limites :
+    Une racine située entièrement dans une zone invalide du résidu
+    n'est pas détectée (pas de bracket à travers un trou).
+
+Statuts :
+    Aucun : conteneur de résultats, y compris vide (aucune racine).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     roots: tuple[float, ...]
     n_valid: int
@@ -41,11 +62,45 @@ def find_log_roots(
     rel_tol: float = 1e-10,
     max_iter: int = 200,
 ) -> RootScanResult:
-    """Find all roots of ``residual(w)`` for w in ``(w_min, w_max]``.
+    """Cherche toutes les racines d'un résidu en w par balayage + bissection.
 
-    ``rel_tol`` is the stopping width in log(w) (≈ relative tolerance
-    on w); ``max_iter`` caps bisection iterations per bracket.
-    """
+Rôle :
+    Évalue le résidu sur une grille logarithmique, encadre les changements
+    de signe entre points valides adjacents et affine chaque bracket.
+
+Entrées (unités) :
+    ``residual`` : fonction w (1, > 0) -> résidu (unité du résidu de
+    l'appelant) ou None si le point est exclu ; ``w_min``/``w_max`` (1) ;
+    ``n_scan`` (1) ; ``rel_tol`` (1, largeur d'arrêt en ln(w)) ;
+    ``max_iter`` (1).
+
+Sorties (unités) :
+    ``RootScanResult`` : racines ``w`` (1), points valides et itérations
+    de bissection au total (1).
+
+Équations :
+    Grille : w_i = exp(ln(w_min) + i·(ln(w_max) − ln(w_min))/(n_scan+1)),
+    i = 1..n_scan (la moyenne géométrique est donc un point de grille
+    quand n_scan est impair). Bissection en ln(w) jusqu'à largeur
+    ``rel_tol`` ou ``max_iter`` itérations par bracket.
+
+Hypothèses :
+    Le résidu est continu sur les zones valides ; un point médian invalide
+    rétrécit la borne haute (heuristique documentée) ; un résidu nul exact
+    sur la grille compte comme une racine et supprime les brackets voisins.
+
+Limites :
+    Une racine uniquement dans une zone invalide n'est pas trouvée ;
+    les racines plus proches que 1e-7 en ln(w) sont fusionnées.
+
+Statuts :
+    Aucun statut propre : les points invalides sont ceux que le résidu
+    déclare ``None`` ; l'appelant décide du statut final.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
+    # Balayage log : chaque point est évalué une fois ; les invalides sont exclus.
     scan_w = [
         math.exp(math.log(w_min) + i * (math.log(w_max) - math.log(w_min)) / (n_scan + 1))
         for i in range(1, n_scan + 1)

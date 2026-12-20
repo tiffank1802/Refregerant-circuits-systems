@@ -1,48 +1,41 @@
-"""Two-stage vapour compression with open flash-tank intercooling.
+"""Cycle à compression en deux étages avec ballon flash ouvert (contact direct).
 
-The stage-1 discharge vapour is desuperheated by direct contact, inside a
-flash tank, with a throttled stream of condenser liquid. The tank liquid
-outlet feeds the evaporator; the tank vapour outlet feeds compressor 2.
+Le refoulement du premier compresseur est désurchauffé par contact direct,
+dans un ballon flash à la pression intermédiaire, avec un flux de liquide
+condensé détendu. La vapeur du ballon alimente le second compresseur ; le
+liquide du ballon alimente l'évaporateur.
 
-State-point numbering (contiguous 1..8, the convention for all cycles —
-ids are part of the JSON contract / UI):
+Boucle : 1 -> 2 -> ballon (avec 4) -> 6 -> 7 -> condenseur -> 3 -> 4 ->
+ballon ; et 5 -> 8 -> évaporateur -> 1.
 
-    1  evaporator outlet              saturated vapour at T_evap
-    2  compressor-1 discharge         superheated at P_int
-    3  condenser outlet               saturated liquid at T_cond
-    4  flash of 3 to P_int            isenthalpic (h4 = h3), tank inlet
-    5  flash-tank liquid outlet       saturated liquid at P_int
-    6  flash-tank vapour outlet       saturated vapour at P_int
-    7  compressor-2 discharge         superheated at P_cond
-    8  flash of 5 to P_evap           isenthalpic (h8 = h5), evaporator inlet
+Points d'état (contigus 1..8 ; rôles = identifiants stables du contrat) :
 
-Loop order: 1 -> 2 -> tank (mixing with 4) -> outlets 6 -> 7 -> condenser
--> 3 -> 4 -> tank; and 5 -> 8 -> evaporator -> 1.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration compresseur 1) |
+| 2 | `comp1_discharge` | refoulement compresseur 1 à P_int (surchauffé) |
+| 3 | `cond_outlet` | liquide saturé à P_cond |
+| 4 | `tank1_inlet` | liquide de 3 détendu isenthalpiquement à P_int (entrée ballon) |
+| 5 | `tank1_liquid_out` | liquide saturé à P_int (sortie basse du ballon) |
+| 6 | `tank1_vapor_out` | vapeur saturée à P_int (aspiration compresseur 2) |
+| 7 | `comp2_discharge` | refoulement compresseur 2 à P_cond |
+| 8 | `evap_inlet` | liquide du ballon détendu à P_evap |
 
-Assumptions (Rule #6):
-- Same constant isentropic efficiency ``eta_is`` (required parameter, no
-  default — Rule #3) for both compressor stages; adiabatic compressors,
-  negligible kinetic/potential energy (see ``components/compressor.py``).
-- Flash tank is a steady direct-contact mixer at ``P_int_Pa`` (required
-  parameter in this step; optimising it is Step 2c, not done here).
-  Tank outlets are saturated liquid (5) and saturated vapour (6) in phase
-  equilibrium at ``P_int``; the tank itself has no heat/work transfer.
-- Throttling valves are isenthalpic and adiabatic; evaporator outlet is
-  saturated vapour, condenser outlet saturated liquid (x = 0 at T_cond).
-- No pressure drops anywhere; ``T_source_K`` unused (echoed only).
-- ``thermal_input_power_W`` is 0.0 (electric cycle).
+Paramètres requis : ``eta_is`` (1, même rendement pour les deux étages,
+sans défaut), ``P_int_Pa`` (Pa, strictement entre P_evap et P_cond).
+Conditions : T_evap_K, T_cond_K (K), Q_evap_W (W) ; `T_source_K` inutilisé.
 
-Mass flows: ``m1`` circulates through evaporator and compressor 1;
-``m3`` through compressor 2 and condenser. Tank balances (mass: in
-``m1 + m3``, out ``m1 + m3``; energy below) give
+Hypothèses : compresseurs adiabatiques à eta_is constant (composant
+compresseur) ; ballon = mélangeur direct en régime permanent, sorties
+saturées liquide/vapeur à P_int, sans échange de chaleur ni travail ;
+détentes isenthalpiques ; sorties saturées aux échangeurs ; aucune perte
+de pression ; ``thermal_input_power_W`` nul (cycle électrique).
 
-    m3*h4 + m1*h2 = m3*h6 + m1*h5   =>   m3 = m1*(h2 - h5)/(h6 - h4)
-    m1 = Q_evap / (h1 - h8),  h8 = h5
-
-``Q_evap = m1*(h1 - h8)``; ``W = m1*(h2 - h1) + m3*(h7 - h6)``;
-``Q_cond = m3*(h7 - h3) = Q_evap + W``; ``COP = Q_evap/W``.
-``P_int_Pa`` must lie strictly between the saturation pressures or the
-result is ``infeasible``.
+Bilans (m1 = débit évaporateur/compresseur 1 ; m3 = débit compresseur 2 /
+condenseur) : bilan d'énergie du ballon
+``m3*h4 + m1*h2 = m3*h6 + m1*h5`` (h4 = h3 par la détente), d'où
+``m3 = m1*(h2 - h5)/(h6 - h4)``. ``Q_evap = m1*(h1 - h8)`` avec h8 = h5 ;
+``W = m1*(h2-h1) + m3*(h7-h6)`` ; ``Q_cond = m3*(h7-h3) = Q_evap + W``.
 """
 
 from __future__ import annotations
@@ -70,10 +63,46 @@ def run_two_stage_flash(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the flash-tank two-stage cycle. See module docstring for assumptions.
+    """Exécute le cycle deux-étages à ballon flash ouvert.
 
-    Required parameters: ``eta_is`` in (0, 1], ``P_int_Pa``.
-    """
+Rôle :
+    Exécute le cycle deux-étages à ballon flash ouvert
+
+Entrées (unités) :
+    ``conditions`` (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
+    ``params`` : ``eta_is`` (1, (0, 1], requis) et ``P_int_Pa`` (Pa,
+    strictement entre P_evap et P_cond, requis) ; ``backend`` optionnel.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP électrique (1), puissances (W), débits m1/m3
+    (kg/s, clés `evaporator`/`condenser`), rapports de pression par
+    étage (1), températures de refoulement (K), débits volumiques
+    aspirés par étage (m3/s), huit points d'état.
+
+Équations :
+    Ballon : m3 = m1*(h2 - h5)/(h6 - h4) avec h4 = h3 (détente) ;
+    m1 = Q_evap/(h1 - h5) ; W et Q_cond comme en docstring de module.
+    Voir la docstring du module pour les équations complètes.
+
+Hypothèses :
+    Celles du module : même eta_is aux deux étages, séparation complète
+    au ballon, détentes isenthalpiques, sorties saturées.
+
+Limites :
+    Gain de l'expansion éjectée ici remplacée par un ballon : voir les
+    limites du module ; la pression intermédiaire est imposée, pas optimisée.
+
+Statuts :
+    ``infeasible`` si un paramètre requis manque ou eta_is est hors
+    (0, 1], si Q_evap <= 0 ou T_cond <= T_evap, si P_int n'est pas
+    strictement entre les pressions de saturation, si un dénominateur
+    ou un débit calculé est <= 0, ou si W <= 0 ; ``out_of_domain`` si
+    T_evap est sous le point triple ou hors domaine backend ;
+    ``TypeError`` si un type est faux.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     check_param_types(params)
     reason = eta_problem(params) or conditions_problem(conditions)
     if reason is not None:
@@ -178,5 +207,5 @@ def run_two_stage_flash(
     )
 
 
-# Name matching the module/topology id, for import convenience.
+# Nom aligné sur le module/l'identifiant de topologie, pour la commodité d'import.
 two_stage_flash_tank = run_two_stage_flash

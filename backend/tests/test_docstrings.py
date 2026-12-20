@@ -65,7 +65,14 @@ BATCH2_MODULES = {
     "r718_cycles/components/compressor.py",
     "r718_cycles/cycles/simple_stage.py",
 }
-CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES
+BATCH3_MODULES = {
+    "r718_cycles/cycles/two_stage_flash.py",
+    "r718_cycles/cycles/two_stage_intercooler.py",
+    "r718_cycles/cycles/n_stage_flash.py",
+    "r718_cycles/cycles/n_stage_intercooler.py",
+    "r718_cycles/cycles/_roots.py",
+}
+CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES | BATCH3_MODULES
 
 
 def test_converted_modules_have_the_full_template() -> None:

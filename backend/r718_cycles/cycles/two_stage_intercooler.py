@@ -1,53 +1,40 @@
-"""Two-stage vapour compression with a closed intercooler heat exchanger.
+"""Cycle à compression en deux étages avec échangeur intermédiaire fermé.
 
-After compressor 1, the vapour is cooled at constant ``P_int_Pa`` in a heat
-exchanger to ``T_int_out_K`` (both required parameters), rejecting the heat
-to an external sink outside the refrigerant loop. Compressor 2 then
-compresses the cooled vapour to condensing pressure. One mass flow
-circulates through the whole loop.
+Après le premier compresseur, la vapeur est refroidie à pression constante
+dans un échangeur dont la chaleur part vers un puits externe (hors boucle
+frigorifique), puis le second compresseur la comprime jusqu'au condenseur.
+Un seul débit massique traverse toute la boucle.
 
-State-point numbering (contiguous 1..6, the convention for all cycles —
-ids are part of the JSON contract / UI):
+Boucle : 1 -> 2 -> échangeur -> 3 -> compresseur 2 -> 4 -> condenseur -> 5
+-> détendeur -> 6 -> évaporateur -> 1.
 
-    1  evaporator outlet              saturated vapour at T_evap
-    2  compressor-1 discharge         superheated at P_int
-    3  intercooler outlet             at P_int, T_int_out_K (compressor-2 suction)
-    4  compressor-2 discharge         superheated at P_cond
-    5  condenser outlet               saturated liquid at T_cond
-    6  expansion outlet               isenthalpic flash of 5 (h6 = h5)
+Points d'état (contigus 1..6 ; rôles = identifiants stables du contrat) :
 
-Loop order: 1 -> 2 -> 3 (intercooler) -> 4 -> condenser -> 5 -> 6 ->
-evaporator -> 1.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration compresseur 1) |
+| 2 | `comp1_discharge` | refoulement compresseur 1 à P_int (surchauffé) |
+| 3 | `intercooler1_outlet` | sortie échangeur à P_int, T_int_out_K (aspiration compresseur 2) |
+| 4 | `comp2_discharge` | refoulement compresseur 2 à P_cond |
+| 5 | `cond_outlet` | liquide saturé à T_cond |
+| 6 | `evap_inlet` | détendeur isenthalpique du liquide de 5 à P_evap |
 
-Assumptions (Rule #6):
-- Same constant isentropic efficiency ``eta_is`` (required, no default —
-  Rule #3) for both stages; adiabatic compressors, negligible
-  kinetic/potential energy (see ``components/compressor.py``).
-- Intercooler is at constant pressure ``P_int`` (no pressure drop) with
-  outlet temperature fixed by the required parameter ``T_int_out_K``;
-  the rejected heat ``Q_int = m*(h2 - h3)`` leaves the refrigerant loop
-  to an external sink that is not modelled further.
-- ``T_int_out_K`` must satisfy ``Tsat(P_int) <= T_int_out_K <= T2`` (stage-1
-  discharge temperature), otherwise ``infeasible``: below saturation the
-  compressor-2 suction would be liquid, and above ``T2`` the exchanger
-  would have to heat. The saturation bound is applied with the 1e-6 K
-  ``SATURATION_TOL_K`` tolerance, since inverse saturation evaluations are
-  not exact at the 1e-7 K level. Equality with ``T2`` within a small numerical
-  tolerance (1e-6 K) is the no-intercooling limit (zero duty, state 3
-  taken as state 2). At exactly ``Tsat(P_int)`` state 3 is saturated
-  vapour (evaluated via PX, since CoolProp rejects exact-saturation PT).
-- Optional ``T_sink_K`` (default None): if given and ``T_int_out_K`` is
-  colder than the sink, a warning is reported on the result (not an error).
-- Evaporator outlet saturated vapour; condenser outlet saturated liquid
-  (x = 0 at T_cond) expanding isenthalpically straight to ``P_evap``.
-- No other pressure drops; ``T_source_K`` unused (echoed only);
-  ``thermal_input_power_W`` is 0.0 (electric cycle).
+Paramètres requis : ``eta_is`` (1, les deux étages), ``P_int_Pa`` (Pa),
+``T_int_out_K`` (K) ; optionnel : ``T_sink_K`` (K, température du puits :
+un avertissement est émis si la sortie d'échangeur est plus froide).
 
-Balances with single mass flow ``m``:
-``m = Q_evap/(h1 - h6)``; ``W = m*(h2 - h1) + m*(h4 - h3)``;
-``Q_cond = m*(h4 - h5) = Q_evap + W - Q_int``; ``COP = Q_evap/W``.
-``P_int_Pa`` must lie strictly between the saturation pressures or the
-result is ``infeasible``.
+Hypothèses : compresseurs du composant compresseur ; échangeur à pression
+constante P_int, sortie à T_int_out_K imposée, chaleur rejetée hors boucle ;
+sorties saturées ; détendeur isenthalpique ; aucune autre perte de pression.
+
+Contraintes sur T_int_out_K : ``Tsat(P_int) <= T_int_out_K <= T2`` (température
+de refoulement du 1er étage), à la tolérance de saturation près ; l'égalité
+avec T2 est la limite sans refroidissement intermédiaire (duty nul).
+
+Énergie (débit unique m) : ``Q_evap = m*(h1 - h6)`` ;
+``W = m*(h2-h1) + m*(h4-h3)`` ; duty d'échangeur ``Q_int = m*(h2-h3)``
+(rapporté en `intercooler_duty_W`) ; ``Q_cond = m*(h4-h5)`` ; bilan
+``Q_cond = Q_evap + W - Q_int``.
 """
 
 from __future__ import annotations
@@ -69,7 +56,7 @@ from r718_cycles.types import Conditions, Result
 
 TOPOLOGY_ID = "two_stage_intercooler"
 
-# Numerical tolerances [K] for the two equality limits of T_int_out_K.
+# Tolérances numériques [K] pour les deux limites d'égalité de T_int_out_K.
 ZERO_DUTY_TOL_K = 1e-6
 SATURATION_TOL_K = 1e-6
 
@@ -81,11 +68,46 @@ def run_two_stage_intercooler(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the closed-intercooler two-stage cycle. See module docstring.
+    """Exécute le cycle deux-étages à échangeur intermédiaire fermé.
 
-    Required parameters: ``eta_is`` in (0, 1], ``P_int_Pa``, ``T_int_out_K``.
-    Optional: ``T_sink_K``.
-    """
+Rôle :
+    Exécute le cycle deux-étages à échangeur intermédiaire fermé
+
+Entrées (unités) :
+    ``conditions`` (K, W) ; ``params`` : ``eta_is`` (1), ``P_int_Pa`` (Pa),
+    ``T_int_out_K`` (K) requis ; ``T_sink_K`` (K) optionnel ; ``backend``
+    optionnel.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP électrique (1), puissances (W), duty d'échangeur
+    (W, total et par étage unique), débits volumiques aspirés par
+    étage (m3/s), six points d'état.
+
+Équations :
+    Échangeur : Q_int = m*(h2 - h3) à P_int constant ; m = Q_evap/(h1 - h6)
+    (h6 = h5 par le détendeur) ; bilan Q_cond = Q_evap + W - Q_int.
+    Voir la docstring du module.
+
+Hypothèses :
+    Celles du module ; à T_int_out_K = Tsat(P_int) l'aspiration du
+    compresseur 2 est une vapeur saturée (évaluée par (P, x=1)).
+
+Limites :
+    Le puits externe n'est pas modélisé (ni débit ni température variable) ;
+    l'échangeur est réduit à sa température de sortie imposée.
+
+Statuts :
+    ``infeasible`` si un paramètre requis manque ou eta_is est hors
+    (0, 1], si Q_evap <= 0 ou T_cond <= T_evap, si P_int n'est pas
+    strictement entre les saturations, si T_int_out_K < Tsat(P_int)
+    (au-delà de la tolérance) ou > T2 (au-delà de la tolérance), si
+    l'effet frigorifique ou W n'est pas positif ; ``out_of_domain`` si
+    T_evap est sous le point triple ou hors domaine ; ``TypeError`` si
+    un type est faux.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     check_param_types(params, allow_none=frozenset({"T_sink_K"}))
     reason = eta_problem(params) or conditions_problem(conditions)
     if reason is not None:
@@ -203,5 +225,5 @@ def run_two_stage_intercooler(
     )
 
 
-# Name matching the module/topology id, for import convenience.
+# Nom aligné sur le module/l'identifiant de topologie, pour la commodité d'import.
 two_stage_intercooler = run_two_stage_intercooler

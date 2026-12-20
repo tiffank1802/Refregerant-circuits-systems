@@ -1,56 +1,57 @@
-"""N-stage vapour compression with open flash-tank intercooling cascade.
+"""Cycle à compression N-étages avec cascade de ballons flash ouverts.
 
-Generalisation of ``two_stage_flash`` to N stages. Tanks k = 1..N-1 sit at
-pressures P_k (P_0 = P_evap, P_N = P_cond). Compressor 1 takes saturated
-vapour from the evaporator; compressor k+1 takes saturated vapour from
-tank k. Condenser liquid is flashed isenthalpically (h unchanged) into
-tank N-1; tank-k liquid is flashed into tank k-1; tank-1 liquid is flashed
-into the evaporator. Stage pressures default to equal pressure ratios and
-can be overridden with ``P_int_1_Pa`` .. ``P_int_{N-1}_Pa`` (see
-``cycles/common.intermediate_pressures``).
+Généralisation du cycle à ballon flash à N étages : entre chaque paire de
+compresseurs, un ballon flash à la pression intermédiaire correspondante,
+alimenté par la détente du liquide de l'étage supérieur. La vapeur du
+ballon k alimente le compresseur k+1 ; son liquide est détendu vers le
+ballon k-1 (ou l'évaporateur pour k = 1).
 
-State-point numbering (contiguous 1..4N; the number depends on N) and the
-stable machine-readable role ids (``StatePoint.role``, part of the JSON
-contract; unique within a result, deterministic for a given N):
+Boucle : 1 -> comp1 -> ballon 1 -> comp2 -> … -> ballon N-1 -> compN ->
+condenseur -> 3 -> détente vers ballon N-1 -> … -> ballon 1 -> détente ->
+évaporateur -> 1. (L'ordre numérique des points d'état ci-dessous regroupe
+la branche condenseur, comme au cycle à deux étages.)
 
-    1            evap_outlet            evaporator outlet (comp-1 suction)
-    2            comp1_discharge        into tank 1 (or condenser if N=1)
-    3            cond_outlet            condenser outlet (saturated liquid)
-    4            evap_inlet             expansion outlet        [N=1 only]
-                 tank{N-1}_inlet        condenser liquid flashed into tank N-1
-    then for k = N-1 down to 1:
-                 tank{k}_liquid_out     saturated liquid leaving tank k
-                 tank{k}_vapor_out      saturated vapor leaving tank k
-                 comp{k+1}_discharge    into tank k (or condenser if k+1=N)
-                 tank{k-1}_inlet        tank-k liquid flashed into tank k-1
-                                        [k>1], or evap_inlet [k=1]
+Points d'état (contigus 1..4N, soit M = 4N) et rôles stables :
 
-Loop order: 1 -> 2 -> tank 1 -> comp2 -> … -> tank N-1 -> compN ->
-condenser -> 3 -> 4 -> tank N-1 -> … -> tank 1 -> evaporator -> 1.
-For N=1 this reduces to ``simple_stage`` numbering and for N=2 to
-``two_stage_flash`` numbering.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration compresseur 1) |
+| 2 | `comp1_discharge` | refoulement compresseur 1 à P_1 |
+| 3 | `cond_outlet` | liquide saturé à P_cond |
+| 4 | `tank{N-1}_inlet` | liquide de 3 détendu à P_{N-1} (ou `evap_inlet` si N = 1) |
+| puis, pour k = N-1 … 1 | `tank{k}_liquid_out` | liquide saturé du ballon k à P_k |
+| | `tank{k}_vapor_out` | vapeur saturée du ballon k (aspiration compresseur k+1) |
+| | `comp{k+1}_discharge` | refoulement du compresseur k+1 |
+| | `tank{k-1}_inlet` / `evap_inlet` | liquide du ballon k détendu vers le ballon k-1 / l'évaporateur |
 
-Role-id naming scheme (all cycles): ``evap_outlet``, ``evap_inlet``,
-``cond_outlet``, ``comp{k}_discharge``, ``intercooler{k}_outlet``,
-``tank{k}_liquid_out``, ``tank{k}_vapor_out``, ``tank{k}_inlet``.
+Pour N = 1, on retrouve la numérotation du cycle simple ; pour N = 2,
+celle du cycle à ballon flash à deux étages.
 
-Assumptions (Rule #6):
-- Same constant isentropic efficiency ``eta_is`` (required, no default)
-  for all stages; adiabatic compressors, negligible KE/PE.
-- Each tank is a steady direct-contact mixer at P_k with saturated liquid
-  and vapour outlets in phase equilibrium; no heat/work transfer.
-- All throttling is isenthalpic/adiabatic; evaporator outlet saturated
-  vapour, condenser outlet saturated liquid; no pressure drops.
-- ``T_source_K`` unused (echoed); ``thermal_input_power_W`` = 0.0.
+Pression intermédiaires : par défaut, rapport de pression égal par étage,
+``P_k = P_evap * (P_cond/P_evap)^(k/N)`` (k = 0..N, P_0 = P_evap,
+P_N = P_cond). Surcharge optionnelle : toutes les clés ``P_int_1_Pa`` …
+``P_int_{N-1}_Pa`` ensemble, strictement croissantes et entre les
+saturations, sinon `infeasible`.
 
-With hf_k/hg_k the saturated liquid/vapour enthalpies at P_k and
-hf_N := condenser-outlet liquid enthalpy, tank-k mass+energy balances
-(vapour out m_{k+1}, liquid out m_k) give
-``m_{k+1} = m_k * (h_out,k - hf_k) / (hg_k - hf_{k+1})`` where h_out,k is
-the compressor-k discharge enthalpy. ``m_1`` follows from
-``Q_evap = m_1 * (h_in,1 - h_evap_inlet)``. ``W = sum_k m_k*(h_out,k -
-h_in,k)``, ``Q_cond = m_N*(h_out,N - h_cond_outlet)``. Any non-positive
-denominator or mass flow is ``infeasible``.
+Paramètres requis : ``eta_is`` (1, tous les étages, sans défaut),
+``n_stages`` (entier >= 1, lu comme un nombre).
+
+Hypothèses : compresseurs adiabatiques à eta_is constant ; ballons =
+mélangeurs directs permanents à sorties saturées, sans échange ni travail ;
+détentes isenthalpiques ; sorties saturées ; aucune perte de pression.
+
+Bilans par ballon, avec hf_k/hg_k les enthalpies saturées liquide/vapeur à
+P_k et la convention hf_N := h3 (enthalpie du liquide condenseur, point 3) :
+entrées du ballon k = refoulement compresseur k (débit m_k, enthalpie
+h_out_k) + liquide venant de l'étage supérieur (débit m_{k+1}, enthalpie
+hf_{k+1}) ; sorties = m_{k+1} en vapeur (hg_k) et m_k en liquide (hf_k).
+D'où la récurrence ``m_{k+1} = m_k * (h_out_k - hf_k) / (hg_k - hf_{k+1})``
+pour k = 1..N-1, avec ``m_1 = Q_evap / (h_in_1 - h_evap_inlet)`` (h_in_1 =
+enthalpie de l'état 1 ; h_evap_inlet = hf_1 si N > 1, h3 si N = 1).
+``W = somme_k m_k*(h_out_k - h_in_k)`` ;
+``Q_cond = m_N*(h_out_N - h3)`` ; bilan télescopique
+``Q_cond = Q_evap + W``. Tout dénominateur <= 0 ou débit m_k <= 0 est
+`infeasible`.
 """
 
 from __future__ import annotations
@@ -80,11 +81,48 @@ def run_n_stage_flash(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the flash-tank cascade. See module docstring for assumptions.
+    """Exécute la cascade de ballons flash à N étages.
 
-    Required: ``eta_is`` in (0, 1], integer ``n_stages`` >= 1. Optional:
-    all of ``P_int_1_Pa`` .. ``P_int_{N-1}_Pa`` (strictly increasing).
-    """
+Rôle :
+    Exécute la cascade de ballons flash à N étages
+
+Entrées (unités) :
+    ``conditions`` (K, W) ; ``params`` : ``eta_is`` (1, requis),
+    ``n_stages`` (entier >= 1, requis, lu comme un nombre), et soit
+    aucune clé ``P_int_k_Pa``, soit toutes les clés P_int_1..P_int_{N-1}
+    (Pa) ; ``backend`` optionnel.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP électrique (1), ``W`` et ``Q_cond`` (W), débits
+    ``m1``..``mN`` (kg/s), rapports de pression et températures de
+    refoulement par étage, débits volumiques aspirés par étage
+    (m3/s), 4N points d'état.
+
+Équations :
+    Pressions par défaut : P_k = P_evap*(P_cond/P_evap)^(k/N) ; sinon les
+    clés P_int_k_Pa fournies. Débits par la récurrence du ballon
+    (docstring du module) ; bilan télescopique Q_cond = Q_evap + W.
+
+Hypothèses :
+    Celles du module : même eta_is partout, séparation complète,
+    détentes isenthalpiques, sorties saturées.
+
+Limites :
+    Pour N = 1, aucun ballon : le cycle se réduit au cycle simple.
+    Les pressions intermédiaires ne sont pas optimisées ici (2c ne
+    concerne que le cas à deux étages).
+
+Statuts :
+    ``infeasible`` si eta_is manque/hors (0, 1], si n_stages manque, n'est
+    pas entier ou < 1, si Q_evap <= 0 ou T_cond <= T_evap, si un jeu
+    partiel de clés P_int_* est fourni, si elles ne sont pas strictement
+    croissantes/entre les saturations, ou si un dénominateur/débit
+    calculé est <= 0 ; ``out_of_domain`` si T_evap est sous le point
+    triple ou hors domaine ; ``TypeError`` si un type est faux.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     check_param_types(params)
     reason = eta_problem(params) or conditions_problem(conditions)
     if reason is not None:
@@ -111,7 +149,7 @@ def run_n_stage_flash(
         cond_out = props.state("T", conditions.T_cond_K, "Q", 0.0)
         tank_liquid = {k: props.state("P", pressures[k], "Q", 0.0) for k in range(1, n)}
         tank_vapor = {k: props.state("P", pressures[k], "Q", 1.0) for k in range(1, n)}
-        # suction[k], discharge[k] are 1-indexed by stage.
+        # suction[k]/discharge[k] sont indexés par étage à partir de 1.
         suction: dict[int, FluidState] = {1: evap_out, **{k + 1: tank_vapor[k] for k in range(1, n)}}
         discharge = {
             k: compress(props, suction[k], pressures[k], eta_is) for k in range(1, n + 1)

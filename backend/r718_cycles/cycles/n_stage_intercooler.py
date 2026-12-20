@@ -1,55 +1,46 @@
-"""N-stage vapour compression with closed intercooler cascade.
+"""Cycle à compression N-étages avec cascade d'échangeurs intermédiaires fermés.
 
-Generalisation of ``two_stage_intercooler`` to N stages with a single
-mass flow. After each stage k < N the vapour is cooled at constant P_k to
-``T_int_out_K`` (required, same for all intercoolers), rejecting heat to an
-external sink outside the refrigerant loop. Stage pressures default to
-equal pressure ratios and can be overridden with ``P_int_1_Pa`` ..
-``P_int_{N-1}_Pa`` (see ``cycles/common.intermediate_pressures``). With
-N=1 there is no intercooler: ``T_int_out_K`` is still required by the
-parameter contract but is ignored (not validated, no sink warning), and
-the cycle reduces to ``simple_stage``. With N=1 there is also no
-intercooler duty: ``intercooler_duty_W`` is ``None`` and
-``stage_intercooler_duties_W`` is empty.
+Après chaque compresseur k < N, la vapeur est refroidie à pression constante
+P_k jusqu'à la même température de sortie imposée T_int_out_K, la chaleur
+partant vers un puits externe. Un seul débit massique traverse la boucle.
 
-State-point numbering (contiguous 1..2N+2; the number depends on N) in
-loop order, with stable machine-readable role ids (``StatePoint.role``,
-part of the JSON contract; unique, deterministic for a given N):
+Boucle (ordre numérique = ordre de boucle) : 1 -> comp1 -> échangeur 1 ->
+comp2 -> … -> compN -> condenseur -> détendeur -> évaporateur -> 1.
 
-    1                 evap_outlet          evaporator outlet
-    per stage k:      comp{k}_discharge    compressor-k discharge at P_k
-                      intercooler{k}_outlet  [k<N] cooled vapour, comp-k+1 suction
-    then:             cond_outlet          condenser outlet (saturated liquid)
-                      evap_inlet           isenthalpic expansion outlet
+Points d'état (contigus 1..2N+2, soit M = 2N+2) et rôles stables :
 
-Loop: 1 -> comp1 -> intercooler1 -> comp2 -> … -> compN -> condenser ->
-cond_outlet -> evap_inlet -> evaporator -> 1. For N=1 this is
-``simple_stage`` numbering, for N=2 ``two_stage_intercooler`` numbering.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration compresseur 1) |
+| par étage k | `comp{k}_discharge` | refoulement du compresseur k à P_k |
+| (si k < N) | `intercooler{k}_outlet` | sortie échangeur k à P_k, T_int_out_K |
+| avant-dernier | `cond_outlet` | liquide saturé à T_cond |
+| dernier | `evap_inlet` | détendeur isenthalpique à P_evap |
 
-Role-id naming scheme (all cycles): ``evap_outlet``, ``evap_inlet``,
-``cond_outlet``, ``comp{k}_discharge``, ``intercooler{k}_outlet``,
-``tank{k}_liquid_out``, ``tank{k}_vapor_out``, ``tank{k}_inlet``.
+Pour N = 1 on retrouve la numérotation du cycle simple (4 points, sans
+échangeur : T_int_out_K est alors requis par le contrat mais ignoré) ;
+pour N = 2, celle du cycle à échangeur à deux étages.
 
-Assumptions (Rule #6):
-- Same constant isentropic efficiency ``eta_is`` (required, no default)
-  for all stages; adiabatic compressors, negligible KE/PE.
-- Each intercooler is at constant P_k (no pressure drop) with outlet
-  temperature fixed at ``T_int_out_K``; rejected heat leaves the loop.
-  Per intercooler: ``Tsat(P_k) <= T_int_out_K <= T_discharge,k`` within
-  the 1e-6 K tolerances of ``two_stage_intercooler`` (saturated-vapour
-  PX evaluation at exact saturation; zero-duty clamp at equality with
-  the discharge temperature), otherwise ``infeasible``.
-- Optional ``T_sink_K`` (default None): if given and ``T_int_out_K`` is
-  colder than the sink (and N > 1), one sink warning is reported.
-- Evaporator outlet saturated vapour; condenser outlet saturated liquid
-  expanding isenthalpically straight to P_evap; no other pressure drops.
-- ``T_source_K`` unused (echoed); ``thermal_input_power_W`` = 0.0.
+Pressions intermédiaires : par défaut rapport égal par étage,
+``P_k = P_evap * (P_cond/P_evap)^(k/N)`` ; surcharge optionnelle par
+toutes les clés ``P_int_1_Pa`` … ``P_int_{N-1}_Pa`` ensemble, strictement
+croissantes et entre les saturations, sinon `infeasible`.
 
-Balances with single mass flow m: ``m = Q_evap/(h_in,1 - h_evap_inlet)``,
-``W = sum_k m*(h_dis,k - h_in,k)``, per-intercooler duties
-``Q_int,k = m*(h_dis,k - h_after,k)`` (reported as a tuple and summed in
-``intercooler_duty_W``), ``Q_cond = m*(h_dis,N - h_cond_out)``
-``= Q_evap + W - sum(Q_int,k)``; ``COP = Q_evap/W``.
+Paramètres requis : ``eta_is`` (1), ``n_stages`` (entier >= 1),
+``T_int_out_K`` (K) ; optionnel : ``T_sink_K`` (K) — un seul avertissement
+est émis si T_int_out_K est plus froide que le puits (et N > 1).
+
+Hypothèses : compresseurs à eta_is constant ; échangeurs à pression
+constante, sortie imposée à T_int_out_K commune ; sorties saturées ;
+détendeur isenthalpique ; pompe absente (le duty du générateur n'existe pas).
+
+Contraintes par échangeur : ``Tsat(P_k) <= T_int_out_K <= T_refoulement,k``
+à tolérances près (voir le cycle à deux étages), sinon `infeasible`.
+
+Énergie (débit unique m) : ``Q_evap = m*(h_1 - h_evap_inlet)`` ;
+``W = somme_k m*(h_out_k - h_in_k)`` ; duties d'échangeur
+``Q_int_k = m*(h_out_k - h_après_k)`` (tuple par étage, total en
+``intercooler_duty_W``) ; ``Q_cond = Q_evap + W - somme(Q_int_k)``.
 """
 
 from __future__ import annotations
@@ -86,12 +77,47 @@ def run_n_stage_intercooler(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the intercooler cascade. See module docstring for assumptions.
+    """Exécute la cascade d'échangeurs intermédiaires à N étages.
 
-    Required: ``eta_is``, integer ``n_stages`` >= 1, ``T_int_out_K``
-    (ignored when ``n_stages`` = 1). Optional: ``T_sink_K``, all of
-    ``P_int_1_Pa`` .. ``P_int_{N-1}_Pa``.
-    """
+Rôle :
+    Exécute la cascade d'échangeurs intermédiaires à N étages
+
+Entrées (unités) :
+    ``conditions`` (K, W) ; ``params`` : ``eta_is`` (1), ``n_stages``
+    (entier >= 1), ``T_int_out_K`` (K) requis ; ``T_sink_K`` (K)
+    optionnel ; clés ``P_int_k_Pa`` optionnelles (jeu complet) ;
+    ``backend`` optionnel.
+
+Sorties (unités) :
+    ``Result`` (SI) : COP électrique (1), ``W`` et ``Q_cond`` (W),
+    duties d'échangeur par étage et total (W), débits ``m1``..``mN``
+    (kg/s, tous égaux), rapports/températures par étage, 2N+2 points.
+
+Équations :
+    Pressions égales par défaut ou P_int_k_Pa fournis ; par étage k < N :
+    refroidissement à P_k jusqu'à T_int_out_K (garde Tsat/refoulement) ;
+    bilan Q_cond = Q_evap + W - somme(Q_int_k) (docstring du module).
+
+Hypothèses :
+    Celles du module ; à N = 1, T_int_out_K est ignoré (aucun échangeur,
+    aucun avertissement de puits, duty total None).
+
+Limites :
+    Même température de sortie pour tous les échangeurs ; puits externe
+    non modélisé ; pressions intermédiaires non optimisées.
+
+Statuts :
+    ``infeasible`` si eta_is manque/hors (0, 1], si n_stages manque, n'est
+    pas entier ou < 1, si T_int_out_K manque, si Q_evap <= 0 ou
+    T_cond <= T_evap, si les clés P_int_* sont partielles/désordonnées/
+    hors bornes, si T_int_out_K viole une garde d'échangeur, ou si
+    l'effet frigorifique/W n'est pas positif ; ``out_of_domain`` si
+    T_evap est sous le point triple ou hors domaine ; ``TypeError`` si
+    un type est faux.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     check_param_types(params, allow_none=frozenset({"T_sink_K"}))
     reason = eta_problem(params) or conditions_problem(conditions)
     if reason is not None:
