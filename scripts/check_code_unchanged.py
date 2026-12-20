@@ -14,6 +14,10 @@ Usage (from the repository root)::
     uv run python scripts/check_code_unchanged.py FILE.py    # specific files
     uv run python scripts/check_code_unchanged.py --cross-module
     uv run python scripts/check_code_unchanged.py --exclude-tests
+    uv run python scripts/check_code_unchanged.py --base <ref> FILE.py
+
+``--base`` compares against another git ref instead of HEAD (CI: the
+merge-base with the base branch); it is not combinable with ``--cross-module``.
 
 ``--exclude-tests`` reports changed files under a ``tests/`` directory in a
 separate section and does not count them in the verdict: extending a test is
@@ -114,18 +118,23 @@ def changed_py_files(repo: Path = REPO_ROOT) -> list[str]:
             if line.strip().endswith(".py")]
 
 
-def head_source(repo: Path, rel_path: str) -> str | None:
-    """Source of ``rel_path`` at HEAD, or None if the file is not tracked there."""
+def ref_source(repo: Path, rel_path: str, ref: str = "HEAD") -> str | None:
+    """Source of ``rel_path`` at ``ref``, or None if not tracked there."""
     completed = subprocess.run(
-        ["git", "-C", str(repo), "show", f"HEAD:{rel_path}"],
+        ["git", "-C", str(repo), "show", f"{ref}:{rel_path}"],
         capture_output=True, text=True, check=False,
     )
     return completed.stdout if completed.returncode == 0 else None
 
 
-def check_file(repo: Path, rel_path: str) -> bool:
-    """True when ``rel_path`` differs from HEAD only by comments/docstrings."""
-    head = head_source(repo, rel_path)
+def head_source(repo: Path, rel_path: str) -> str | None:
+    """Source of ``rel_path`` at HEAD, or None if the file is not tracked there."""
+    return ref_source(repo, rel_path, "HEAD")
+
+
+def check_file(repo: Path, rel_path: str, base: str = "HEAD") -> bool:
+    """True when ``rel_path`` differs from ``base`` only by comments/docstrings."""
+    head = ref_source(repo, rel_path, base)
     if head is None:
         return True  # untracked/new file: nothing to compare against
     worktree = (repo / rel_path).read_text(encoding="utf-8")
@@ -174,7 +183,20 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     cross_module = "--cross-module" in args
     exclude_tests = "--exclude-tests" in args
-    args = [a for a in args if a not in ("--cross-module", "--exclude-tests")]
+    args = [a for a in args if a != "--exclude-tests"]
+    base = "HEAD"
+    if "--base" in args:
+        idx = args.index("--base")
+        if idx + 1 >= len(args):
+            print("--base requires a git ref argument")
+            return 2
+        base = args[idx + 1]
+        args = args[:idx] + args[idx + 2:]
+    cross_module = "--cross-module" in args
+    args = [a for a in args if a != "--cross-module"]
+    if cross_module and base != "HEAD":
+        print("--base is not combinable with --cross-module")
+        return 2
     if cross_module:
         differences = check_cross_module(exclude_tests=exclude_tests)
         if differences:
@@ -201,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"skip (missing): {rel_path}")
             continue
         rel = str(absolute.relative_to(REPO_ROOT))
-        if check_file(REPO_ROOT, rel):
+        if check_file(REPO_ROOT, rel, base=base):
             print(f"ok (comments/docstrings only): {rel}")
         else:
             print(f"CHANGED (executable difference): {rel}")

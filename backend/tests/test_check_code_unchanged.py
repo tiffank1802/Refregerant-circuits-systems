@@ -96,7 +96,9 @@ def test_exclude_tests_option_separates_test_changes(
         checker, "changed_py_files",
         lambda repo=tmp_path: ["backend/mod.py", "backend/tests/test_x.py"],
     )
-    monkeypatch.setattr(checker, "check_file", lambda repo, rel: rel == "backend/mod.py")
+    monkeypatch.setattr(
+        checker, "check_file", lambda repo, rel, **_kw: rel == "backend/mod.py"
+    )
 
     # Without the option, the test-file code change fails the verdict.
     assert checker.main([]) == 1
@@ -120,3 +122,37 @@ def test_exclude_tests_option_reaches_cross_module_sources(
     monkeypatch.setattr(checker, "_tree_sources", fake_sources)
     assert checker.check_cross_module(Path("."), exclude_tests=True) == []
     assert seen == [True, True]
+
+
+def _git(repo: Path, *args: str) -> None:
+    import subprocess
+
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True)
+
+
+def test_check_file_against_an_explicit_base_ref(tmp_path: Path) -> None:
+    import subprocess
+
+    repo = tmp_path / "repo"
+    (repo / "pkg").mkdir(parents=True)
+    _git(tmp_path, "init", "-q", "repo")
+    _git(repo, "config", "user.email", "test@example.invalid")
+    _git(repo, "config", "user.name", "Test")
+    _git(repo, "config", "commit.gpgsign", "false")
+    mod = repo / "pkg" / "mod.py"
+    mod.write_text('"""Doc."""\n\nx = 1\n', encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "base")
+    base = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+    # Docstring-only change: equal against the base ref, and against HEAD.
+    mod.write_text('"""Nouvelle doc."""\n\nx = 1  # commentaire\n', encoding="utf-8")
+    assert checker.check_file(repo, "pkg/mod.py", base=base) is True
+
+    # Code change: detected against the base ref.
+    mod.write_text('"""Nouvelle doc."""\n\nx = 2\n', encoding="utf-8")
+    assert checker.check_file(repo, "pkg/mod.py", base=base) is False
+    assert checker.ref_source(repo, "pkg/mod.py", base) == '"""Doc."""\n\nx = 1\n'
