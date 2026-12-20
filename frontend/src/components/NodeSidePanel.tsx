@@ -8,6 +8,7 @@
  */
 
 import type { NodeOut, ParameterSpec, TopologySpec } from "../api/client";
+import { choiceOptionsFor, isParameterActive } from "../state/parameterFilter";
 import { displayUnitFor } from "../state/store";
 
 export interface NodeSidePanelProps {
@@ -32,7 +33,12 @@ export function NodeSidePanel(props: NodeSidePanelProps): React.JSX.Element | nu
   const rows: EditableRow[] = [];
   for (const name of editableNames) {
     const parameter = spec.parameters.find((p) => p.name === name);
-    if (parameter !== undefined) rows.push({ name, parameter });
+    if (
+      parameter !== undefined &&
+      isParameterActive(parameter, spec.parameters, params)
+    ) {
+      rows.push({ name, parameter });
+    }
   }
   const hasDynamicPressures = editableNames.some((name) => name.startsWith("P_int_"));
 
@@ -48,6 +54,7 @@ export function NodeSidePanel(props: NodeSidePanelProps): React.JSX.Element | nu
       ) : null}
       {rows.map(({ name, parameter }) => {
         const value = params[name] ?? "";
+        const choices = choiceOptionsFor(parameter);
         return (
           <div className="row" key={name}>
             <label htmlFor={`node-${node.id}-${name}`} title={parameter.description}>
@@ -59,22 +66,43 @@ export function NodeSidePanel(props: NodeSidePanelProps): React.JSX.Element | nu
               ) : null}
             </label>
             <span className="value">
-              <input
-                id={`node-${node.id}-${name}`}
-                type="number"
-                step="any"
-                title={parameter.description}
-                value={value}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  if (raw === "") return;
-                  const next = Number(raw);
-                  if (Number.isNaN(next)) return;
-                  if (parameter.kind === "int" && !Number.isInteger(next)) return;
-                  onChange(name, next);
-                }}
-              />{" "}
-              {displayUnitFor(spec, name)}
+              {choices !== null ? (
+                <select
+                  id={`node-${node.id}-${name}`}
+                  title={parameter.description}
+                  value={params[name] ?? parameter.default ?? 0}
+                  onChange={(event) => {
+                    const next = Number(event.target.value);
+                    if (!Number.isInteger(next)) return;
+                    onChange(name, next);
+                  }}
+                >
+                  {choices.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <>
+                  <input
+                    id={`node-${node.id}-${name}`}
+                    type="number"
+                    step="any"
+                    title={parameter.description}
+                    value={value}
+                    onChange={(event) => {
+                      const raw = event.target.value;
+                      if (raw === "") return;
+                      const next = Number(raw);
+                      if (Number.isNaN(next)) return;
+                      if (parameter.kind === "int" && !Number.isInteger(next)) return;
+                      onChange(name, next);
+                    }}
+                  />{" "}
+                  {displayUnitFor(spec, name)}
+                </>
+              )}
             </span>
           </div>
         );

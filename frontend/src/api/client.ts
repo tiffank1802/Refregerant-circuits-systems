@@ -70,7 +70,10 @@ export class ApiClient implements CycleClient {
   private readonly baseUrl: string;
   private readonly fetchImpl: typeof fetch;
 
-  constructor(baseUrl: string, fetchImpl: typeof fetch = globalThis.fetch) {
+  constructor(
+    baseUrl: string,
+    fetchImpl: typeof fetch = (input, init) => globalThis.fetch(input, init),
+  ) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
     this.fetchImpl = fetchImpl;
   }
@@ -117,7 +120,8 @@ export class ApiClient implements CycleClient {
     if (body !== undefined) init.body = JSON.stringify(body);
     if (signal !== undefined) init.signal = signal;
     try {
-      response = await this.fetchImpl(this.baseUrl + path, init);
+      const fetchFn = this.fetchImpl;
+      response = await fetchFn(this.baseUrl + path, init);
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") throw error;
       throw new NetworkError(`backend unreachable at ${this.baseUrl}`);

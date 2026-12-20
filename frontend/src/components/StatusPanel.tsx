@@ -61,28 +61,32 @@ export function StatusPanel(): React.JSX.Element {
           <div>{r.reason ?? "no reason given"}</div>
         </div>
       ) : (
-        <dl className="metrics">
-          <dt>COP</dt>
-          <dd>{r.COP == null ? "–" : r.COP.toFixed(3)}</dd>
-          <dt>Electric power</dt>
-          <dd>{sig(r.electric_power_W == null ? null : wattsToKilowatts(r.electric_power_W), 3)} kW</dd>
-          {r.thermal_input_W ? (
-            <>
-              <dt>Thermal input</dt>
-              <dd>{sig(wattsToKilowatts(r.thermal_input_W), 3)} kW</dd>
-            </>
-          ) : null}
-          <dt>Condenser duty</dt>
-          <dd>{sig(r.flows?.Q_cond_W == null ? null : wattsToKilowatts(r.flows.Q_cond_W), 3)} kW</dd>
-          <dt>Discharge temperature</dt>
-          <dd>
-            {r.discharge_temperature_K == null
-              ? "–"
-              : `${kelvinToCelsius(r.discharge_temperature_K).toFixed(1)} °C`}
-          </dd>
-          <dt>Suction volume flow</dt>
-          <dd>{sig(r.suction_volume_flow_m3_per_s, 4)} m3/s</dd>
-        </dl>
+        <>
+          <div className="kpi-hero">
+            <span className="kpi-hero-label">COP ({r.cop_basis})</span>
+            <span className="kpi-hero-value">{r.COP == null ? "–" : r.COP.toFixed(3)}</span>
+          </div>
+          <dl className="metrics">
+            <dt>Electric power</dt>
+            <dd>{sig(r.electric_power_W == null ? null : wattsToKilowatts(r.electric_power_W), 3)} kW</dd>
+            {r.thermal_input_W ? (
+              <>
+                <dt>Thermal input</dt>
+                <dd>{sig(wattsToKilowatts(r.thermal_input_W), 3)} kW</dd>
+              </>
+            ) : null}
+            <dt>Condenser duty</dt>
+            <dd>{sig(r.flows?.Q_cond_W == null ? null : wattsToKilowatts(r.flows.Q_cond_W), 3)} kW</dd>
+            <dt>Discharge temperature</dt>
+            <dd>
+              {r.discharge_temperature_K == null
+                ? "–"
+                : `${kelvinToCelsius(r.discharge_temperature_K).toFixed(1)} °C`}
+            </dd>
+            <dt>Suction volume flow</dt>
+            <dd>{sig(r.suction_volume_flow_m3_per_s, 4)} m3/s</dd>
+          </dl>
+        </>
       )}
       {r.warnings.length > 0 ? (
         <ul className="warnings">

@@ -16,6 +16,8 @@ import { useAppStore } from "./state/store";
 import "./styles.css";
 
 type Page = "simulator" | "comparison" | "maps";
+type SidebarMenu = "parameters" | "node";
+type ExpandedDiagram = "ph" | "ts" | "both" | null;
 
 const SATURATION_MIN_K = 273.16; // triple point (water, from the backend's backend)
 const SATURATION_MAX_K = 473.15; // enough for the current cycle range
@@ -43,9 +45,21 @@ export function App(): React.JSX.Element {
   const error = useAppStore((s) => s.error);
 
   const [page, setPage] = useState<Page>("simulator");
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const [sidebarMenu, setSidebarMenu] = useState<SidebarMenu>("parameters");
+  const [expandedDiagram, setExpandedDiagram] = useState<ExpandedDiagram>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [saturation, setSaturation] = useState<SaturationOut | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (expandedDiagram === null) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setExpandedDiagram(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expandedDiagram]);
 
   useEffect(() => {
     void loadMeta();
@@ -108,10 +122,13 @@ export function App(): React.JSX.Element {
 
   return (
     <div className="app">
-      <header>
-        <h1>R718 water cycles</h1>
-        <p className="muted">contract v1.0 — illustrative values unless sourced</p>
-        <nav className="nav">
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark" aria-hidden="true">R718</div>
+          <h1>R718 Cycles</h1>
+          <span className="pill-version">v1.1</span>
+        </div>
+        <nav className="nav" aria-label="Primary views">
           {PAGES.map((entry) => (
             <button
               key={entry.id}
@@ -123,7 +140,35 @@ export function App(): React.JSX.Element {
             </button>
           ))}
         </nav>
+        <div className="toolbar-actions">
+          {page === "simulator" ? (
+            <button
+              type="button"
+              className={sidebarOpen ? "toolbar-toggle active" : "toolbar-toggle"}
+              onClick={() => setSidebarOpen((open) => !open)}
+              aria-expanded={sidebarOpen}
+            >
+              {sidebarOpen ? "Hide menu" : "Menu"}
+            </button>
+          ) : null}
+          <button type="button" onClick={saveConfig} disabled={spec === null}>
+            Save
+          </button>
+          <label className="file-button">
+            Load
+            <input
+              type="file"
+              accept="application/json"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file !== undefined) loadConfig(file);
+                event.target.value = "";
+              }}
+            />
+          </label>
+        </div>
       </header>
+      {configError !== null ? <div className="error-block">{configError}</div> : null}
       {page === "comparison" ? (
         <main className="layout-single">
           <ComparisonPage client={client} />
@@ -133,63 +178,149 @@ export function App(): React.JSX.Element {
           <MapsPage client={client} />
         </main>
       ) : (
-        <main className="layout">
-          <aside className="left">
-            <TopologySelector />
-            <ConditionsPanel />
-            <ParameterPanel />
-            <section className="panel">
-              <h2>Configuration</h2>
-              <div className="row">
-                <button type="button" onClick={saveConfig} disabled={spec === null}>
-                  Save configuration
+        <main className={sidebarOpen ? "layout" : "layout layout-sidebar-hidden"}>
+          {sidebarOpen ? (
+            <aside className="left">
+              <TopologySelector />
+              <div className="sidebar-menu-bar" role="tablist" aria-label="Simulator menu">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={sidebarMenu === "parameters"}
+                  className={sidebarMenu === "parameters" ? "sidebar-tab active" : "sidebar-tab"}
+                  onClick={() => setSidebarMenu("parameters")}
+                >
+                  Parameters
                 </button>
-                <label className="file-button">
-                  Load configuration
-                  <input
-                    type="file"
-                    accept="application/json"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file !== undefined) loadConfig(file);
-                      event.target.value = "";
-                    }}
-                  />
-                </label>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={sidebarMenu === "node"}
+                  className={sidebarMenu === "node" ? "sidebar-tab active" : "sidebar-tab"}
+                  onClick={() => setSidebarMenu("node")}
+                >
+                  Node{selectedNode !== null ? " •" : ""}
+                </button>
               </div>
-              {configError !== null ? <div className="error-block">{configError}</div> : null}
-            </section>
-            <NodeSidePanel
-              node={selectedNode}
-              spec={spec}
-              params={params}
-              onChange={(name, value) => {
-                setParam(name, value);
-                void simulate();
-              }}
-              onReset={() => {
-                if (spec !== null) {
-                  selectTopology(spec.id);
-                  void simulate();
-                }
-              }}
-            />
-          </aside>
+              <div className="sidebar-scroll">
+                {sidebarMenu === "node" ? (
+                  selectedNode !== null ? (
+                    <NodeSidePanel
+                      node={selectedNode}
+                      spec={spec}
+                      params={params}
+                      onChange={(name, value) => {
+                        setParam(name, value);
+                        void simulate();
+                      }}
+                      onReset={() => {
+                        if (spec !== null) {
+                          selectTopology(spec.id);
+                          void simulate();
+                        }
+                      }}
+                    />
+                  ) : (
+                    <section className="panel panel-compact">
+                      <h2>Component inspector</h2>
+                      <p className="muted">
+                        Click any component on the circuit diagram to inspect and edit its parameters here.
+                      </p>
+                    </section>
+                  )
+                ) : (
+                  <>
+                    <ConditionsPanel />
+                    <ParameterPanel />
+                  </>
+                )}
+              </div>
+            </aside>
+          ) : null}
           <section className="center">
             <GraphCanvas
               response={result}
               phase={phase}
               error={error}
-              onNodeClick={setSelectedNodeId}
+              onNodeClick={(nodeId) => {
+                setSelectedNodeId(nodeId);
+                setSidebarOpen(true);
+                setSidebarMenu("node");
+              }}
             />
           </section>
           <aside className="right">
-            <StatusPanel />
-            <PhDiagram response={result} saturation={saturation} />
-            <TsDiagram response={result} saturation={saturation} />
+            <div className="sidebar-scroll">
+              <StatusPanel />
+              <PhDiagram
+                response={result}
+                saturation={saturation}
+                onExpand={() => setExpandedDiagram("ph")}
+              />
+              <TsDiagram
+                response={result}
+                saturation={saturation}
+                onExpand={() => setExpandedDiagram("ts")}
+              />
+            </div>
           </aside>
         </main>
       )}
+      {expandedDiagram !== null ? (
+        <div
+          className="diagram-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Diagrammes thermodynamiques agrandis"
+          onClick={() => setExpandedDiagram(null)}
+        >
+          <div className="diagram-modal" onClick={(event) => event.stopPropagation()}>
+            <div className="diagram-modal-header">
+              <strong>Diagrammes thermodynamiques</strong>
+              <div className="nav" role="tablist" aria-label="Choix du diagramme">
+                <button
+                  type="button"
+                  className={expandedDiagram === "ph" ? "nav-button active" : "nav-button"}
+                  onClick={() => setExpandedDiagram("ph")}
+                >
+                  p-h
+                </button>
+                <button
+                  type="button"
+                  className={expandedDiagram === "ts" ? "nav-button active" : "nav-button"}
+                  onClick={() => setExpandedDiagram("ts")}
+                >
+                  T-s
+                </button>
+                <button
+                  type="button"
+                  className={expandedDiagram === "both" ? "nav-button active" : "nav-button"}
+                  onClick={() => setExpandedDiagram("both")}
+                >
+                  Côte à côte
+                </button>
+              </div>
+              <button type="button" onClick={() => setExpandedDiagram(null)}>
+                Fermer (Échap)
+              </button>
+            </div>
+            <div
+              className={
+                expandedDiagram === "both"
+                  ? "diagram-modal-body diagram-modal-grid"
+                  : "diagram-modal-body"
+              }
+            >
+              {expandedDiagram === "ph" || expandedDiagram === "both" ? (
+                <PhDiagram response={result} saturation={saturation} expanded />
+              ) : null}
+              {expandedDiagram === "ts" || expandedDiagram === "both" ? (
+                <TsDiagram response={result} saturation={saturation} expanded />
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
