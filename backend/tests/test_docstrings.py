@@ -137,3 +137,66 @@ def test_equation_labels_cited_exist_in_the_model_doc() -> None:
     missing = sorted(n for n in cited if f"(E{n})" not in doc_text)
     assert missing == [], f"equation labels cited in code but absent from the model doc: {missing}"
     assert referenced_docs <= {"docs/ejector_model.md"}, referenced_docs
+
+
+def _role_text(doc: str) -> str:
+    """Text of the Rôle section (between the Rôle heading and the next)."""
+    lines = doc.splitlines()
+    start = next((i for i, line in enumerate(lines) if line.strip().startswith("Rôle")), None)
+    if start is None:
+        return ""
+    stop = next(
+        (i for i in range(start + 1, len(lines))
+         if any(lines[i].strip().startswith(s) for s in SECTIONS if s != "Rôle")),
+        len(lines),
+    )
+    return " ".join(line.strip() for line in lines[start + 1:stop]).strip()
+
+
+def test_role_sections_are_substantive_and_distinct() -> None:
+    failures: list[str] = []
+    for rel in sorted(CONVERTED_MODULES):
+        for qualname, parent, node in _public_defs(BACKEND_DIR / rel):
+            # Same scope as the template test: module-level definitions,
+            # classes, and PropertyBackend protocol methods.
+            if parent is not None and parent != "PropertyBackend" \
+                    and not isinstance(node, ast.ClassDef):
+                continue
+            doc = ast.get_docstring(node) or ""
+            summary = doc.splitlines()[0].strip().rstrip(".") if doc.splitlines() else ""
+            role = _role_text(doc).rstrip(".")
+            if len(role) < 60 or role == summary:
+                failures.append(f"{rel}:{qualname} role_len={len(role)}")
+    assert failures == [], f"Rôle sections too short or repeating the summary: {failures}"
+
+
+_STEP_REFERENCE = re.compile(
+    r"\b(?:step|steps|batch|batches|lot|lots)\b|\bétapes?\s+\d", re.IGNORECASE
+)
+
+
+def test_no_project_step_references_in_docstrings_or_comments() -> None:
+    import io
+    import tokenize
+
+    offenders: list[str] = []
+    for rel in sorted(CONVERTED_MODULES):
+        path = BACKEND_DIR / rel
+        source = path.read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        texts: list[str] = []
+        for node in ast.walk(tree):
+            if isinstance(
+                node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+            ):
+                doc = ast.get_docstring(node)
+                if doc:
+                    texts.append(doc)
+        for token in tokenize.generate_tokens(io.StringIO(source).readline):
+            if token.type == tokenize.COMMENT:
+                texts.append(token.string)
+        for text in texts:
+            if _STEP_REFERENCE.search(text):
+                offenders.append(rel)
+                break
+    assert offenders == [], f"project-step references in docstrings/comments: {offenders}"

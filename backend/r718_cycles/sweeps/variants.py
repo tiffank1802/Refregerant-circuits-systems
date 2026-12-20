@@ -21,8 +21,10 @@ class Variant:
     """Une variante nommée d'une topologie enregistrée.
 
 Rôle :
-    Une variante nommée d'une topologie enregistrée
-
+    À utiliser dans les balayages pour associer un nom stable, une
+    topologie et un constructeur de paramètres dépendant des
+    températures de grille. Les métadonnées (T_gen, exposant de
+    P_mid, N) sont recopiées dans chaque ligne du DataFrame.
 Entrées (unités) :
     ``name``/``topology_id`` (str) ; ``params_builder`` (callable
     (K, K) -> mapping) ; ``t_gen_K`` (K ou None), ``p_mid_exponent``
@@ -75,8 +77,11 @@ def default_variants(
     """Construit l'ensemble de variantes standard des balayages.
 
 Rôle :
-    Construit l'ensemble de variantes standard des balayages
-
+    À utiliser pour construire l'ensemble standard en une seule
+    fois, avec les mêmes efficacités sur toutes les variantes. Les
+    températures de génération basses sont volontaires : leurs
+    points infaisables sont de l'information pour les applications à
+    chaleur basse température.
 Entrées (unités) :
     Tous requis, sans défaut : ``eta_is``, ``eta_nozzle``, ``eta_mix``,
     ``eta_diffuser``, ``eta_pump`` (1) ; ``intercooler_sink_K`` (K) et

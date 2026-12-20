@@ -23,8 +23,11 @@ class StageSpec:
     """Un étage de compression : rôles d'entrée/sortie et clé de débit.
 
 Rôle :
-    Un étage de compression : rôles d'entrée/sortie et clé de débit
-
+    À utiliser dans la carte des étages pour décrire un compresseur
+    : les deux rôles bornent son travail massique (h_sortie −
+    h_entrée) et la clé de débit donne son débit massique. Les
+    cascades génèrent ces fiches par boucle plutôt que de les
+    déclarer une à une.
 Entrées (unités) :
     ``inlet_role``/``discharge_role`` (str, rôles du contrat) ;
     ``flow_key`` (str dans mass_flows, ou None = débit primaire du Result).
@@ -60,8 +63,11 @@ class TopologyStages:
     """Disposition des compresseurs d'une topologie.
 
 Rôle :
-    Disposition des compresseurs d'une topologie
-
+    À utiliser pour déclarer, par topologie, soit la liste fixe de
+    ses étages, soit le générateur de rôles des cascades, soit le
+    marqueur explicite d'absence de compresseur. Le test
+    d'exhaustivité sur TOPOLOGIES garantit qu'aucune topologie n'est
+    oubliée.
 Entrées (unités) :
     ``kind`` (fixed / n_flash / n_intercooler / none) ; ``stages``
     (tuple de StageSpec, pour le cas fixe) ; ``reason`` (str ou None,
@@ -131,8 +137,10 @@ def stage_specs_for(result: Result) -> tuple[tuple[StageSpec, ...] | None, str |
     """Spécifications des étages de compression d'un résultat donné.
 
 Rôle :
-    Spécifications des étages de compression d'un résultat donné
-
+    À utiliser côté critères pour retrouver, sur un Result donné,
+    les couples entrée/sortie de chaque compresseur et leur débit.
+    Pour les cascades, le nombre d'étages est lu dans les rôles
+    numérotés présents plutôt que depuis les paramètres.
 Entrées (unités) :
     ``result`` (Result d'un cycle, états en SI).
 

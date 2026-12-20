@@ -2,10 +2,10 @@
 
 Units are SI throughout (Rule #4): temperatures [K], pressures [Pa],
 enthalpies [J/kg], entropies [J/(kg*K)], mass flows [kg/s], powers [W].
-Field names carry their unit suffixes so the Step-5 JSON contract cannot be
+Field names carry their unit suffixes so the v1.0 JSON contract cannot be
 misread.
 
-Validation policy (agreed for Step 1):
+Validation policy (agreed for contract v1.0):
 - ``Conditions`` raises ``TypeError``/``ValueError`` only for programmer
   errors: wrong types (including ``bool``) and non-finite values.
 - Physically infeasible but well-typed inputs (``T_cond <= T_evap``,
@@ -197,7 +197,7 @@ Entrées (champs, unités) :
     ``state_points`` ; ``parameters_used`` ; ``warnings`` ;
     ``stage_intercooler_duties_W`` (W) ; ``intercooler_duty_W`` (W ou None) ;
     ``diagnostics`` (scalaires du cycle, unités propres à chaque clé) ;
-    extensions de l'étape 2 (rétrocompatibles).
+    extensions ultérieures (rétrocompatibles).
 
 Sorties (unités) :
     Même objet immuable ; en statut non-ok, les champs numériques sont
@@ -236,7 +236,7 @@ Références :
     discharge_temperature_K: float | None
     state_points: tuple[StatePoint, ...] = ()
     parameters_used: dict[str, float | None] = field(default_factory=dict)
-    # --- Extensions de l'étape 2 (rétrocompatibles ; les défauts gardent l'étape 1 valide)
+    # --- Extensions ultérieures (rétrocompatibles ; les défauts préservent les résultats antérieurs)
     warnings: tuple[str, ...] = ()
     stage_pressure_ratios: tuple[float, ...] = ()
     stage_discharge_temperatures_K: tuple[float, ...] = ()

@@ -32,8 +32,11 @@ def to_map(
     """Convertit un résultat de sélection en dictionnaire de matrices JSON.
 
 Rôle :
-    Convertit un résultat de sélection en dictionnaire de matrices JSON
-
+    À utiliser pour convertir une sélection en matrices JSON servies
+    par l'API et affichées par le frontend : les axes sont les
+    températures triées, les cellules nulles quand il n'y a pas de
+    gagnant. La provenance et les unités accompagnent toujours le
+    résultat.
 Entrées (unités) :
     ``df_best`` (sortie de ``select_best`` : T_evap_C, T_cond_C, winner,
     parsimonious_winner, value, margin, n_compression_stages,

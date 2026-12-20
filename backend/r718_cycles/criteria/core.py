@@ -1,5 +1,4 @@
-"""Critères de comparaison inter-cycles (étape 4a) : exergie, énergie
-primaire, rapport de Carnot, dimensionnement compresseur/éjecteur.
+"""Critères de comparaison inter-cycles : exergie, énergie primaire, rapport de Carnot, dimensionnement compresseur/éjecteur.
 
 Fonctions pures sur un ``Result`` de cycle — ni pandas ni SciPy, et les
 propriétés passent uniquement par ``PropertyBackend``.
@@ -42,8 +41,11 @@ class CriteriaParams:
     """Paramètres d'entrée des critères (tous requis, sans défaut).
 
 Rôle :
-    Paramètres d'entrée des critères (tous requis, sans défaut)
-
+    À utiliser pour fixer explicitement tous les choix de
+    comparaison (référence T0, facteurs d'énergie primaire, psi,
+    vitesse de pointe) avant d'appeler evaluate_criteria. Aucune de
+    ces valeurs n'a de défaut : l'appelant assume ses hypothèses,
+    qui sont rapportées telles quelles.
 Entrées (unités) :
     ``T0_K`` (K, température de référence/puits) ;
     ``primary_energy_per_electric`` (1, > 0) et
@@ -118,8 +120,11 @@ class CriteriaResult:
     """Valeurs des critères pour un résultat de cycle.
 
 Rôle :
-    Valeurs des critères pour un résultat de cycle
-
+    À utiliser pour lire les valeurs des critères sans jamais
+    confondre absence et zéro : chaque None est accompagné d'une
+    raison dans ``reasons``. Le champ ``cop_basis`` rappelle la base
+    du résultat évalué pour empêcher tout classement entre bases
+    différentes.
 Entrées (unités) :
     ``values`` (critère -> nombre ou None), ``reasons`` (critère ->
     raison, pour chaque valeur None), ``warnings`` (tuple de str),
@@ -187,11 +192,15 @@ def evaluate_criteria(
     params: CriteriaParams,
     backend: PropertyBackend | None = None,
 ) -> CriteriaResult:
-    """Évalue tous les critères de l'étape 4a pour un résultat de cycle.
+    """Évalue les critères de comparaison pour un résultat de cycle.
 
 Rôle :
-    Évalue tous les critères de l'étape 4a pour un résultat de cycle
-
+    À utiliser pour comparer des cycles de bases différentes sur des
+    critères communs (exergie, énergie primaire) ou pour
+    dimensionner grossièrement leurs compresseurs. La fonction ne
+    recalcule aucun cycle : elle lit le Result et les conditions
+    fournis, et répond None avec une raison pour tout critère non
+    applicable.
 Entrées (unités) :
     ``result`` (Result d'un cycle) ; ``conditions`` (T_evap_K, T_cond_K en
     K ; Q_evap_W en W) ; ``params`` (CriteriaParams : T0_K en K,
@@ -200,13 +209,15 @@ Entrées (unités) :
     ``backend`` optionnel (défaut : backend partagé).
 
 Sorties (unités) :
-    ``CriteriaResult`` : valeurs (W, m3/s/kW, J/kg, K, 1, m2/kW selon la clé),
-    raisons pour chaque None, avertissements, ``cop_basis`` recopiée.
-    Paramètres ILLUSTRATIVE : T0_K, les facteurs d'énergie primaire,
-    tip_speed_m_per_s et work_coefficient (choix de l'appelant).
+    ``CriteriaResult`` : valeurs absolues en W (exergies, énergie
+    primaire), J/kg (travail massique total), K (température de
+    refoulement) et 1 (rapports) ; valeurs par kW de froid : débits
+    volumiques (m3/s par kW) et aires éjecteur (m2 par kW) ; raisons
+    pour chaque None, avertissements, ``cop_basis`` recopiée.
 
 Équations :
-    Par kW de froid (Q_evap = conditions.Q_evap_W) :
+    (Q_evap = conditions.Q_evap_W ; les valeurs absolues sont en W,
+    les volumes et aires sont par kW de froid) :
     exergie du froid = Q_evap*(T0/T_evap - 1) (None si T0 <= T_evap) ;
     exergie électrique = puissance électrique ; exergie de chaleur =
     Q_gen*(1 - T0/T_heat) bornée à 0 (+ avertissement si T_heat <= T0),
@@ -224,6 +235,9 @@ Sorties (unités) :
 Hypothèses :
     Chaleur supposée fournie de façon isotherme à T_heat (optimiste :
     le préchauffage du liquide se fait sous T_gen — voir le module) ;
+    paramètres ILLUSTRATIVE (choix de l'appelant, pas des valeurs de
+    littérature) : T0_K, les facteurs d'énergie primaire,
+    tip_speed_m_per_s et work_coefficient ;
     travaux par étage dérivés des points d'état et des rôles
     (stage_map) ; vitesse du son du backend (gaz seulement).
 

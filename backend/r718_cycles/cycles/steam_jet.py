@@ -89,8 +89,12 @@ def run_steam_jet(
     """Exécute le cycle à jet de vapeur mono-éjecteur.
 
 Rôle :
-    Résout w pour P_out(w) = P_cond (E17), puis les débits et les puissances du cycle.
-
+    À utiliser pour évaluer le cycle thermique mono-éjecteur à un
+    point de conception : le générateur impose la vapeur motrice,
+    l'éjecteur élève la vapeur aspirée jusqu'à la pression du
+    condenseur, et la pompe recycle le condensat moteur. La fonction
+    résout d'abord le taux d'entraînement, puis en déduit les débits
+    et les duties des trois échangeurs.
 Entrées (unités) :
     ``conditions`` (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
     ``params`` : ``T_gen_K`` (K), ``eta_nozzle``, ``eta_mix``,

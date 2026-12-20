@@ -76,8 +76,10 @@ def apply_constraints(df: pd.DataFrame, constraints: Constraints | None = None) 
     """Applique des bornes supérieures et calcule faisabilité par ligne.
 
 Rôle :
-    Applique des bornes supérieures et calcule faisabilité par ligne
-
+    À utiliser pour appliquer un jeu de contraintes à un balayage
+    déjà calculé, sans relancer aucun cycle. Le résultat alimente
+    les colonnes violations/feasible consommées par la sélection et
+    le seuil de rentabilité contraint.
 Entrées (unités) :
     ``df`` (balayage) ; ``constraints`` (Constraints ou None = aucune).
 
@@ -135,8 +137,11 @@ def compute_breakeven(
     """Ajoute les colonnes de seuil de rentabilité de la chaleur, par scénario.
 
 Rôle :
-    Ajoute les colonnes de seuil de rentabilité de la chaleur, par scénario
-
+    À utiliser après un balayage pour valoriser la chaleur : elle
+    compare chaque variante thermique/hybride à la meilleure
+    électrique faisable au même point, sous contrainte puis sans
+    contrainte. Le signe du seuil dit si la variante peut gagner,
+    même avec une chaleur gratuite.
 Entrées (unités) :
     ``df`` (balayage, avec electric_power_W, thermal_input_power_W et les
     colonnes primary_energy_W__<scénario>) ; ``scenarios`` (noms ->
@@ -298,8 +303,11 @@ def select_best(
     """Meilleure variante faisable par point de grille, pour un critère.
 
 Rôle :
-    Meilleure variante faisable par point de grille, pour un critère
-
+    À utiliser pour choisir, par point de grille, la meilleure
+    variante faisable selon un critère et un scénario, avec ou sans
+    parcimonie. Le sens d'optimisation est explicite ou déduit des
+    critères de coût connus ; les égalités sont départagées
+    alphabétiquement.
 Entrées (unités) :
     ``df`` (balayage) ; ``criterion`` (str) et ``scenario`` (str ou None) :
     colonne préférée ``<criterion>__<scenario>`` sinon ``<criterion>`` ;
@@ -316,11 +324,15 @@ Sorties (unités) :
     parsimony_applied, n_compression_stages (du choix parcimonieux).
 
 Équations :
-    Tri : valeur dans le sens choisi, puis nom alphabétique. Parcimonie :
-    éligibles à tolérance inclusive du meilleur (max : >= best - tol*|best| ;
-    min : <= best + tol*|best|), puis plus simple selon complexity_order
-    (défaut has_heat_input, n_ejectors, n_compression_stages — choix de
-    modélisation réordonnable), puis meilleure valeur, puis nom.
+    Tri : valeur dans le sens choisi, puis nom alphabétique.
+    Marge relative : (meilleur - dauphin)/|meilleur| en maximisation,
+    (dauphin - meilleur)/|meilleur| en minimisation ; NaN sans dauphin
+    ou si le meilleur vaut 0. Parcimonie : éligibles si la valeur est à
+    tolérance inclusive du meilleur (max : >= meilleur - tol*|meilleur| ;
+    min : <= meilleur + tol*|meilleur|), puis le plus simple selon
+    complexity_order (défaut has_heat_input, n_ejectors,
+    n_compression_stages — choix de modélisation réordonnable), puis la
+    meilleure valeur dans le sens choisi, puis le nom alphabétique.
 
 Hypothèses :
     Les NaN de critère sont exclus ; les contraintes passées sont
@@ -431,8 +443,10 @@ def best_per_family(
     """Meilleure variante par point de grille et par famille de base COP.
 
 Rôle :
-    Meilleure variante par point de grille et par famille de base COP
-
+    À utiliser quand le classement doit rester dans chaque famille
+    de base COP : elle rejoue la sélection séparément pour electric,
+    thermal et hybrid. Aucun gagnant inter-familles n'est produit,
+    conformément à la règle de non-classement entre bases.
 Entrées (unités) :
     ``df``, ``criterion``, ``scenario``, ``constraints`` : comme
     ``select_best`` ; ``parsimony_tol``/``complexity_order``/``maximize``
@@ -484,8 +498,10 @@ def smallest_feasible_limits(
     """Plus petites limites simples rendant une variante électrique faisable.
 
 Rôle :
-    Plus petites limites simples rendant une variante électrique faisable
-
+    À utiliser pour cartographier, par point de grille, la plus
+    petite limite (roues ou température de refoulement) qui rend au
+    moins une variante électrique faisable. Chaque dimension est
+    testée seule, jamais combinée à l'autre.
 Entrées (unités) :
     ``df`` (balayage) ; ``wheel_limits`` (1) et ``discharge_limits_K``
     (K) : listes de limites testées en croissant, séparément.

@@ -106,9 +106,11 @@ def run_ejector_boost(
     """Exécute le cycle hybride éjecteur-boost.
 
 Rôle :
-    Résout w pour P_out(w) = P_mid (E18), exclut les racines humides, puis
-    calcule débits, COP électrique et COP thermique.
-
+    À utiliser pour évaluer le surpresseur hybride chaleur+travail :
+    l'éjecteur thermique élève la vapeur aspirée jusqu'à P_mid, puis
+    un compresseur unique achève la compression. Le COP affiché ne
+    compte que l'électricité ; la chaleur du générateur est
+    rapportée séparément (COP thermique, chaleur par kW froid).
 Entrées (unités) :
     ``conditions`` (K, W) ; ``params`` : ``eta_is``, ``eta_nozzle``,
     ``eta_mix``, ``eta_diffuser``, ``eta_pump``, ``T_gen_K`` (K),

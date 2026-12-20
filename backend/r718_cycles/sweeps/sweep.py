@@ -52,8 +52,11 @@ class Constraints:
     """Bornes supérieures optionnelles appliquées après coup.
 
 Rôle :
-    Bornes supérieures optionnelles appliquées après coup
-
+    À utiliser pour déclarer les bornes supérieures optionnelles
+    appliquées après coup sur un balayage déjà calculé. Un champ
+    None signifie « sans contrainte » pour cette grandeur, et les
+    contraintes compresseur ne s'appliquent pas aux cycles sans
+    compresseur.
 Entrées (unités) :
     ``max_discharge_temperature_K`` (K), ``max_tip_mach`` (1),
     ``max_n_wheels_continuous`` (1, compteur continu), et
@@ -129,8 +132,10 @@ def run_sweep(
     """Exécute toutes les variantes sur toute la grille (une ligne par point).
 
 Rôle :
-    Exécute toutes les variantes sur toute la grille (une ligne par point)
-
+    À utiliser pour exécuter une grille complète une seule fois,
+    sans contrainte, puis réutiliser le DataFrame pour plusieurs
+    jeux de contraintes et de sélections. Chaque point donne une
+    ligne, y compris les échecs signalés par statut et raison.
 Entrées (unités) :
     ``variants`` ; ``T_evap_K_list``/``T_cond_K_list`` (K, listes) ;
     ``Q_evap_W`` (W) ; ``criteria_scenarios`` : scénarios nommés

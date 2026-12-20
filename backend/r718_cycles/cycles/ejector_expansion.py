@@ -102,8 +102,11 @@ def run_ejector_expansion(
     """Exécute le cycle d'expansion à éjecteur.
 
 Rôle :
-    Résout la fermeture (E19) du séparateur, puis les débits et le COP.
-
+    À utiliser pour évaluer le cycle où l'éjecteur remplace le
+    détendeur : le liquide condensé se détend dans la tuyère,
+    entraîne la vapeur d'évaporateur, puis le séparateur alimente le
+    compresseur et l'évaporateur. La fermeture (E19) détermine w ;
+    le COP reste électrique (compresseur seul).
 Entrées (unités) :
     ``conditions`` (K, W) ; ``params`` : ``eta_is``, ``eta_nozzle``,
     ``eta_mix``, ``eta_diffuser`` (1, requis, sans défaut) ; ``backend``

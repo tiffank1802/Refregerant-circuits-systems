@@ -39,8 +39,10 @@ class IntermediatePressureOptimum:
     """Résultat de l'optimisation de la pression intermédiaire.
 
 Rôle :
-    Résultat de l'optimisation de la pression intermédiaire
-
+    À utiliser pour récupérer l'optimum calculé (P_int, COP, gain
+    sur la moyenne géométrique) et le Result complet correspondant.
+    Les champs numériques sont None sauf si le statut est ok, hormis
+    le COP de référence quand il est disponible.
 Entrées (unités) :
     ``topology_id``/``status``/``reason`` ; optimum ``P_int_optimum_Pa``
     (Pa), ``cop_optimum``/``cop_geometric_mean`` (1),
@@ -96,8 +98,11 @@ def optimize_P_int(
     """Maximise le COP sur P_int_Pa pour un cycle à deux étages.
 
 Rôle :
-    Maximise le COP sur P_int_Pa pour un cycle à deux étages
-
+    À utiliser pour dimensionner la pression intermédiaire d'un
+    cycle à deux étages quand le choix de P_int est la question :
+    l'objectif est le COP électrique, les autres paramètres sont
+    figés. Le résultat distingue l'optimum affiné, la frontière de
+    faisabilité éventuelle et le meilleur point de grille.
 Entrées (unités) :
     ``cycle_id`` (two_stage_flash_tank ou two_stage_intercooler) ;
     ``conditions`` (K, W) ; ``params`` (mapping : eta_is requis, et
@@ -117,17 +122,22 @@ Sorties (unités) :
     et P_cond (point 13 = moyenne géométrique) ; candidats comparés :
     point affiné SciPy, frontière de faisabilité intercooler
     Psat(T_int_out_K) si dans les bornes, meilleur point de grille.
-    Points non-ok ou x_sep hors (0, 1) exclus (+infini interne,
-    jamais un COP rapporté).
+    Points non-ok exclus comme candidats (valeur interne +infini,
+    jamais un COP rapporté) ; aucun titre de séparateur n'intervient ici.
 
 Hypothèses :
     Recherche déterministe (aucun aléatoire) ; les autres paramètres sont
     figés pendant l'optimisation ; le COP à la moyenne géométrique
     vient du point 13 de la grille (None s'il est infaisable).
+    Garantie : l'optimum retenu ne peut pas être inférieur au meilleur
+    point de grille ni à la moyenne géométrique quand elle est faisable
+    (les candidats sont comparés avant la sélection).
 
 Limites :
-    Le optimum retenu est le meilleur des candidats évalués : il ne peut
-    pas être pire que la grille ni que la moyenne géométrique.
+    Affinage seulement autour du meilleur point de grille : un objectif
+    multimodal pourrait donc faire manquer un optimum situé ailleurs.
+    Seuls les deux cycles à deux étages sont optimisés ; objectif = COP
+    électrique (pas l'exergie) ; tous les autres paramètres sont figés.
 
 Statuts :
     Ne lève jamais pour la physique : ``infeasible`` si < 3 points de
