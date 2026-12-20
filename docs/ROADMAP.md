@@ -161,6 +161,7 @@ exported maps across physics changes (they carry the git commit and model versio
 ## Notes (suivi)
 
 - unify w root finding on _roots.find_log_roots; separate commit, tolerance test, golden check, iteration-count diagnostics change (steam_jet_single still uses its own bracket-doubling + bisection; see docs/ejector_model.md §6).
+- explicit CRITERION_DIRECTION table in criteria/ with a test that every criterion has an entry; select_best raises on an unknown criterion instead of inferring the direction from the column name.
 
 ## STATUS
 
