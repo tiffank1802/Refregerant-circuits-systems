@@ -150,7 +150,11 @@ Hypothèses :
 
 Limites :
     Les domaines valides dépendent du backend (par exemple l'extrapolation
-    CoolProp sous le point triple n'est pas du contrat).
+    CoolProp sous le point triple n'est pas du contrat). La vitesse du son
+    n'est définie qu'en phase gazeuse (``PropertyDomainError`` sinon, y
+    compris en diphasique). La garde du point triple (températures
+    >= 273,16 K) est appliquée par les cycles, pas par le backend :
+    ``saturation_pressure`` peut extrapoler en dessous du point triple.
 
 Statuts :
     Les implémentations lèvent ``PropertyDomainError`` hors domaine ou

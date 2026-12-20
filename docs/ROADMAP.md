@@ -75,6 +75,7 @@ C4 Non-condensable gases and purge penalty (simple parametric model, required in
 C5 Properties backend: IF97 (and optionally tabulated) behind PropertyBackend, with a test
    comparing to CoolProp over the project range (report the max deviation), selectable per
    request; document the speed gain. Prerequisite for any in-browser (Pyodide/WASM) future.
+   split props.py: protocol + errors vs CoolProp backend; update the source-scan rule accordingly
 
 ## PHASE D: the two sizing objectives of the project
 D1 Centrifugal compressor, level 2 (turbomachine 1D): specific speed and diameter (Cordier-type

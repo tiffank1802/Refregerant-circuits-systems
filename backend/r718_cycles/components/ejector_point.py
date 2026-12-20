@@ -131,7 +131,14 @@ Entrées (unités) :
     ``eta_mix``, ``eta_diffuser`` (1) : rendements, requis, sans défaut.
 
 Sorties (unités) :
-    ``EjectorPoint`` (SAI : voir la classe) ; ``P_out_Pa`` (Pa).
+    ``EjectorPoint`` : ``status``/``reason``/``warnings`` ;
+    ``nozzle_exit_state``, ``mixed_state``, ``outlet_state`` (états SI :
+    K, Pa, J/kg, J/(kg K), kg/m3, titre 1 ou None) ;
+    ``u_motive_m_per_s`` et ``u_mix_m_per_s`` (m/s) ; ``x_nozzle_exit``
+    (1 ou None) ; ``h0_mix_J_per_kg``, ``h_mix_J_per_kg``,
+    ``h_out_s_J_per_kg`` (J/kg) ; ``s_mix_J_per_kgK`` (J/(kg K)) ;
+    ``P_out_Pa`` (Pa) ; ``diffuser_root_iterations`` (1) ; champs
+    d'entrée recopiés (mêmes unités).
 
 Équations :
     (E1) entropie motrice ; (E2) détente isentropique ; (E3) enthalpie
