@@ -1,36 +1,37 @@
-"""Single-stage vapour-compression cycle with water (R718).
+"""Cycle frigorifique à compression de vapeur à un seul étage (simple_stage).
 
-Assumptions (documented per Rule #6):
-- Evaporator outlet (state 1): saturated vapour at ``T_evap_K`` (x = 1).
-- Condenser outlet (state 3): saturated liquid at ``T_cond_K`` (x = 0).
-- Expansion valve: isenthalpic (``h4 = h3``), adiabatic, no work.
-- Compressor: steady, adiabatic, constant isentropic efficiency ``eta_is``
-  supplied by the caller (see ``components/compressor.py``); the compressor
-  component's value is asserted by this module in no way (Rule #3).
-- No pressure drops in heat exchangers or piping: each component sees the
-  saturation pressure of its temperature level.
-- Negligible kinetic/potential energy everywhere; steady state.
-- ``T_source_K`` plays no role in this electric cycle (it is echoed in
-  ``parameters_used`` for a uniform ``Conditions`` contract).
-- Evaporating temperature below the water triple point is ``out_of_domain``:
-  liquid-vapour water properties are undefined there, and CoolProp silently
-  extrapolates saturation properties below the triple point instead of
-  raising (verified at 250 K), so the guard is explicit here.
-- ``thermal_input_power_W`` is ``0.0`` for this electric cycle.
+Le fluide (eau, R718) s'évapore à basse pression, est comprimé en une
+seule étape, condensé, puis détendu isenthalpiquement jusqu'à
+l'évaporateur.
 
-State-point numbering: 1 = compressor suction / evaporator outlet,
-2 = compressor discharge / condenser inlet, 3 = condenser outlet /
-expansion inlet, 4 = expansion outlet / evaporator inlet.
+Boucle : 1 -> compresseur -> 2 -> condenseur -> 3 -> détendeur -> 4 ->
+évaporateur -> 1. (Le cycle est fonctionnellement simple, mais c'est le
+cycle de référence auquel tous les autres se comparent.)
 
-Derived quantities: ``mdot = Q_evap / (h1 - h4)``; electric power
-``W = mdot * (h2 - h1)``; ``COP = Q_evap / W``; suction volume flow
-``mdot / rho1``; pressure ratio ``P_cond / P_evap`` (saturation pressures).
+Points d'état (contigus 1..4 ; rôles = identifiants stables du contrat) :
 
-Failure handling: physically infeasible inputs return
-``Result(status="infeasible", ...)`` and property-domain failures return
-``Result(status="out_of_domain", ...)`` — this function does not raise for
-either, so parameter sweeps over it never crash. Wrong-typed parameters are
-programmer errors and raise ``TypeError``.
+| index | rôle | définition |
+|---|---|---|
+| 1 | `evap_outlet` | vapeur saturée à T_evap (aspiration compresseur) |
+| 2 | `comp1_discharge` | refoulement compresseur à P_cond (surchauffé) |
+| 3 | `cond_outlet` | liquide saturé à T_cond (entrée détendeur) |
+| 4 | `evap_inlet` | sortie du détendeur isenthalpique à P_evap |
+
+Paramètres requis : ``eta_is`` (1, rendement isentropique du compresseur,
+sans défaut — valeur de fixture dans les tests, voir le registre).
+Conditions : T_evap_K, T_cond_K (K), Q_evap_W (W) ; `T_source_K` inutilisé
+(recopié dans les paramètres utilisés).
+
+Hypothèses : sortie évaporateur en vapeur saturée ; sortie condenseur en
+liquide saturé ; détendeur isenthalpique et adiabatique ; compresseur
+selon ``components/compressor.py`` (adiabatique, eta_is constant) ;
+aucune perte de pression ; énergies cinétique/potentielle négligées ;
+``thermal_input_power_W`` nul (cycle électrique).
+
+Grandeurs dérivées : débit ``m = Q_evap / (h1 − h4)`` ; puissance
+``W = m·(h2 − h1)`` ; ``COP = Q_evap / W`` ; débit volumique aspiré
+``m/ρ1`` ; rapport de pression ``P_cond/P_evap`` (pressions de saturation) ;
+température de refoulement T2.
 """
 
 from __future__ import annotations
@@ -45,11 +46,12 @@ from r718_cycles.types import Conditions, Result, StatePoint, Status
 
 TOPOLOGY_ID = "simple_stage"
 
-# Water triple-point temperature [K]; below it liquid water does not exist.
+# Température du point triple de l'eau [K] ; en dessous, l'eau liquide n'existe pas.
 TRIPLE_POINT_K = 273.16
 
 
 def _parameters_used(conditions: Conditions, params: Mapping[str, float]) -> dict[str, float | None]:
+    """Construit le dictionnaire des paramètres utilisés (conditions + numériques)."""
     used: dict[str, float | None] = {
         "T_evap_K": conditions.T_evap_K,
         "T_cond_K": conditions.T_cond_K,
@@ -58,7 +60,7 @@ def _parameters_used(conditions: Conditions, params: Mapping[str, float]) -> dic
     }
     for key, value in params.items():
         if isinstance(value, bool) or not isinstance(value, numbers.Real):
-            continue  # wrong types are rejected by the caller check below
+            continue  # types faux rejetés par le contrôle de l'appelant, ci-dessous
         used[key] = float(value)
     return used
 
@@ -69,6 +71,7 @@ def _failure(
     status: Status,
     reason: str,
 ) -> Result:
+    """Construit un Result en échec pour ce cycle (aucun nombre inventé)."""
     return Result(
         topology_id=TOPOLOGY_ID,
         status=status,
@@ -87,6 +90,7 @@ def _failure(
 
 
 def _to_state_point(point_id: int, label: str, state: FluidState, role: str = "") -> StatePoint:
+    """Convertit un FluidState en StatePoint du contrat (mêmes valeurs SI)."""
     return StatePoint(
         id=point_id,
         label=label,
@@ -105,17 +109,57 @@ def run_simple_stage(
     params: Mapping[str, float],
     backend: PropertyBackend | None = None,
 ) -> Result:
-    """Run the single-stage cycle. See the module docstring for assumptions.
+    """Exécute le cycle frigorifique à un seul étage.
 
-    Required parameter: ``eta_is`` — compressor isentropic efficiency in
-    ``(0, 1]`` (no default is invented; Rule #3).
-    """
-    # --- programmer-error check: parameter types ---------------------------
+Rôle :
+    Calcule les quatre états, le débit imposé par le duty frigorifique,
+    la puissance du compresseur et le COP électrique.
+
+Entrées (unités) :
+    ``conditions`` (T_evap_K, T_cond_K en K ; Q_evap_W en W ;
+    T_source_K optionnel) ; ``params`` : ``eta_is`` (1, requis, dans
+    (0, 1], sans défaut) ; ``backend`` optionnel (défaut : backend
+    CoolProp partagé).
+
+Sorties (unités) :
+    ``Result`` (SI) : COP (1, base électrique), puissance électrique (W),
+    duty condenseur (W), débit massique (kg/s), débit volumique aspiré
+    (m3/s), rapport de pression (1), température de refoulement (K),
+    quatre points d'état.
+
+Équations :
+    États : 1 vapeur saturée (T_evap, x=1) ; 3 liquide saturé
+    (T_cond, x=0) ; 2 par le composant compresseur (h2 = h1 +
+    (h2s − h1)/eta_is à P_cond) ; 4 par détente isenthalpique
+    h4 = h3 à P_evap. Puis m = Q_evap/(h1 − h4), W = m·(h2 − h1),
+    COP = Q_evap/W, bilan Q_cond = Q_evap + W.
+
+Hypothèses :
+    Celles du module : sorties saturées, détendeur isenthalpique,
+    aucune perte de pression.
+
+Limites :
+    Un seul étage (refoulement très chaud aux forts rapports de
+    pression) ; rendement constant sans carte de compresseur ; pas de
+    surchauffe ni de sous-refroidissement imposés.
+
+Statuts :
+    ``infeasible`` si eta_is manque ou est hors (0, 1], si
+    Q_evap <= 0, si T_cond <= T_evap, ou si l'effet frigorifique ou le
+    travail massique n'est pas positif ; ``out_of_domain`` si T_evap est
+    sous le point triple (273,16 K — garde explicite, CoolProp extrapole
+    en dessous) ou hors domaine backend. Les types faux lèvent
+    ``TypeError`` (erreur de programmation).
+
+Références :
+    TODO: à compléter après vérification des sources (voir la docstring du module ; le modèle d'éjecteur n'intervient pas ici).
+"""
+    # --- Erreurs de programmation : types des paramètres (levées, pas de statut) ---
     for key, value in params.items():
         if isinstance(value, bool) or not isinstance(value, numbers.Real):
             raise TypeError(f"parameter {key!r} must be a real number, got {type(value).__name__}")
 
-    # --- physically infeasible inputs: reported, never raised --------------
+    # --- Entrées physiquement infaisables : rapportées, jamais levées ----------
     if "eta_is" not in params:
         return _failure(conditions, params, "infeasible", "missing required parameter: eta_is")
     eta_is = float(params["eta_is"])
@@ -208,5 +252,5 @@ def run_simple_stage(
     )
 
 
-# Name matching the module/topology id, for import convenience.
+# Nom aligné sur le module/l'identifiant de topologie, pour la commodité d'import.
 simple_stage = run_simple_stage

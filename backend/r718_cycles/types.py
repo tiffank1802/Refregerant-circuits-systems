@@ -26,7 +26,7 @@ CELSIUS_OFFSET_K = 273.15
 
 
 def _check_number(name: str, value: object) -> float:
-    """Return ``value`` as float, raising for programmer errors only."""
+    """Convertit en float fini ; lève uniquement pour les erreurs de programmation."""
     if isinstance(value, bool) or not isinstance(value, numbers.Real):
         raise TypeError(f"{name} must be a real number, got {type(value).__name__}")
     result = float(value)
@@ -37,16 +37,37 @@ def _check_number(name: str, value: object) -> float:
 
 @dataclass(frozen=True)
 class Conditions:
-    """Operating conditions shared by all cycles.
+    """Conditions de fonctionnement partagées par tous les cycles.
 
-    Attributes:
-        T_evap_K: Evaporating (suction saturation) temperature [K].
-        T_cond_K: Condensing (discharge saturation) temperature [K].
-        Q_evap_W: Required evaporator cooling duty [W].
-        T_source_K: Optional driving-source temperature [K] (e.g. steam or
-            heat-source temperature for thermal cycles). Unused by purely
-            electric cycles in Step 1; echoed in ``Result.parameters_used``.
-    """
+Rôle :
+    Conteneur immuable des conditions communes, entré par l'utilisateur.
+
+Entrées (champs, unités) :
+    ``T_evap_K`` (K), ``T_cond_K`` (K), ``Q_evap_W`` (W) : requis ;
+    ``T_source_K`` (K ou None) : température de source motrice éventuelle,
+    inutilisée par les cycles électriques purs (recopiée en résultats).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen), champs en float finis (SI).
+
+Équations :
+    Aucune ; la faisabilité physique est jugée par chaque cycle.
+
+Hypothèses :
+    Les températures sont celles des saturations évaporateur/condenseur ;
+    ``Q_evap_W`` est le duty frigorifique requis (> 0 pour un résultat ok).
+
+Limites :
+    Ne valide pas la faisabilité physique (voir le module) ; ne convertit
+    pas d'unités (``from_celsius`` est un constructeur de confort).
+
+Statuts :
+    ``TypeError``/``ValueError`` si un champ est d'un type faux, un
+    booléen, ou non fini (erreur de programmation uniquement).
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     T_evap_K: float
     T_cond_K: float
@@ -54,6 +75,7 @@ class Conditions:
     T_source_K: float | None = None
 
     def __post_init__(self) -> None:
+        """Normalise les champs en float finis (erreurs de programmation uniquement)."""
         object.__setattr__(self, "T_evap_K", _check_number("T_evap_K", self.T_evap_K))
         object.__setattr__(self, "T_cond_K", _check_number("T_cond_K", self.T_cond_K))
         object.__setattr__(self, "Q_evap_W", _check_number("Q_evap_W", self.Q_evap_W))
@@ -70,7 +92,33 @@ class Conditions:
         q_evap_w: float,
         t_source_c: float | None = None,
     ) -> Conditions:
-        """Convenience constructor taking Celsius inputs (display/test use)."""
+        """Construit des Conditions depuis des températures en °C.
+
+Rôle :
+    Constructeur de confort pour tests et affichages (conversion unique ici).
+
+Entrées (unités) :
+    ``t_evap_c``, ``t_cond_c``, ``t_source_c`` (°C, ce dernier optionnel) ;
+    ``q_evap_w`` (W).
+
+Sorties (unités) :
+    ``Conditions`` en SI (K, W) : °C + 273,15, duty inchangé.
+
+Équations :
+    T(K) = T(°C) + 273,15 pour chaque température fournie.
+
+Hypothèses :
+    La conversion est exacte par définition de l'échelle Celsius.
+
+Limites :
+    N'applique aucune validation physique supplémentaire.
+
+Statuts :
+    ``TypeError``/``ValueError`` si une entrée n'est pas un nombre fini.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         _check_number("t_evap_c", t_evap_c)
         _check_number("t_cond_c", t_cond_c)
         _check_number("q_evap_w", q_evap_w)
@@ -87,7 +135,38 @@ class Conditions:
 
 @dataclass(frozen=True)
 class StatePoint:
-    """One numbered state in a cycle (all SI)."""
+    """Un point d'état numéroté d'un cycle (SI).
+
+Rôle :
+    Décrit un état du cycle pour les bilans, le graphe et les diagrammes.
+
+Entrées (champs, unités) :
+    ``index`` (1) : rang contigu à partir de 1 ; ``role`` (str) :
+    identifiant stable, unique dans le résultat ; ``label`` (str) ;
+    ``T_K`` (K), ``P_Pa`` (Pa), ``h_J_per_kg`` (J/kg),
+    ``s_J_per_kgK`` (J/(kg K)), ``rho_kg_per_m3`` (kg/m3) ;
+    ``x`` (1 ou None hors du dôme).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen), unités ci-dessus.
+
+Équations :
+    Aucune : valeurs produites par le cycle via le backend de propriétés.
+
+Hypothèses :
+    Les points sont numérotés contigu de 1 à N (règle du projet) ; l'ordre
+    de boucle est documenté par chaque module de cycle.
+
+Limites :
+    ``x`` est None en monophasique ; aucun débit massique ici (il se
+    déduit des rôles côté sérialisation, voir docs/contract.md).
+
+Statuts :
+    Aucun : simple conteneur produit par les cycles.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     id: int
     label: str
@@ -102,18 +181,47 @@ class StatePoint:
 
 @dataclass(frozen=True)
 class Result:
-    """Uniform result structure returned by every cycle (Rule #7).
+    """Structure de résultat uniforme renvoyée par tous les cycles.
 
-    On any non-``ok`` status all numeric result fields are ``None`` and
-    ``state_points`` is empty — a failed computation is never hidden behind
-    a default number (Rule #5). ``reason`` explains the status.
+Rôle :
+    Porte le statut, les performances et les points d'état d'un cycle,
+    sans jamais masquer un échec derrière un nombre par défaut.
 
-    ``mass_flow_kg_per_s`` is the evaporator (primary) mass flow;
-    ``mass_flows_kg_per_s`` carries every distinct stream flow by name.
-    ``warnings`` holds non-fatal advisories on an otherwise ``ok`` result.
-    ``StatePoint.role`` values are unique within a result and deterministic
-    for a given topology (see each cycle module's naming scheme).
-    """
+Entrées (champs, unités) :
+    ``topology_id``/``status``/``reason``/``warnings``/``cop_basis`` ;
+    ``cop`` (1), ``electric_power_W`` (W), ``thermal_input_power_W`` (W),
+    ``mass_flow_kg_per_s`` (kg/s), ``condenser_duty_W`` (W),
+    ``suction_volume_flow_m3_per_s`` (m3/s), ``pressure_ratio`` (1),
+    ``discharge_temperature_K`` (K) ; listes par étage (rapports 1,
+    températures K, débits volumiques m3/s, duties W) ;
+    ``state_points`` ; ``parameters_used`` ; ``warnings`` ;
+    ``stage_intercooler_duties_W`` (W) ; ``intercooler_duty_W`` (W ou None) ;
+    ``diagnostics`` (scalaires du cycle, unités propres à chaque clé) ;
+    extensions de l'étape 2 (rétrocompatibles).
+
+Sorties (unités) :
+    Même objet immuable ; en statut non-ok, les champs numériques sont
+    None et ``state_points`` est vide.
+
+Équations :
+    Celles de chaque cycle (voir son module) ; les bilans de masse et
+    d'énergie se referment sur ces champs (tests à 1e-6).
+
+Hypothèses :
+    ``mass_flow_kg_per_s`` est le débit d'évaporateur (primaire) ;
+    les champs par étage sont alignés sur les étages de compression.
+
+Limites :
+    Pas de champ pour les puissances compresseur/pompe séparées (voir
+    ``diagnostics`` des cycles concernés) ni pour les aires éjecteur.
+
+Statuts :
+    ``ok`` = calcul complet ; ``not_converged``, ``infeasible``,
+    ``out_of_domain`` = échec expliqué par ``reason``, sans nombre inventé.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     topology_id: str
     status: Status
@@ -128,7 +236,7 @@ class Result:
     discharge_temperature_K: float | None
     state_points: tuple[StatePoint, ...] = ()
     parameters_used: dict[str, float | None] = field(default_factory=dict)
-    # --- Step 2 extensions (backward compatible; defaults keep Step 1 valid)
+    # --- Extensions de l'étape 2 (rétrocompatibles ; les défauts gardent l'étape 1 valide)
     warnings: tuple[str, ...] = ()
     stage_pressure_ratios: tuple[float, ...] = ()
     stage_discharge_temperatures_K: tuple[float, ...] = ()
@@ -141,13 +249,67 @@ class Result:
 
     @property
     def COP(self) -> float | None:
-        """Alias matching the conventional capitalisation."""
+        """Alias de ``cop`` avec la casse conventionnelle (COP).
+
+Rôle :
+    Expose le COP sous le nom usuel COP (contrat JSON).
+
+Entrées (unités) :
+    Aucune (propriété de ``Result``).
+
+Sorties (unités) :
+    ``cop`` (1 ou None), inchangé.
+
+Équations :
+    Aucune : simple alias.
+
+Hypothèses :
+    ``cop`` est déjà calculé par le cycle.
+
+Limites :
+    Ne dit rien de la base (voir ``cop_basis``).
+
+Statuts :
+    None quand le cycle est en échec.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         return self.cop
 
 
 @dataclass(frozen=True)
 class ParameterSpec:
-    """Metadata describing one user-editable cycle parameter (for Step 5 API)."""
+    """Métadonnées d'un paramètre de cycle éditable par l'utilisateur.
+
+Rôle :
+    Décrit un paramètre pour l'API et l'interface (nom, unité, bornes).
+
+Entrées (champs, unités) :
+    ``name`` (str) ; ``unit`` (str) ; ``minimum``/``maximum``/``default``
+    (nombres dans l'unité du paramètre, ou None) ; ``description`` (str).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen).
+
+Équations :
+    Aucune.
+
+Hypothèses :
+    ``default is None`` signifie « requis, sans valeur inventée » pour les
+    paramètres physiques (règle du projet) ; les défauts définitoires
+    (par ex. une surchauffe nulle) sont explicites dans la description.
+
+Limites :
+    Ne porte ni groupe ni indicateur « illustrative » : ces métadonnées
+    d'interface sont ajoutées dans ``api/topology.py``.
+
+Statuts :
+    Aucun validation ici ; les cycles jugent les valeurs reçues.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     name: str
     unit: str

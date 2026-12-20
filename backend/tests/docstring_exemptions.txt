@@ -1,10 +1,9 @@
 # Modules exempted from the French docstring template test
 # (backend/tests/test_docstrings.py), one relative path per line.
 # This list may only SHRINK: remove a module when its batch is converted
-# to the template. Adding a batch-1 module here fails the test.
+# to the template. Adding a converted module here fails the test.
 r718_cycles/__init__.py
 r718_cycles/components/__init__.py
-r718_cycles/components/compressor.py
 r718_cycles/criteria/__init__.py
 r718_cycles/criteria/core.py
 r718_cycles/criteria/stage_map.py
@@ -13,19 +12,16 @@ r718_cycles/cycles/_roots.py
 r718_cycles/cycles/common.py
 r718_cycles/cycles/n_stage_flash.py
 r718_cycles/cycles/n_stage_intercooler.py
-r718_cycles/cycles/simple_stage.py
 r718_cycles/cycles/two_stage_flash.py
 r718_cycles/cycles/two_stage_intercooler.py
 r718_cycles/graphs.py
 r718_cycles/optimization/__init__.py
 r718_cycles/optimization/intermediate_pressure.py
-r718_cycles/props.py
 r718_cycles/sweeps/__init__.py
 r718_cycles/sweeps/maps.py
 r718_cycles/sweeps/selection.py
 r718_cycles/sweeps/sweep.py
 r718_cycles/sweeps/variants.py
-r718_cycles/types.py
 api/__init__.py
 api/app.py
 api/criteria_inputs.py

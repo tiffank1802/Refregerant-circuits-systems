@@ -22,7 +22,7 @@ SECTIONS = (
     "Rôle", "Entrées", "Sorties", "Équations", "Hypothèses", "Limites", "Statuts", "Références",
 )
 
-# Modules converted by DOC batch 1 — their exemptions must have been removed.
+# Modules converted by DOC batches 1-2 — their exemptions must have been removed.
 BATCH1_MODULES = {
     "r718_cycles/components/ejector.py",
     "r718_cycles/components/ejector_point.py",
@@ -33,23 +33,24 @@ BATCH1_MODULES = {
 }
 
 
-def _public_defs(path: Path) -> list[tuple[str, ast.AST]]:
-    """Top-level and class-level public functions/classes of a module."""
+def _public_defs(path: Path) -> list[tuple[str, str | None, ast.AST]]:
+    """Public top-level/class-level definitions: (qualname, parent class, node)."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    found: list[tuple[str, ast.AST]] = []
+    found: list[tuple[str, str | None, ast.AST]] = []
 
-    def visit(node: ast.AST, prefix: str, *, inside_function: bool) -> None:
+    def visit(node: ast.AST, prefix: str, *, inside_function: bool, parent: str | None) -> None:
         for child in ast.iter_child_nodes(node):
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 qualname = f"{prefix}{child.name}"
                 if not inside_function and not child.name.startswith("_"):
-                    found.append((qualname, child))
-                visit(child, f"{qualname}.", inside_function=isinstance(
-                    child, (ast.FunctionDef, ast.AsyncFunctionDef)))
+                    found.append((qualname, parent, child))
+                is_function = isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                visit(child, f"{qualname}.", inside_function=is_function,
+                      parent=child.name if isinstance(child, ast.ClassDef) else parent)
             elif not isinstance(child, ast.Lambda):
-                visit(child, prefix, inside_function=inside_function)
+                visit(child, prefix, inside_function=inside_function, parent=parent)
 
-    visit(tree, "", inside_function=False)
+    visit(tree, "", inside_function=False, parent=None)
     return found
 
 
@@ -58,9 +59,18 @@ def _missing_sections(node: ast.AST) -> list[str]:
     return [section for section in SECTIONS if section not in doc]
 
 
-def test_batch1_modules_have_the_full_template() -> None:
+BATCH2_MODULES = {
+    "r718_cycles/props.py",
+    "r718_cycles/types.py",
+    "r718_cycles/components/compressor.py",
+    "r718_cycles/cycles/simple_stage.py",
+}
+CONVERTED_MODULES = BATCH1_MODULES | BATCH2_MODULES
+
+
+def test_converted_modules_have_the_full_template() -> None:
     failures: dict[str, list[str]] = {}
-    for rel in sorted(BATCH1_MODULES):
+    for rel in sorted(CONVERTED_MODULES):
         path = BACKEND_DIR / rel
         defs = _public_defs(path)
         if rel.endswith("components/ejector.py"):
@@ -69,8 +79,18 @@ def test_batch1_modules_have_the_full_template() -> None:
             assert "Façade" in module_doc, rel
             continue
         assert defs, f"no public definition found in {rel}"
-        for qualname, node in defs:
-            missing = _missing_sections(node)
+        for qualname, parent, node in defs:
+            # Full template: module-level definitions, classes, and the
+            # PropertyBackend protocol methods (the documented contract).
+            # Other methods (concrete implementations) need a docstring only.
+            template_required = (
+                parent is None or parent == "PropertyBackend"
+                or isinstance(node, ast.ClassDef)
+            )
+            if template_required:
+                missing = _missing_sections(node)
+            else:
+                missing = [] if (ast.get_docstring(node) or "") else ["<docstring>"]
             if missing:
                 failures[f"{rel}:{qualname}"] = missing
     assert failures == {}
@@ -79,9 +99,9 @@ def test_batch1_modules_have_the_full_template() -> None:
 def test_exemptions_file_shrinks_and_has_no_stale_entry() -> None:
     lines = EXEMPTIONS_FILE.read_text(encoding="utf-8").splitlines()
     listed = {line.strip() for line in lines if line.strip() and not line.startswith("#")}
-    assert listed.isdisjoint(BATCH1_MODULES), (
-        "batch-1 modules must be removed from the exemptions: "
-        f"{sorted(listed & BATCH1_MODULES)}"
+    assert listed.isdisjoint(CONVERTED_MODULES), (
+        "converted modules must be removed from the exemptions: "
+        f"{sorted(listed & CONVERTED_MODULES)}"
     )
     stale = sorted(rel for rel in listed if not (BACKEND_DIR / rel).is_file())
     assert stale == [], f"exempted modules that no longer exist: {stale}"

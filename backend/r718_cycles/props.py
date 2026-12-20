@@ -1,23 +1,27 @@
-"""Fluid property backend for water (R718) — the only CoolProp consumer.
+"""Propriétés de l'eau (R718) : backend unique, seul import de CoolProp.
 
-All property evaluations in components and cycles go through the
-:class:`PropertyBackend` protocol defined here, so a future IF97 or tabulated
-backend (in-browser / Rust port) can replace CoolProp without touching the
-physics code. No other module in ``r718_cycles`` may import CoolProp directly.
+Toutes les propriétés d'un fluide passent par le protocole
+``PropertyBackend`` défini ici, pour qu'un backend IF97 ou tabulé puisse
+remplacer CoolProp (port futur navigateur/Rust) sans toucher au code
+physique. Aucun autre module de ``r718_cycles`` n'importe CoolProp.
 
-Units are SI throughout: T [K], P [Pa], h [J/kg], s [J/(kg*K)],
-rho [kg/m^3], quality x [-].
+Unités SI partout : T [K], P [Pa], h [J/kg], s [J/(kg K)],
+rho [kg/m3], titre x [1].
 
-Quality convention (verified against CoolProp 8.1.0 by probing): CoolProp
-returns the sentinel ``Q = -1.0`` for every single-phase state (superheated
-vapour *and* subcooled liquid). Quality is only meaningful inside the
-saturation dome, so this backend converts any value outside ``[0, 1]`` —
-including the ``-1.0`` sentinel — to ``None``. Saturated states requested via
-a ``TX``/``PX`` pair keep their exact 0.0 / 1.0.
+Convention de titre (vérifiée sur CoolProp 8.1.0 par sondage) : CoolProp
+renvoie le sentinel ``Q = -1.0`` pour tout état monophasique (vapeur
+surchauffée comme liquide sous-refroidi). Le titre n'a de sens que dans
+le dôme : toute valeur hors [0, 1], sentinel inclus, devient ``None``.
+Les états saturés demandés via une paire ``TX``/``PX`` conservent leur
+0.0 / 1.0 exact.
 
-Every CoolProp failure (out-of-domain input, convergence error, non-finite
-result) is wrapped in :class:`PropertyDomainError` with the offending inputs,
-so callers can map it to a ``Result`` status instead of crashing.
+Chaque échec CoolProp (hors domaine, non-convergence, résultat non fini)
+est enveloppé dans ``PropertyDomainError`` avec les entrées fautives,
+pour être traduit en statut de résultat plutôt qu'en exception.
+
+Attention : ``saturation_pressure`` extrapole silencieusement sous le
+point triple (vérifié : ~95 Pa à 250 K, enthalpies négatives) au lieu de
+lever une erreur ; les cycles protègent explicitement le point triple.
 """
 
 from __future__ import annotations
@@ -31,7 +35,34 @@ import CoolProp.CoolProp as cp
 
 
 class PropertyDomainError(ValueError):
-    """A property evaluation was outside the backend's valid domain."""
+    """Évaluation de propriété hors du domaine valide du backend.
+
+Rôle :
+    Signaler une entrée invalide (hors domaine, non numérique ou non
+    finie) en conservant les entrées fautives dans le message.
+
+Entrées (unités) :
+    ``message`` (str) et ``inputs`` (str, description des entrées).
+
+Sorties (unités) :
+    Exception ``ValueError`` ; attribut ``inputs`` (str).
+
+Équations :
+    Aucune.
+
+Hypothèses :
+    Aucune sur les valeurs : toute entrée peut être signalée.
+
+Limites :
+    Ne porte pas la valeur fautive normalisée, seulement sa description.
+
+Statuts :
+    Levée par toutes les méthodes du backend hors domaine ; jamais
+    convertie en valeur par défaut.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     def __init__(self, message: str, inputs: str = "") -> None:
         self.inputs = inputs
@@ -40,7 +71,34 @@ class PropertyDomainError(ValueError):
 
 @dataclass(frozen=True)
 class FluidState:
-    """Complete thermodynamic state of (liquid/vapour) water at a point."""
+    """État thermodynamique complet de l'eau (liquide ou vapeur) en un point.
+
+Rôle :
+    Conteneur immuable des propriétés d'un état ponctuel d'un cycle.
+
+Entrées (champs, unités) :
+    ``T_K`` (K), ``P_Pa`` (Pa), ``h_J_per_kg`` (J/kg),
+    ``s_J_per_kgK`` (J/(kg K)), ``rho_kg_per_m3`` (kg/m3),
+    ``x`` (1, ou None hors du dôme).
+
+Sorties (unités) :
+    Même objet immuable (dataclass frozen) en SI.
+
+Équations :
+    Aucune : valeurs lues par le backend.
+
+Hypothèses :
+    État d'équilibre homogène défini par deux propriétés indépendantes.
+
+Limites :
+    ``x`` est None en monophasique (surchauffe ou liquide sous-refroidi).
+
+Statuts :
+    Aucun : simple conteneur, la validité est établie par le backend.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     T_K: float
     P_Pa: float
@@ -51,84 +109,476 @@ class FluidState:
 
 
 def _quality_or_none(raw: float) -> float | None:
-    """Map a raw CoolProp quality to ``0..1`` or ``None`` (single-phase)."""
+    """Traduit un titre brut CoolProp en [0, 1] ou None (monophasique)."""
     if math.isfinite(raw) and 0.0 <= raw <= 1.0:
-        # Normalise -0.0 / tiny numerical excursions at the dome boundary.
+        # -0.0 et les excursions numériques aux bords du dôme sont ramenés dans [0, 1].
         return min(1.0, max(0.0, raw))
     return None
 
 
 @lru_cache(maxsize=8192)
 def _props_si_cached(output: str, key1: str, value1: float, key2: str, value2: float) -> float:
+    """Appel CoolProp mis en cache (par sortie et paire d'entrées exactes)."""
     return float(cp.PropsSI(output, key1, value1, key2, value2, "Water"))
 
 
 class PropertyBackend(Protocol):
-    """Interface every fluid backend must provide (portability rule)."""
+    """Interface que tout backend de fluide doit fournir (règle de portabilité).
+
+Rôle :
+    Contrat unique d'accès aux propriétés, indépendant du backend
+    (CoolProp aujourd'hui ; IF97 ou tabulé plus tard).
+
+Entrées (unités) :
+    Méthodes par paire : deux clés CoolProp (par exemple ``"P"``/``"T"``,
+    ``"P"``/``"H"``, ``"P"``/``"S"``, ``"P"``/``"Q"``, ``"T"``/``"Q"``) et
+    leurs valeurs dans les unités du contrat (K, Pa, J/kg, J/(kg K), 1).
+
+Sorties (unités) :
+    Voir chaque méthode : état complet (SI), h (J/kg), s (J/(kg K)),
+    p (Pa), T (K), rho (kg/m3), qualité (1 ou None), pressions et
+    températures de saturation (Pa, K), vitesse du son (m/s),
+    températures du point triple et critique (K).
+
+Équations :
+    Aucune dans le protocole : chaque méthode délègue au backend sur une
+    paire valide.
+
+Hypothèses :
+    Toute implémentation respecte les mêmes conventions d'unités et la
+    convention de titre (None hors du dôme).
+
+Limites :
+    Les domaines valides dépendent du backend (par exemple l'extrapolation
+    CoolProp sous le point triple n'est pas du contrat).
+
+Statuts :
+    Les implémentations lèvent ``PropertyDomainError`` hors domaine ou
+    pour une entrée non numérique/non finie ; jamais de valeur inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     def state(self, key1: str, value1: float, key2: str, value2: float) -> FluidState:
-        """Full state from any valid CoolProp input pair (e.g. ``PT``, ``PH``, ``TX``)."""
+        """État complet depuis une paire valide..
+
+Rôle :
+    État complet depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    ``FluidState`` complet (K, Pa, J/kg, J/(kg K), kg/m3, titre 1 ou None).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def h(self, key1: str, value1: float, key2: str, value2: float) -> float:
-        """Specific enthalpy [J/kg] from any valid pair."""
+        """Enthalpie massique depuis une paire valide..
+
+Rôle :
+    Enthalpie massique depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    Enthalpie massique (J/kg).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def s(self, key1: str, value1: float, key2: str, value2: float) -> float:
-        """Specific entropy [J/(kg*K)] from any valid pair."""
+        """Entropie massique depuis une paire valide..
+
+Rôle :
+    Entropie massique depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    Entropie massique (J/(kg K)).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def p(self, key1: str, value1: float, key2: str, value2: float) -> float:
-        """Pressure [Pa] from any valid pair."""
+        """Pression depuis une paire valide..
+
+Rôle :
+    Pression depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    Pression (Pa).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def T(self, key1: str, value1: float, key2: str, value2: float) -> float:
-        """Temperature [K] from any valid pair."""
+        """Température depuis une paire valide..
+
+Rôle :
+    Température depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    Température (K).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def rho(self, key1: str, value1: float, key2: str, value2: float) -> float:
-        """Density [kg/m^3] from any valid pair."""
+        """Masse volumique depuis une paire valide..
+
+Rôle :
+    Masse volumique depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    Masse volumique (kg/m3).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def quality(self, key1: str, value1: float, key2: str, value2: float) -> float | None:
-        """Vapour quality from any valid pair; ``None`` for single-phase states."""
+        """Titre de vapeur depuis une paire valide..
+
+Rôle :
+    Titre de vapeur depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire valide et ses valeurs (unités du contrat).
+
+Sorties (unités) :
+    Titre (1 dans le dôme, None en monophasique).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def saturation_pressure(self, T_K: float) -> float:
-        """Saturation pressure [Pa] at temperature ``T_K``."""
+        """Pression de saturation à température donnée..
+
+Rôle :
+    Pression de saturation à température donnée.
+
+Entrées (unités) :
+    ``T_K`` (K).
+
+Sorties (unités) :
+    Pression de saturation (Pa).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def saturation_temperature(self, P_Pa: float) -> float:
-        """Saturation temperature [K] at pressure ``P_Pa``."""
+        """Température de saturation à pression donnée..
+
+Rôle :
+    Température de saturation à pression donnée.
+
+Entrées (unités) :
+    ``P_Pa`` (Pa).
+
+Sorties (unités) :
+    Température de saturation (K).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def sound_speed(self, key1: str, value1: float, key2: str, value2: float) -> float:
-        """Speed of sound [m/s] from any valid pair.
+        """Vitesse du son depuis une paire valide..
 
-        Only single-phase states are supported: PT inputs are phase-checked
-        and raise :class:`PropertyDomainError` unless the state is gas
-        (a PT state at the saturation boundary must never silently return
-        the liquid-branch sound speed).
-        """
+Rôle :
+    Vitesse du son depuis une paire valide.
+
+Entrées (unités) :
+    ``key1``/``value1`` et ``key2``/``value2`` : paire (P, T), (P, Q), (P, H) ou (P, S) et ses valeurs.
+
+Sorties (unités) :
+    Vitesse du son (m/s), monophasique seulement (PT : phase gaz vérifiée).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def triple_point_temperature(self) -> float:
-        """Triple-point temperature of water [K]."""
+        """Température du point triple de l'eau..
+
+Rôle :
+    Température du point triple de l'eau.
+
+Entrées (unités) :
+    Aucune entrée.
+
+Sorties (unités) :
+    Température du point triple (K).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
     def critical_temperature(self) -> float:
-        """Critical temperature of water [K]."""
+        """Température critique de l'eau..
+
+Rôle :
+    Température critique de l'eau.
+
+Entrées (unités) :
+    Aucune entrée.
+
+Sorties (unités) :
+    Température critique (K).
+
+Équations :
+    Aucune : lecture directe par le backend via une paire valide.
+
+Hypothèses :
+    La paire d'entrée est une paire valide pour le fluide ; les unités
+    sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
+
+Limites :
+    Domaine de validité propre au backend (par exemple CoolProp près du
+    point triple).
+
+Statuts :
+    PropertyDomainError si l'entrée est non numérique/non finie ou hors
+    domaine ; jamais de valeur par défaut inventée.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
         ...
 
 
 class CoolPropBackend:
-    """``PropertyBackend`` backed by CoolProp's built-in water correlation.
+    """Backend CoolProp (corrélation interne de l'eau de CoolProp).
 
-    Results are memoised (backend-local cache only; components and cycles
-    remain pure functions of their numeric inputs).
-    """
+Rôle :
+    Implémente ``PropertyBackend`` via ``PropsSI`` avec cache par sortie ;
+    seul module du paquet à importer CoolProp.
+
+Entrées (unités) :
+    Celles du protocole (paires valides en unités SI).
+
+Sorties (unités) :
+    Celles du protocole (SI).
+
+Équations :
+    Aucune en propre : les corrélations sont celles de CoolProp ; les
+    appels mono-sortie évitent de recalculer les autres propriétés.
+
+Hypothèses :
+    Celles du protocole, plus les domaines de validité de CoolProp.
+
+Limites :
+    Extrapolation silencieuse sous le point triple pour les saturations
+    (les cycles protègent ce point) ; vitesse du son refusée en diphasique.
+
+Statuts :
+    ``PropertyDomainError`` sur toute entrée non numérique/non finie, tout
+    échec CoolProp et tout résultat non fini.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
 
     def _eval(self, output: str, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Évalue une sortie CoolProp, avec contrôles et cache."""
         inputs = f"{output}, {key1}={value1!r}, {key2}={value2!r}, Water"
         for key, value in ((key1, value1), (key2, value2)):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -144,6 +594,7 @@ class CoolPropBackend:
         return result
 
     def state(self, key1: str, value1: float, key2: str, value2: float) -> FluidState:
+        """État complet via les appels mono-sortie (voir le protocole)."""
         return FluidState(
             T_K=self.T(key1, value1, key2, value2),
             P_Pa=self.p(key1, value1, key2, value2),
@@ -154,30 +605,39 @@ class CoolPropBackend:
         )
 
     def h(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Enthalpie massique (voir le protocole)."""
         return self._eval("H", key1, value1, key2, value2)
 
     def s(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Entropie massique (voir le protocole)."""
         return self._eval("S", key1, value1, key2, value2)
 
     def p(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Pression (voir le protocole)."""
         return self._eval("P", key1, value1, key2, value2)
 
     def T(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Température (voir le protocole)."""
         return self._eval("T", key1, value1, key2, value2)
 
     def rho(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Masse volumique (voir le protocole)."""
         return self._eval("D", key1, value1, key2, value2)
 
     def quality(self, key1: str, value1: float, key2: str, value2: float) -> float | None:
+        """Titre converti (voir le protocole et la convention du module)."""
         return _quality_or_none(self._eval("Q", key1, value1, key2, value2))
 
     def saturation_pressure(self, T_K: float) -> float:
+        """Pression de saturation via (T, Q=0) — voir la limite point triple du module."""
         return self._eval("P", "T", float(T_K), "Q", 0.0)
 
     def saturation_temperature(self, P_Pa: float) -> float:
+        """Température de saturation via (P, Q=0)."""
         return self._eval("T", "P", float(P_Pa), "Q", 0.0)
 
     def sound_speed(self, key1: str, value1: float, key2: str, value2: float) -> float:
+        """Vitesse du son par AbstractState ; PT refuse toute phase non gazeuse."""
         inputs = f"speed_sound, {key1}={value1!r}, {key2}={value2!r}, Water"
         pair = {key1, key2}
         values = {key1: value1, key2: value2}
@@ -213,7 +673,7 @@ class CoolPropBackend:
         return result
 
     def triple_point_temperature(self) -> float:
-        """Triple-point temperature of water [K]."""
+        """Température du point triple lue dans CoolProp (Ttriple)."""
         try:
             result = float(cp.PropsSI("Ttriple", "Water"))
         except Exception as exc:
@@ -223,7 +683,7 @@ class CoolPropBackend:
         return result
 
     def critical_temperature(self) -> float:
-        """Critical temperature of water [K]."""
+        """Température critique lue dans CoolProp (Tcrit)."""
         try:
             result = float(cp.PropsSI("Tcrit", "Water"))
         except Exception as exc:
@@ -233,5 +693,5 @@ class CoolPropBackend:
         return result
 
 
-# Shared default backend instance (stateless apart from its cache).
+# Instance partagée par défaut (sans état hormis son cache).
 DEFAULT_BACKEND: PropertyBackend = CoolPropBackend()

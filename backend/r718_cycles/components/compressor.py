@@ -1,20 +1,18 @@
-"""Compressor component: steady adiabatic compression at constant
-isentropic efficiency.
+"""Composant compresseur : compression adiabatique à rendement isentropique constant.
 
-Assumptions (documented per Rule #6):
-- Steady flow, adiabatic (no heat loss to surroundings).
-- Negligible kinetic and potential energy changes across the component.
-- Constant isentropic efficiency ``eta_is`` across the operating point,
-  defined as ``eta_is = (h2s - h1) / (h2 - h1)`` where state ``2s`` is the
-  isentropic endpoint at discharge pressure. Hence
-  ``h2 = h1 + (h2s - h1) / eta_is``.
-- No pressure drop inside the component: suction and discharge states are
-  evaluated exactly at the given pressures.
-- The value of ``eta_is`` is supplied by the caller; this module asserts no
-  literature value (Rule #3).
+Hypothèses (règle n°6 du projet) :
+- écoulement permanent, adiabatique (aucune perte vers l'extérieur) ;
+- énergies cinétique et potentielle négligées dans le composant ;
+- rendement isentropique constant ``eta_is`` au point de calcul, défini par
+  ``eta_is = (h2s - h1) / (h2 - h1)`` où l'état 2s est la fin isentropique à
+  la pression de refoulement, d'où ``h2 = h1 + (h2s - h1) / eta_is`` ;
+- aucune perte de pression interne : les états sont évalués exactement aux
+  pressions d'aspiration et de refoulement données ;
+- la valeur de ``eta_is`` est fournie par l'appelant : aucune valeur de la
+  littérature n'est affirmée ici (règle n°3, aucun défaut).
 
-The component is a pure function: numeric/property inputs in, state out, no
-I/O and no global state (portability rule).
+Fonction pure : entrées numériques/propriétés, état en sortie, sans E/S ni
+état global (règle de portabilité). Voir docs/contract.md pour les unités.
 """
 
 from __future__ import annotations
@@ -30,15 +28,42 @@ def compress(
     discharge_pressure_Pa: float,
     eta_is: float,
 ) -> FluidState:
-    """Compress ``suction`` to ``discharge_pressure_Pa`` at ``eta_is``.
+    """Comprime un état d'aspiration jusqu'à la pression de refoulement.
 
-    Raises:
-        TypeError: if ``eta_is``/``discharge_pressure_Pa`` is not a real number.
-        ValueError: if ``eta_is`` is outside ``(0, 1]`` or the discharge
-            pressure is not positive and finite.
-        PropertyDomainError: propagated from the backend for states outside
-            its valid domain.
-    """
+Rôle :
+    Applique la détente inverse isentropique corrigée par ``eta_is`` pour
+    obtenir l'état réel de refoulement.
+
+Entrées (unités) :
+    ``backend`` (PropertyBackend) ; ``suction`` (FluidState SI) ;
+    ``discharge_pressure_Pa`` (Pa) > 0 ; ``eta_is`` (1, dans (0, 1]).
+
+Sorties (unités) :
+    ``FluidState`` réel de refoulement (K, Pa, J/kg, J/(kg K), kg/m3,
+    titre 1 ou None), à ``discharge_pressure_Pa``.
+
+Équations :
+    h2s = h(P_ref, s1) ; h2 = h1 + (h2s − h1)/eta_is ; état (P_ref, h2).
+    Voir la docstring du module.
+
+Hypothèses :
+    Celles du module : adiabatique, rendements constants, pas de perte
+    de pression interne, énergies cinétique/potentielle négligées.
+
+Limites :
+    Rendement constant indépendant du point (pas de carte de compresseur) ;
+    aucun couplage géométrie/performance (voir la feuille de route, D1).
+
+Statuts :
+    ``ValueError`` si ``eta_is`` est hors (0, 1] ou la pression <= 0/non
+    finie ; ``TypeError`` si un type est faux ;
+    ``PropertyDomainError`` si un état sort du domaine du backend.
+    (Ce sont des erreurs de programmation ou de domaine, pas un résultat
+    physique : les cycles les traduisent en statuts.)
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     if isinstance(eta_is, bool) or not isinstance(eta_is, (int, float)):
         raise TypeError(f"eta_is must be a real number, got {type(eta_is).__name__}")
     if isinstance(discharge_pressure_Pa, bool) or not isinstance(
@@ -63,5 +88,30 @@ def compress(
 
 
 def specific_work_J_per_kg(suction: FluidState, discharge: FluidState) -> float:
-    """Specific compressor work ``h2 - h1`` [J/kg] (assumptions as module docstring)."""
+    """Travail massique du compresseur entre deux états.
+
+Rôle :
+    Calcule ``h2 - h1`` pour les états d'aspiration et de refoulement.
+
+Entrées (unités) :
+    ``suction`` et ``discharge`` (FluidState SI).
+
+Sorties (unités) :
+    Travail massique (J/kg), positif en compression.
+
+Équations :
+    w = h_refoulement − h_aspiration (même définition que le module).
+
+Hypothèses :
+    Celles du module (adiabatique, énergies négligées).
+
+Limites :
+    Ne dit rien du rendement ni de la puissance (débit × w).
+
+Statuts :
+    Aucun : différence de deux champs finis par construction.
+
+Références :
+    TODO: à compléter après vérification des sources.
+"""
     return discharge.h_J_per_kg - suction.h_J_per_kg
