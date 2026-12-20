@@ -1,7 +1,7 @@
 """Cycle d'expansion à éjecteur (EERC) avec séparateur.
 
 Le liquide saturé du condenseur se détend dans la tuyère de l'éjecteur
-comme flux moteur, entraîne la vapeur de l'évaporateur, et le diffuseur
+comme débit moteur, entraîne la vapeur de l'évaporateur, et le diffuseur
 élève la pression jusqu'à la pression du séparateur P_d. La vapeur saturée
 du séparateur est comprimée jusqu'au condenseur ; le liquide saturé est
 détendu vers l'évaporateur.
@@ -18,10 +18,12 @@ Points d'état (contigus 1..9 ; rôles = identifiants stables du contrat) :
 | 3 | `cond_outlet` | liquide saturé à P_cond (entrée motrice) |
 | 4 | `nozzle_exit` | jet moteur détendu à P_evap (interne) |
 | 5 | `mixing_section` | état statique mélangé à P_evap (interne) |
-| 6 | `ejector_outlet` | sortie diffuseur stagnante à P_d (diphasique) |
+| 6 | `ejector_outlet` | sortie du diffuseur à l'arrêt à P_d (diphasique) |
 | 7 | `sep_vapor_out` | vapeur saturée à P_d (aspiration compresseur) |
 | 8 | `sep_liquid_out` | liquide saturé à P_d |
 | 9 | `evap_inlet` | détendeur isenthalpique depuis 8 |
+
+Correspondance avec docs/ejector_model.md : les indices du modèle (m, s, 1, mix, out) sont locaux au composant éjecteur et correspondent aux points du cycle : m -> 3, 1 -> 4, s -> 1, mix -> 5, out -> 6.
 
 Paramètres requis : ``eta_is``, ``eta_nozzle``, ``eta_mix``,
 ``eta_diffuser`` (1, sans défaut). Voir docs/ejector_model.md §6 (E19).
@@ -123,7 +125,7 @@ Hypothèses :
 
 Limites :
     Voir le module et docs/ejector_model.md §9 : HEM de flashing,
-    col indicatif pour un liquide, pas de blocage du flux aspiré.
+    col indicatif pour un liquide, pas de blocage du débit aspiré.
 
 Statuts :
     ``infeasible`` si un paramètre requis manque/hors bornes, si Q_evap

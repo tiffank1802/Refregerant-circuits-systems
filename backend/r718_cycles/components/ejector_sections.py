@@ -34,7 +34,7 @@ class EjectorSections:
 
 Rôle :
     Tient les aires du col, de la sortie de tuyère et du mélange, leurs
-    rapports, et le flux maximal au col, au débit moteur demandé.
+    rapports, et le flux massique maximal G au col, au débit moteur demandé.
 
 Entrées (champs, unités) :
     ``status``/``reason``/``warnings`` ; les aires (m²) et rapports (1)

@@ -52,7 +52,7 @@ Sorties (champs, unités) :
 
 Hypothèses :
     HEM, écoulement 1D permanent adiabatique, aspiration au repos (E5),
-    mélange à pression constante, sortie diffuseur stagnante (E12).
+    mélange à pression constante, sortie du diffuseur à l'arrêt (E12).
 
 Limites :
     Aucun nombre de Mach (son diphasique non fiable dans CoolProp) ;
@@ -139,7 +139,7 @@ Sorties (unités) :
     au repos ; (E6) quantité de mouvement du mélange ; (E7) énergie totale
     du mélange ; (E8) enthalpie statique mélangée ; (E9) entropie mélangée ;
     (E10) enthalpie de recompression partielle ; (E11) pression de sortie
-    par recherche de racine sur s(P, h) ; (E12) sortie stagnante h0_mix.
+    par recherche de racine sur s(P, h) ; (E12) sortie à l'arrêt h0_mix.
 
 Hypothèses :
     HEM partout ; tuyère adaptée à P_s ; mélange à pression constante
@@ -199,7 +199,7 @@ Références :
         )
 
     try:
-        # (E1) Entropie de l'état moteur stagnant : elle fixe la détente isentropique.
+        # (E1) Entropie de l'état moteur d'arrêt : elle fixe la détente isentropique.
         motive_state = backend.state("P", pm, "H", hm)
         s_m = motive_state.s_J_per_kgK
         # (E2) Détente isentropique jusqu'à P_s : référence de la chute maximale.
@@ -274,7 +274,7 @@ Références :
                     if log_hi - log_lo <= _ROOT_REL_TOL:
                         break
                 p_out = math.exp(0.5 * (log_lo + log_hi))
-        # (E12) Sortie stagnante : h_out = h0_mix (diffuseur adiabatique, vitesse nulle).
+        # (E12) Sortie à l'arrêt : h_out = h0_mix (diffuseur adiabatique, vitesse nulle).
         outlet = backend.state("P", p_out, "H", h0_mix)
     except PropertyDomainError as exc:
         return _failure("out_of_domain", str(exc))
@@ -315,33 +315,60 @@ def ejector_point(
     eta_mix: float,
     eta_diffuser: float,
 ) -> EjectorPoint:
-    """Point éjecteur mémoïsé (voir ``_ejector_point_impl``).
+    """Point éjecteur mémoïsé.
 
 Rôle :
-    Point d'entrée public, identique à ``_ejector_point_impl`` mais mis en
-    cache : le balayage en w (40 points) est partagé entre tous les points
-    de grille ayant les mêmes états stagnants moteur/aspiré.
+    Calcule le point éjecteur (E1)-(E12) pour un taux d'entraînement ``w``
+    donné, avec mise en cache des appels identiques : le balayage en w
+    (40 points) est partagé entre tous les points de grille ayant les
+    mêmes états d'arrêt moteur/aspiré.
 
 Entrées (unités) :
-    Identiques à ``_ejector_point_impl`` (J/kg, Pa, 1).
+    ``backend`` : backend de propriétés (PropertyBackend) ;
+    ``h_motive_J_per_kg`` (J/kg) et ``P_motive_Pa`` (Pa) : état d'arrêt
+    moteur ; ``h_suction_J_per_kg`` (J/kg) et ``P_suction_Pa`` (Pa) :
+    état d'arrêt aspiré ; ``w`` (1) : rapport débit aspiré/débit moteur ;
+    ``eta_nozzle``, ``eta_mix``, ``eta_diffuser`` (1) : rendements
+    requis, sans défaut.
 
 Sorties (unités) :
-    ``EjectorPoint`` (voir la classe) ; appels répétés aux mêmes entrées
-    exactes renvoient le même objet immuable.
+    ``EjectorPoint`` : ``status``/``reason``/``warnings`` ;
+    ``nozzle_exit_state``, ``mixed_state``, ``outlet_state`` (états SI :
+    K, Pa, J/kg, J/(kg K), kg/m3, titre en 1 ou None) ;
+    ``u_motive_m_per_s`` et ``u_mix_m_per_s`` (m/s) ; ``x_nozzle_exit``
+    (1 ou None) ; ``h0_mix_J_per_kg``, ``h_mix_J_per_kg``,
+    ``h_out_s_J_per_kg`` (J/kg) ; ``s_mix_J_per_kgK`` (J/(kg K)) ;
+    ``P_out_Pa`` (Pa) ; ``diffuser_root_iterations`` (1) ; champs
+    d'entrée recopiés (mêmes unités). Des appels répétés aux mêmes
+    entrées exactes renvoient le même objet immuable.
 
 Équations :
-    (E1)-(E12) de docs/ejector_model.md, via ``_ejector_point_impl``.
+    (E1) entropie motrice ; (E2) détente isentropique ; (E3) enthalpie
+    réelle de sortie de tuyère ; (E4) vitesse de sortie ; (E5) aspiration
+    au repos ; (E6) quantité de mouvement du mélange ; (E7) énergie
+    totale du mélange ; (E8) enthalpie statique mélangée ; (E9) entropie
+    mélangée ; (E10) enthalpie de recompression partielle ; (E11) pression
+    de sortie par recherche de racine sur s(P, h) ; (E12) sortie à l'arrêt
+    h0_mix. Détail : docs/ejector_model.md.
 
 Hypothèses :
-    Celles de ``_ejector_point_impl`` ; le cache (50000 entrées) ne change
-    aucun résultat, seulement le temps de calcul.
+    Équilibre homogène (HEM) ; écoulement 1D permanent adiabatique ;
+    tuyère adaptée à P_s ; mélange à pression constante avec u_s = 0 (E5) ;
+    rendements constants fournis par l'appelant ; sortie du diffuseur à
+    vitesse nulle (E12). Le cache (50000 entrées) ne change aucun résultat.
 
 Limites :
-    Cache local au processus (perdu à l'arrêt, non partagé entre
-    processus) ; les types faux lèvent ``TypeError`` avant la mise en cache.
+    Condensation/flash hors équilibre non modélisés (vitesses de tuyère
+    ~1000 m/s) ; aucun nombre de Mach (son diphasique non fiable) ;
+    pas de choc explicite ; pas de blocage de l'écoulement secondaire
+    (w algébrique) ; cache local au processus (perdu à l'arrêt).
 
 Statuts :
-    Identiques à ``_ejector_point_impl``.
+    ``infeasible`` si un rendement est hors (0, 1], si w < 0, si
+    P_m <= P_s, si la chute isentropique est <= 0, si h_mix < hf(P_s) (E8)
+    ou si le résidu en P_m dépasse la tolérance (E11) ;
+    ``out_of_domain`` si un état sort du domaine du backend. Les types
+    faux lèvent ``TypeError``.
 
 Références :
     TODO: à compléter après vérification des sources.

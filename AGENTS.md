@@ -20,7 +20,8 @@ refrigerant, aimed at industrial cooling and datacenter cooling. It has:
    the API or the frontend logic.
 8. Mass and energy balances must close (tolerance 1e-6) in tests.
 9. If a physics choice is ambiguous, ASK before coding.
-10. Keep files small (< 300 lines) and typed (type hints in Python, strict TS).
+10. Files must stay under 300 lines of CODE, counted without blank lines,
+    comments and docstrings, and typed (type hints in Python, strict TS).
 11. State points of every cycle are numbered contiguously from 1 to N, with the
     loop order documented in the module docstring. State point ids are part of
     the JSON contract.

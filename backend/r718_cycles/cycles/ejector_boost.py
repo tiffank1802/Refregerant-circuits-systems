@@ -2,7 +2,7 @@
 
 La vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans
 l'éjecteur, qui l'élève à une pression intermédiaire P_mid ; le compresseur
-prend alors le mélange stagnant de P_mid à P_cond. Chaleur (Q_gen) et
+prend alors le mélange à l'arrêt de P_mid à P_cond. Chaleur (Q_gen) et
 travail (compresseur + pompe) contribuent tous deux : le COP affiché est
 électrique seul (voir les avertissements) et n'est comparable aux COP
 purement thermiques ou électriques qu'à critère commun (exergie, énergie
@@ -17,14 +17,16 @@ Points d'état (contigus 1..9 ; rôles = identifiants stables du contrat) :
 | index | rôle | définition |
 |---|---|---|
 | 1 | `evap_outlet` | vapeur saturée à P_evap (aspiration éjecteur) |
-| 2 | `gen_outlet` | état stagnant moteur à P_gen |
+| 2 | `gen_outlet` | état d'arrêt moteur à P_gen |
 | 3 | `nozzle_exit` | jet moteur détendu à P_evap (interne) |
 | 4 | `mixing_section` | état statique mélangé à P_evap (interne) |
-| 5 | `ejector_outlet` | sortie diffuseur stagnante à P_mid (entrée compresseur) |
+| 5 | `ejector_outlet` | sortie du diffuseur à l'arrêt à P_mid (entrée compresseur) |
 | 6 | `comp_discharge` | refoulement compresseur à P_cond |
 | 7 | `cond_outlet` | liquide saturé à P_cond (se divise ici) |
 | 8 | `pump_outlet` | condensat pompé à P_gen (entrée générateur) |
 | 9 | `evap_inlet` | détendeur isenthalpique depuis 7 |
+
+Correspondance avec docs/ejector_model.md : les indices du modèle (m, s, 1, mix, out) sont locaux au composant éjecteur et correspondent aux points du cycle : m -> 2, 1 -> 3, s -> 1, mix -> 4, out -> 5.
 
 Paramètres requis : ``eta_is``, ``eta_nozzle``, ``eta_mix``,
 ``eta_diffuser``, ``eta_pump``, ``T_gen_K`` (K), ``P_mid_Pa`` (Pa) ;
@@ -34,7 +36,7 @@ docs/ejector_model.md §6 (E18).
 Hypothèses : modèle éjecteur de ``components/ejector_point.py`` (HEM,
 mélange à pression constante, u_s = 0, pas de blocage de w) ; sorties
 saturées ; pompe incompressible comme le jet de vapeur ; l'état 5 entre
-au compresseur comme état stagnant et doit être de la vapeur
+au compresseur comme état d'arrêt et doit être de la vapeur
 (surchauffée ou saturée) — un état diphasique ou liquide est
 `infeasible` (« wet compression not modeled »), contrôlé contre
 hg(P_mid) avec la tolérance de saturation existante. `T_source_K` inutilisé.
@@ -126,7 +128,7 @@ Sorties (unités) :
     ``Q_cond = Q_evap + Q_gen + W_comp + W_pump``.
 
 Hypothèses :
-    Celles du module ; l'état 5 est traité comme l'aspiration stagnante
+    Celles du module ; l'état 5 est traité comme l'aspiration à l'arrêt
     du compresseur (modèle eta_is existant).
 
 Limites :

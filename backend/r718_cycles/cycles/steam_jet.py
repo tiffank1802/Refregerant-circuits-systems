@@ -11,7 +11,7 @@ Points d'état (contigus 1..8 ; rôles = identifiants stables du contrat) :
 
 | index | rôle | définition |
 |---|---|---|
-| 1 | `generator_outlet` | vapeur motrice stagnante (saturée à T_gen, ou surchauffée) |
+| 1 | `generator_outlet` | vapeur motrice à l'arrêt (saturée à T_gen, ou surchauffée) |
 | 2 | `nozzle_exit` | jet moteur après la tuyère (interne à l'éjecteur) |
 | 3 | `evap_outlet` | vapeur aspirée saturée à P_evap |
 | 4 | `mixing_section` | état statique mélangé à P_evap (interne) |
@@ -19,6 +19,8 @@ Points d'état (contigus 1..8 ; rôles = identifiants stables du contrat) :
 | 6 | `cond_outlet` | liquide saturé à P_cond (se divise ici) |
 | 7 | `pump_outlet` | condensat pompé à P_gen |
 | 8 | `evap_inlet` | sortie du détendeur isenthalpique |
+
+Correspondance avec docs/ejector_model.md : les indices du modèle (m, s, 1, mix, out) sont locaux au composant éjecteur et correspondent aux points du cycle : m -> 1, 1 -> 2, s -> 3, mix -> 4, out -> 5.
 
 Paramètres requis : ``T_gen_K`` (K), ``eta_nozzle``, ``eta_mix``,
 ``eta_diffuser``, ``eta_pump`` (1) ; optionnel : ``motive_superheat_K``
@@ -110,7 +112,7 @@ Hypothèses :
     repos) ; géométrie issue du point calculé, jamais en entrée.
 
 Limites :
-    Voir le module : HEM à ~1000 m/s, pas de blocage sonique du flux
+    Voir le module : HEM à ~1000 m/s, pas de blocage sonique du débit aspiré
     aspiré, rendement constants, point de conception unique.
 
 Statuts :
