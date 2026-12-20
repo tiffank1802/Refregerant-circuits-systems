@@ -1,6 +1,6 @@
-# Steam-jet ejector (thermal, single ejector)
+# Cycle thermique à jet de vapeur
 
-Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).
+> Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).
 
 Principe : la vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans l'éjecteur, qui refoule au condenseur ; le condensat se divise entre la pompe vers le générateur et le détendeur vers l'évaporateur. Le modèle d'éjecteur est celui de `ejector_model.md` (E1)–(E16), la fermeture (E17).
 

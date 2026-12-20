@@ -1,12 +1,14 @@
-# N-stage compression, intercooler cascade
+# Cascade à N étages avec échangeurs intermédiaires
 
-N-stage compression with a closed intercooler after every stage except the last, single mass flow. State points 1..2N+2 contiguous with stable role ids (see module docstring).
+> N-stage compression with a closed intercooler after every stage except the last, single mass flow. State points 1..2N+2 contiguous with stable role ids (see module docstring).
 
 Principe : après chaque compresseur k < N, la vapeur est refroidie à pression constante `P_k` jusqu'à la même température de sortie imposée `T_int_out_K`, la chaleur partant vers un puits externe. Un seul débit massique traverse la boucle.
 
 Bilans (docstring du module ; débit unique `m`) : `Q_evap = m·(h1 − h_evap_inlet)` ; `W = Σ_k m·(h_out_k − h_in_k)` ; duties d'échangeur `Q_int_k = m·(h_out_k − h_après_k)` (tuple par étage, total en `intercooler_duty_W`) ; `Q_cond = Q_evap + W − Σ_k Q_int_k`. Contraintes par échangeur : `Tsat(P_k) <= T_int_out_K <= T_refoulement,k`, sinon `infeasible`.
 
 Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
+Le rendement isentropique `eta_is` doit appartenir à ]0, 1] : le cycle refuse 0, alors que la borne du registre est fermée ([0, 1]).
 
 <!-- GENERATED:begin -->
 ## Paramètres

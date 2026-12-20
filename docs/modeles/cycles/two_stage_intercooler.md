@@ -1,12 +1,14 @@
-# Two-stage compression, closed intercooler
+# Deux étages à échangeur intermédiaire fermé
 
-Two-stage compression; stage-1 discharge cooled at constant P_int to T_int_out_K in a heat exchanger rejecting heat to an external sink. State points 1..6 contiguous (see module docstring).
+> Two-stage compression; stage-1 discharge cooled at constant P_int to T_int_out_K in a heat exchanger rejecting heat to an external sink. State points 1..6 contiguous (see module docstring).
 
 Principe : après le premier compresseur, la vapeur est refroidie à pression constante dans un échangeur dont la chaleur part vers un puits externe, puis le second compresseur la comprime jusqu'au condenseur. Un seul débit massique `m` traverse la boucle.
 
 Bilans (docstring du module) : `Q_evap = m·(h1 − h6)` ; `W = m·(h2 − h1) + m·(h4 − h3)` ; duty d'échangeur `Q_int = m·(h2 − h3)` ; `Q_cond = m·(h4 − h5)` ; bilan `Q_cond = Q_evap + W − Q_int`. Contrainte de l'échangeur : `Tsat(P_int) <= T_int_out_K <= T2` (à la tolérance de saturation près) ; l'égalité avec `T2` est la limite sans refroidissement intermédiaire (duty nul).
 
 Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
+Le rendement isentropique `eta_is` doit appartenir à ]0, 1] : le cycle refuse 0, alors que la borne du registre est fermée ([0, 1]).
 
 <!-- GENERATED:begin -->
 ## Paramètres

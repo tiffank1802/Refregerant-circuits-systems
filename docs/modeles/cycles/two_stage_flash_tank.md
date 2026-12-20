@@ -1,12 +1,14 @@
-# Two-stage compression, open flash-tank intercooler
+# Deux étages à ballon flash ouvert
 
-Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring).
+> Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring).
 
 Principe : le refoulement du premier compresseur est désurchauffé par contact direct dans un ballon flash à la pression intermédiaire, alimenté par le liquide condensé détendu ; la vapeur du ballon alimente le second compresseur, le liquide va à l'évaporateur.
 
 Bilans (docstring du module ; `m1` = débit évaporateur/compresseur 1, `m3` = débit compresseur 2/condenseur) : bilan du ballon `m3·h4 + m1·h2 = m3·h6 + m1·h5` avec `h4 = h3`, d'où `m3 = m1·(h2 − h5)/(h6 − h4)` ; `Q_evap = m1·(h1 − h8)` avec `h8 = h5` ; `W = m1·(h2 − h1) + m3·(h7 − h6)` ; `Q_cond = m3·(h7 − h3) = Q_evap + W`.
 
 Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.
+
+Le rendement isentropique `eta_is` doit appartenir à ]0, 1] : le cycle refuse 0, alors que la borne du registre est fermée ([0, 1]).
 
 <!-- GENERATED:begin -->
 ## Paramètres
