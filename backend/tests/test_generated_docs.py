@@ -106,3 +106,36 @@ def test_no_docstring_content_is_lost_in_the_python_reference() -> None:
                 if missing:
                     failures[f"{gen.module_name(path)}:{qualname}"] = missing
     assert failures == {}, f"docstring content missing from the reference: {failures}"
+
+
+_NUMERIC_VALUE = re.compile(r"\d+\.\d+|[eE][+-]?\d|\b\d+\s*(?:K|Pa|W|kg/s|m3/s|J/kg)\b")
+
+
+def _table_rows(lines: list[str], header: str) -> list[list[str]]:
+    start = lines.index(header)
+    rows: list[list[str]] = []
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return rows
+
+
+def test_cycle_state_point_tables_only_index_role_definition() -> None:
+    gen = _load("gen_cycle_pages")
+    failures: list[str] = []
+    for path, text in gen.render_pages().items():
+        tid = path.stem
+        rows = _table_rows(text.splitlines(), "| Index | Rôle | Définition |")
+        result = gen.TOPOLOGIES[tid].run(gen.CONDITIONS, gen.example_params(tid))
+        expected = [(str(p.id), p.role or "—", p.label) for p in result.state_points]
+        actual = [tuple(row) for row in rows]
+        if actual != expected:
+            failures.append(f"{tid}: table differs from the state points")
+        for row in rows:
+            if len(row) != 3 or not row[0].isdigit() or not row[2]:
+                failures.append(f"{tid}: malformed row {row}")
+            for cell in row:
+                if _NUMERIC_VALUE.search(cell):
+                    failures.append(f"{tid}: computed numeric value in {cell!r}")
+    assert failures == [], failures
