@@ -38,7 +38,7 @@ Index, rôle et définition seulement : aucune valeur calculée (elles dépenden
 |---|---|---|
 | 1 | evap_outlet | evaporator outlet / compressor-1 suction |
 | 2 | comp1_discharge | compressor-1 discharge / intercooler inlet |
-| 3 | intercooler1_outlet | intercooler outlet / compressor-2 suction |
+| 3 | intercooler1_outlet | intercooler-1 outlet / compressor-2 suction |
 | 4 | comp2_discharge | compressor-2 discharge / condenser inlet |
 | 5 | cond_outlet | condenser outlet / expansion inlet |
 | 6 | evap_inlet | expansion outlet / evaporator inlet |

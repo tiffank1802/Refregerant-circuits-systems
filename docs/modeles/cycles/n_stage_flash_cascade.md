@@ -38,14 +38,14 @@ Index, rôle et définition seulement : aucune valeur calculée (elles dépenden
 | 1 | evap_outlet | evaporator outlet / compressor-1 suction |
 | 2 | comp1_discharge | compressor-1 discharge / flash-tank 1 inlet |
 | 3 | cond_outlet | condenser outlet / expansion inlet |
-| 4 | tank2_inlet | flash of condenser liquid to P_2 / tank 2 inlet |
+| 4 | tank2_inlet | flash of condenser liquid to P_2 / flash-tank 2 inlet |
 | 5 | tank2_liquid_out | flash-tank 2 liquid outlet |
-| 6 | tank2_vapor_out | flash-tank 2 vapor outlet / compressor 3 suction |
-| 7 | comp3_discharge | compressor 3 discharge / condenser inlet |
-| 8 | tank1_inlet | flash of tank 2 liquid to P_1 / tank 1 inlet |
+| 6 | tank2_vapor_out | flash-tank 2 vapor outlet / compressor-3 suction |
+| 7 | comp3_discharge | compressor-3 discharge / condenser inlet |
+| 8 | tank1_inlet | flash of tank 2 liquid to P_1 / flash-tank 1 inlet |
 | 9 | tank1_liquid_out | flash-tank 1 liquid outlet |
-| 10 | tank1_vapor_out | flash-tank 1 vapor outlet / compressor 2 suction |
-| 11 | comp2_discharge | compressor 2 discharge / flash-tank 1 inlet |
+| 10 | tank1_vapor_out | flash-tank 1 vapor outlet / compressor-2 suction |
+| 11 | comp2_discharge | compressor-2 discharge / flash-tank 2 inlet |
 | 12 | evap_inlet | flash of tank 1 liquid to P_evap / evaporator inlet |
 
 ## Schéma du circuit

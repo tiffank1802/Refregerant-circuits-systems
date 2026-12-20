@@ -310,7 +310,7 @@
         "T_K": 313.15,
         "h_J_per_kg": 2575049.3393769646,
         "index": 3,
-        "label": "intercooler outlet / compressor-2 suction",
+        "label": "intercooler-1 outlet / compressor-2 suction",
         "mass_flow_kg_per_s": 0.00043073238345462983,
         "rho_kg_per_m3": 0.02004253502350582,
         "role": "intercooler1_outlet",

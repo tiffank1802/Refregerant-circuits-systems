@@ -209,7 +209,7 @@ Références :
         state_points=(
             to_state_point(1, "evaporator outlet / compressor-1 suction", state1, "evap_outlet"),
             to_state_point(2, "compressor-1 discharge / intercooler inlet", state2, "comp1_discharge"),
-            to_state_point(3, "intercooler outlet / compressor-2 suction", state3, "intercooler1_outlet"),
+            to_state_point(3, "intercooler-1 outlet / compressor-2 suction", state3, "intercooler1_outlet"),
             to_state_point(4, "compressor-2 discharge / condenser inlet", state4, "comp2_discharge"),
             to_state_point(5, "condenser outlet / expansion inlet", state5, "cond_outlet"),
             to_state_point(6, "expansion outlet / evaporator inlet", state6, "evap_inlet"),

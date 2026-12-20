@@ -219,26 +219,26 @@ Références :
     else:
         add(
             cond_flash,
-            f"flash of condenser liquid to P_{n - 1} / tank {n - 1} inlet",
+            f"flash of condenser liquid to P_{n - 1} / flash-tank {n - 1} inlet",
             f"tank{n - 1}_inlet",
         )
         for k in range(n - 1, 0, -1):
             add(tank_liquid[k], f"flash-tank {k} liquid outlet", f"tank{k}_liquid_out")
             add(
                 tank_vapor[k],
-                f"flash-tank {k} vapor outlet / compressor {k + 1} suction",
+                f"flash-tank {k} vapor outlet / compressor-{k + 1} suction",
                 f"tank{k}_vapor_out",
             )
             add(
                 discharge[k + 1],
-                f"compressor {k + 1} discharge / condenser inlet" if k + 1 == n
-                else f"compressor {k + 1} discharge / flash-tank {k} inlet",
+                f"compressor-{k + 1} discharge / condenser inlet" if k + 1 == n
+                else f"compressor-{k + 1} discharge / flash-tank {k + 1} inlet",
                 f"comp{k + 1}_discharge",
             )
             if k > 1:
                 add(
                     down_stream[k],
-                    f"flash of tank {k} liquid to P_{k - 1} / tank {k - 1} inlet",
+                    f"flash of tank {k} liquid to P_{k - 1} / flash-tank {k - 1} inlet",
                     f"tank{k - 1}_inlet",
                 )
             else:
