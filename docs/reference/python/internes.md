@@ -21,6 +21,14 @@ Graphe du cycle ouvert avec éjecteur côté évaporateur (SERENADE fig. 10).
 
 Graphe du cycle ouvert éjecteur évaporateur + bi-étagé intercooler (SERENADE fig. 12).
 
+## `def build_open_ejector_evap_cond_graph(builder_cls: type[Any], params: Mapping[str, float]) -> Any`
+
+Graphe du cycle ouvert avec éjecteurs évaporateur et condenseur (SERENADE fig. 11).
+
+## `def build_open_ejector_expansion_graph(builder_cls: type[Any], params: Mapping[str, float]) -> Any`
+
+Graphe du cycle ouvert avec éjecteur en lieu et place du détendeur (SERENADE fig. 13).
+
 ## `def open_graph_builders(builder_cls: type[Any]) -> dict[str, Callable[[Mapping[str, float]], Any]]`
 
 Retourne la table des builders de graphes des cycles ouverts.

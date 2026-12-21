@@ -13,10 +13,10 @@
       
       
       
-        <link rel="prev" href="../guide/conventions/">
+        <link rel="prev" href="../guide/developpeur/">
       
       
-        <link rel="next" href="../modeles/proprietes/">
+        <link rel="next" href="../modeles/ejecteur_hem_pression_constante/">
       
       
         
@@ -232,6 +232,33 @@
     
   
   Conventions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
 
     
   </span>
@@ -569,6 +596,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../modeles/ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../modeles/proprietes/" class="md-nav__link">
         
   
@@ -604,6 +658,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modeles/compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -685,10 +766,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -706,8 +787,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1809,6 +1890,11 @@ Le bilan d'énergie donne alors l'identité de contrôle <code>w = (h_g(P_d) −
 cette vapeur motrice).</p>
 <hr />
 <h2 id="7-exemple-chiffre-calcul-a-la-main-avec-les-tables-de-vapeur">7. Exemple chiffré (calcul à la main avec les tables de vapeur)</h2>
+<blockquote>
+<p><strong>Exemple chiffré, instantané daté, non généré.</strong> Valeurs arrondies à la main (instantané du
+2026-12-20), vérifiées depuis le code par <code>backend/tests/test_ejector_model_example.py</code> à la
+tolérance de 0,5 % près ; elles ne sont pas produites par un générateur.</p>
+</blockquote>
 <p>Cas : vapeur motrice saturée à 120 °C, aspiration saturée à 5 °C, η_n = 0,9, η_mix = 0,95, η_d = 0,9,
 w = 0,288 (valeur trouvée par le code pour P_cond = 45 °C). Valeurs arrondies, à confirmer.</p>
 <table>

@@ -27,8 +27,12 @@ from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID
 from r718_cycles.cycles.open_base import run_open_base
 from r718_cycles.cycles.open_ejector_evap import TOPOLOGY_ID as _OPEN_EJ_EVAP_ID
 from r718_cycles.cycles.open_ejector_evap import run_open_ejector_evap
+from r718_cycles.cycles.open_ejector_evap_cond import TOPOLOGY_ID as _OPEN_EJ_EC_ID
+from r718_cycles.cycles.open_ejector_evap_cond import run_open_ejector_evap_cond
 from r718_cycles.cycles.open_ejector_evap_two_stage import TOPOLOGY_ID as _OPEN_EJ_2S_ID
 from r718_cycles.cycles.open_ejector_evap_two_stage import run_open_ejector_evap_two_stage
+from r718_cycles.cycles.open_ejector_expansion import TOPOLOGY_ID as _OPEN_EJ_EXP_ID
+from r718_cycles.cycles.open_ejector_expansion import run_open_ejector_expansion
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -316,6 +320,34 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             *_open_loop_params(),
         ),
     ),
+    _OPEN_EJ_EC_ID: CycleSpec(
+        topology_id=_OPEN_EJ_EC_ID,
+        label="Open cycle with evap & cond ejectors (SERENADE fig. 11)",
+        description=(
+            "Open direct-contact R718 cycle with two-phase ejectors on both "
+            "evaporator and condenser sides. Reports COP cycle and COP machine."
+        ),
+        run=run_open_ejector_evap_cond,
+        parameters=(
+            *compressor_model_parameters(),
+            *ejector_model_parameters(),
+            *_open_loop_params(),
+        ),
+    ),
+    _OPEN_EJ_EXP_ID: CycleSpec(
+        topology_id=_OPEN_EJ_EXP_ID,
+        label="Open cycle with ejector expansion (SERENADE fig. 13)",
+        description=(
+            "Open direct-contact R718 cycle with an ejector replacing the "
+            "condensate expansion valve. Reports COP cycle and COP machine."
+        ),
+        run=run_open_ejector_expansion,
+        parameters=(
+            *compressor_model_parameters(),
+            *ejector_model_parameters(),
+            *_open_loop_params(),
+        ),
+    ),
 }
 
 __all__ = [
@@ -328,7 +360,9 @@ __all__ = [
     "run_n_stage_intercooler",
     "run_open_base",
     "run_open_ejector_evap",
+    "run_open_ejector_evap_cond",
     "run_open_ejector_evap_two_stage",
+    "run_open_ejector_expansion",
     "run_simple_stage",
     "run_steam_jet",
     "run_two_stage_flash",

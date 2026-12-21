@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -332,6 +359,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../modeles/ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../modeles/proprietes/" class="md-nav__link">
         
   
@@ -367,6 +421,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modeles/compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -448,10 +529,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -469,8 +550,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1654,7 +1735,7 @@
                   
 
 
-<h1 id="json-contract-version-10">JSON contract, version 1.0</h1>
+<h1 id="json-contract-version-11">JSON contract, version 1.1</h1>
 <p>Single source of truth for the data exchanged between the physics backend
 and any client (the React Flow canvas, scripts, a future in-browser port).
 The pydantic models in <code>backend/api/schemas.py</code> implement it; tests check
@@ -1700,7 +1781,7 @@ des données publiées.</p>
 <li>SI units everywhere: K, Pa, J/kg, J/(kg K), kg/m3, W, kg/s, m3/s, m2, m/s.
   Conversion for display is the client's job.</li>
 <li><code>NaN</code> and <code>Infinity</code> are never emitted. A value that is not available is <code>null</code>.</li>
-<li>Every top-level object carries <code>contract_version</code> (<code>"1.0"</code>).</li>
+<li>Every top-level object carries <code>contract_version</code> (<code>"1.1"</code>).</li>
 <li>A failed computation is never hidden behind a number: <code>status</code> is one of
   <code>ok</code>, <code>not_converged</code>, <code>infeasible</code>, <code>out_of_domain</code>, with a <code>reason</code>.</li>
 <li>The client must not assume that the computation runs on a server.</li>
@@ -1762,7 +1843,7 @@ des données publiées.</p>
 <tr>
 <td><code>contract_version</code></td>
 <td>-</td>
-<td>string. <code>"1.0"</code>.</td>
+<td>string. <code>"1.1"</code>.</td>
 </tr>
 <tr>
 <td><code>id</code></td>
@@ -1871,8 +1952,24 @@ des données publiées.</p>
 <td>-</td>
 <td>string. Side-panel grouping (<code>compressor</code>, <code>ejector</code>, <code>pump</code>, <code>heat_exchanger</code>, <code>cycle</code>, <code>generator</code>).</td>
 </tr>
+<tr>
+<td><code>depends_on</code></td>
+<td>-</td>
+<td>string or null. Name of the integer selector parameter that activates this parameter (for example <code>compressor_model</code>, <code>ejector_model</code>), or <code>null</code> if always active.</td>
+</tr>
+<tr>
+<td><code>active_values</code></td>
+<td>-</td>
+<td>list of numbers or null. Selector values for which this parameter is active; <code>null</code> when <code>depends_on</code> is <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>choices</code></td>
+<td>-</td>
+<td>list of strings or null. Display labels for integer selector parameters (<code>0..len(choices)-1</code>); <code>null</code> for non-selector parameters.</td>
+</tr>
 </tbody>
 </table>
+<p>Inactive parameter rule (v1.1): a known parameter whose selector is not in <code>active_values</code> is accepted, ignored by the physics computation, and reported in <code>Result.warnings</code> (never silently ignored).</p>
 <h3 id="dynamicparameterspec">DynamicParameterSpec</h3>
 <table>
 <thead>
@@ -1928,7 +2025,7 @@ des données publiées.</p>
 <tr>
 <td><code>contract_version</code></td>
 <td>-</td>
-<td>string. <code>"1.0"</code>.</td>
+<td>string. <code>"1.1"</code>.</td>
 </tr>
 <tr>
 <td><code>topology_id</code></td>
@@ -2184,7 +2281,7 @@ outgoing graph edges carry the two flows.</p>
 <tr>
 <td><code>contract_version</code></td>
 <td>-</td>
-<td>string. <code>"1.0"</code>.</td>
+<td>string. <code>"1.1"</code>.</td>
 </tr>
 <tr>
 <td><code>values</code></td>
@@ -2460,7 +2557,7 @@ outgoing graph edges carry the two flows.</p>
 <tr>
 <td><code>contract_version</code></td>
 <td>-</td>
-<td>string. <code>"1.0"</code>.</td>
+<td>string. <code>"1.1"</code>.</td>
 </tr>
 <tr>
 <td><code>topology_id</code></td>
@@ -2631,7 +2728,7 @@ outgoing graph edges carry the two flows.</p>
 <tr>
 <td><code>contract_version</code></td>
 <td>-</td>
-<td>string. <code>"1.0"</code>.</td>
+<td>string. <code>"1.1"</code>.</td>
 </tr>
 <tr>
 <td><code>id</code></td>

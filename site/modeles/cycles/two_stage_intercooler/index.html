@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -334,6 +361,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../proprietes/" class="md-nav__link">
         
   
@@ -369,6 +423,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -452,10 +533,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -473,8 +554,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1200,11 +1281,14 @@
                   
 
 
-<h1 id="two-stage-compression-closed-intercooler">Two-stage compression, closed intercooler</h1>
+<h1 id="deux-etages-a-echangeur-intermediaire-ferme">Deux étages à échangeur intermédiaire fermé</h1>
+<blockquote>
 <p>Two-stage compression; stage-1 discharge cooled at constant P_int to T_int_out_K in a heat exchanger rejecting heat to an external sink. State points 1..6 contiguous (see module docstring).</p>
+</blockquote>
 <p>Principe : après le premier compresseur, la vapeur est refroidie à pression constante dans un échangeur dont la chaleur part vers un puits externe, puis le second compresseur la comprime jusqu'au condenseur. Un seul débit massique <code>m</code> traverse la boucle.</p>
 <p>Bilans (docstring du module) : <code>Q_evap = m·(h1 − h6)</code> ; <code>W = m·(h2 − h1) + m·(h4 − h3)</code> ; duty d'échangeur <code>Q_int = m·(h2 − h3)</code> ; <code>Q_cond = m·(h4 − h5)</code> ; bilan <code>Q_cond = Q_evap + W − Q_int</code>. Contrainte de l'échangeur : <code>Tsat(P_int) &lt;= T_int_out_K &lt;= T2</code> (à la tolérance de saturation près) ; l'égalité avec <code>T2</code> est la limite sans refroidissement intermédiaire (duty nul).</p>
 <p>Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.</p>
+<p>Le rendement isentropique <code>eta_is</code> doit appartenir à ]0, 1] : le cycle refuse 0, alors que la borne du registre est fermée ([0, 1]).</p>
 <!-- GENERATED:begin -->
 <h2 id="parametres">Paramètres</h2>
 <table>
@@ -1219,11 +1303,18 @@
 </thead>
 <tbody>
 <tr>
+<td>compressor_model</td>
+<td>count</td>
+<td>0</td>
+<td>[0, 0]</td>
+<td>Selected compressor model index (0 = constant isentropic efficiency).</td>
+</tr>
+<tr>
 <td>eta_is</td>
 <td>dimensionless</td>
 <td>requis</td>
 <td>[0, 1]</td>
-<td>Constant isentropic efficiency of both compressor stages. Required. # TODO: verify source</td>
+<td>Compressor constant isentropic efficiency. Required. # TODO: verify source</td>
 </tr>
 <tr>
 <td>P_int_Pa</td>
@@ -1297,7 +1388,7 @@
 <tr>
 <td>3</td>
 <td>intercooler1_outlet</td>
-<td>intercooler outlet / compressor-2 suction</td>
+<td>intercooler-1 outlet / compressor-2 suction</td>
 </tr>
 <tr>
 <td>4</td>

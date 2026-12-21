@@ -45,7 +45,9 @@ BRANCH_ROLES: dict[str, frozenset[str]] = {
     "ejector_boost": frozenset({"cond_outlet"}),
     "open_base": frozenset({"cond_outlet"}),
     "open_ejector_evap": frozenset({"cond_outlet"}),
+    "open_ejector_evap_cond": frozenset({"cond_outlet"}),
     "open_ejector_evap_two_stage": frozenset({"cond_outlet"}),
+    "open_ejector_expansion": frozenset({"cond_outlet"}),
 }
 
 _TWO_FLASH_FLOW = {
@@ -86,7 +88,17 @@ _OPEN_EJ_EVAP_FLOW = {
     "comp2_discharge": "vapor", "sep1_liquid_out": "sep1_liquid",
     "sep1_return_inlet": "sep1_liquid", "hot_pump_outlet": "hot_loop",
     "hot_sink_outlet": "hot_loop", "cond_inlet": "hot_loop",
+    "cond_ejector_outlet": "vapor", "cond_pump_outlet": "hot_loop",
     "makeup_inlet": "makeup",
+}
+_OPEN_EJ_EXP_FLOW = {
+    "evap_outlet": "vapor", "comp1_discharge": "motive",
+    "evap_liquid_out": "cold_loop", "cold_pump_outlet": "cold_loop",
+    "cold_load_outlet": "cold_loop", "evap_inlet": "cold_loop",
+    "hot_pump_outlet": "hot_loop", "hot_sink_outlet": "hot_loop",
+    "cond_inlet": "hot_loop", "nozzle_exit": "motive",
+    "mixing_section": "motive", "ejector_outlet": "motive",
+    "sep_vapor_out": "motive", "sep_liquid_out": "vapor",
 }
 _TANK_INLET_RE = re.compile(r"^tank(\d+)_inlet$")
 _TANK_LIQUID_RE = re.compile(r"^tank(\d+)_liquid_out$")
@@ -132,8 +144,11 @@ def _state_mass_flow(result: Result, sp: StatePoint) -> float | None:
     if tid == "open_base":
         key = _OPEN_BASE_FLOW.get(role)
         return _flow(result, key) if key else None
-    if tid in ("open_ejector_evap", "open_ejector_evap_two_stage"):
+    if tid in ("open_ejector_evap", "open_ejector_evap_cond", "open_ejector_evap_two_stage"):
         key = _OPEN_EJ_EVAP_FLOW.get(role)
+        return _flow(result, key) if key else None
+    if tid == "open_ejector_expansion":
+        key = _OPEN_EJ_EXP_FLOW.get(role)
         return _flow(result, key) if key else None
     if tid == "n_stage_intercooler":
         return _flow(result, "m1") or _clean(result.mass_flow_kg_per_s)
@@ -166,7 +181,10 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
     elif result.topology_id == "ejector_boost":
         w_comp = _clean(result.diagnostics.get("compressor_power_W"))
         w_pump = _clean(result.diagnostics.get("pump_power_W"))
-    elif result.topology_id in ("open_base", "open_ejector_evap", "open_ejector_evap_two_stage"):
+    elif result.topology_id in (
+        "open_base", "open_ejector_evap", "open_ejector_evap_cond",
+        "open_ejector_evap_two_stage", "open_ejector_expansion",
+    ):
         w_comp = _clean(result.diagnostics.get("compressor_power_W"))
         w_pump = _clean(result.diagnostics.get("pump_power_W"))
         if (w_p1 := _clean(result.diagnostics.get("cold_pump_power_W"))) is not None:

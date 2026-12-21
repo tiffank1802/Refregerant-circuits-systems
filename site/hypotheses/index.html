@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -332,6 +359,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../modeles/ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../modeles/proprietes/" class="md-nav__link">
         
   
@@ -367,6 +421,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modeles/compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -448,10 +529,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -469,8 +550,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1760,6 +1841,28 @@
   
     <nav class="md-nav" aria-label="backend&#x2f;r718_cycles&#x2f;cycles&#x2f;common.py">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#model_inactive_warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>model_inactive_warnings</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inactive_param_warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>inactive_param_warnings</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#check_param_types" class="md-nav__link">
@@ -3514,6 +3617,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#model_inactive_warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>model_inactive_warnings</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inactive_param_warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>inactive_param_warnings</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#check_param_types" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4676,6 +4801,16 @@ sur la grille compte comme une racine et supprime les brackets voisins.</p>
 <p>Une racine uniquement dans une zone invalide n'est pas trouvée ;
 les racines plus proches que 1e-7 en ln(w) sont fusionnées.</p>
 <h2 id="backendr718_cyclescyclescommonpy">backend/r718_cycles/cycles/common.py</h2>
+<h3 id="model_inactive_warnings"><code>model_inactive_warnings</code></h3>
+<p><strong>Hypothèses</strong></p>
+<p>Les registres de modèles exposent leurs sélecteurs et dépendances via <code>depends_on</code> et <code>active_values</code>.</p>
+<p><strong>Limites</strong></p>
+<p>Ne vérifie que les paramètres portés par les registres de modèles de compresseur et d'éjecteur.</p>
+<h3 id="inactive_param_warnings"><code>inactive_param_warnings</code></h3>
+<p><strong>Hypothèses</strong></p>
+<p>En l'absence du sélecteur dans <code>params</code>, sa valeur par défaut déclarée dans <code>specs</code> est utilisée.</p>
+<p><strong>Limites</strong></p>
+<p>Ne modifie pas <code>params</code> et ne rejette aucun type : seuls les avertissements sont produits.</p>
 <h3 id="check_param_types"><code>check_param_types</code></h3>
 <p><strong>Hypothèses</strong></p>
 <p>Les booléens sont refusés bien qu'entiers en Python ; les types des autres paramètres sont supposés ensuite vérifiés par les appelants.</p>

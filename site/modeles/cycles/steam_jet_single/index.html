@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -334,6 +361,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../proprietes/" class="md-nav__link">
         
   
@@ -369,6 +423,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -452,10 +533,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -473,8 +554,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1200,8 +1281,10 @@
                   
 
 
-<h1 id="steam-jet-ejector-thermal-single-ejector">Steam-jet ejector (thermal, single ejector)</h1>
+<h1 id="cycle-thermique-a-jet-de-vapeur">Cycle thermique à jet de vapeur</h1>
+<blockquote>
 <p>Thermally driven single-ejector cycle: generator motive vapour entrains evaporator vapour (HEM ejector model), discharge to the condenser; condensate splits between pump-to-generator and expansion valve. State points 1..8 with stable role ids (see module docstring).</p>
+</blockquote>
 <p>Principe : la vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans l'éjecteur, qui refoule au condenseur ; le condensat se divise entre la pompe vers le générateur et le détendeur vers l'évaporateur. Le modèle d'éjecteur est celui de <code>ejector_model.md</code> (E1)–(E16), la fermeture (E17).</p>
 <p>Bilans (docstring du module) : <code>Q_evap = m_s·(h3 − h6)</code> (duty donné) ; <code>Q_gen = m_m·(h1 − h7)</code> ; <code>Q_cond = (m_m + m_s)·(h5 − h6)</code> ; bilan <code>Q_evap + Q_gen + W_pompe = Q_cond</code>. <code>COP</code> thermique = <code>Q_evap/Q_gen</code> (<code>cop_basis="thermal"</code>, non comparable aux COP électriques) ; les scalaires éjecteur sont dans <code>diagnostics</code>.</p>
 <p>Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.</p>
@@ -1226,25 +1309,32 @@
 <td>Generator (motive vapour saturation) temperature. Required.</td>
 </tr>
 <tr>
+<td>ejector_model</td>
+<td>count</td>
+<td>0</td>
+<td>[0, 0]</td>
+<td>Selected ejector model index (0 = HEM 1D constant-pressure mixing).</td>
+</tr>
+<tr>
 <td>eta_nozzle</td>
 <td>dimensionless</td>
 <td>requis</td>
 <td>[0, 1]</td>
-<td>Motive nozzle efficiency. Required. # TODO: verify source</td>
+<td>Ejector motive nozzle efficiency. Required. # TODO: verify source</td>
 </tr>
 <tr>
 <td>eta_mix</td>
 <td>dimensionless</td>
 <td>requis</td>
 <td>[0, 1]</td>
-<td>Mixing (momentum) efficiency. Required. # TODO: verify source</td>
+<td>Ejector mixing efficiency. Required. # TODO: verify source</td>
 </tr>
 <tr>
 <td>eta_diffuser</td>
 <td>dimensionless</td>
 <td>requis</td>
 <td>[0, 1]</td>
-<td>Diffuser efficiency. Required. # TODO: verify source</td>
+<td>Ejector diffuser efficiency. Required. # TODO: verify source</td>
 </tr>
 <tr>
 <td>eta_pump</td>

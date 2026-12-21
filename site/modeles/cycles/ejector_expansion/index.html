@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -334,6 +361,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../proprietes/" class="md-nav__link">
         
   
@@ -369,6 +423,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -452,10 +533,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -473,8 +554,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1200,11 +1281,14 @@
                   
 
 
-<h1 id="ejector-expansion-cycle-ejector-as-expansion-device">Ejector expansion cycle (ejector as expansion device)</h1>
+<h1 id="cycle-a-expansion-par-ejecteur">Cycle à expansion par éjecteur</h1>
+<blockquote>
 <p>Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. State points 1..9 with stable role ids (see module docstring).</p>
+</blockquote>
 <p>Principe : le liquide saturé du condenseur se détend dans la tuyère de l'éjecteur comme débit moteur, entraîne la vapeur de l'évaporateur, et le diffuseur élève la pression jusqu'à celle du séparateur <code>P_d</code> ; la vapeur du séparateur est comprimée jusqu'au condenseur, le liquide est détendu vers l'évaporateur. Modèle d'éjecteur : <code>ejector_model.md</code> §6 (E19).</p>
 <p>Bilans (docstring du module) : <code>Q_evap = m_s·(h1 − h8)</code> (avec <code>h9 = h8</code>) ; <code>W = m_m·(h2 − h7)</code> ; <code>Q_cond = m_m·(h2 − h3)</code> ; bilan <code>Q_cond = Q_evap + W</code>. <code>COP</code> électrique = <code>Q_evap/W</code>. Fermeture : le titre au séparateur doit égaler <code>1/(1+w)</code> ; les points non-ok ou de titre hors (0, 1) sont exclus, jamais interpolés.</p>
 <p>Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.</p>
+<p>Le rendement isentropique <code>eta_is</code> doit appartenir à ]0, 1] : le cycle refuse 0, alors que la borne du registre est fermée ([0, 1]).</p>
 <!-- GENERATED:begin -->
 <h2 id="parametres">Paramètres</h2>
 <table>
@@ -1219,11 +1303,25 @@
 </thead>
 <tbody>
 <tr>
+<td>compressor_model</td>
+<td>count</td>
+<td>0</td>
+<td>[0, 0]</td>
+<td>Selected compressor model index (0 = constant isentropic efficiency).</td>
+</tr>
+<tr>
 <td>eta_is</td>
 <td>dimensionless</td>
 <td>requis</td>
 <td>[0, 1]</td>
-<td>Compressor isentropic efficiency. Required. # TODO: verify source</td>
+<td>Compressor constant isentropic efficiency. Required. # TODO: verify source</td>
+</tr>
+<tr>
+<td>ejector_model</td>
+<td>count</td>
+<td>0</td>
+<td>[0, 0]</td>
+<td>Selected ejector model index (0 = HEM 1D constant-pressure mixing).</td>
 </tr>
 <tr>
 <td>eta_nozzle</td>

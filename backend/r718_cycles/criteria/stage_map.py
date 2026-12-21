@@ -134,12 +134,18 @@ TOPOLOGY_STAGE_MAP: dict[str, TopologyStages] = {
     "open_ejector_evap": TopologyStages(
         "fixed", (StageSpec("sep1_vapor_out", "comp1_discharge", "vapor"),)
     ),
+    "open_ejector_evap_cond": TopologyStages(
+        "fixed", (StageSpec("sep1_vapor_out", "comp1_discharge", "vapor"),)
+    ),
     "open_ejector_evap_two_stage": TopologyStages(
         "fixed",
         (
             StageSpec("sep1_vapor_out", "comp1_discharge", "vapor"),
             StageSpec("intercooler1_outlet", "comp2_discharge", "vapor"),
         ),
+    ),
+    "open_ejector_expansion": TopologyStages(
+        "fixed", (StageSpec("sep_vapor_out", "comp1_discharge", "motive"),)
     ),
 }
 

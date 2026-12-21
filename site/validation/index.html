@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -332,6 +359,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../modeles/ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../modeles/proprietes/" class="md-nav__link">
         
   
@@ -367,6 +421,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modeles/compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -448,10 +529,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -469,8 +550,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1358,6 +1439,30 @@ est exact.</p>
 <td>—</td>
 <td>non validé</td>
 <td>aucune</td>
+</tr>
+<tr>
+<td>Équivalence ancien chemin / modèles par défaut (<code>compressor_model=0</code>, <code>ejector_model=0</code>)</td>
+<td>invariant</td>
+<td>préservation M0 sur grille déterministe</td>
+<td>1e-12 relatif</td>
+<td>vérifié par invariant</td>
+<td><code>tests/test_model_equivalence.py::test_cycle_equivalence_seeded_grid</code></td>
+</tr>
+<tr>
+<td>Modèle compresseur sélectionnable <code>constant_isentropic_efficiency</code></td>
+<td>aucune comparaison publiée</td>
+<td><code>docs/modeles/compresseur_eta_is_constant.md</code></td>
+<td>—</td>
+<td>non validé</td>
+<td><code>tests/test_component_models.py</code></td>
+</tr>
+<tr>
+<td>Modèle éjecteur sélectionnable <code>hem_constant_pressure</code></td>
+<td>aucune comparaison publiée</td>
+<td><code>docs/modeles/ejecteur_hem_pression_constante.md</code></td>
+<td>—</td>
+<td>non validé</td>
+<td><code>tests/test_component_models.py</code></td>
 </tr>
 </tbody>
 </table>

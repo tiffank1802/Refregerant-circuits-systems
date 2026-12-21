@@ -240,6 +240,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -328,6 +355,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../modeles/ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../modeles/proprietes/" class="md-nav__link">
         
   
@@ -363,6 +417,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modeles/compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -444,10 +525,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -465,8 +546,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1041,6 +1122,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#def-model_inactive_warningsparams-mappingstr-object-has_compressor-bool-false-has_ejector-bool-false-tuplestr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>def model_inactive_warnings(params: Mapping[str, object], *, has_compressor: bool = False, has_ejector: bool = False) -&gt; tuple[str, ...]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#def-inactive_param_warningsspecs-tupleparameterspec-params-mappingstr-object-tuplestr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>def inactive_param_warnings(specs: tuple[ParameterSpec, ...], params: Mapping[str, object]) -&gt; tuple[str, ...]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#def-check_param_typesparams-mappingstr-object-allow_none-frozensetstr-frozenset-none" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1159,6 +1262,46 @@
 <h1 id="r718_cyclescyclescommon">r718_cycles.cycles.common</h1>
 <p>Module : <code>backend/r718_cycles/cycles/common.py</code></p>
 <!-- GENERATED:begin -->
+<h2 id="def-model_inactive_warningsparams-mappingstr-object-has_compressor-bool-false-has_ejector-bool-false-tuplestr"><code>def model_inactive_warnings(params: Mapping[str, object], *, has_compressor: bool = False, has_ejector: bool = False) -&gt; tuple[str, ...]</code></h2>
+<p>Agrège les avertissements de paramètres inactifs des modèles actifs.</p>
+<p>À utiliser par chaque cycle lors de la construction de son <code>Result</code> pour collecter les avertissements sur les paramètres inactifs des modèles de compresseur et d'éjecteur sélectionnés, sans jamais ignorer silencieusement une entrée fournie.</p>
+<p><strong>Entrées (unités)</strong></p>
+<div class="highlight"><pre><span></span><code>``params`` (mapping nom -&gt; valeur) ; ``has_compressor`` et ``has_ejector`` (booléens indiquant les composants présents dans la topologie).
+</code></pre></div>
+<p><strong>Sorties (unités)</strong></p>
+<div class="highlight"><pre><span></span><code>Tuple de chaînes d'avertissement (vide si aucun paramètre inactif n'a été fourni).
+</code></pre></div>
+<p><strong>Équations</strong></p>
+<div class="highlight"><pre><span></span><code>Aucune : délègue à ``inactive_param_warnings`` sur les ``ParameterSpec`` des modèles concernés.
+</code></pre></div>
+<p><strong>Hypothèses</strong></p>
+<p>Les registres de modèles exposent leurs sélecteurs et dépendances via <code>depends_on</code> et <code>active_values</code>.</p>
+<p><strong>Limites</strong></p>
+<p>Ne vérifie que les paramètres portés par les registres de modèles de compresseur et d'éjecteur.</p>
+<p><strong>Statuts</strong></p>
+<p>Aucun statut propre : les chaînes retournées sont ajoutées à <code>Result.warnings</code>.</p>
+<p><strong>Références</strong></p>
+<p>TODO: à compléter après vérification des sources.</p>
+<h2 id="def-inactive_param_warningsspecs-tupleparameterspec-params-mappingstr-object-tuplestr"><code>def inactive_param_warnings(specs: tuple[ParameterSpec, ...], params: Mapping[str, object]) -&gt; tuple[str, ...]</code></h2>
+<p>Signale tout paramètre inactif fourni pour les sélecteurs actifs (contrat 1.1).</p>
+<p>À utiliser pour détecter tout paramètre fourni dans <code>params</code> dont le sélecteur <code>depends_on</code> ne figure pas dans <code>active_values</code>, afin d'émettre un avertissement explicite dans <code>Result.warnings</code> et de ne jamais ignorer silencieusement une entrée.</p>
+<p><strong>Entrées (unités)</strong></p>
+<div class="highlight"><pre><span></span><code>``specs`` (tuple de ``ParameterSpec``) ; ``params`` (mapping nom -&gt; valeur fournie par l'appelant).
+</code></pre></div>
+<p><strong>Sorties (unités)</strong></p>
+<div class="highlight"><pre><span></span><code>Tuple de chaînes d'avertissement nommant chaque paramètre inactif présent et la valeur du sélecteur.
+</code></pre></div>
+<p><strong>Équations</strong></p>
+<div class="highlight"><pre><span></span><code>Aucune : test d'appartenance de la valeur résolue du sélecteur à ``active_values``.
+</code></pre></div>
+<p><strong>Hypothèses</strong></p>
+<p>En l'absence du sélecteur dans <code>params</code>, sa valeur par défaut déclarée dans <code>specs</code> est utilisée.</p>
+<p><strong>Limites</strong></p>
+<p>Ne modifie pas <code>params</code> et ne rejette aucun type : seuls les avertissements sont produits.</p>
+<p><strong>Statuts</strong></p>
+<p>Aucun statut propre : avertissements destinés à <code>Result.warnings</code>.</p>
+<p><strong>Références</strong></p>
+<p>TODO: à compléter après vérification des sources.</p>
 <h2 id="def-check_param_typesparams-mappingstr-object-allow_none-frozensetstr-frozenset-none"><code>def check_param_types(params: Mapping[str, object], allow_none: frozenset[str] = frozenset()) -&gt; None</code></h2>
 <p>Contrôle de type des paramètres d'un cycle.</p>
 <p>À utiliser en tête de chaque cycle, avant toute physique, pour transformer une valeur non numérique en erreur de programmation explicite plutôt qu'en échec silencieux. Les paramètres explicitement optionnels (valeur None autorisée) passent sans contrôle de type.</p>

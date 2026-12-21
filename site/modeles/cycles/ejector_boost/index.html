@@ -244,6 +244,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guide/developpeur/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -334,6 +361,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../ejecteur_hem_pression_constante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Éjecteur HEM pression constante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../proprietes/" class="md-nav__link">
         
   
@@ -369,6 +423,33 @@
     
   
   Compresseur
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../compresseur_eta_is_constant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compresseur rendement isentropique constant
 
     
   </span>
@@ -452,10 +533,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -473,8 +554,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_2_6">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1200,11 +1281,14 @@
                   
 
 
-<h1 id="ejector-boost-hybrid-compressor-ejector">Ejector boost hybrid (compressor + ejector)</h1>
+<h1 id="cycle-hybride-a-ejecteur-et-compresseur">Cycle hybride à éjecteur et compresseur</h1>
+<blockquote>
 <p>Generator-driven ejector raises evaporator vapour to P_mid; a compressor takes the mixed stream to P_cond. COP counts electric power only (cop_basis='hybrid'). State points 1..9 with stable role ids (see module docstring).</p>
+</blockquote>
 <p>Principe : la vapeur motrice du générateur entraîne la vapeur de l'évaporateur dans l'éjecteur, qui l'élève à une pression intermédiaire <code>P_mid</code> ; le compresseur achève la compression jusqu'au condenseur. Chaleur et travail contribuent : le <code>COP</code> affiché est électrique seul (<code>cop_basis="hybrid"</code>), comparable aux autres bases uniquement via les critères communs (exergie, énergie primaire). Fermeture (E18) : <code>w</code> résolu pour <code>P_out(w) = P_mid</code> ; un état 5 diphasique ou liquide est <code>infeasible</code> (« wet compression not modeled »).</p>
 <p>Bilans (docstring du module) : <code>Q_evap = m_s·(h1 − h7)</code> ; <code>Q_gen = m_m·(h2 − h8)</code> ; <code>W_comp = (1+w)·m_m·(h6 − h5)</code> ; <code>W_pump = m_m·v_f·(P_gen − P_cond)/eta_pump</code> ; <code>Q_cond = (1+w)·m_m·(h6 − h7)</code> ; bilan <code>Q_cond = Q_evap + Q_gen + W_comp + W_pump</code>. <code>COP</code> électrique = <code>Q_evap/(W_comp + W_pump)</code> ; COP thermique et chaleur par kW froid dans <code>diagnostics</code>.</p>
 <p>Les valeurs des points d'état ne sont pas reproduites ici : elles dépendent des conditions et sont produites par l'API.</p>
+<p>Le rendement isentropique <code>eta_is</code> doit appartenir à ]0, 1] : le cycle refuse 0, alors que la borne du registre est fermée ([0, 1]).</p>
 <!-- GENERATED:begin -->
 <h2 id="parametres">Paramètres</h2>
 <table>
@@ -1219,11 +1303,25 @@
 </thead>
 <tbody>
 <tr>
+<td>compressor_model</td>
+<td>count</td>
+<td>0</td>
+<td>[0, 0]</td>
+<td>Selected compressor model index (0 = constant isentropic efficiency).</td>
+</tr>
+<tr>
 <td>eta_is</td>
 <td>dimensionless</td>
 <td>requis</td>
 <td>[0, 1]</td>
-<td>Compressor isentropic efficiency. Required. # TODO: verify source</td>
+<td>Compressor constant isentropic efficiency. Required. # TODO: verify source</td>
+</tr>
+<tr>
+<td>ejector_model</td>
+<td>count</td>
+<td>0</td>
+<td>[0, 0]</td>
+<td>Selected ejector model index (0 = HEM 1D constant-pressure mixing).</td>
 </tr>
 <tr>
 <td>eta_nozzle</td>
@@ -1272,7 +1370,7 @@
 <td>K</td>
 <td>0</td>
 <td>≥ 0</td>
-<td>Motive superheat above saturation at T_gen; 0 (default) means saturated.</td>
+<td>Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.</td>
 </tr>
 </tbody>
 </table>

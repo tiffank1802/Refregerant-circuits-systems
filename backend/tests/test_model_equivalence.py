@@ -147,7 +147,7 @@ def test_cycle_equivalence_seeded_grid(topology_id: str) -> None:
             base_params["T_int_out_K"] = t_cond - 2.0
         if topology_id in ("n_stage_flash_cascade", "n_stage_intercooler"):
             base_params["n_stages"] = float(2 + (idx % 3))
-        if topology_id in ("steam_jet_single", "ejector_expansion", "ejector_boost", "open_ejector_evap", "open_ejector_evap_two_stage"):
+        if topology_id in ("steam_jet_single", "ejector_expansion", "ejector_boost", "open_ejector_evap", "open_ejector_evap_cond", "open_ejector_evap_two_stage", "open_ejector_expansion"):
             base_params["eta_nozzle"] = rng.uniform(0.8, 0.95)
             base_params["eta_mix"] = rng.uniform(0.8, 0.98)
             base_params["eta_diffuser"] = rng.uniform(0.8, 0.95)
@@ -156,10 +156,10 @@ def test_cycle_equivalence_seeded_grid(topology_id: str) -> None:
             base_params["T_gen_K"] = rng.uniform(388.15, 423.15)
         if topology_id == "ejector_boost":
             base_params["P_mid_Pa"] = p_geom
-        if topology_id in ("open_base", "open_ejector_evap", "open_ejector_evap_two_stage"):
+        if topology_id in ("open_base", "open_ejector_evap", "open_ejector_evap_cond", "open_ejector_evap_two_stage", "open_ejector_expansion"):
             base_params["T_cold_return_K"] = t_evap + 5.0
             base_params["T_hot_return_K"] = t_cond - 6.0
-            base_params["P_cold_loop_Pa"] = 200000.0 if topology_id != "open_base" else 101325.0
+            base_params["P_cold_loop_Pa"] = 200000.0 if topology_id in ("open_ejector_evap", "open_ejector_evap_cond", "open_ejector_evap_two_stage") else 101325.0
             base_params["P_hot_loop_Pa"] = 101325.0
             base_params["eta_pump_cold"] = 0.7 if topology_id != "open_base" else 0.35
             base_params["eta_pump_hot"] = 0.7 if topology_id != "open_base" else 0.35
@@ -168,7 +168,7 @@ def test_cycle_equivalence_seeded_grid(topology_id: str) -> None:
         explicit_params = dict(base_params)
         if topology_id != "steam_jet_single":
             explicit_params["compressor_model"] = 0
-        if topology_id in ("steam_jet_single", "ejector_expansion", "ejector_boost", "open_ejector_evap", "open_ejector_evap_two_stage"):
+        if topology_id in ("steam_jet_single", "ejector_expansion", "ejector_boost", "open_ejector_evap", "open_ejector_evap_cond", "open_ejector_evap_two_stage", "open_ejector_expansion"):
             explicit_params["ejector_model"] = 0
         explicit_res = spec.run(cond, explicit_params)
 

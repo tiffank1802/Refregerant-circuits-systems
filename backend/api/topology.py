@@ -24,7 +24,9 @@ FAMILY_BY_TOPOLOGY: dict[str, str] = {
     "ejector_boost": "hybrid",
     "open_base": "electric",
     "open_ejector_evap": "electric",
+    "open_ejector_evap_cond": "electric",
     "open_ejector_evap_two_stage": "electric",
+    "open_ejector_expansion": "electric",
 }
 
 # (libellé, groupe, illustrative) par nom de paramètre.

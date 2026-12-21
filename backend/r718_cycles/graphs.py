@@ -148,7 +148,9 @@ INTERNAL_ROLES: dict[str, frozenset[str]] = {
     "ejector_boost": frozenset({"nozzle_exit", "mixing_section"}),
     "open_base": frozenset({"cold_pump_outlet", "hot_pump_outlet"}),
     "open_ejector_evap": frozenset({"nozzle_exit", "mixing_section", "hot_pump_outlet"}),
+    "open_ejector_evap_cond": frozenset({"nozzle_exit", "mixing_section", "hot_pump_outlet", "cond_pump_outlet"}),
     "open_ejector_evap_two_stage": frozenset({"nozzle_exit", "mixing_section", "hot_pump_outlet"}),
+    "open_ejector_expansion": frozenset({"nozzle_exit", "mixing_section", "cold_pump_outlet", "hot_pump_outlet"}),
 }
 
 _COMPRESSOR_PARAMS = ("compressor_model", "eta_is")
