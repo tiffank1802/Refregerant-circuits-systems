@@ -165,7 +165,7 @@ def build_open_ejector_expansion_graph(builder_cls: type[Any], params: Mapping[s
     b.utilities("evaporator", "condenser", sink_x=6)
     b.refr("evaporator", "ejector", "evap_outlet", "vapor")
     b.refr("condenser", "ejector", "cond_outlet", "motive")
-    b.refr("ejector", "separator", "ejector_outlet", "motive")
+    b.refr("ejector", "separator", "ejector_outlet", "total")
     b.refr("separator", "compressor_1", "sep_vapor_out", "motive")
     b.refr("separator", "evaporator", "sep_liquid_out", "vapor")
     b.refr("compressor_1", "condenser", "comp1_discharge", "motive")

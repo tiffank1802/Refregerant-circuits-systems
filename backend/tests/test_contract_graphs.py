@@ -30,7 +30,7 @@ EXPECTED_COUNTS = {  # (nodes, edges) at the fixture parameters (cascades: N = 3
     "open_ejector_evap": (14, 19),
     "open_ejector_evap_cond": (15, 20),
     "open_ejector_evap_two_stage": (16, 23),
-    "open_ejector_expansion": (13, 17),
+    "open_ejector_expansion": (12, 17),
 }
 
 

@@ -332,7 +332,6 @@ def run_open_ejector_evap_cond(
             "w_entrainment_ratio": w_ev,
             "ejector_discharge_pressure_Pa": p_d,
             "pressure_lift_Pa": p_d - p_evap,
-            "comp_discharge_pressure_Pa": p_comp_out,
         },
     )
 

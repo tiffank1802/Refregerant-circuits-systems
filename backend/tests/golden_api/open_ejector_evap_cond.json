@@ -414,7 +414,6 @@
     "cop_basis": "electric",
     "diagnostics": {
       "cold_pump_power_W": 13.60506221779687,
-      "comp_discharge_pressure_Pa": 9345.071624091965,
       "compressor_power_W": 232.38309984794205,
       "cop_cycle": 4.30323892165283,
       "cop_machine": 3.9851483561414827,

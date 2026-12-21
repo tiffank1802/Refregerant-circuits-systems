@@ -48,7 +48,7 @@
         "id": "edge_5",
         "kind": "refrigerant",
         "label": "ejector_outlet",
-        "mass_flow_kg_per_s": 0.0004335232528914464,
+        "mass_flow_kg_per_s": 0.0008383538806429026,
         "source": "ejector",
         "state_role": "ejector_outlet",
         "target": "separator"
@@ -373,6 +373,7 @@
       "cold_loop": 0.04772033082705852,
       "hot_loop": 0.03782962694923361,
       "motive": 0.0004335232528914464,
+      "suction": 0.00040483062775145624,
       "vapor": 0.00040483062775145624
     },
     "parameters": {

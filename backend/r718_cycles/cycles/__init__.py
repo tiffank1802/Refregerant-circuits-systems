@@ -323,30 +323,16 @@ TOPOLOGIES: dict[str, CycleSpec] = {
     _OPEN_EJ_EC_ID: CycleSpec(
         topology_id=_OPEN_EJ_EC_ID,
         label="Open cycle with evap & cond ejectors (SERENADE fig. 11)",
-        description=(
-            "Open direct-contact R718 cycle with two-phase ejectors on both "
-            "evaporator and condenser sides. Reports COP cycle and COP machine."
-        ),
+        description="Open direct-contact R718 cycle with two-phase ejectors on both evaporator and condenser sides. Reports COP cycle and COP machine.",
         run=run_open_ejector_evap_cond,
-        parameters=(
-            *compressor_model_parameters(),
-            *ejector_model_parameters(),
-            *_open_loop_params(),
-        ),
+        parameters=(*compressor_model_parameters(), *ejector_model_parameters(), *_open_loop_params()),
     ),
     _OPEN_EJ_EXP_ID: CycleSpec(
         topology_id=_OPEN_EJ_EXP_ID,
         label="Open cycle with ejector expansion (SERENADE fig. 13)",
-        description=(
-            "Open direct-contact R718 cycle with an ejector replacing the "
-            "condensate expansion valve. Reports COP cycle and COP machine."
-        ),
+        description="Open direct-contact R718 cycle with an ejector replacing the condensate expansion valve. Reports COP cycle and COP machine.",
         run=run_open_ejector_expansion,
-        parameters=(
-            *compressor_model_parameters(),
-            *ejector_model_parameters(),
-            *_open_loop_params(),
-        ),
+        parameters=(*compressor_model_parameters(), *ejector_model_parameters(), *_open_loop_params()),
     ),
 }
 

@@ -244,6 +244,7 @@ def run_open_ejector_expansion(
         intercooler_duty_W=None,
         mass_flows_kg_per_s={
             "vapor": m_suction,
+            "suction": m_suction,
             "motive": m_motive,
             "cold_loop": m_cold,
             "hot_loop": m_hot,
