@@ -26,6 +26,7 @@ EXPECTED_COUNTS = {  # (nodes, edges) at the fixture parameters (cascades: N = 3
     "steam_jet_single": (10, 11),
     "ejector_expansion": (9, 10),
     "ejector_boost": (11, 13),
+    "open_base": (11, 15),
 }
 
 

@@ -1,5 +1,9 @@
 import type { ParameterSpec } from "../api/client";
-import { choiceOptionsFor, filterActiveParameters } from "../state/parameterFilter";
+import {
+  choiceOptionsFor,
+  filterActiveParameters,
+  stepForParameter,
+} from "../state/parameterFilter";
 import { displayUnitFor, useAppStore } from "../state/store";
 
 const GROUP_LABELS: Record<ParameterSpec["group"], string> = {
@@ -91,7 +95,9 @@ export function ParameterPanel(): React.JSX.Element | null {
                           <input
                             id={`param-${parameter.name}`}
                             type="number"
-                            step="any"
+                            step={stepForParameter(parameter)}
+                            min={parameter.name.startsWith("eta_") ? 0 : undefined}
+                            max={parameter.name.startsWith("eta_") ? 1 : undefined}
                             value={value ?? ""}
                             onChange={(event) => {
                               const next = Number(event.target.value);

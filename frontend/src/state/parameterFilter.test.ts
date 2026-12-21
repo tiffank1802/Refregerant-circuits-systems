@@ -6,6 +6,7 @@ import {
   choiceOptionsFor,
   filterActiveParameters,
   isParameterActive,
+  stepForParameter,
   stripInactiveParams,
 } from "./parameterFilter";
 
@@ -123,5 +124,11 @@ describe("parameterFilter", () => {
       eta_is: 0.7,
       P_int_Pa: 3.0,
     });
+  });
+
+  it("retourne un pas de 0.1 pour les rendements, 1 pour les entiers, any sinon", () => {
+    expect(stepForParameter(BASE_SPEC[1]!)).toBe(0.1);
+    expect(stepForParameter(BASE_SPEC[0]!)).toBe(1);
+    expect(stepForParameter(BASE_SPEC[3]!)).toBe("any");
   });
 });

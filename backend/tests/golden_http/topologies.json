@@ -888,6 +888,161 @@
             "unit": "K"
           }
         ]
+      },
+      {
+        "conditions_used": [
+          "T_evap_K",
+          "T_cond_K",
+          "Q_evap_W"
+        ],
+        "contract_version": "1.1",
+        "description": "Open direct-contact R718 cycle: cold and hot water loops are the refrigerant itself (no heat-exchanger wall), two loop pumps, one-stage compressor, condensate return valve. Reports COP cycle and COP machine (cop_basis='electric').",
+        "dynamic_parameters": [],
+        "family": "electric",
+        "id": "open_base",
+        "label": "Open direct-contact cycle (SERENADE fig. 7)",
+        "parameters": [
+          {
+            "active_values": null,
+            "choices": [
+              "Rendement isentropique constant"
+            ],
+            "default": 0.0,
+            "depends_on": null,
+            "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+            "group": "compressor",
+            "illustrative": false,
+            "kind": "int",
+            "label": "Compressor model",
+            "max": 0.0,
+            "min": 0.0,
+            "name": "compressor_model",
+            "required": false,
+            "source": null,
+            "unit": "count"
+          },
+          {
+            "active_values": [
+              0
+            ],
+            "choices": null,
+            "default": null,
+            "depends_on": "compressor_model",
+            "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
+            "group": "compressor",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Isentropic efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_is",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "active_values": null,
+            "choices": null,
+            "default": null,
+            "depends_on": null,
+            "description": "Cold water loop return temperature from cooling load (> T_evap). Required.",
+            "group": "heat_exchanger",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Cold loop return temperature",
+            "max": null,
+            "min": null,
+            "name": "T_cold_return_K",
+            "required": true,
+            "source": null,
+            "unit": "K"
+          },
+          {
+            "active_values": null,
+            "choices": null,
+            "default": null,
+            "depends_on": null,
+            "description": "Hot water loop return temperature from heat sink (< T_cond). Required.",
+            "group": "heat_exchanger",
+            "illustrative": false,
+            "kind": "float",
+            "label": "Hot loop return temperature",
+            "max": null,
+            "min": null,
+            "name": "T_hot_return_K",
+            "required": true,
+            "source": null,
+            "unit": "K"
+          },
+          {
+            "active_values": null,
+            "choices": null,
+            "default": null,
+            "depends_on": null,
+            "description": "Cold water loop operating pressure (> P_evap). Required. # TODO: verify source",
+            "group": "pump",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Cold loop pressure",
+            "max": null,
+            "min": null,
+            "name": "P_cold_loop_Pa",
+            "required": true,
+            "source": null,
+            "unit": "Pa"
+          },
+          {
+            "active_values": null,
+            "choices": null,
+            "default": null,
+            "depends_on": null,
+            "description": "Hot water loop operating pressure (> P_cond). Required. # TODO: verify source",
+            "group": "pump",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Hot loop pressure",
+            "max": null,
+            "min": null,
+            "name": "P_hot_loop_Pa",
+            "required": true,
+            "source": null,
+            "unit": "Pa"
+          },
+          {
+            "active_values": null,
+            "choices": null,
+            "default": null,
+            "depends_on": null,
+            "description": "Cold water loop pump efficiency. Required. # TODO: verify source",
+            "group": "pump",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Cold loop pump efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_pump_cold",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          },
+          {
+            "active_values": null,
+            "choices": null,
+            "default": null,
+            "depends_on": null,
+            "description": "Hot water loop pump efficiency. Required. # TODO: verify source",
+            "group": "pump",
+            "illustrative": true,
+            "kind": "float",
+            "label": "Hot loop pump efficiency",
+            "max": 1.0,
+            "min": 0.0,
+            "name": "eta_pump_hot",
+            "required": true,
+            "source": null,
+            "unit": "dimensionless"
+          }
+        ]
       }
     ]
   },

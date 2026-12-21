@@ -41,6 +41,8 @@ Statuts autorisés : « vérifié par invariant », « vérifié par calcul à l
 | Équivalence ancien chemin / modèles par défaut (`compressor_model=0`, `ejector_model=0`) | invariant | préservation M0 sur grille déterministe | 1e-12 relatif | vérifié par invariant | `tests/test_model_equivalence.py::test_cycle_equivalence_seeded_grid` |
 | Modèle compresseur sélectionnable `constant_isentropic_efficiency` | aucune comparaison publiée | `docs/modeles/compresseur_eta_is_constant.md` | — | non validé | `tests/test_component_models.py` |
 | Modèle éjecteur sélectionnable `hem_constant_pressure` | aucune comparaison publiée | `docs/modeles/ejecteur_hem_pression_constante.md` | — | non validé | `tests/test_component_models.py` |
+| Bilan d'énergie et de masse du cycle ouvert `open_base` | invariant | conservation de l'énergie (AGENTS règle 8) | 1e-6 relatif | vérifié par invariant | `tests/test_open_base.py::test_open_base_energy_and_mass_balances_close` |
+| Cycle ouvert `open_base` contre cibles SERENADE (fig. 7) | comparaison rapportée (OCR, pompes illustratives) | Rapport ADEME/APRED SERENADE 2019 (fig. 7) | — | non validé | `tests/test_open_base.py::test_open_base_serenade_targets_reported` |
 
 ## Lecture des cartes de sélection
 

@@ -261,6 +261,10 @@ outgoing graph edges carry the two flows.
 | `compressor_inlet_superheat_K` | K | Compressor inlet superheat above saturation. |
 | `compressor_power_W` | W | Compressor electric power. |
 | `pump_power_W` | W | Pump electric power. |
+| `cold_pump_power_W` | W | Cold-loop pump electric power (`open_base`). |
+| `hot_pump_power_W` | W | Hot-loop pump electric power (`open_base`). |
+| `cop_cycle` | 1 | Compressor-only COP `Q_evap / W_comp` (`open_base`). |
+| `cop_machine` | 1 | Machine COP `Q_evap / (W_comp + W_pump)` (`open_base`). |
 | `compressor_specific_work_J_per_kg` | J/kg | Compressor specific work. |
 
 ## Graph

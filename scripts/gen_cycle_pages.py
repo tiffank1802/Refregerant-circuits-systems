@@ -65,6 +65,12 @@ def example_params(topology_id: str) -> dict[str, float]:
         "P_int_Pa": p_mid,
         "T_int_out_K": t_sat_high_int + 0.5,
         "n_stages": N_EXAMPLE,
+        "T_cold_return_K": 283.15,  # 10 °C, exemple illustratif (5 °C + 5 K)
+        "T_hot_return_K": 310.15,   # 37 °C, exemple illustratif (45 °C - 8 K)
+        "P_cold_loop_Pa": 101325.0,
+        "P_hot_loop_Pa": 101325.0,
+        "eta_pump_cold": 0.35,  # TODO: verify source
+        "eta_pump_hot": 0.35,   # TODO: verify source
     }
     return {p.name: candidates[p.name] for p in TOPOLOGIES[topology_id].parameters
             if p.name in candidates}

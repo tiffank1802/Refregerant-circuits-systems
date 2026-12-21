@@ -23,6 +23,8 @@ from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
 from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
 from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
+from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID
+from r718_cycles.cycles.open_base import run_open_base
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -283,6 +285,26 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             _motive_superheat(),
         ),
     ),
+    _OPEN_BASE_ID: CycleSpec(
+        topology_id=_OPEN_BASE_ID,
+        label="Open direct-contact cycle (SERENADE fig. 7)",
+        description=(
+            "Open direct-contact R718 cycle: cold and hot water loops are the "
+            "refrigerant itself (no heat-exchanger wall), two loop pumps, "
+            "one-stage compressor, condensate return valve. Reports COP cycle "
+            "and COP machine (cop_basis='electric')."
+        ),
+        run=run_open_base,
+        parameters=(
+            *compressor_model_parameters(),
+            ParameterSpec("T_cold_return_K", "K", None, None, "Cold water loop return temperature from cooling load (> T_evap). Required.", None),
+            ParameterSpec("T_hot_return_K", "K", None, None, "Hot water loop return temperature from heat sink (< T_cond). Required.", None),
+            ParameterSpec("P_cold_loop_Pa", "Pa", None, None, "Cold water loop operating pressure (> P_evap). Required. # TODO: verify source", None),
+            ParameterSpec("P_hot_loop_Pa", "Pa", None, None, "Hot water loop operating pressure (> P_cond). Required. # TODO: verify source", None),
+            ParameterSpec("eta_pump_cold", "dimensionless", 0.0, 1.0, "Cold water loop pump efficiency. Required. # TODO: verify source", None),
+            ParameterSpec("eta_pump_hot", "dimensionless", 0.0, 1.0, "Hot water loop pump efficiency. Required. # TODO: verify source", None),
+        ),
+    ),
 }
 
 __all__ = [
@@ -293,6 +315,7 @@ __all__ = [
     "run_ejector_expansion",
     "run_n_stage_flash",
     "run_n_stage_intercooler",
+    "run_open_base",
     "run_simple_stage",
     "run_steam_jet",
     "run_two_stage_flash",

@@ -83,6 +83,10 @@ DIAGNOSTIC_UNITS: dict[str, str] = {
     "compressor_inlet_superheat_K": "K",
     "compressor_power_W": "W",
     "pump_power_W": "W",
+    "cold_pump_power_W": "W",
+    "hot_pump_power_W": "W",
+    "cop_cycle": "1",
+    "cop_machine": "1",
     "compressor_specific_work_J_per_kg": "J/kg",
 }
 

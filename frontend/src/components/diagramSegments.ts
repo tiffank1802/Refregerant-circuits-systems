@@ -31,6 +31,24 @@ export function segmentColor(nodeType: NodeOut["type"]): string {
 }
 
 /**
+ * Détermine un libellé de phase lisible pour un point d'état (vapeur saturée,
+ * vapeur surchauffée, liquide saturé, liquide sous-refroidi ou diphasique).
+ */
+export function phaseLabel(sp: StatePointOut): string {
+  const x = sp.x ?? null;
+  if (x !== null && Number.isFinite(x)) {
+    if (x <= 1e-6) return "liq. sat.";
+    if (x >= 1 - 1e-6) return "vap. sat.";
+    return `diph. x=${x.toFixed(2)}`;
+  }
+  const rho = sp.rho_kg_per_m3 ?? null;
+  if (rho !== null && Number.isFinite(rho)) {
+    return rho > 100 ? "liq. sous-ref." : "vap. surch.";
+  }
+  return "phase n/d";
+}
+
+/**
  * Construit la liste des segments orientés (fromRole -> toRole) à tracer
  * entre les points d'état sur les diagrammes p-h et T-s.
  */

@@ -81,7 +81,12 @@ def test_flows(topology_id: str, contract_conditions: Conditions, contract_param
         assert sum(flows[k] for k in stage_keys) == pytest.approx(flows["W_comp_W"], rel=1e-9)
     if result.cop_basis == "electric":
         assert flows["Q_gen_W"] is None
-        assert flows["W_comp_W"] == pytest.approx(result.electric_power_W, rel=1e-12)
+        if topology_id == "open_base":
+            assert flows["W_comp_W"] + flows["W_pump_W"] == pytest.approx(
+                result.electric_power_W, rel=1e-9
+            )
+        else:
+            assert flows["W_comp_W"] == pytest.approx(result.electric_power_W, rel=1e-12)
     else:
         assert flows["Q_gen_W"] == pytest.approx(result.thermal_input_power_W, rel=1e-12)
     if topology_id == "ejector_boost":

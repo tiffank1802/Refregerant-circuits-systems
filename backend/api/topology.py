@@ -22,6 +22,7 @@ FAMILY_BY_TOPOLOGY: dict[str, str] = {
     "ejector_expansion": "electric",
     "steam_jet_single": "thermal",
     "ejector_boost": "hybrid",
+    "open_base": "electric",
 }
 
 # (libellé, groupe, illustrative) par nom de paramètre.
@@ -40,6 +41,12 @@ _PARAM_META: dict[str, tuple[str, str, bool]] = {
     "n_stages": ("Number of stages", "cycle", False),
     "compressor_model": ("Compressor model", "compressor", False),
     "ejector_model": ("Ejector model", "ejector", False),
+    "T_cold_return_K": ("Cold loop return temperature", "heat_exchanger", False),
+    "T_hot_return_K": ("Hot loop return temperature", "heat_exchanger", False),
+    "P_cold_loop_Pa": ("Cold loop pressure", "pump", True),
+    "P_hot_loop_Pa": ("Hot loop pressure", "pump", True),
+    "eta_pump_cold": ("Cold loop pump efficiency", "pump", True),
+    "eta_pump_hot": ("Hot loop pump efficiency", "pump", True),
 }
 
 # Paramètres optionnels bien que leur défaut de registre soit None.

@@ -37,6 +37,15 @@ def contract_fixture_params() -> dict[str, dict[str, float]]:
         "ejector_boost": {
             **EJECTOR, "eta_is": 0.7, "eta_pump": 0.7, "T_gen_K": 393.15, "P_mid_Pa": p_int,
         },
+        "open_base": {  # illustrative fixtures — TODO: verify source
+            "eta_is": 0.7,
+            "T_cold_return_K": 10.0 + C_TO_K,
+            "T_hot_return_K": 37.0 + C_TO_K,
+            "P_cold_loop_Pa": 101325.0,
+            "P_hot_loop_Pa": 101325.0,
+            "eta_pump_cold": 0.35,
+            "eta_pump_hot": 0.35,
+        },
     }
 
 

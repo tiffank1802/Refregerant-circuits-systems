@@ -1,6 +1,6 @@
 import type { SaturationOut, SimulateResponse, StatePointOut } from "../api/client";
 import { jPerKgToKjPerKg, kelvinToCelsius, pascalToKilopascal } from "../units";
-import { buildDiagramSegments, segmentColor } from "./diagramSegments";
+import { buildDiagramSegments, phaseLabel, segmentColor } from "./diagramSegments";
 
 export interface PhDiagramProps {
   response: SimulateResponse | null;
@@ -361,7 +361,7 @@ function PhSvg({
         const pKpa = sp.P_Pa != null ? pascalToKilopascal(sp.P_Pa).toFixed(2) : "–";
         return (
           <g key={`pt-${sp.index}`}>
-            <title>{`#${sp.index} ${sp.role} · h=${x.toFixed(1)} kJ/kg · p=${pKpa} kPa · T=${tC} °C`}</title>
+            <title>{`#${sp.index} ${sp.role} (${phaseLabel(sp)}) · h=${x.toFixed(1)} kJ/kg · p=${pKpa} kPa · T=${tC} °C`}</title>
             <circle cx={cx} cy={cy} r={4} fill={color} stroke="#ffffff" strokeWidth={1.2} />
             <text x={cx + 6} y={cy - 5} fontSize="10" fill={color} fontWeight={700}>
               {sp.index}

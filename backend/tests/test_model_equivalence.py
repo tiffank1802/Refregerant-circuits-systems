@@ -156,6 +156,13 @@ def test_cycle_equivalence_seeded_grid(topology_id: str) -> None:
             base_params["T_gen_K"] = rng.uniform(388.15, 423.15)
         if topology_id == "ejector_boost":
             base_params["P_mid_Pa"] = p_geom
+        if topology_id == "open_base":
+            base_params["T_cold_return_K"] = t_evap + 5.0
+            base_params["T_hot_return_K"] = t_cond - 6.0
+            base_params["P_cold_loop_Pa"] = 101325.0
+            base_params["P_hot_loop_Pa"] = 101325.0
+            base_params["eta_pump_cold"] = 0.35
+            base_params["eta_pump_hot"] = 0.35
 
         implicit_res = spec.run(cond, base_params)
         explicit_params = dict(base_params)

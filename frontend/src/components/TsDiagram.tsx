@@ -1,6 +1,6 @@
 import type { SaturationOut, SimulateResponse, StatePointOut } from "../api/client";
 import { jPerKgKToKjPerKgK, kelvinToCelsius, pascalToKilopascal } from "../units";
-import { buildDiagramSegments, segmentColor } from "./diagramSegments";
+import { buildDiagramSegments, phaseLabel, segmentColor } from "./diagramSegments";
 
 export interface TsDiagramProps {
   response: SimulateResponse | null;
@@ -332,7 +332,7 @@ function TsSvg({
         const pKpa = sp.P_Pa != null ? pascalToKilopascal(sp.P_Pa).toFixed(2) : "–";
         return (
           <g key={`pt-${sp.index}`}>
-            <title>{`#${sp.index} ${sp.role} · s=${x.toFixed(3)} kJ/(kg·K) · T=${y.toFixed(1)} °C · p=${pKpa} kPa`}</title>
+            <title>{`#${sp.index} ${sp.role} (${phaseLabel(sp)}) · s=${x.toFixed(3)} kJ/(kg·K) · T=${y.toFixed(1)} °C · p=${pKpa} kPa`}</title>
             <circle cx={cx} cy={cy} r={4} fill={color} stroke="#ffffff" strokeWidth={1.2} />
             <text x={cx + 6} y={cy - 5} fontSize="10" fill={color} fontWeight={700}>
               {sp.index}

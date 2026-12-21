@@ -42,7 +42,13 @@ const API_BASE: string =
 export const DEBOUNCE_MS = 300;
 
 /** Parameters whose K value is an absolute temperature (displayed in °C). */
-const ABSOLUTE_TEMPERATURE_PARAMS = new Set(["T_gen_K", "T_int_out_K", "T_sink_K"]);
+const ABSOLUTE_TEMPERATURE_PARAMS = new Set([
+  "T_gen_K",
+  "T_int_out_K",
+  "T_sink_K",
+  "T_cold_return_K",
+  "T_hot_return_K",
+]);
 
 /**
  * UI-chosen starting values (illustrative, not literature values).
@@ -55,6 +61,12 @@ const START_VALUES_SI: Record<string, number> = {
   T_sink_K: 308.15,
   P_mid_Pa: 3000,
   P_int_Pa: 3000,
+  T_cold_return_K: 293.15, // 20 °C (SERENADE fig. 7 illustrative)
+  T_hot_return_K: 305.15, // 32 °C (SERENADE fig. 7 illustrative)
+  P_cold_loop_Pa: 101325, // 101.325 kPa (illustrative — TODO: verify source)
+  P_hot_loop_Pa: 101325, // 101.325 kPa (illustrative — TODO: verify source)
+  eta_pump_cold: 0.3, // illustrative — TODO: verify source
+  eta_pump_hot: 0.28, // illustrative — TODO: verify source
 };
 
 export interface ConditionsDisplay {

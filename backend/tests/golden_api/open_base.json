@@ -1,0 +1,656 @@
+{
+  "contract_version": "1.1",
+  "graph": {
+    "contract_version": "1.1",
+    "edges": [
+      {
+        "flow_key": "Q_evap_W",
+        "id": "edge_1",
+        "kind": "heat",
+        "label": "cooling load",
+        "mass_flow_kg_per_s": null,
+        "source": "load",
+        "state_role": null,
+        "target": "evaporator"
+      },
+      {
+        "flow_key": "Q_cond_W",
+        "id": "edge_2",
+        "kind": "heat",
+        "label": "condenser heat",
+        "mass_flow_kg_per_s": null,
+        "source": "condenser",
+        "state_role": null,
+        "target": "heat_sink"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_3",
+        "kind": "refrigerant",
+        "label": "evap_outlet",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "source": "evaporator",
+        "state_role": "evap_outlet",
+        "target": "compressor_1"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_4",
+        "kind": "refrigerant",
+        "label": "comp1_discharge",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "source": "compressor_1",
+        "state_role": "comp1_discharge",
+        "target": "condenser"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_5",
+        "kind": "refrigerant",
+        "label": "evap_liquid_out",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "source": "evaporator",
+        "state_role": "evap_liquid_out",
+        "target": "pump_cold"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_6",
+        "kind": "refrigerant",
+        "label": "cold_load_outlet",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "source": "pump_cold",
+        "state_role": "cold_load_outlet",
+        "target": "valve_cold"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_7",
+        "kind": "refrigerant",
+        "label": "evap_inlet",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "source": "valve_cold",
+        "state_role": "evap_inlet",
+        "target": "evaporator"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_8",
+        "kind": "refrigerant",
+        "label": "cond_outlet",
+        "mass_flow_kg_per_s": 0.03821958332575571,
+        "source": "condenser",
+        "state_role": "cond_outlet",
+        "target": "pump_hot"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_9",
+        "kind": "refrigerant",
+        "label": "hot_sink_outlet",
+        "mass_flow_kg_per_s": 0.03821958332575571,
+        "source": "pump_hot",
+        "state_role": "hot_sink_outlet",
+        "target": "valve_hot"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_10",
+        "kind": "refrigerant",
+        "label": "cond_inlet",
+        "mass_flow_kg_per_s": 0.03821958332575571,
+        "source": "valve_hot",
+        "state_role": "cond_inlet",
+        "target": "condenser"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_11",
+        "kind": "refrigerant",
+        "label": "cond_outlet",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "source": "condenser",
+        "state_role": "cond_outlet",
+        "target": "valve_makeup"
+      },
+      {
+        "flow_key": null,
+        "id": "edge_12",
+        "kind": "refrigerant",
+        "label": "makeup_inlet",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "source": "valve_makeup",
+        "state_role": "makeup_inlet",
+        "target": "evaporator"
+      },
+      {
+        "flow_key": "W_comp_1_W",
+        "id": "edge_13",
+        "kind": "work",
+        "label": "electric work",
+        "mass_flow_kg_per_s": null,
+        "source": "power_source",
+        "state_role": null,
+        "target": "compressor_1"
+      },
+      {
+        "flow_key": "W_pump_1_W",
+        "id": "edge_14",
+        "kind": "work",
+        "label": "electric work",
+        "mass_flow_kg_per_s": null,
+        "source": "power_source",
+        "state_role": null,
+        "target": "pump_cold"
+      },
+      {
+        "flow_key": "W_pump_2_W",
+        "id": "edge_15",
+        "kind": "work",
+        "label": "electric work",
+        "mass_flow_kg_per_s": null,
+        "source": "power_source",
+        "state_role": null,
+        "target": "pump_hot"
+      }
+    ],
+    "nodes": [
+      {
+        "editable_params": [],
+        "id": "evaporator",
+        "label": "Evaporator vessel",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "stage": null,
+        "type": "evaporator"
+      },
+      {
+        "editable_params": [
+          "compressor_model",
+          "eta_is"
+        ],
+        "id": "compressor_1",
+        "label": "Compressor 1",
+        "position": {
+          "x": 2,
+          "y": 1
+        },
+        "stage": 1,
+        "type": "compressor"
+      },
+      {
+        "editable_params": [],
+        "id": "condenser",
+        "label": "Condenser vessel",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "stage": null,
+        "type": "condenser"
+      },
+      {
+        "editable_params": [
+          "P_cold_loop_Pa",
+          "eta_pump_cold"
+        ],
+        "id": "pump_cold",
+        "label": "Cold loop pump",
+        "position": {
+          "x": 0,
+          "y": 2
+        },
+        "stage": null,
+        "type": "pump"
+      },
+      {
+        "editable_params": [
+          "T_cold_return_K"
+        ],
+        "id": "valve_cold",
+        "label": "Cold loop valve",
+        "position": {
+          "x": 1,
+          "y": 2
+        },
+        "stage": null,
+        "type": "expansion_valve"
+      },
+      {
+        "editable_params": [],
+        "id": "valve_makeup",
+        "label": "Condensate return valve",
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "stage": null,
+        "type": "expansion_valve"
+      },
+      {
+        "editable_params": [
+          "P_hot_loop_Pa",
+          "eta_pump_hot"
+        ],
+        "id": "pump_hot",
+        "label": "Hot loop pump",
+        "position": {
+          "x": 4,
+          "y": 2
+        },
+        "stage": null,
+        "type": "pump"
+      },
+      {
+        "editable_params": [
+          "T_hot_return_K"
+        ],
+        "id": "valve_hot",
+        "label": "Hot loop valve",
+        "position": {
+          "x": 3,
+          "y": 2
+        },
+        "stage": null,
+        "type": "expansion_valve"
+      },
+      {
+        "editable_params": [],
+        "id": "load",
+        "label": "Cooling load",
+        "position": {
+          "x": 0,
+          "y": 1
+        },
+        "stage": null,
+        "type": "load"
+      },
+      {
+        "editable_params": [],
+        "id": "heat_sink",
+        "label": "Heat sink",
+        "position": {
+          "x": 4,
+          "y": 1
+        },
+        "stage": null,
+        "type": "heat_sink"
+      },
+      {
+        "editable_params": [],
+        "id": "power_source",
+        "label": "Electric supply",
+        "position": {
+          "x": 2,
+          "y": 3
+        },
+        "stage": null,
+        "type": "power_source"
+      }
+    ],
+    "params_echo": {
+      "P_cold_loop_Pa": 101325.0,
+      "P_hot_loop_Pa": 101325.0,
+      "T_cold_return_K": 283.15,
+      "T_hot_return_K": 310.15,
+      "eta_is": 0.7,
+      "eta_pump_cold": 0.35,
+      "eta_pump_hot": 0.35
+    },
+    "topology_id": "open_base"
+  },
+  "result": {
+    "COP": 3.5089558794060296,
+    "contract_version": "1.1",
+    "cop_basis": "electric",
+    "diagnostics": {
+      "cold_pump_power_W": 13.791652671008478,
+      "compressor_power_W": 261.0771856468006,
+      "cop_cycle": 3.8302848926556696,
+      "cop_machine": 3.5089558794060296,
+      "hot_pump_power_W": 10.116221160702406,
+      "pump_power_W": 23.907873831710884
+    },
+    "discharge_temperature_K": 588.7041127097048,
+    "electric_power_W": 284.9850594785115,
+    "flows": {
+      "Q_cond_W": 1284.9850594785119,
+      "Q_evap_W": 1000.0,
+      "Q_gen_W": null,
+      "Q_int_W": null,
+      "W_comp_1_W": 261.0771856468006,
+      "W_comp_W": 261.0771856468006,
+      "W_pump_1_W": 13.791652671008478,
+      "W_pump_2_W": 10.116221160702406,
+      "W_pump_W": 23.907873831710884
+    },
+    "intercooler_duty_W": null,
+    "mass_flows_kg_per_s": {
+      "cold_loop": 0.04804940194111471,
+      "hot_loop": 0.03821958332575571,
+      "makeup": 0.00043667289488139174,
+      "vapor": 0.00043667289488139174
+    },
+    "parameters": {
+      "P_cold_loop_Pa": 101325.0,
+      "P_hot_loop_Pa": 101325.0,
+      "Q_evap_W": 1000.0,
+      "T_cold_return_K": 283.15,
+      "T_cond_K": 318.15,
+      "T_evap_K": 278.15,
+      "T_hot_return_K": 310.15,
+      "T_source_K": null,
+      "eta_is": 0.7,
+      "eta_pump_cold": 0.35,
+      "eta_pump_hot": 0.35
+    },
+    "pressure_ratio": 10.996186678681946,
+    "reason": null,
+    "stage_discharge_temperatures_K": [
+      588.7041127097048
+    ],
+    "stage_intercooler_duties_W": [],
+    "stage_pressure_ratios": [
+      10.996186678681946
+    ],
+    "stage_suction_volume_flows_m3_per_s": [
+      0.06419586591325216
+    ],
+    "state_points": [
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.15,
+        "h_J_per_kg": 2510061.94120629,
+        "index": 1,
+        "label": "evaporator vapor outlet / compressor suction",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "rho_kg_per_m3": 0.0068021965070378144,
+        "role": "evap_outlet",
+        "s_J_per_kgK": 9024.813965081537,
+        "x": 1.0
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 588.7041127097048,
+        "h_J_per_kg": 3107940.0983053558,
+        "index": 2,
+        "label": "compressor discharge / condenser vapor inlet",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "rho_kg_per_m3": 0.035322309741993824,
+        "role": "comp1_discharge",
+        "s_J_per_kgK": 9355.482020655465,
+        "x": null
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.15,
+        "h_J_per_kg": 21019.950998530858,
+        "index": 3,
+        "label": "evaporator liquid outlet / cold pump suction",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "rho_kg_per_m3": 999.9172386471877,
+        "role": "evap_liquid_out",
+        "s_J_per_kgK": 76.2538708601819,
+        "x": 0.0
+      },
+      {
+        "P_Pa": 101325.0,
+        "T_K": 278.194474925851,
+        "h_J_per_kg": 21306.981681824487,
+        "index": 4,
+        "label": "cold pump outlet / cooling load inlet",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "rho_kg_per_m3": 999.9659048341638,
+        "role": "cold_pump_outlet",
+        "s_J_per_kgK": 76.92457902285919,
+        "x": null
+      },
+      {
+        "P_Pa": 101325.0,
+        "T_K": 283.15,
+        "h_J_per_kg": 42118.89524581672,
+        "index": 5,
+        "label": "cooling load outlet / cold valve inlet",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "rho_kg_per_m3": 999.7024701877356,
+        "role": "cold_load_outlet",
+        "s_J_per_kgK": 151.07699803437504,
+        "x": null
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 42118.89524581672,
+        "index": 6,
+        "label": "cold valve outlet / evaporator spray inlet",
+        "mass_flow_kg_per_s": 0.04804940194111471,
+        "rho_kg_per_m3": 0.8018169520952995,
+        "role": "evap_inlet",
+        "s_J_per_kgK": 152.10842504729362,
+        "x": 0.008476732947954662
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 318.15,
+        "h_J_per_kg": 188434.78148442818,
+        "index": 7,
+        "label": "condenser liquid outlet (hot pump & makeup split)",
+        "mass_flow_kg_per_s": null,
+        "rho_kg_per_m3": 990.1727891055814,
+        "role": "cond_outlet",
+        "s_J_per_kgK": 638.6141508801651,
+        "x": 0.0
+      },
+      {
+        "P_Pa": 101325.0,
+        "T_K": 318.1941383179375,
+        "h_J_per_kg": 188699.46833552438,
+        "index": 8,
+        "label": "hot pump outlet / heat sink inlet",
+        "mass_flow_kg_per_s": 0.03821958332575571,
+        "rho_kg_per_m3": 990.1944191322134,
+        "role": "hot_pump_outlet",
+        "s_J_per_kgK": 639.1548880552073,
+        "x": null
+      },
+      {
+        "P_Pa": 101325.0,
+        "T_K": 310.15,
+        "h_J_per_kg": 155078.35194275156,
+        "index": 9,
+        "label": "heat sink outlet / hot valve inlet",
+        "mass_flow_kg_per_s": 0.03821958332575571,
+        "rho_kg_per_m3": 993.329770480222,
+        "role": "hot_sink_outlet",
+        "s_J_per_kgK": 532.1341151233551,
+        "x": null
+      },
+      {
+        "P_Pa": 9594.998843682066,
+        "T_K": 310.16961458922776,
+        "h_J_per_kg": 155078.35194275156,
+        "index": 10,
+        "label": "hot valve outlet / condenser spray inlet",
+        "mass_flow_kg_per_s": 0.03821958332575571,
+        "rho_kg_per_m3": 993.2823069747371,
+        "role": "cond_inlet",
+        "s_J_per_kgK": 532.4318589768538,
+        "x": null
+      },
+      {
+        "P_Pa": 872.575113905957,
+        "T_K": 278.1499999999996,
+        "h_J_per_kg": 188434.78148442818,
+        "index": 11,
+        "label": "condensate makeup valve outlet / evaporator inlet",
+        "mass_flow_kg_per_s": 0.00043667289488139174,
+        "rho_kg_per_m3": 0.10112219814697516,
+        "role": "makeup_inlet",
+        "s_J_per_kgK": 678.1407322147021,
+        "x": 0.06726074977621295
+      }
+    ],
+    "status": "ok",
+    "suction_volume_flow_m3_per_s": 0.06419586591325216,
+    "thermal_input_W": 0.0,
+    "topology_id": "open_base",
+    "warnings": []
+  },
+  "topology": {
+    "conditions_used": [
+      "T_evap_K",
+      "T_cond_K",
+      "Q_evap_W"
+    ],
+    "contract_version": "1.1",
+    "description": "Open direct-contact R718 cycle: cold and hot water loops are the refrigerant itself (no heat-exchanger wall), two loop pumps, one-stage compressor, condensate return valve. Reports COP cycle and COP machine (cop_basis='electric').",
+    "dynamic_parameters": [],
+    "family": "electric",
+    "id": "open_base",
+    "label": "Open direct-contact cycle (SERENADE fig. 7)",
+    "parameters": [
+      {
+        "active_values": null,
+        "choices": [
+          "Rendement isentropique constant"
+        ],
+        "default": 0.0,
+        "depends_on": null,
+        "description": "Selected compressor model index (0 = constant isentropic efficiency).",
+        "group": "compressor",
+        "illustrative": false,
+        "kind": "int",
+        "label": "Compressor model",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "compressor_model",
+        "required": false,
+        "source": null,
+        "unit": "count"
+      },
+      {
+        "active_values": [
+          0
+        ],
+        "choices": null,
+        "default": null,
+        "depends_on": "compressor_model",
+        "description": "Compressor constant isentropic efficiency. Required. # TODO: verify source",
+        "group": "compressor",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Isentropic efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_is",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "active_values": null,
+        "choices": null,
+        "default": null,
+        "depends_on": null,
+        "description": "Cold water loop return temperature from cooling load (> T_evap). Required.",
+        "group": "heat_exchanger",
+        "illustrative": false,
+        "kind": "float",
+        "label": "Cold loop return temperature",
+        "max": null,
+        "min": null,
+        "name": "T_cold_return_K",
+        "required": true,
+        "source": null,
+        "unit": "K"
+      },
+      {
+        "active_values": null,
+        "choices": null,
+        "default": null,
+        "depends_on": null,
+        "description": "Hot water loop return temperature from heat sink (< T_cond). Required.",
+        "group": "heat_exchanger",
+        "illustrative": false,
+        "kind": "float",
+        "label": "Hot loop return temperature",
+        "max": null,
+        "min": null,
+        "name": "T_hot_return_K",
+        "required": true,
+        "source": null,
+        "unit": "K"
+      },
+      {
+        "active_values": null,
+        "choices": null,
+        "default": null,
+        "depends_on": null,
+        "description": "Cold water loop operating pressure (> P_evap). Required. # TODO: verify source",
+        "group": "pump",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Cold loop pressure",
+        "max": null,
+        "min": null,
+        "name": "P_cold_loop_Pa",
+        "required": true,
+        "source": null,
+        "unit": "Pa"
+      },
+      {
+        "active_values": null,
+        "choices": null,
+        "default": null,
+        "depends_on": null,
+        "description": "Hot water loop operating pressure (> P_cond). Required. # TODO: verify source",
+        "group": "pump",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Hot loop pressure",
+        "max": null,
+        "min": null,
+        "name": "P_hot_loop_Pa",
+        "required": true,
+        "source": null,
+        "unit": "Pa"
+      },
+      {
+        "active_values": null,
+        "choices": null,
+        "default": null,
+        "depends_on": null,
+        "description": "Cold water loop pump efficiency. Required. # TODO: verify source",
+        "group": "pump",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Cold loop pump efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_pump_cold",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "active_values": null,
+        "choices": null,
+        "default": null,
+        "depends_on": null,
+        "description": "Hot water loop pump efficiency. Required. # TODO: verify source",
+        "group": "pump",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Hot loop pump efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_pump_hot",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      }
+    ]
+  }
+}

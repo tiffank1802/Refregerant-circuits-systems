@@ -8,7 +8,11 @@
  */
 
 import type { NodeOut, ParameterSpec, TopologySpec } from "../api/client";
-import { choiceOptionsFor, isParameterActive } from "../state/parameterFilter";
+import {
+  choiceOptionsFor,
+  isParameterActive,
+  stepForParameter,
+} from "../state/parameterFilter";
 import { displayUnitFor } from "../state/store";
 
 export interface NodeSidePanelProps {
@@ -88,7 +92,9 @@ export function NodeSidePanel(props: NodeSidePanelProps): React.JSX.Element | nu
                   <input
                     id={`node-${node.id}-${name}`}
                     type="number"
-                    step="any"
+                    step={stepForParameter(parameter)}
+                    min={parameter.name.startsWith("eta_") ? 0 : undefined}
+                    max={parameter.name.startsWith("eta_") ? 1 : undefined}
                     title={parameter.description}
                     value={value}
                     onChange={(event) => {

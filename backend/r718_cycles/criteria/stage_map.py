@@ -128,6 +128,9 @@ TOPOLOGY_STAGE_MAP: dict[str, TopologyStages] = {
         "none",
         reason="cycle has no compressor (steam-jet ejector; pump work is not compression)",
     ),
+    "open_base": TopologyStages(
+        "fixed", (StageSpec("evap_outlet", "comp1_discharge", "vapor"),)
+    ),
 }
 
 _COMP_STAGE_RE = re.compile(r"^comp(\d+)_discharge$")

@@ -30,6 +30,7 @@ import "@xyflow/react/dist/style.css";
 import type { GraphOut, SimulateResponse, StatePointOut } from "../api/client";
 import type { Phase, UiError } from "../state/store";
 import { jPerKgToKjPerKg, kelvinToCelsius, pascalToKilopascal } from "../units";
+import { phaseLabel } from "./diagramSegments";
 import { HydraulicSymbol } from "./HydraulicIcons";
 
 const GRID_X = 230;
@@ -222,7 +223,7 @@ function fmt(value: number | null | undefined, digits: number, unit: string): st
 function compactLabel(edgeRole: string, sp: StatePointOut | undefined): string {
   if (sp === undefined) return edgeRole;
   return (
-    `[${sp.index}] ` +
+    `[${sp.index}] ${phaseLabel(sp)} | ` +
     `${fmt(kelvinToCelsius(sp.T_K ?? NaN), 1, "°C")} | ` +
     `${fmt(pascalToKilopascal(sp.P_Pa ?? NaN), 2, "kPa")}`
   );
@@ -236,7 +237,7 @@ function fullLabel(edgeRole: string, sp: StatePointOut | undefined): string {
       ? "–"
       : sp.mass_flow_kg_per_s.toPrecision(3);
   return (
-    `[${sp.index}] ${edgeRole} | T=${fmt(kelvinToCelsius(sp.T_K ?? NaN), 1, "°C")} ` +
+    `[${sp.index}] ${edgeRole} (${phaseLabel(sp)}) | T=${fmt(kelvinToCelsius(sp.T_K ?? NaN), 1, "°C")} ` +
     `P=${fmt(pascalToKilopascal(sp.P_Pa ?? NaN), 2, "kPa")} ` +
     `h=${fmt(jPerKgToKjPerKg(sp.h_J_per_kg ?? NaN), 1, "kJ/kg")} ` +
     `x=${quality} m=${flow} kg/s`

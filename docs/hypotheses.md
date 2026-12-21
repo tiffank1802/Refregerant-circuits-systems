@@ -643,6 +643,21 @@ aucun avertissement de puits, duty total None).
 Même température de sortie pour tous les échangeurs ; puits externe
 non modélisé ; pressions intermédiaires non optimisées.
 
+## backend/r718_cycles/cycles/open_base.py
+
+### `run_open_base`
+
+**Hypothèses**
+
+Sorties vapeur et liquide saturées dans les deux enceintes ; aucune
+perte de charge interne ; retour condensat vers l'évaporateur par
+détendeur isenthalpique ; travail des pompes dissipé en enthalpie.
+
+**Limites**
+
+Modèle stationnaire sans pertes thermiques d'enceinte ni gaz
+incondensables ; non validé contre des mesures expérimentales.
+
 ## backend/r718_cycles/cycles/simple_stage.py
 
 ### `run_simple_stage`

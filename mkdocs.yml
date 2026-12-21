@@ -38,6 +38,7 @@ nav:
           - steam_jet_single: modeles/cycles/steam_jet_single.md
           - ejector_expansion: modeles/cycles/ejector_expansion.md
           - ejector_boost: modeles/cycles/ejector_boost.md
+          - open_base: modeles/cycles/open_base.md
   - Référence:
       - Contrat JSON: contract.md
       - API HTTP: reference/api.md

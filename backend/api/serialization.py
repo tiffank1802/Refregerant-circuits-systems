@@ -43,6 +43,7 @@ __all__ = [
 BRANCH_ROLES: dict[str, frozenset[str]] = {
     "steam_jet_single": frozenset({"cond_outlet"}),
     "ejector_boost": frozenset({"cond_outlet"}),
+    "open_base": frozenset({"cond_outlet"}),
 }
 
 _TWO_FLASH_FLOW = {
@@ -66,6 +67,13 @@ _BOOST_FLOW = {
     "gen_outlet": "motive", "nozzle_exit": "motive", "pump_outlet": "motive",
     "mixing_section": "compressor", "ejector_outlet": "compressor",
     "comp_discharge": "compressor",
+}
+_OPEN_BASE_FLOW = {
+    "evap_outlet": "vapor", "comp1_discharge": "vapor",
+    "evap_liquid_out": "cold_loop", "cold_pump_outlet": "cold_loop",
+    "cold_load_outlet": "cold_loop", "evap_inlet": "cold_loop",
+    "hot_pump_outlet": "hot_loop", "hot_sink_outlet": "hot_loop",
+    "cond_inlet": "hot_loop", "makeup_inlet": "makeup",
 }
 _TANK_INLET_RE = re.compile(r"^tank(\d+)_inlet$")
 _TANK_LIQUID_RE = re.compile(r"^tank(\d+)_liquid_out$")
@@ -108,6 +116,9 @@ def _state_mass_flow(result: Result, sp: StatePoint) -> float | None:
     if tid == "ejector_boost":
         key = _BOOST_FLOW.get(role)
         return _flow(result, key) if key else None
+    if tid == "open_base":
+        key = _OPEN_BASE_FLOW.get(role)
+        return _flow(result, key) if key else None
     if tid == "n_stage_intercooler":
         return _flow(result, "m1") or _clean(result.mass_flow_kg_per_s)
     if tid == "n_stage_flash_cascade":
@@ -139,6 +150,13 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
     elif result.topology_id == "ejector_boost":
         w_comp = _clean(result.diagnostics.get("compressor_power_W"))
         w_pump = _clean(result.diagnostics.get("pump_power_W"))
+    elif result.topology_id == "open_base":
+        w_comp = _clean(result.diagnostics.get("compressor_power_W"))
+        w_pump = _clean(result.diagnostics.get("pump_power_W"))
+        if (w_p1 := _clean(result.diagnostics.get("cold_pump_power_W"))) is not None:
+            extras["W_pump_1_W"] = w_p1
+        if (w_p2 := _clean(result.diagnostics.get("hot_pump_power_W"))) is not None:
+            extras["W_pump_2_W"] = w_p2
     else:
         w_comp, w_pump = _clean(result.electric_power_W), None
     # Puissances compresseur par étage depuis points d'état et débits d'étage.
