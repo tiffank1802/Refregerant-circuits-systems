@@ -141,6 +141,7 @@ export function ComparisonPage(props: ComparisonPageProps): React.JSX.Element {
   const [computing, setComputing] = useState(false);
   const [metaError, setMetaError] = useState<string | null>(null);
   const [compareError, setCompareError] = useState<string | null>(null);
+  const [rejectionMode, setRejectionMode] = useState<"dry" | "wet">("wet");
   const [response, setResponse] = useState<CompareResponse | null>(null);
 
   useEffect(() => {
@@ -259,6 +260,14 @@ export function ComparisonPage(props: ComparisonPageProps): React.JSX.Element {
             <span className="muted">{row.unit}</span>
           </div>
         ))}
+        <div className="row">
+          <label htmlFor="cmp-rejection">Heat rejection (WUE)</label>
+          <select id="cmp-rejection" value={rejectionMode} onChange={(e) => setRejectionMode(e.target.value as "dry" | "wet")}>
+            <option value="wet">Tour humide / adiabatique (WUE &gt; 0)</option>
+            <option value="dry">Dry cooler sec (WUE = 0)</option>
+          </select>
+          <span className="muted" />
+        </div>
         <button type="button" disabled={metaLoading || computing || selected.length === 0} onClick={() => void runCompare()}>
           Compare
         </button>
@@ -275,7 +284,7 @@ export function ComparisonPage(props: ComparisonPageProps): React.JSX.Element {
                 <thead>
                   <tr>
                     <th style={HEAD}>Topology</th><th style={HEAD}>Basis</th><th style={HEAD}>Status</th>
-                    <th style={HEAD}>COP</th><th style={HEAD}>Exergy eff.</th><th style={HEAD}>Primary COP</th>
+                    <th style={HEAD}>COP</th><th style={HEAD}>Elec (kW)</th><th style={HEAD}>PUE</th><th style={HEAD}>WUE (L/kWh)</th><th style={HEAD}>Exergy eff.</th><th style={HEAD}>Primary COP</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -289,11 +298,14 @@ export function ComparisonPage(props: ComparisonPageProps): React.JSX.Element {
                         {item.result.status === "ok" ? (
                           <>
                             <td style={CELL}>{formatMetric(values?.["COP"] ?? item.result.COP)}</td>
+                            <td style={CELL}>{formatMetric(item.result.electric_power_W !== null && item.result.electric_power_W !== undefined ? item.result.electric_power_W / 1000 : null)}</td>
+                            <td style={CELL}>{formatMetric(item.result.electric_power_W !== null && item.result.electric_power_W !== undefined && conditions.Q_evap_kW > 0 ? 1 + (item.result.electric_power_W / 1000) / conditions.Q_evap_kW : null)}</td>
+                            <td style={CELL}>{rejectionMode === "dry" ? "0.000" : formatMetric(item.result.flows?.Q_cond_W !== null && item.result.flows?.Q_cond_W !== undefined && conditions.Q_evap_kW > 0 ? ((item.result.flows.Q_cond_W / 2.4e6) * 3600) / conditions.Q_evap_kW : null)}</td>
                             <td style={CELL}>{formatMetric(values?.["exergy_efficiency"])}</td>
                             <td style={CELL}>{formatMetric(values?.["primary_cop"])}</td>
                           </>
                         ) : (
-                          <td style={CELL} colSpan={3}>{item.result.reason ?? "no reason given"}</td>
+                          <td style={CELL} colSpan={6}>{item.result.reason ?? "no reason given"}</td>
                         )}
                       </tr>
                     );
