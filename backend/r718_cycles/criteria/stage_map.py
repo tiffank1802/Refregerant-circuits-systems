@@ -131,6 +131,9 @@ TOPOLOGY_STAGE_MAP: dict[str, TopologyStages] = {
     "open_base": TopologyStages(
         "fixed", (StageSpec("evap_outlet", "comp1_discharge", "vapor"),)
     ),
+    "open_ejector_evap": TopologyStages(
+        "fixed", (StageSpec("sep1_vapor_out", "comp1_discharge", "vapor"),)
+    ),
 }
 
 _COMP_STAGE_RE = re.compile(r"^comp(\d+)_discharge$")

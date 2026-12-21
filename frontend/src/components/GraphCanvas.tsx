@@ -196,23 +196,50 @@ function computeSchematicPositions(graph: GraphOut): Map<string, { x: number; y:
   return pos;
 }
 
+const TWO_PHASE_NODES = new Set(["evaporator", "condenser", "flash_tank", "separator"]);
+
+function phaseSideOverride(
+  nodeType: string | undefined,
+  edgeKind: string,
+  sp: StatePointOut | undefined,
+): PortSide | null {
+  if (edgeKind !== "refrigerant" || nodeType === undefined || !TWO_PHASE_NODES.has(nodeType)) {
+    return null;
+  }
+  if (sp === undefined) return null;
+  const phase = phaseLabel(sp);
+  if (phase.startsWith("V")) return "top";
+  if (phase.startsWith("L")) return "bottom";
+  return null;
+}
+
 function pickSides(
   src: { x: number; y: number } | undefined,
   dst: { x: number; y: number } | undefined,
+  srcType: string | undefined,
+  dstType: string | undefined,
+  edgeKind: string,
+  sp: StatePointOut | undefined,
 ): { sourceSide: PortSide; targetSide: PortSide } {
-  if (src === undefined || dst === undefined) {
-    return { sourceSide: "right", targetSide: "left" };
+  let sourceSide: PortSide = "right";
+  let targetSide: PortSide = "left";
+  if (src !== undefined && dst !== undefined) {
+    const dx = dst.x - src.x;
+    const dy = dst.y - src.y;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      sourceSide = dx >= 0 ? "right" : "left";
+      targetSide = dx >= 0 ? "left" : "right";
+    } else {
+      sourceSide = dy >= 0 ? "bottom" : "top";
+      targetSide = dy >= 0 ? "top" : "bottom";
+    }
   }
-  const dx = dst.x - src.x;
-  const dy = dst.y - src.y;
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    return dx >= 0
-      ? { sourceSide: "right", targetSide: "left" }
-      : { sourceSide: "left", targetSide: "right" };
-  }
-  return dy >= 0
-    ? { sourceSide: "bottom", targetSide: "top" }
-    : { sourceSide: "top", targetSide: "bottom" };
+  const srcPhase = phaseSideOverride(srcType, edgeKind, sp);
+  const dstPhase = phaseSideOverride(dstType, edgeKind, sp);
+  return {
+    sourceSide: srcPhase ?? sourceSide,
+    targetSide: dstPhase ?? targetSide,
+  };
 }
 
 function fmt(value: number | null | undefined, digits: number, unit: string): string {
@@ -260,6 +287,22 @@ export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvas
     [response],
   );
 
+  const nodeTypeById = useMemo(
+    () =>
+      response === null
+        ? new Map<string, string>()
+        : new Map(response.graph.nodes.map((n) => [n.id, n.type])),
+    [response],
+  );
+
+  const stateByRole = useMemo(
+    () =>
+      response === null
+        ? new Map<string, StatePointOut>()
+        : new Map(response.result.state_points.map((sp) => [sp.role, sp])),
+    [response],
+  );
+
   const portsByNode = useMemo(() => {
     const map = new Map<string, PortMap>();
     if (response === null) return map;
@@ -267,9 +310,14 @@ export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvas
       map.set(node.id, { inPorts: {}, outPorts: {} });
     }
     for (const edge of response.graph.edges) {
+      const sp = edge.state_role ? stateByRole.get(edge.state_role) : undefined;
       const { sourceSide, targetSide } = pickSides(
         positions.get(edge.source),
         positions.get(edge.target),
+        nodeTypeById.get(edge.source),
+        nodeTypeById.get(edge.target),
+        edge.kind,
+        sp,
       );
       const kind = edge.kind as PortKind;
       const srcPorts = map.get(edge.source);
@@ -278,7 +326,7 @@ export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvas
       if (dstPorts !== undefined) dstPorts.inPorts[targetSide] = kind;
     }
     return map;
-  }, [response, positions]);
+  }, [response, positions, nodeTypeById, stateByRole]);
 
   const nodes = useMemo<CircuitNode[]>(() => {
     if (response === null) return [];
@@ -298,21 +346,22 @@ export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvas
 
   const edges = useMemo<Edge[]>(() => {
     if (response === null) return [];
-    const stateByRole = new Map<string, StatePointOut>(
-      response.result.state_points.map((sp) => [sp.role, sp]),
-    );
     return response.graph.edges.map((edge) => {
       const expanded = edge.id === hoveredEdgeId || edge.id === selectedEdgeId;
       const role = edge.state_role ?? null;
+      const statePoint = role !== null ? stateByRole.get(role) : undefined;
       let label = edge.label;
       if (edge.kind === "refrigerant" && role !== null) {
-        const statePoint = stateByRole.get(role);
         label = expanded ? fullLabel(role, statePoint) : compactLabel(role, statePoint);
       }
       const color = KIND_COLORS[edge.kind] ?? "#374151";
       const { sourceSide, targetSide } = pickSides(
         positions.get(edge.source),
         positions.get(edge.target),
+        nodeTypeById.get(edge.source),
+        nodeTypeById.get(edge.target),
+        edge.kind,
+        statePoint,
       );
       const isRefrigerant = edge.kind === "refrigerant";
       const strokeDasharray =
@@ -356,7 +405,7 @@ export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvas
         labelBgBorderRadius: 3,
       };
     });
-  }, [response, hoveredEdgeId, selectedEdgeId, positions]);
+  }, [response, hoveredEdgeId, selectedEdgeId, positions, nodeTypeById, stateByRole]);
 
   const onEdgeClick = useCallback((_event: React.MouseEvent, edge: Edge) => {
     setSelectedEdgeId((current) => (current === edge.id ? null : edge.id));

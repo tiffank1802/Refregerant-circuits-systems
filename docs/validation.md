@@ -43,6 +43,8 @@ Statuts autorisés : « vérifié par invariant », « vérifié par calcul à l
 | Modèle éjecteur sélectionnable `hem_constant_pressure` | aucune comparaison publiée | `docs/modeles/ejecteur_hem_pression_constante.md` | — | non validé | `tests/test_component_models.py` |
 | Bilan d'énergie et de masse du cycle ouvert `open_base` | invariant | conservation de l'énergie (AGENTS règle 8) | 1e-6 relatif | vérifié par invariant | `tests/test_open_base.py::test_open_base_energy_and_mass_balances_close` |
 | Cycle ouvert `open_base` contre cibles SERENADE (fig. 7) | comparaison rapportée (OCR, pompes illustratives) | Rapport ADEME/APRED SERENADE 2019 (fig. 7) | — | non validé | `tests/test_open_base.py::test_open_base_serenade_targets_reported` |
+| Bilan d'énergie et de masse du cycle ouvert `open_ejector_evap` | invariant | conservation de l'énergie (AGENTS règle 8) | 1e-6 relatif | vérifié par invariant | `tests/test_open_ejector_evap.py::test_open_ejector_evap_balances_and_lift` |
+| Cycle ouvert `open_ejector_evap` (éjecteur côté évaporateur, SERENADE fig. 10) | aucune comparaison expérimentale | Rapport ADEME/APRED SERENADE 2019 (fig. 10, p. 19–20) | — | non validé | `tests/test_open_ejector_evap.py` |
 
 ## Lecture des cartes de sélection
 

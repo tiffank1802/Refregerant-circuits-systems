@@ -74,23 +74,55 @@ export function HydraulicSymbol({ nodeType, color }: HydraulicSymbolProps): Reac
 
     case "flash_tank":
     case "separator":
-      // Bloc ballon séparateur diphasique (Modelica.Fluid.Vessels)
+      // Bloc ballon séparateur diphasique (vapeur en haut, liquide en bas)
       return (
-        <svg viewBox="0 0 64 68" width={64} height={68} aria-hidden="true">
-          <rect x="4" y="4" width="56" height="60" rx="4" fill={bg} stroke={INK} strokeWidth={1.2} />
-          <rect x="16" y="10" width="32" height="48" rx="12" fill={bg} stroke={color} strokeWidth={STROKE} />
-          <path d="M 17 39 Q 24 35 32 39 T 47 39 L 47 46 A 11 11 0 0 1 36 57 L 28 57 A 11 11 0 0 1 17 46 Z" fill={tint} />
-          <path d="M 17 39 Q 24 35 32 39 T 47 39" fill="none" stroke={color} strokeWidth={1.5} />
-          <line x1="4" y1="34" x2="16" y2="34" stroke={color} strokeWidth={STROKE} />
-          <line x1="48" y1="22" x2="60" y2="22" stroke={color} strokeWidth={STROKE} />
-          <line x1="48" y1="48" x2="60" y2="48" stroke={color} strokeWidth={STROKE} />
+        <svg viewBox="0 0 68 74" width={68} height={74} aria-hidden="true">
+          <rect x="4" y="4" width="60" height="66" rx="4" fill={bg} stroke={INK} strokeWidth={1.2} />
+          <rect x="16" y="10" width="36" height="54" rx="12" fill="#f8fafc" stroke={color} strokeWidth={STROKE} />
+          <path d="M 17 42 Q 25 38 34 42 T 51 42 L 51 52 A 11 11 0 0 1 40 63 L 28 63 A 11 11 0 0 1 17 52 Z" fill="#0284c733" />
+          <path d="M 17 42 Q 25 38 34 42 T 51 42" fill="none" stroke="#0284c7" strokeWidth={1.5} />
+          <text x="34" y="28" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#64748b" fontFamily="monospace">V</text>
+          <text x="34" y="56" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0369a1" fontFamily="monospace">L</text>
+          <line x1="34" y1="4" x2="34" y2="10" stroke={color} strokeWidth={STROKE} />
+          <line x1="34" y1="64" x2="34" y2="70" stroke="#0284c7" strokeWidth={STROKE} />
+          <line x1="4" y1="37" x2="16" y2="37" stroke={color} strokeWidth={STROKE} />
         </svg>
       );
 
     case "evaporator":
+      // Bloc évaporateur diphasique : zone liquide en bas (L) -> ébullition -> zone vapeur en haut (V)
+      return (
+        <svg viewBox="0 0 76 68" width={76} height={68} aria-hidden="true">
+          <rect x="4" y="4" width="68" height="60" rx="4" fill={bg} stroke={INK} strokeWidth={1.2} />
+          <rect x="14" y="10" width="48" height="48" rx="8" fill="#f0f9ff" stroke={color} strokeWidth={STROKE} />
+          <path d="M 15 36 Q 26 32 38 36 T 61 36 L 61 50 A 7 7 0 0 1 54 57 L 22 57 A 7 7 0 0 1 15 50 Z" fill="#0284c738" />
+          <path d="M 15 36 Q 26 32 38 36 T 61 36" fill="none" stroke="#0284c7" strokeWidth={1.5} />
+          <path d="M 27 29 Q 29 24 27 20 M 38 29 Q 40 24 38 20 M 49 29 Q 51 24 49 20" fill="none" stroke={color} strokeWidth={1.3} strokeLinecap="round" />
+          <text x="23" y="22" fontSize="8.5" fontWeight="700" fill="#0e7490" fontFamily="monospace">V</text>
+          <text x="23" y="51" fontSize="8.5" fontWeight="700" fill="#0369a1" fontFamily="monospace">L</text>
+          <line x1="38" y1="4" x2="38" y2="10" stroke={color} strokeWidth={STROKE} />
+          <line x1="38" y1="58" x2="38" y2="64" stroke="#0284c7" strokeWidth={STROKE} />
+        </svg>
+      );
+
     case "condenser":
+      // Bloc condenseur diphasique : zone vapeur en haut (V) -> condensation -> condensat liquide en bas (L)
+      return (
+        <svg viewBox="0 0 76 68" width={76} height={68} aria-hidden="true">
+          <rect x="4" y="4" width="68" height="60" rx="4" fill={bg} stroke={INK} strokeWidth={1.2} />
+          <rect x="14" y="10" width="48" height="48" rx="8" fill="#fef2f2" stroke={color} strokeWidth={STROKE} />
+          <path d="M 15 38 Q 26 35 38 38 T 61 38 L 61 50 A 7 7 0 0 1 54 57 L 22 57 A 7 7 0 0 1 15 50 Z" fill="#0284c738" />
+          <path d="M 15 38 Q 26 35 38 38 T 61 38" fill="none" stroke="#0284c7" strokeWidth={1.5} />
+          <path d="M 29 22 L 29 30 M 38 20 L 38 31 M 47 22 L 47 30" fill="none" stroke={color} strokeWidth={1.3} strokeLinecap="round" strokeDasharray="2 2" />
+          <text x="23" y="22" fontSize="8.5" fontWeight="700" fill="#b91c1c" fontFamily="monospace">V</text>
+          <text x="23" y="51" fontSize="8.5" fontWeight="700" fill="#0369a1" fontFamily="monospace">L</text>
+          <line x1="38" y1="4" x2="38" y2="10" stroke={color} strokeWidth={STROKE} />
+          <line x1="38" y1="58" x2="38" y2="64" stroke="#0284c7" strokeWidth={STROKE} />
+        </svg>
+      );
+
     case "intercooler":
-      // Bloc échangeur thermique (Modelica.Fluid / Simscape Heat Exchanger)
+      // Bloc échangeur intermédiaire (Modelica.Fluid / Simscape Heat Exchanger)
       return (
         <svg viewBox="0 0 74 56" width={74} height={56} aria-hidden="true">
           <rect x="4" y="4" width="66" height="48" rx="4" fill={bg} stroke={INK} strokeWidth={1.2} />

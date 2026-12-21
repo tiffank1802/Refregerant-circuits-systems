@@ -25,6 +25,8 @@ from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
 from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID
 from r718_cycles.cycles.open_base import run_open_base
+from r718_cycles.cycles.open_ejector_evap import TOPOLOGY_ID as _OPEN_EJ_EVAP_ID
+from r718_cycles.cycles.open_ejector_evap import run_open_ejector_evap
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -127,6 +129,17 @@ def _motive_superheat() -> ParameterSpec:
         None,
         "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
         default=0.0,
+    )
+
+
+def _open_loop_params() -> tuple[ParameterSpec, ...]:
+    return (
+        ParameterSpec("T_cold_return_K", "K", None, None, "Cold water loop return temperature from cooling load (> T_evap). Required.", None),
+        ParameterSpec("T_hot_return_K", "K", None, None, "Hot water loop return temperature from heat sink (< T_cond). Required.", None),
+        ParameterSpec("P_cold_loop_Pa", "Pa", None, None, "Cold water loop operating pressure (> P_evap). Required. # TODO: verify source", None),
+        ParameterSpec("P_hot_loop_Pa", "Pa", None, None, "Hot water loop operating pressure (> P_cond). Required. # TODO: verify source", None),
+        ParameterSpec("eta_pump_cold", "dimensionless", 0.0, 1.0, "Cold water loop pump efficiency. Required. # TODO: verify source", None),
+        ParameterSpec("eta_pump_hot", "dimensionless", 0.0, 1.0, "Hot water loop pump efficiency. Required. # TODO: verify source", None),
     )
 
 
@@ -295,14 +308,22 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "and COP machine (cop_basis='electric')."
         ),
         run=run_open_base,
+        parameters=(*compressor_model_parameters(), *_open_loop_params()),
+    ),
+    _OPEN_EJ_EVAP_ID: CycleSpec(
+        topology_id=_OPEN_EJ_EVAP_ID,
+        label="Open cycle with evaporator ejector (SERENADE fig. 10)",
+        description=(
+            "Open direct-contact R718 cycle with a liquid-driven two-phase "
+            "ejector on the evaporator side: pressurized cold-loop water "
+            "entrains sep2 vapor and pre-compresses it to sep1 before the "
+            "single-stage compressor. Reports COP cycle and COP machine."
+        ),
+        run=run_open_ejector_evap,
         parameters=(
             *compressor_model_parameters(),
-            ParameterSpec("T_cold_return_K", "K", None, None, "Cold water loop return temperature from cooling load (> T_evap). Required.", None),
-            ParameterSpec("T_hot_return_K", "K", None, None, "Hot water loop return temperature from heat sink (< T_cond). Required.", None),
-            ParameterSpec("P_cold_loop_Pa", "Pa", None, None, "Cold water loop operating pressure (> P_evap). Required. # TODO: verify source", None),
-            ParameterSpec("P_hot_loop_Pa", "Pa", None, None, "Hot water loop operating pressure (> P_cond). Required. # TODO: verify source", None),
-            ParameterSpec("eta_pump_cold", "dimensionless", 0.0, 1.0, "Cold water loop pump efficiency. Required. # TODO: verify source", None),
-            ParameterSpec("eta_pump_hot", "dimensionless", 0.0, 1.0, "Hot water loop pump efficiency. Required. # TODO: verify source", None),
+            *ejector_model_parameters(),
+            *_open_loop_params(),
         ),
     ),
 }
@@ -316,6 +337,7 @@ __all__ = [
     "run_n_stage_flash",
     "run_n_stage_intercooler",
     "run_open_base",
+    "run_open_ejector_evap",
     "run_simple_stage",
     "run_steam_jet",
     "run_two_stage_flash",

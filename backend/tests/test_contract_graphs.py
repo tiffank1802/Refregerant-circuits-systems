@@ -27,6 +27,7 @@ EXPECTED_COUNTS = {  # (nodes, edges) at the fixture parameters (cascades: N = 3
     "ejector_expansion": (9, 10),
     "ejector_boost": (11, 13),
     "open_base": (11, 15),
+    "open_ejector_evap": (14, 19),
 }
 
 

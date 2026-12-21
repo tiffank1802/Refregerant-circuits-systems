@@ -39,6 +39,7 @@ nav:
           - ejector_expansion: modeles/cycles/ejector_expansion.md
           - ejector_boost: modeles/cycles/ejector_boost.md
           - open_base: modeles/cycles/open_base.md
+          - open_ejector_evap: modeles/cycles/open_ejector_evap.md
   - Référence:
       - Contrat JSON: contract.md
       - API HTTP: reference/api.md

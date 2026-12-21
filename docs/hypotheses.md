@@ -658,6 +658,21 @@ détendeur isenthalpique ; travail des pompes dissipé en enthalpie.
 Modèle stationnaire sans pertes thermiques d'enceinte ni gaz
 incondensables ; non validé contre des mesures expérimentales.
 
+## backend/r718_cycles/cycles/open_ejector_evap.py
+
+### `run_open_ejector_evap`
+
+**Hypothèses**
+
+Sorties saturées dans ``sep1``, ``sep2`` et le condenseur ; séparation
+complète ; éjecteur HEM (avertissement flashing) ; tout le débit de
+boucle froide alimente la tuyère motrice ; pertes de charge internes nulles.
+
+**Limites**
+
+Modèle stationnaire HEM sans hors-équilibre de détente flash ni vanne
+de by-pass partiel ; non validé contre des mesures expérimentales.
+
 ## backend/r718_cycles/cycles/simple_stage.py
 
 ### `run_simple_stage`
