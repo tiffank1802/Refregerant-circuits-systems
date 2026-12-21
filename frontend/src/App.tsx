@@ -48,18 +48,22 @@ export function App(): React.JSX.Element {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
   const [sidebarMenu, setSidebarMenu] = useState<SidebarMenu>("parameters");
   const [expandedDiagram, setExpandedDiagram] = useState<ExpandedDiagram>(null);
+  const [canvasExpanded, setCanvasExpanded] = useState<boolean>(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [saturation, setSaturation] = useState<SaturationOut | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (expandedDiagram === null) return;
+    if (expandedDiagram === null && !canvasExpanded) return;
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") setExpandedDiagram(null);
+      if (event.key === "Escape") {
+        setExpandedDiagram(null);
+        setCanvasExpanded(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [expandedDiagram]);
+  }, [expandedDiagram, canvasExpanded]);
 
   useEffect(() => {
     void loadMeta();
@@ -237,13 +241,23 @@ export function App(): React.JSX.Element {
               </div>
             </aside>
           ) : null}
-          <section className="center">
+          {canvasExpanded ? (
+            <div
+              className="canvas-backdrop"
+              aria-hidden="true"
+              onClick={() => setCanvasExpanded(false)}
+            />
+          ) : null}
+          <section className={canvasExpanded ? "center center-expanded" : "center"}>
             <GraphCanvas
               response={result}
               phase={phase}
               error={error}
+              expanded={canvasExpanded}
+              onToggleExpand={() => setCanvasExpanded((v) => !v)}
               onNodeClick={(nodeId) => {
                 setSelectedNodeId(nodeId);
+                setCanvasExpanded(false);
                 setSidebarOpen(true);
                 setSidebarMenu("node");
               }}

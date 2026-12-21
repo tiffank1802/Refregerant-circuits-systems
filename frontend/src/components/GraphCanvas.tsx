@@ -276,9 +276,18 @@ export interface GraphCanvasProps {
   phase: Phase;
   error: UiError | null;
   onNodeClick?: (nodeId: string) => void;
+  expanded?: boolean;
+  onToggleExpand?: () => void;
 }
 
-export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvasProps): React.JSX.Element {
+export function GraphCanvas({
+  response,
+  phase,
+  error,
+  onNodeClick,
+  expanded = false,
+  onToggleExpand,
+}: GraphCanvasProps): React.JSX.Element {
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
 
@@ -449,6 +458,16 @@ export function GraphCanvas({ response, phase, error, onNodeClick }: GraphCanvas
         <span><i className="port-dot heat-port" /> Heat</span>
         <span><i className="port-dot work-port" /> Work</span>
       </div>
+      {onToggleExpand !== undefined ? (
+        <button
+          type="button"
+          className="schematic-expand-btn"
+          onClick={onToggleExpand}
+          title={expanded ? "Réduire le schéma (Échap)" : "Agrandir le schéma en plein écran"}
+        >
+          {expanded ? "⤡ Réduire (Échap)" : "⤢ Agrandir"}
+        </button>
+      ) : null}
       <ReactFlow
         nodes={nodes}
         edges={edges}
