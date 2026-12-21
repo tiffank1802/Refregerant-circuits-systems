@@ -22,7 +22,27 @@ const PRESET_SCENARIO = "boiler";
 const START_VALUES: Record<string, number> = {
   n_stages: 2, T_gen_K: 393.15, T_int_out_K: 313.15,
   T_sink_K: 308.15, P_mid_Pa: 3000, P_int_Pa: 3000,
+  P_cold_loop_Pa: 200000, P_hot_loop_Pa: 101325,
+  eta_pump_cold: 0.7, eta_pump_hot: 0.7,
 };
+
+const CATEGORIES: { key: string; label: string; match: (t: TopologySpec) => boolean }[] = [
+  {
+    key: "open_serenade",
+    label: "Cycle ouvert — Contact direct (SERENADE)",
+    match: (t) => t.id.startsWith("open_"),
+  },
+  {
+    key: "closed_electric",
+    label: "Cycle fermé — Compression électrique",
+    match: (t) => t.family === "electric" && !t.id.startsWith("open_"),
+  },
+  {
+    key: "thermal_hybrid",
+    label: "Thermique & Hybride",
+    match: (t) => t.family === "thermal" || t.family === "hybrid",
+  },
+];
 
 /** One colour per cop_basis group; unknown bases fall back to grey. */
 const BASIS_COLORS: Record<string, string> = { electric: "#4f46e5", thermal: "#b45309", hybrid: "#047857" };
@@ -52,11 +72,19 @@ function describeError(error: unknown): string {
 }
 
 /** Declared parameters only: preset efficiency first, then the UI start value. */
-function buildParams(spec: TopologySpec, preset: Preset | undefined): Record<string, number> {
+function buildParams(
+  spec: TopologySpec,
+  preset: Preset | undefined,
+  conditions: Conditions,
+): Record<string, number> {
   const params: Record<string, number> = {};
+  const dynamicStarts: Record<string, number> = {
+    T_cold_return_K: celsiusToKelvin(conditions.T_evap_C) + 5.0,
+    T_hot_return_K: celsiusToKelvin(conditions.T_cond_C) - 8.0,
+  };
   for (const parameter of spec.parameters) {
     const efficiency = preset?.efficiencies[parameter.name];
-    const start = START_VALUES[parameter.name];
+    const start = dynamicStarts[parameter.name] ?? START_VALUES[parameter.name];
     if (efficiency !== undefined) params[parameter.name] = efficiency.value;
     else if (start !== undefined) params[parameter.name] = start;
   }
@@ -148,7 +176,7 @@ export function ComparisonPage(props: ComparisonPageProps): React.JSX.Element {
     const preset = presets.find((candidate) => candidate.id === PRESET_ID) ?? presets[0];
     const items = selected.flatMap((id) => {
       const spec = topologies.find((topology) => topology.id === id);
-      return spec === undefined ? [] : [{ topology_id: spec.id, params: buildParams(spec, preset) }];
+      return spec === undefined ? [] : [{ topology_id: spec.id, params: buildParams(spec, preset, conditions) }];
     });
     if (items.length === 0) { setCompareError("No known topology selected."); return; }
     const request: CompareRequest = {
@@ -194,15 +222,26 @@ export function ComparisonPage(props: ComparisonPageProps): React.JSX.Element {
           <div className="error-block">{metaError}</div>
         ) : (
           <>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              {topologies.map((topology) => {
-                const checked = selected.includes(topology.id);
-                const disabled = !checked && selected.length >= MAX_SELECTED;
+            <div style={{ display: "grid", gap: 10 }}>
+              {CATEGORIES.map((category) => {
+                const items = topologies.filter(category.match);
+                if (items.length === 0) return null;
                 return (
-                  <label key={topology.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, opacity: disabled ? 0.5 : 1 }}>
-                    <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleTopology(topology.id)} />
-                    <span>{topology.label}</span> <span className="muted" style={{ margin: 0 }}>{topology.family}</span>
-                  </label>
+                  <div key={category.key} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 2 }}>
+                      {category.label}
+                    </div>
+                    {items.map((topology) => {
+                      const checked = selected.includes(topology.id);
+                      const disabled = !checked && selected.length >= MAX_SELECTED;
+                      return (
+                        <label key={topology.id} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, opacity: disabled ? 0.5 : 1, paddingLeft: 8 }}>
+                          <input type="checkbox" checked={checked} disabled={disabled} onChange={() => toggleTopology(topology.id)} />
+                          <span>{topology.label}</span> <span className="muted" style={{ margin: 0 }}>{topology.family}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 );
               })}
             </div>
