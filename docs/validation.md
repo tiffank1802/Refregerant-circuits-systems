@@ -45,6 +45,8 @@ Statuts autorisés : « vérifié par invariant », « vérifié par calcul à l
 | Cycle ouvert `open_base` contre cibles SERENADE (fig. 7) | comparaison rapportée (OCR, pompes illustratives) | Rapport ADEME/APRED SERENADE 2019 (fig. 7) | — | non validé | `tests/test_open_base.py::test_open_base_serenade_targets_reported` |
 | Bilan d'énergie et de masse du cycle ouvert `open_ejector_evap` | invariant | conservation de l'énergie (AGENTS règle 8) | 1e-6 relatif | vérifié par invariant | `tests/test_open_ejector_evap.py::test_open_ejector_evap_balances_and_lift` |
 | Cycle ouvert `open_ejector_evap` (éjecteur côté évaporateur, SERENADE fig. 10) | aucune comparaison expérimentale | Rapport ADEME/APRED SERENADE 2019 (fig. 10, p. 19–20) | — | non validé | `tests/test_open_ejector_evap.py` |
+| Bilan d'énergie et de masse du cycle ouvert `open_ejector_evap_two_stage` | invariant | conservation de l'énergie (AGENTS règle 8) | 1e-6 relatif | vérifié par invariant | `tests/test_open_ejector_evap_two_stage.py::test_open_ejector_evap_two_stage_balances_and_gain` |
+| Cycle ouvert `open_ejector_evap_two_stage` (éjecteur + bi-étagé intercooler, SERENADE fig. 12) | aucune comparaison expérimentale | Rapport ADEME/APRED SERENADE 2019 (fig. 12, p. 19–20) | — | non validé | `tests/test_open_ejector_evap_two_stage.py` |
 
 ## Lecture des cartes de sélection
 

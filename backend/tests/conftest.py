@@ -56,6 +56,19 @@ def contract_fixture_params() -> dict[str, dict[str, float]]:
             "eta_pump_cold": 0.7,
             "eta_pump_hot": 0.7,
         },
+        "open_ejector_evap_two_stage": {  # illustrative fixtures — TODO: verify source
+            "eta_is": 0.7,
+            **EJECTOR,
+            "P_int_Pa": p_int,
+            "T_int_out_K": 313.15,
+            "T_sink_K": 308.15,
+            "T_cold_return_K": 10.0 + C_TO_K,
+            "T_hot_return_K": 37.0 + C_TO_K,
+            "P_cold_loop_Pa": 200000.0,
+            "P_hot_loop_Pa": 101325.0,
+            "eta_pump_cold": 0.7,
+            "eta_pump_hot": 0.7,
+        },
     }
 
 

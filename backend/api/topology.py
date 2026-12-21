@@ -24,6 +24,7 @@ FAMILY_BY_TOPOLOGY: dict[str, str] = {
     "ejector_boost": "hybrid",
     "open_base": "electric",
     "open_ejector_evap": "electric",
+    "open_ejector_evap_two_stage": "electric",
 }
 
 # (libellé, groupe, illustrative) par nom de paramètre.
@@ -56,6 +57,7 @@ _OPTIONAL_PARAMS: set[tuple[str, str]] = {
     ("n_stage_intercooler", "T_sink_K"),
     ("steam_jet_single", "motive_superheat_K"),
     ("ejector_boost", "motive_superheat_K"),
+    ("open_ejector_evap_two_stage", "T_sink_K"),
 }
 
 _CASCADE_TOPOLOGIES = {"n_stage_flash_cascade", "n_stage_intercooler"}

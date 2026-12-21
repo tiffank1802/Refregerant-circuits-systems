@@ -27,6 +27,8 @@ from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID
 from r718_cycles.cycles.open_base import run_open_base
 from r718_cycles.cycles.open_ejector_evap import TOPOLOGY_ID as _OPEN_EJ_EVAP_ID
 from r718_cycles.cycles.open_ejector_evap import run_open_ejector_evap
+from r718_cycles.cycles.open_ejector_evap_two_stage import TOPOLOGY_ID as _OPEN_EJ_2S_ID
+from r718_cycles.cycles.open_ejector_evap_two_stage import run_open_ejector_evap_two_stage
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
@@ -89,47 +91,16 @@ def _t_int_out(desc: str) -> ParameterSpec:
 
 
 def _t_sink() -> ParameterSpec:
-    return ParameterSpec(
-        "T_sink_K",
-        "K",
-        None,
-        None,
-        "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.",
-        default=None,
-    )
-
+    return ParameterSpec("T_sink_K", "K", None, None, "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.", default=None)
 
 def _t_gen() -> ParameterSpec:
-    return ParameterSpec(
-        "T_gen_K",
-        "K",
-        None,
-        None,
-        "Generator (motive vapour saturation) temperature. Required.",
-        default=None,
-    )
-
+    return ParameterSpec("T_gen_K", "K", None, None, "Generator (motive vapour saturation) temperature. Required.", default=None)
 
 def _eta_pump() -> ParameterSpec:
-    return ParameterSpec(
-        "eta_pump",
-        "dimensionless",
-        0.0,
-        1.0,
-        "Condensate pump efficiency. Required. # TODO: verify source",
-        default=None,
-    )
-
+    return ParameterSpec("eta_pump", "dimensionless", 0.0, 1.0, "Condensate pump efficiency. Required. # TODO: verify source", default=None)
 
 def _motive_superheat() -> ParameterSpec:
-    return ParameterSpec(
-        "motive_superheat_K",
-        "K",
-        0.0,
-        None,
-        "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.",
-        default=0.0,
-    )
+    return ParameterSpec("motive_superheat_K", "K", 0.0, None, "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.", default=0.0)
 
 
 def _open_loop_params() -> tuple[ParameterSpec, ...]:
@@ -326,6 +297,25 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             *_open_loop_params(),
         ),
     ),
+    _OPEN_EJ_2S_ID: CycleSpec(
+        topology_id=_OPEN_EJ_2S_ID,
+        label="Open cycle with evap ejector + 2-stage intercooler (SERENADE fig. 12)",
+        description=(
+            "SERENADE retained configuration (fig. 12): evaporator-side "
+            "two-phase ejector pre-compressing sep2 vapor to sep1, followed "
+            "by two-stage compression with closed intercooler to the direct-contact "
+            "condenser. Reports COP cycle and COP machine."
+        ),
+        run=run_open_ejector_evap_two_stage,
+        parameters=(
+            *compressor_model_parameters(),
+            *ejector_model_parameters(),
+            _p_int("Intermediate pressure between ejector sep1 (P_d) and P_cond. Required."),
+            _t_int_out("Intercooler outlet temperature in [Tsat(P_int), T10]. Required."),
+            _t_sink(),
+            *_open_loop_params(),
+        ),
+    ),
 }
 
 __all__ = [
@@ -338,6 +328,7 @@ __all__ = [
     "run_n_stage_intercooler",
     "run_open_base",
     "run_open_ejector_evap",
+    "run_open_ejector_evap_two_stage",
     "run_simple_stage",
     "run_steam_jet",
     "run_two_stage_flash",

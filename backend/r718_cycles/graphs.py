@@ -148,6 +148,7 @@ INTERNAL_ROLES: dict[str, frozenset[str]] = {
     "ejector_boost": frozenset({"nozzle_exit", "mixing_section"}),
     "open_base": frozenset({"cold_pump_outlet", "hot_pump_outlet"}),
     "open_ejector_evap": frozenset({"nozzle_exit", "mixing_section", "hot_pump_outlet"}),
+    "open_ejector_evap_two_stage": frozenset({"nozzle_exit", "mixing_section", "hot_pump_outlet"}),
 }
 
 _COMPRESSOR_PARAMS = ("compressor_model", "eta_is")
@@ -360,59 +361,7 @@ def _ejector_boost_graph(params: Mapping[str, float]) -> Graph:
     b.edge("power_source", "pump", "work", "electric work", flow_key="W_pump_W")
     return b.build()
 
-def _open_base_graph(params: Mapping[str, float]) -> Graph:
-    """Graphe du cycle ouvert à contact direct (SERENADE fig. 7)."""
-    b = _Builder("open_base", params)
-    b.node("evaporator", "evaporator", "Evaporator vessel", 1, 1)
-    b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
-    b.node("condenser", "condenser", "Condenser vessel", 3, 1)
-    b.node("pump_cold", "pump", "Cold loop pump", 0, 2, editable=("P_cold_loop_Pa", "eta_pump_cold"))
-    b.node("valve_cold", "expansion_valve", "Cold loop valve", 1, 2, editable=("T_cold_return_K",))
-    b.node("valve_makeup", "expansion_valve", "Condensate return valve", 2, 2)
-    b.node("pump_hot", "pump", "Hot loop pump", 4, 2, editable=("P_hot_loop_Pa", "eta_pump_hot"))
-    b.node("valve_hot", "expansion_valve", "Hot loop valve", 3, 2, editable=("T_hot_return_K",))
-    b.utilities("evaporator", "condenser", sink_x=4)
-    b.refr("evaporator", "compressor_1", "evap_outlet", "vapor")
-    b.refr("compressor_1", "condenser", "comp1_discharge", "vapor")
-    b.refr("evaporator", "pump_cold", "evap_liquid_out", "cold_loop")
-    b.refr("pump_cold", "valve_cold", "cold_load_outlet", "cold_loop")
-    b.refr("valve_cold", "evaporator", "evap_inlet", "cold_loop")
-    b.refr("condenser", "pump_hot", "cond_outlet", "hot_loop")
-    b.refr("pump_hot", "valve_hot", "hot_sink_outlet", "hot_loop")
-    b.refr("valve_hot", "condenser", "cond_inlet", "hot_loop")
-    b.refr("condenser", "valve_makeup", "cond_outlet", "makeup")
-    b.refr("valve_makeup", "evaporator", "makeup_inlet", "makeup")
-    b.power(
-        [
-            ("compressor_1", "W_comp_1_W"),
-            ("pump_cold", "W_pump_1_W"),
-            ("pump_hot", "W_pump_2_W"),
-        ],
-        x=2,
-    )
-    return b.build()
-
-
-def _open_ejector_evap_graph(params: Mapping[str, float]) -> Graph:
-    """Graphe du cycle ouvert avec éjecteur côté évaporateur (SERENADE fig. 10)."""
-    b = _Builder("open_ejector_evap", params)
-    b.node("sep2", "separator", "Evaporator sep2", 1, 2); b.node("pump_cold", "pump", "Cold loop pump", 0, 2, editable=("P_cold_loop_Pa", "eta_pump_cold"))
-    b.node("evaporator", "evaporator", "Cold load (evap)", 0, 1, editable=("T_cold_return_K",)); b.node("ejector", "ejector", "Evap ejector", 1, 1, editable=_EJECTOR_PARAMS)
-    b.node("sep1", "separator", "Ejector sep1", 2, 1); b.node("valve_sep1", "expansion_valve", "Sep1 valve (eV2)", 2, 2)
-    b.node("compressor_1", "compressor", "Compressor 1", 3, 1, stage=1, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser vessel", 4, 1)
-    b.node("valve_makeup", "expansion_valve", "Condensate valve (eV1)", 3, 2); b.node("pump_hot", "pump", "Hot loop pump", 5, 2, editable=("P_hot_loop_Pa", "eta_pump_hot"))
-    b.node("valve_hot", "expansion_valve", "Hot loop valve", 4, 2, editable=("T_hot_return_K",))
-    b.node("load", "load", "Cooling load", -1, 1); b.node("heat_sink", "heat_sink", "Heat sink", 5, 1)
-    b.edge("load", "evaporator", "heat", "cooling load", flow_key="Q_evap_W"); b.edge("condenser", "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
-    b.refr("sep2", "pump_cold", "evap_liquid_out", "cold_loop"); b.refr("pump_cold", "evaporator", "cold_pump_outlet", "cold_loop")
-    b.refr("evaporator", "ejector", "cold_load_outlet", "cold_loop"); b.refr("sep2", "ejector", "evap_outlet", "suction")
-    b.refr("ejector", "sep1", "ejector_outlet", "ejector_total"); b.refr("sep1", "compressor_1", "sep1_vapor_out", "vapor")
-    b.refr("sep1", "valve_sep1", "sep1_liquid_out", "sep1_liquid"); b.refr("valve_sep1", "sep2", "sep1_return_inlet", "sep1_liquid")
-    b.refr("compressor_1", "condenser", "comp1_discharge", "vapor"); b.refr("condenser", "valve_makeup", "cond_outlet", "makeup")
-    b.refr("valve_makeup", "sep2", "makeup_inlet", "makeup"); b.refr("condenser", "pump_hot", "cond_outlet", "hot_loop")
-    b.refr("pump_hot", "valve_hot", "hot_sink_outlet", "hot_loop"); b.refr("valve_hot", "condenser", "cond_inlet", "hot_loop")
-    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], x=3)
-    return b.build()
+from r718_cycles._graphs_open import open_graph_builders
 
 
 GRAPH_BUILDERS: dict[str, Callable[[Mapping[str, float]], Graph]] = {
@@ -424,8 +373,7 @@ GRAPH_BUILDERS: dict[str, Callable[[Mapping[str, float]], Graph]] = {
     "steam_jet_single": _steam_jet_graph,
     "ejector_expansion": _ejector_expansion_graph,
     "ejector_boost": _ejector_boost_graph,
-    "open_base": _open_base_graph,
-    "open_ejector_evap": _open_ejector_evap_graph,
+    **open_graph_builders(_Builder),
 }
 
 def graph_for(topology_id: str, params: Mapping[str, float]) -> Graph:

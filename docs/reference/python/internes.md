@@ -7,6 +7,24 @@ Introduction : modules privés (préfixe ``_``) regroupés ici ; leurs définiti
 
 ## r718_cycles
 
+## r718_cycles._graphs_open
+
+## `def build_open_base_graph(builder_cls: type[Any], params: Mapping[str, float]) -> Any`
+
+Graphe du cycle ouvert à contact direct (SERENADE fig. 7).
+
+## `def build_open_ejector_evap_graph(builder_cls: type[Any], params: Mapping[str, float]) -> Any`
+
+Graphe du cycle ouvert avec éjecteur côté évaporateur (SERENADE fig. 10).
+
+## `def build_open_ejector_evap_two_stage_graph(builder_cls: type[Any], params: Mapping[str, float]) -> Any`
+
+Graphe du cycle ouvert éjecteur évaporateur + bi-étagé intercooler (SERENADE fig. 12).
+
+## `def open_graph_builders(builder_cls: type[Any]) -> dict[str, Callable[[Mapping[str, float]], Any]]`
+
+Retourne la table des builders de graphes des cycles ouverts.
+
 ## r718_cycles.components
 
 ## r718_cycles.criteria

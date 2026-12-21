@@ -673,6 +673,21 @@ boucle froide alimente la tuyère motrice ; pertes de charge internes nulles.
 Modèle stationnaire HEM sans hors-équilibre de détente flash ni vanne
 de by-pass partiel ; non validé contre des mesures expérimentales.
 
+## backend/r718_cycles/cycles/open_ejector_evap_two_stage.py
+
+### `run_open_ejector_evap_two_stage`
+
+**Hypothèses**
+
+Sorties saturées dans ``sep1``, ``sep2`` et le condenseur ; éjecteur HEM
+(avertissement flashing) ; échangeur intermédiaire isobare à P_int ;
+pertes de charge internes nulles.
+
+**Limites**
+
+Modèle stationnaire HEM sans hors-équilibre flash ni vanne de by-pass ;
+non validé contre des mesures expérimentales.
+
 ## backend/r718_cycles/cycles/simple_stage.py
 
 ### `run_simple_stage`

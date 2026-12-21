@@ -40,6 +40,7 @@ nav:
           - ejector_boost: modeles/cycles/ejector_boost.md
           - open_base: modeles/cycles/open_base.md
           - open_ejector_evap: modeles/cycles/open_ejector_evap.md
+          - open_ejector_evap_two_stage: modeles/cycles/open_ejector_evap_two_stage.md
   - Référence:
       - Contrat JSON: contract.md
       - API HTTP: reference/api.md
