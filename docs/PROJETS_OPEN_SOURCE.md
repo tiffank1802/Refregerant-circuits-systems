@@ -2,7 +2,8 @@
 
 Fiche rédigée le 23 décembre 2026. Elle complète
 [`RECOMMANDATION_TESPY.md`](RECOMMANDATION_TESPY.md) : TESPy reste le moteur
-de calcul de référence, le frontend React actuel est conservé. Ici on décrit
+de calcul de référence, le frontend React/TypeScript actuel est conservé et
+reçoit le workflow complet type OpenFLUME (Model / Setup / Results). Ici on décrit
 trois projets voisins et, pour chacun, **ce qu'on en prend, ce qu'on n'en
 prend pas, et comment l'agent qui implémente doit s'en servir**.
 
@@ -18,17 +19,21 @@ ou transitoire, avec propriétés réelles et diphasique. Il tourne en
 application desktop, dans le navigateur, en ligne de commande et depuis
 Python (`pip install openflume`). Licence **MIT**.
 
-Ce qui nous intéresse, c'est son **dashboard** : canvas du réseau coloré par
-pression, profil de pression le long du chemin d'écoulement, profils de
-température et de débit, comparaison de runs. C'est exactement la
-visualisation qui manque à notre frontend pour « tout voir » d'un coup :
+Ce qui nous intéresse, c'est son **workflow d'interface complet**, précisé
+par Kevin le 23 décembre 2026 au soir : zone **Model** (conception du
+circuit, canvas coloré par pression, inspecteur), zone **Setup** (réglages :
+unités, solveur, fluide, paramètres des composants et spécifications), zone
+**Results** (profils de pression, température, enthalpie, entropie, titre et
+débit le long du circuit, tableau des points d'état, comparaison de runs).
+C'est exactement ce qui manque à notre frontend pour « tout voir » d'un coup :
 où la pression chute, où elle remonte dans l'éjecteur, ce que coûte chaque
-composant.
+composant — et pour régler le modèle TESPy sans toucher au code.
 
 ### La question : greffer le dashboard, ou s'en inspirer ?
 
-**Réponse : s'en inspirer et réimplémenter les motifs dans notre frontend
-React. Ne pas greffer le dashboard tel quel.**
+**Réponse : cloner OpenFLUME comme référence, puis réimplémenter tout son
+workflow d'interface en TypeScript/React dans notre frontend, connecté au
+backend FastAPI/TESPy. Ne pas greffer son application telle quelle.**
 
 Raisons, vérifiées le 23 décembre 2026 :
 
@@ -50,29 +55,61 @@ Raisons, vérifiées le 23 décembre 2026 :
 
 ### Ce que l'agent doit implémenter dans notre frontend
 
+Directive explicite de Kevin : **cloner le dépôt OpenFLUME comme référence,
+lire son code d'éditeur, puis écrire l'équivalent de son workflow en
+JavaScript/TypeScript (React) dans ce dépôt, connecté à notre backend
+FastAPI/TESPy.** Le clone reste hors de ce dépôt ; on réimplémente les motifs,
+on ne greffe pas l'application Rust/WebAssembly et on n'utilise pas son
+solveur pour nos COP. Avant de coder, déposer dans `docs/` un tableau de
+correspondance « motif OpenFLUME → composant TypeScript/React chez nous »,
+avec chaque écart assumé justifié en une ligne.
+
 Dans cet ordre, en petites étapes avec rapport à chaque fois :
 
-1. **Canvas coloré par pression** : chaque nœud/point d'état du graphe servi
-   par le backend prend une couleur selon sa pression, avec une échelle
+1. **Coquille à trois zones** : Model, Setup, Results, avec statut du calcul
+   visible en permanence. Rappel permanent : **aucun nombre affiché si le
+   statut n'est pas `ok`** (règle n°14) ; le statut et sa raison s'affichent
+   à la place, dans les trois zones.
+2. **Model** : canvas du circuit servi par le backend (règle n°13),
+   composants et points d'état sélectionnables, inspecteur du composant ou
+   du point sélectionné, canvas coloré par pression en échelle
    logarithmique (nos pressions vont d'environ 1 kPa à l'évaporateur à
    quelques dizaines de kPa au condenseur : une échelle linéaire écraserait
-   tout). Légende avec valeurs en kPa. Conversions uniquement dans
-   `frontend/src/units.ts` (règle n°15).
-2. **Profil de pression le long du circuit** : graphe pression en fonction de
-   la position dans la boucle (points d'état numérotés de 1 à N, règle
-   n°11), échelle log, un point par état, segments étiquetés par composant.
-   C'est la vue qui rend l'éjecteur lisible : chute dans la tuyère primaire,
-   remontée dans le diffuseur, gain net avant le compresseur.
-3. **Profils de température et de débit** sur le même axe, activables.
-4. **Comparaison de configurations** : deux profils superposés (par exemple
+   tout), légende en kPa. Phase A : topologies prédéfinies du registre,
+   choisies puis éditées. Phase B, seulement après validation de la phase A
+   par Kevin : constructeur libre (ajouter, relier, supprimer des
+   composants) sur le même schéma JSON ; ne pas le construire par
+   anticipation, mais ne pas bloquer son extension.
+3. **Setup** : tous les réglages TESPy, pas un sous-ensemble codé en dur par
+   topologie : unités du réseau (`Network.units.set_defaults` : température,
+   pression, enthalpie, entropie, débit massique, puissance…), tolérances et
+   itérations du solveur, fluide, paramètres de chaque composant
+   (`set_attr`), spécifications des connexions, valeurs initiales quand
+   elles comptent pour la convergence. Conversions uniquement dans
+   `frontend/src/units.ts` (règle n°15), SI entre frontend et backend.
+   Erreurs de degrés de liberté ou de spécification affichées avant
+   résolution, telles que le backend les renvoie.
+4. **Results** : profils le long du circuit (points d'état numérotés de 1 à
+   N, règle n°11) pour pression en échelle log, température, enthalpie,
+   **entropie**, titre et débit massique, activables et superposables ;
+   tableau complet des points d'état ; puissances et débits de chaleur par
+   composant ; COP avec sa base. C'est la vue qui rend l'éjecteur lisible :
+   chute dans la tuyère primaire, remontée dans le diffuseur, gain net avant
+   le compresseur.
+5. **Comparaison de configurations** : profils superposés (par exemple
    référence sans éjecteur contre C1), avec les COP et leurs bases affichés
    sans jamais classer des bases différentes entre elles (règle n°12).
-5. Rappel permanent : **aucun nombre affiché si le statut n'est pas `ok`**
-   (règle n°14) ; le canvas montre alors le statut et sa raison.
 
-Données nécessaires côté backend (à ajouter au contrat JSON versionné si
-absentes) : pour chaque point d'état, pression, température, enthalpie,
-titre, débit massique, et le composant qui relie deux points consécutifs.
+Données nécessaires côté backend (à ajouter au contrat JSON versionné, avec
+incrément de version) : modèle complet (composants, connexions, paramètres,
+spécifications, unités), réglages du réseau TESPy, et pour chaque point
+d'état pression, température, enthalpie, entropie, titre, débit massique,
+densité si disponible, plus le composant qui relie deux points consécutifs.
+
+Critère d'acceptation : ouvrir le cycle de référence, changer une unité
+d'affichage et un paramètre dans Setup, relancer depuis l'interface, et
+retrouver le COP de référence 7,38 à 10/35 °C avec les profils pression,
+température, enthalpie et entropie affichés.
 
 ### Ce qu'on ne prend pas d'OpenFLUME
 
@@ -154,7 +191,7 @@ d'étalon pour l'éjecteur lui-même. Son intérêt est ailleurs :
 
 | Projet | On prend | On ne prend pas |
 |---|---|---|
-| OpenFLUME | Les motifs du dashboard : canvas coloré par pression, profils, comparaison, réimplémentés en React | Le dashboard tel quel (application Rust/WASM couplée à son solveur), son moteur pour les COP |
+| OpenFLUME | Tout le workflow d'interface (Model / Setup / Results, inspecteur, unités, profils de propriétés, comparaison), réimplémenté en TypeScript/React sur notre backend | Son application telle quelle (Rust/WASM couplée à son solveur), son moteur pour les COP |
 | simpy_ejector | Référence de test du composant éjecteur : cas, profils, taux d'entraînement à comparer | Une dépendance du backend, du code copié sans licence vérifiée |
 | ThermoCycle | Lecture comparative des modèles de composants et de leurs hypothèses | L'exécution Modelica, un étalon éjecteur (il n'en contient pas) |
 | TESPy | Le moteur de calcul et le solveur de référence | — |

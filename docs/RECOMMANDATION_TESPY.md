@@ -21,9 +21,18 @@ identifiants en anglais). En cas de conflit, `AGENTS.md` prime.
 ## 1. Décision
 
 **Garder ce dépôt, le refactorer, et remplacer le solveur maison par TESPy.
-Conserver le frontend React actuel et l'enrichir de visualisations inspirées
-d'OpenFLUME. Développer le composant éjecteur diphasique dans ce dépôt et le
+Conserver le frontend React/TypeScript actuel et y réimplémenter le workflow
+complet d'OpenFLUME — zones Model, Setup et Results — connecté au backend
+FastAPI/TESPy. Développer le composant éjecteur diphasique dans ce dépôt et le
 brancher au solveur TESPy.**
+
+Précision de Kevin (23 décembre 2026, au soir) : par « la même interface
+qu'OpenFLUME », il entend toute la structure et tout le workflow, pas
+seulement le dashboard de profils. L'agent qui implémente doit cloner le
+dépôt OpenFLUME comme référence de lecture, cartographier son workflow
+d'éditeur, puis écrire l'équivalent en TypeScript/React dans ce dépôt, branché
+sur notre backend. Le détail contraignant est à l'étape 6 ci-dessous et dans
+`PROJETS_OPEN_SOURCE.md` §1.
 
 Ne pas créer de nouveau dépôt : l'historique Git (topologies, choix, essais)
 a de la valeur pour un lecteur extérieur, le frontend et l'API existent déjà
@@ -67,7 +76,8 @@ de nœuds et de branches, masse/quantité de mouvement/énergie, stationnaire
 ou transitoire, propriétés réelles CoolProp, diphasique. Son interface est
 très réussie : canvas coloré par pression, profil de pression le long du
 chemin d'écoulement, profils de température et de débit, comparaison de
-runs. C'est cette **visualisation** qu'on veut reprendre.
+runs. C'est ce **workflow d'interface complet** qu'on veut reprendre :
+conception du modèle, réglages (setup), résultats et profils de propriétés.
 
 Mais pas son moteur, pour trois raisons :
 
@@ -89,13 +99,17 @@ hydraulique d'une ligne), jamais la source des COP de référence.
 ## 4. Architecture cible
 
 ```
-frontend/ (React + TS, conservé)
-  canvas du circuit coloré par pression (React Flow, graphe servi par le backend)
-  profil de pression / température / débit le long du circuit (inspiré OpenFLUME)
-  comparaison de configurations, paramètres éditables
-        │  contrat JSON versionné (docs/contract.md)
+frontend/ (React + TS, conservé ; workflow complet type OpenFLUME)
+  Model    canvas du circuit coloré par pression (React Flow, graphe servi
+           par le backend), inspecteur composant / point d'état
+  Setup    unités du réseau TESPy, solveur, fluide, paramètres des
+           composants, spécifications des connexions
+  Results  profils pression / température / enthalpie / entropie / titre /
+           débit le long du circuit, tableau des états, comparaison
+        │  contrat JSON versionné (docs/contract.md), SI entre les deux
 backend/api/ (FastAPI, conservé et adapté)
-  endpoints de résolution : configuration + conditions → états des nœuds + COP + statut
+  endpoints modèle + réglages + résolution : modèle complet → états des
+  points, puissances par composant, COP + statut
 backend/r718_cycles/ (refactoré)
   components/   dont ejector.py : composant TESPy personnalisé (nouveau)
   cycles/       une fonction par configuration, registre TOPOLOGIES (conservé)
@@ -108,7 +122,8 @@ legacy/ (temporaire, pendant la migration)
 
 Données que le backend doit renvoyer pour chaque résolution réussie, en plus
 du contrat actuel : pour chaque nœud/point d'état, pression, température,
-enthalpie, titre (si diphasique), débit massique ; le COP avec sa base
+enthalpie, entropie, titre (si diphasique), débit massique, densité si
+disponible ; par composant, puissances et débits de chaleur ; le COP avec sa base
 (`electric` / `thermal` / `hybrid`) ; et toujours un statut (`ok`,
 `not_converged`, `infeasible`, `out_of_domain`) avec raison. Jamais de nombre
 affiché quand le statut n'est pas `ok` (règle AGENTS.md n°14).
@@ -180,21 +195,85 @@ suivante seulement après validation de Kevin.
 
 ### Étape 5 — API et contrat
 - Brancher FastAPI sur le nouveau backend en gardant le contrat JSON
-  versionné de `docs/contract.md` ; si le contrat doit évoluer (états des
-  nœuds pour les profils), incrémenter sa version et documenter le
+  versionné de `docs/contract.md` ; le contrat doit évoluer pour le workflow
+  complet de l'étape 6, donc incrémenter sa version et documenter le
   changement dans le même commit.
+- Le contrat doit exposer, en unités SI internes : le modèle (composants,
+  connexions, points d'état numérotés, paramètres et spécifications avec
+  leurs unités d'affichage), les réglages du réseau TESPy (unités par défaut
+  du `Network`, tolérances et nombre maximal d'itérations du solveur, fluide),
+  et, après résolution, pour chaque point d'état : pression, température,
+  enthalpie, **entropie**, titre, débit massique, densité si disponible, plus
+  par composant les puissances/débits de chaleur et le COP avec sa base.
+- Le backend reste seul juge de la validité physique : degrés de liberté,
+  spécifications manquantes ou en trop, convergence et statut explicite
+  reviennent dans la réponse ; le frontend affiche, il ne recalcule pas.
 - Critère d'acceptation : le frontend actuel fonctionne sans modification
   de logique, ou avec des adaptations limitées et listées.
 
-### Étape 6 — Visualisations inspirées d'OpenFLUME
-- Canvas coloré par pression (le graphe vient toujours du backend, règle
-  n°13 ; conversions d'unités uniquement dans `frontend/src/units.ts`,
-  règle n°15).
-- Profil de pression le long du circuit, puis profils de température et de
-  débit ; comparaison de configurations côte à côte.
-- Critère d'acceptation : aucun résultat numérique affiché quand le statut
-  n'est pas `ok` (règle n°14) ; le statut et sa raison s'affichent à la
-  place.
+### Étape 6 — Interface complète type OpenFLUME (Model / Setup / Results)
+
+Directive explicite de Kevin : reproduire la structure et le workflow
+d'OpenFLUME dans notre frontend TypeScript/React, connecté au backend
+FastAPI/TESPy. Pas seulement des graphiques ajoutés à l'écran actuel.
+
+Méthode imposée à l'agent :
+
+1. Cloner `https://github.com/OpenFLUME/OpenFLUME` **hors de ce dépôt**, en
+   référence de lecture uniquement. Cartographier son workflow d'éditeur
+   (zones, panneaux, inspecteur, réglages, résultats, unités, statuts) dans
+   un court tableau de correspondance « motif OpenFLUME → composant
+   TypeScript/React chez nous », déposé dans `docs/` avant de coder l'UI.
+2. Ne pas forker ni greffer son application Rust/WebAssembly, et ne pas
+   utiliser son solveur pour nos COP. Licence MIT : les idées d'interface
+   sont libres ; si un morceau de code précis est repris, conserver la
+   mention de licence et citer OpenFLUME dans le fichier concerné.
+3. Implémenter en petites étapes testées, dans cet ordre : coquille à trois
+   zones, Model, Setup, Results, puis comparaison.
+
+Les trois zones :
+
+- **Model (conception)** : canvas du circuit servi par le backend (règle
+  n°13), composants et points d'état sélectionnables, inspecteur du composant
+  ou du point sélectionné, canvas coloré par pression en échelle
+  logarithmique avec légende en kPa. Phase A : les topologies prédéfinies du
+  registre `TOPOLOGIES`, choisies puis éditées. Phase B, seulement après
+  validation de la phase A par Kevin : constructeur libre (ajouter, relier,
+  supprimer des composants), en s'appuyant sur le même schéma JSON
+  composants/connexions/spécifications — l'architecture de la phase A ne doit
+  pas bloquer cette extension, mais ne pas la construire par anticipation.
+- **Setup (réglages)** : tous les paramètres TESPy exposés proprement, pas
+  un sous-ensemble codé en dur par topologie : unités du réseau
+  (`Network.units.set_defaults` côté backend : température, pression,
+  enthalpie, entropie, débit massique, puissance, etc.), tolérances et
+  itérations du solveur, fluide, paramètres de chaque composant
+  (`set_attr` : efficacités, rapports de pression, UA, pertes de charge,
+  paramètres de l'éjecteur…), spécifications des connexions et valeurs
+  initiales quand elles comptent pour la convergence. Conversions d'unités
+  uniquement dans `frontend/src/units.ts` (règle n°15) ; le backend reçoit
+  et renvoie du SI. Avant résolution, afficher les erreurs de degrés de
+  liberté ou de spécification renvoyées par le backend, sans lancer un
+  calcul voué à échouer en silence.
+- **Results (résultats)** : profils le long du circuit, sur l'axe des points
+  d'état numérotés de 1 à N (règle n°11), pour pression (échelle log),
+  température, enthalpie, entropie, titre et débit massique, activables et
+  superposables ; tableau complet des points d'état ; puissances et débits
+  de chaleur par composant ; COP avec sa base explicite ; statut du solveur
+  et, en cas d'échec, sa raison. Comparaison de configurations côte à côte
+  (profils superposés, par exemple référence sans éjecteur contre C1), sans
+  jamais classer entre eux des COP de bases différentes (règle n°12).
+
+Critères d'acceptation :
+
+- Ouvrir le cycle de référence, changer une unité d'affichage et un
+  paramètre dans Setup, relancer depuis l'interface, et retrouver le COP de
+  référence 7,38 à 10/35 °C avec les profils pression, température,
+  enthalpie et entropie affichés.
+- Aucun résultat numérique affiché quand le statut n'est pas `ok`
+  (règle n°14) ; le statut et sa raison s'affichent à la place, dans les
+  trois zones.
+- Le tableau de correspondance OpenFLUME → notre UI est à jour et chaque
+  écart assumé par rapport à son workflow y est justifié en une ligne.
 
 ### Étape 7 — Nettoyage et fusion
 - Une fois toutes les topologies portées et les tests verts : supprimer
@@ -202,6 +281,38 @@ suivante seulement après validation de Kevin.
   README et `docs/ROADMAP.md`, fusionner `tespy-backend` dans `main`.
 - Critère d'acceptation : suite de tests complète verte sur `main`, README
   décrivant l'architecture TESPy.
+
+### Étape 8 — Hébergement partageable, serverless (à valider par Kevin)
+
+Objectif de Kevin : un lien que n'importe qui peut ouvrir, sans serveur à
+administrer. Architecture recommandée, vérifiée le 23 décembre 2026 :
+
+- **Frontend statique sur Cloudflare Pages** (build React/TypeScript) :
+  requêtes statiques gratuites et illimitées, déploiement depuis Git.
+- **Backend FastAPI/TESPy en conteneur serverless**, pas en Python Worker :
+  les Python Workers de Cloudflare tournent sur Pyodide (Python compilé en
+  WebAssembly) avec 128 MB de mémoire par isolate, 64 MiB de taille de
+  Worker, 1 seconde de démarrage et 10 ms de CPU par requête sur le plan
+  gratuit — trop juste et trop fragile pour TESPy + CoolProp + SciPy/pandas
+  en production, même si un test Pyodide reste possible à titre d'essai.
+  En revanche, **Cloudflare Containers** exécute une image Docker ordinaire
+  (notre FastAPI/TESPy natif), démarre à la demande, s'endort après
+  inactivité et facture au temps d'exécution réel ; il exige le plan Workers
+  Paid (5 USD/mois, usage inclus) — donc validation de Kevin avant tout
+  engagement payant. Équivalents acceptables si Cloudflare ne convient pas :
+  tout hébergeur de conteneurs qui passe à zéro (scale-to-zero), le frontend
+  restant sur Pages.
+- Contraintes à respecter dans le code dès maintenant pour que ce soit
+  possible sans réécriture : backend **sans état** (aucune session en
+  mémoire, aucun fichier local indispensable), `Dockerfile` reproductible
+  avec `uv`, endpoint de santé, démarrage à froid mesuré, cache des
+  résolutions identiques et limitation de débit sur les endpoints coûteux
+  (balayages, optimisations), secrets uniquement par variables
+  d'environnement de l'hébergeur.
+- Critère d'acceptation : depuis le lien public, première résolution après
+  inactivité (démarrage à froid inclus) et résolutions suivantes mesurées et
+  consignées ; cycle de référence toujours à COP 7,38 à 10/35 °C ; coût
+  mensuel estimé à trafic faible écrit dans le README avant mise en ligne.
 
 ## 6. Ce qu'il ne faut pas faire
 
@@ -226,3 +337,9 @@ suivante seulement après validation de Kevin.
   passage d'un niveau à l'autre.
 - La plage d'évaporation 5–15 °C reste-t-elle la bonne si les boucles de
   centres de données montent vers 30 °C ?
+- Interface, phase B : constructeur libre de réseaux (ajouter/relier des
+  composants) après validation des topologies prédéfinies, ou rester sur les
+  topologies du registre ? (Phase A d'abord dans les deux cas.)
+- Hébergement : valider le plan payant Cloudflare (Workers Paid, 5 USD/mois)
+  pour les conteneurs serverless de l'étape 8, ou préférer un hébergeur de
+  conteneurs scale-to-zero gratuit à faible trafic ?
