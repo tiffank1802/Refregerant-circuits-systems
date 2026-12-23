@@ -282,37 +282,51 @@ Critères d'acceptation :
 - Critère d'acceptation : suite de tests complète verte sur `main`, README
   décrivant l'architecture TESPy.
 
-### Étape 8 — Hébergement partageable, serverless (à valider par Kevin)
+### Étape 8 — Hébergement partageable, serverless et gratuit
 
 Objectif de Kevin : un lien que n'importe qui peut ouvrir, sans serveur à
-administrer. Architecture recommandée, vérifiée le 23 décembre 2026 :
+administrer. Architecture validée par Kevin le 23 décembre 2026 au soir —
+il a déjà un compte Cloudflare (projet `hf-file-viewer` hébergé dessus) et
+un compte Google Cloud Run :
 
-- **Frontend statique sur Cloudflare Pages** (build React/TypeScript) :
-  requêtes statiques gratuites et illimitées, déploiement depuis Git.
-- **Backend FastAPI/TESPy en conteneur serverless**, pas en Python Worker :
-  les Python Workers de Cloudflare tournent sur Pyodide (Python compilé en
-  WebAssembly) avec 128 MB de mémoire par isolate, 64 MiB de taille de
-  Worker, 1 seconde de démarrage et 10 ms de CPU par requête sur le plan
-  gratuit — trop juste et trop fragile pour TESPy + CoolProp + SciPy/pandas
-  en production, même si un test Pyodide reste possible à titre d'essai.
-  En revanche, **Cloudflare Containers** exécute une image Docker ordinaire
-  (notre FastAPI/TESPy natif), démarre à la demande, s'endort après
-  inactivité et facture au temps d'exécution réel ; il exige le plan Workers
-  Paid (5 USD/mois, usage inclus) — donc validation de Kevin avant tout
-  engagement payant. Équivalents acceptables si Cloudflare ne convient pas :
-  tout hébergeur de conteneurs qui passe à zéro (scale-to-zero), le frontend
-  restant sur Pages.
+- **Frontend statique sur Cloudflare Pages** (build React/TypeScript, compte
+  Cloudflare existant de Kevin) : requêtes statiques gratuites et
+  illimitées, déploiement depuis Git.
+- **Backend FastAPI/TESPy sur Google Cloud Run** (compte existant de
+  Kevin) : conteneur Docker ordinaire, passage à zéro entre les requêtes,
+  démarrage à la demande. Palier gratuit mensuel vérifié le 23 décembre
+  2026 : 2 millions de requêtes, 180 000 vCPU-secondes et 360 000
+  GB-secondes de mémoire — à environ une seconde de calcul par résolution,
+  cela couvre de l'ordre de 180 000 résolutions par mois, très au-delà du
+  trafic attendu. Région européenne proche des utilisateurs (par exemple
+  `europe-west9`, Paris) ; vérifier au déploiement comment le palier
+  gratuit, calculé aux tarifs de référence, s'y applique.
+- **Garde-fous obligatoires avant mise en ligne publique**, car Google
+  facture tout dépassement du palier gratuit sur un compte de facturation
+  actif : nombre maximal d'instances bas (par exemple 3), alerte de budget
+  sur le compte, limitation de débit et cache sur les endpoints coûteux
+  (balayages, optimisations), pas d'instance minimale (elle annulerait le
+  passage à zéro et coûterait plus que le palier gratuit).
+- Alternatives écartées après comparaison le 23 décembre 2026, à ne
+  rouvrir que si Cloud Run pose problème : Cloudflare Containers (même
+  principe, mais plan Workers Paid à 5 USD/mois obligatoire) ; Python
+  Workers Cloudflare (Pyodide, 128 MB de mémoire, 10 ms de CPU par requête
+  en gratuit : trop fragile pour TESPy + CoolProp + SciPy/pandas) ; Render
+  gratuit (512 MB, 0,1 CPU, sommeil après 15 minutes, réveil d'environ une
+  minute : démo seulement) ; Oracle Cloud Always Free (VM ARM généreuse,
+  mais un serveur à administrer) ; Hugging Face Docker Spaces et Koyeb
+  (plus d'offre gratuite pour les nouveaux comptes à cette date).
 - Contraintes à respecter dans le code dès maintenant pour que ce soit
   possible sans réécriture : backend **sans état** (aucune session en
   mémoire, aucun fichier local indispensable), `Dockerfile` reproductible
-  avec `uv`, endpoint de santé, démarrage à froid mesuré, cache des
-  résolutions identiques et limitation de débit sur les endpoints coûteux
-  (balayages, optimisations), secrets uniquement par variables
+  avec `uv`, écoute sur le port fourni par l'hébergeur (`$PORT`), endpoint
+  de santé, démarrage à froid mesuré, secrets uniquement par variables
   d'environnement de l'hébergeur.
 - Critère d'acceptation : depuis le lien public, première résolution après
   inactivité (démarrage à froid inclus) et résolutions suivantes mesurées et
-  consignées ; cycle de référence toujours à COP 7,38 à 10/35 °C ; coût
-  mensuel estimé à trafic faible écrit dans le README avant mise en ligne.
+  consignées ; cycle de référence toujours à COP 7,38 à 10/35 °C ; garde-fous
+  de coût en place et coût mensuel estimé à trafic faible (objectif : 0 €)
+  écrit dans le README avant mise en ligne.
 
 ## 6. Ce qu'il ne faut pas faire
 
@@ -340,6 +354,6 @@ administrer. Architecture recommandée, vérifiée le 23 décembre 2026 :
 - Interface, phase B : constructeur libre de réseaux (ajouter/relier des
   composants) après validation des topologies prédéfinies, ou rester sur les
   topologies du registre ? (Phase A d'abord dans les deux cas.)
-- Hébergement : valider le plan payant Cloudflare (Workers Paid, 5 USD/mois)
-  pour les conteneurs serverless de l'étape 8, ou préférer un hébergeur de
-  conteneurs scale-to-zero gratuit à faible trafic ?
+- Hébergement : tranché le 23 décembre 2026 — frontend Cloudflare Pages
+  (compte existant), backend Google Cloud Run dans son palier gratuit
+  (compte existant), garde-fous de coût obligatoires. Voir étape 8.
