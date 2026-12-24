@@ -354,6 +354,55 @@ réel (eta_nozzle appliqué via le point) ; mélange sur l'état statique.
 
 Voir la classe : col indicatif, pas de Mach, sections non contraignantes.
 
+## backend/r718_cycles/components/ejector_tespy/base.py
+
+### `EjectorBase`
+
+**Hypothèses**
+
+Écoulement permanent adiabatique sans travail ; fluide unique
+à composition fixée par le réseau (pas de bilan de composition
+variable : le projet ne traite que de l'eau R718 pure) ;
+enthalpies statiques aux ports (les énergies cinétiques sont
+internes au modèle d'éjecteur, pas aux connexions TESPy).
+
+**Limites**
+
+Le résidu du modèle héberge le modèle maison complet : si les
+itérés du solveur sortent de son domaine, le résidu lève
+``EjectorModelDomainError`` au lieu d'inventer une valeur.
+
+## backend/r718_cycles/components/ejector_tespy/hem_constant_pressure.py
+
+### `HemConstantPressureEjector`
+
+**Hypothèses**
+
+Celles du modèle HEM (constantes dans son registre) : HEM,
+écoulement 1D permanent adiabatique, aspiration au repos,
+mélange à pression constante, sortie diffuseur à l'arrêt,
+rendements constants fournis par l'appelant.
+
+**Limites**
+
+Hérite des limites du modèle HEM (pas de choc ni de blocage
+sonique explicites) ; validation « non validé » inchangée.
+
+## backend/r718_cycles/components/ejector_tespy/registry.py
+
+### `get_tespy_ejector_component`
+
+**Hypothèses**
+
+Les identifiants sont ceux de ``components/ejector_models.py`` ;
+un identifiant inconnu n'est jamais remplacé silencieusement.
+
+**Limites**
+
+Ne couvre que les modèles déjà portés en composant TESPy ;
+les autres modèles du registre maison restent utilisables
+uniquement par le solveur maison.
+
 ## backend/r718_cycles/criteria/core.py
 
 ### `CriteriaParams`

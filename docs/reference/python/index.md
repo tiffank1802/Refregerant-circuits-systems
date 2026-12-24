@@ -30,6 +30,9 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.components.ejector_models` | [r718_cycles.components.ejector_models](r718_cycles.components.ejector_models.md) |
 | `r718_cycles.components.ejector_point` | [r718_cycles.components.ejector_point](r718_cycles.components.ejector_point.md) |
 | `r718_cycles.components.ejector_sections` | [r718_cycles.components.ejector_sections](r718_cycles.components.ejector_sections.md) |
+| `r718_cycles.components.ejector_tespy.base` | [r718_cycles.components.ejector_tespy.base](r718_cycles.components.ejector_tespy.base.md) |
+| `r718_cycles.components.ejector_tespy.hem_constant_pressure` | [r718_cycles.components.ejector_tespy.hem_constant_pressure](r718_cycles.components.ejector_tespy.hem_constant_pressure.md) |
+| `r718_cycles.components.ejector_tespy.registry` | [r718_cycles.components.ejector_tespy.registry](r718_cycles.components.ejector_tespy.registry.md) |
 | `r718_cycles.criteria.core` | [r718_cycles.criteria.core](r718_cycles.criteria.core.md) |
 | `r718_cycles.criteria.datacenter` | [r718_cycles.criteria.datacenter](r718_cycles.criteria.datacenter.md) |
 | `r718_cycles.criteria.stage_map` | [r718_cycles.criteria.stage_map](r718_cycles.criteria.stage_map.md) |
@@ -56,4 +59,4 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.sweeps.sweep` | [r718_cycles.sweeps.sweep](r718_cycles.sweeps.sweep.md) |
 | `r718_cycles.sweeps.variants` | [r718_cycles.sweeps.variants](r718_cycles.sweeps.variants.md) |
 | `r718_cycles.types` | [r718_cycles.types](r718_cycles.types.md) |
-| modules privés (10) | [Internes](internes.md) |
+| modules privés (11) | [Internes](internes.md) |
