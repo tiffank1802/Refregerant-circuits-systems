@@ -3,7 +3,7 @@
 Ce sous-paquet est volontairement isolé : il prouve que le pipeline de
 calcul TESPy (Network, connexions, solveur) reproduit les cycles du
 solveur maison avant toute intégration au registre, à l'API ou au
-frontend (étapes 1 à 4 de docs/RECOMMANDATION_TESPY.md).
+frontend (phases initiales de docs/RECOMMANDATION_TESPY.md).
 
 Rôle :
     Point d'entrée du paquet des cycles TESPy en cours de spike.
@@ -24,11 +24,11 @@ Hypothèses :
 
 Limites :
     Spike P1 : seul le cycle de référence simple est présent ; aucun
-    enregistrement dans TOPOLOGIES tant que l'étape 4 n'est pas validée.
+    enregistrement dans TOPOLOGIES tant que la phase du registre n'est pas validée.
 
 Statuts :
     Sans objet à ce niveau (voir chaque fonction de cycle).
 
 Références :
-    docs/RECOMMANDATION_TESPY.md (directive de migration, étapes 0 à 8).
+    docs/RECOMMANDATION_TESPY.md (directive de migration complète).
 """

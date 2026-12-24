@@ -85,7 +85,15 @@ _STEP_REFERENCE = re.compile(
 # The roadmap is the one page whose subject IS the project steps (phases and
 # their status), so it is excluded from the vocabulary check, like the
 # generated Python reference pages that quote no step references.
-_STEP_EXCLUDED = {"ROADMAP.md", "PROJECT_OVERVIEW_FR.md"}
+# RECOMMANDATION_TESPY.md is a step-by-step migration directive and
+# PROJETS_OPEN_SOURCE.md cross-references its steps, so both are excluded
+# for the same reason (their subject is the project steps themselves).
+_STEP_EXCLUDED = {
+    "ROADMAP.md",
+    "PROJECT_OVERVIEW_FR.md",
+    "RECOMMANDATION_TESPY.md",
+    "PROJETS_OPEN_SOURCE.md",
+}
 
 
 def test_no_project_step_references_in_docs() -> None:

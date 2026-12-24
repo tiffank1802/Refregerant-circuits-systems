@@ -1,6 +1,6 @@
 """Spike P1 : le réseau TESPy de référence retrouve le COP du solveur maison.
 
-Critère d'acceptation de l'étape 1 (docs/RECOMMANDATION_TESPY.md) :
+Critère d'acceptation de la première phase (docs/RECOMMANDATION_TESPY.md) :
 à évaporation 10 °C / condensation 35 °C et eta_is = 0,75, le cycle
 simple résolu par TESPy retrouve COP = 7,38, bilans fermés à 1e-6.
 La valeur de référence ci-dessous est celle mesurée par le solveur

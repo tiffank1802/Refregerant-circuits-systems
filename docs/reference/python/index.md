@@ -31,6 +31,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.components.ejector_point` | [r718_cycles.components.ejector_point](r718_cycles.components.ejector_point.md) |
 | `r718_cycles.components.ejector_sections` | [r718_cycles.components.ejector_sections](r718_cycles.components.ejector_sections.md) |
 | `r718_cycles.criteria.core` | [r718_cycles.criteria.core](r718_cycles.criteria.core.md) |
+| `r718_cycles.criteria.datacenter` | [r718_cycles.criteria.datacenter](r718_cycles.criteria.datacenter.md) |
 | `r718_cycles.criteria.stage_map` | [r718_cycles.criteria.stage_map](r718_cycles.criteria.stage_map.md) |
 | `r718_cycles.cycles.common` | [r718_cycles.cycles.common](r718_cycles.cycles.common.md) |
 | `r718_cycles.cycles.ejector_boost` | [r718_cycles.cycles.ejector_boost](r718_cycles.cycles.ejector_boost.md) |

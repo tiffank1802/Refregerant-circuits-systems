@@ -66,6 +66,6 @@ Les types faux des paramètres lèvent TypeError.
 
 **Références**
 
-docs/RECOMMANDATION_TESPY.md, étape 1 (critère COP 7,38 à
+docs/RECOMMANDATION_TESPY.md, première phase (critère COP 7,38 à
 10/35 °C, eta_is 0,75) ; cycles/simple_stage.py (même physique).
 <!-- GENERATED:end -->
