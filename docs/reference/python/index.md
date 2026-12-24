@@ -46,6 +46,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles.steam_jet` | [r718_cycles.cycles.steam_jet](r718_cycles.cycles.steam_jet.md) |
 | `r718_cycles.cycles.two_stage_flash` | [r718_cycles.cycles.two_stage_flash](r718_cycles.cycles.two_stage_flash.md) |
 | `r718_cycles.cycles.two_stage_intercooler` | [r718_cycles.cycles.two_stage_intercooler](r718_cycles.cycles.two_stage_intercooler.md) |
+| `r718_cycles.cycles_tespy.simple_stage_ref` | [r718_cycles.cycles_tespy.simple_stage_ref](r718_cycles.cycles_tespy.simple_stage_ref.md) |
 | `r718_cycles.graphs` | [r718_cycles.graphs](r718_cycles.graphs.md) |
 | `r718_cycles.optimization.intermediate_pressure` | [r718_cycles.optimization.intermediate_pressure](r718_cycles.optimization.intermediate_pressure.md) |
 | `r718_cycles.props` | [r718_cycles.props](r718_cycles.props.md) |
@@ -54,4 +55,4 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.sweeps.sweep` | [r718_cycles.sweeps.sweep](r718_cycles.sweeps.sweep.md) |
 | `r718_cycles.sweeps.variants` | [r718_cycles.sweeps.variants](r718_cycles.sweeps.variants.md) |
 | `r718_cycles.types` | [r718_cycles.types](r718_cycles.types.md) |
-| modules privés (9) | [Internes](internes.md) |
+| modules privés (10) | [Internes](internes.md) |

@@ -770,6 +770,23 @@ compresseur 2 est une vapeur saturée (évaluée par (P, x=1)).
 Le puits externe n'est pas modélisé (ni débit ni température variable) ;
 l'échangeur est réduit à sa température de sortie imposée.
 
+## backend/r718_cycles/cycles_tespy/simple_stage_ref.py
+
+### `run_simple_stage_tespy`
+
+**Hypothèses**
+
+Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
+condenseur en liquide saturé (T_cond, x=0) ; rapports de
+pression des échangeurs pr=1 (aucune perte de pression) ;
+réseau TESPy en unités SI ; énergies cinétique/potentielle
+négligées (composants TESPy standards).
+
+**Limites**
+
+Spike P1 isolé : non enregistré dans TOPOLOGIES, pas exposé
+par l'API. Un seul étage, rendement constant, sans carte.
+
 ## backend/r718_cycles/graphs.py
 
 ### `GraphNode`
