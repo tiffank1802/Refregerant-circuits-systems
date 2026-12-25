@@ -408,9 +408,14 @@ Références :
         "ejector_nozzle_exit_to_throat_ratio": "nozzle_exit_to_throat_area_ratio",
         "ejector_mixing_to_throat_ratio": "mixing_to_throat_area_ratio",
     }
+    no_area_reason = (
+        "ejector model does not compute 1D section areas (0D model)"
+        if "ejector_discharge_pressure_Pa" in diag
+        else "cycle has no ejector (no ejector diagnostics)"
+    )
     for key, diag_key in area_map.items():
         if diag_key not in diag:
-            put(key, None, "cycle has no ejector (no ejector diagnostics)")
+            put(key, None, no_area_reason)
         elif key.endswith("_per_kW"):
             put(key, diag[diag_key] / q_kw if q_kw > 0.0 else None,
                 None if q_kw > 0.0 else "non-positive cooling duty")

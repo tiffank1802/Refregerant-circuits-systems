@@ -100,6 +100,13 @@ _OPEN_EJ_EXP_FLOW = {
     "mixing_section": "motive", "ejector_outlet": "motive",
     "sep_vapor_out": "motive", "sep_liquid_out": "vapor",
 }
+_C1_TESPY_FLOW = {
+    "evap_outlet": "suction", "evap_inlet": "suction", "evap_feed": "suction",
+    "ejector_motive_in": "motive", "motive_pump_in": "motive",
+    "ejector_outlet": "ejector_total", "cond_inlet": "condenser", "cond_outlet": "condenser",
+    "sep_vapor_out": "compressor", "comp_discharge": "compressor",
+    "sep_liquid_out": "return_liquid", "return_pump_out": "return_liquid",
+}
 _TANK_INLET_RE = re.compile(r"^tank(\d+)_inlet$")
 _TANK_LIQUID_RE = re.compile(r"^tank(\d+)_liquid_out$")
 _TANK_VAPOR_RE = re.compile(r"^tank(\d+)_vapor_out$")
@@ -137,6 +144,9 @@ def _state_mass_flow(result: Result, sp: StatePoint) -> float | None:
             motive, suction = _flow(result, "motive"), _flow(result, "suction")
             return motive + suction if motive is not None and suction is not None else None
         key = _EJECTOR_EXP_FLOW.get(role)
+        return _flow(result, key) if key else None
+    if tid == "c1_return_pump_tespy":
+        key = _C1_TESPY_FLOW.get(role)
         return _flow(result, key) if key else None
     if tid == "ejector_boost":
         key = _BOOST_FLOW.get(role)
@@ -181,6 +191,17 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
     elif result.topology_id == "ejector_boost":
         w_comp = _clean(result.diagnostics.get("compressor_power_W"))
         w_pump = _clean(result.diagnostics.get("pump_power_W"))
+    elif result.topology_id == "c1_return_pump_tespy":
+        w_comp = _clean(result.diagnostics.get("compressor_power_W"))
+        w_pump = _clean(result.diagnostics.get("pump_power_W"))
+        by_role = {sp.role: sp for sp in result.state_points}
+        m_mp, m_rp = _flow(result, "motive"), _flow(result, "return_liquid")
+        h_m_in, h_m_out = by_role.get("motive_pump_in"), by_role.get("ejector_motive_in")
+        h_r_in, h_r_out = by_role.get("sep_liquid_out"), by_role.get("return_pump_out")
+        if m_mp is not None and h_m_in is not None and h_m_out is not None:
+            extras["W_pump_1_W"] = m_mp * (h_m_out.h_J_per_kg - h_m_in.h_J_per_kg)
+        if m_rp is not None and h_r_in is not None and h_r_out is not None:
+            extras["W_pump_2_W"] = m_rp * (h_r_out.h_J_per_kg - h_r_in.h_J_per_kg)
     elif result.topology_id in (
         "open_base", "open_ejector_evap", "open_ejector_evap_cond",
         "open_ejector_evap_two_stage", "open_ejector_expansion",

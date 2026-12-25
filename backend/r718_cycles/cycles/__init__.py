@@ -15,32 +15,25 @@ from dataclasses import dataclass
 
 from r718_cycles.components.compressor_models import compressor_model_parameters
 from r718_cycles.components.ejector_models import ejector_model_parameters
-from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID
-from r718_cycles.cycles.ejector_boost import run_ejector_boost
-from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
-from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
-from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
-from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
-from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID
-from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
-from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID
-from r718_cycles.cycles.open_base import run_open_base
-from r718_cycles.cycles.open_ejector_evap import TOPOLOGY_ID as _OPEN_EJ_EVAP_ID
-from r718_cycles.cycles.open_ejector_evap import run_open_ejector_evap
-from r718_cycles.cycles.open_ejector_evap_cond import TOPOLOGY_ID as _OPEN_EJ_EC_ID
-from r718_cycles.cycles.open_ejector_evap_cond import run_open_ejector_evap_cond
-from r718_cycles.cycles.open_ejector_evap_two_stage import TOPOLOGY_ID as _OPEN_EJ_2S_ID
-from r718_cycles.cycles.open_ejector_evap_two_stage import run_open_ejector_evap_two_stage
-from r718_cycles.cycles.open_ejector_expansion import TOPOLOGY_ID as _OPEN_EJ_EXP_ID
-from r718_cycles.cycles.open_ejector_expansion import run_open_ejector_expansion
-from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
-from r718_cycles.cycles.simple_stage import run_simple_stage
-from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
-from r718_cycles.cycles.steam_jet import run_steam_jet
-from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID
-from r718_cycles.cycles.two_stage_flash import run_two_stage_flash
-from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID
-from r718_cycles.cycles.two_stage_intercooler import run_two_stage_intercooler
+from r718_cycles.cycles._specs_ejector_tespy import (
+    _C1_TESPY_ID,
+    c1_return_pump_tespy_parameters,
+    ejector_expansion_ejector_parameters,
+    run_c1_return_pump_tespy_cycle,
+)
+from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID, run_ejector_boost
+from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID, run_ejector_expansion
+from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID, run_n_stage_flash
+from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID, run_n_stage_intercooler
+from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID, run_open_base
+from r718_cycles.cycles.open_ejector_evap import TOPOLOGY_ID as _OPEN_EJ_EVAP_ID, run_open_ejector_evap
+from r718_cycles.cycles.open_ejector_evap_cond import TOPOLOGY_ID as _OPEN_EJ_EC_ID, run_open_ejector_evap_cond
+from r718_cycles.cycles.open_ejector_evap_two_stage import TOPOLOGY_ID as _OPEN_EJ_2S_ID, run_open_ejector_evap_two_stage
+from r718_cycles.cycles.open_ejector_expansion import TOPOLOGY_ID as _OPEN_EJ_EXP_ID, run_open_ejector_expansion
+from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID, run_simple_stage
+from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID, run_steam_jet
+from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID, run_two_stage_flash
+from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID, run_two_stage_intercooler
 from r718_cycles.types import Conditions, ParameterSpec, Result
 
 CycleFn = Callable[[Conditions, Mapping[str, float]], Result]
@@ -82,29 +75,13 @@ class CycleSpec:
     parameters: tuple[ParameterSpec, ...]
 
 
-def _p_int(desc: str) -> ParameterSpec:
-    return ParameterSpec("P_int_Pa", "Pa", None, None, desc, default=None)
-
-
-def _n_stages(desc: str) -> ParameterSpec:
-    return ParameterSpec("n_stages", "count", 1.0, None, desc, default=None)
-
-
-def _t_int_out(desc: str) -> ParameterSpec:
-    return ParameterSpec("T_int_out_K", "K", None, None, desc, default=None)
-
-
-def _t_sink() -> ParameterSpec:
-    return ParameterSpec("T_sink_K", "K", None, None, "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.", default=None)
-
-def _t_gen() -> ParameterSpec:
-    return ParameterSpec("T_gen_K", "K", None, None, "Generator (motive vapour saturation) temperature. Required.", default=None)
-
-def _eta_pump() -> ParameterSpec:
-    return ParameterSpec("eta_pump", "dimensionless", 0.0, 1.0, "Condensate pump efficiency. Required. # TODO: verify source", default=None)
-
-def _motive_superheat() -> ParameterSpec:
-    return ParameterSpec("motive_superheat_K", "K", 0.0, None, "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.", default=0.0)
+def _p_int(desc: str) -> ParameterSpec: return ParameterSpec("P_int_Pa", "Pa", None, None, desc, default=None)
+def _n_stages(desc: str) -> ParameterSpec: return ParameterSpec("n_stages", "count", 1.0, None, desc, default=None)
+def _t_int_out(desc: str) -> ParameterSpec: return ParameterSpec("T_int_out_K", "K", None, None, desc, default=None)
+def _t_sink() -> ParameterSpec: return ParameterSpec("T_sink_K", "K", None, None, "Optional external heat-sink temperature; a warning is reported if T_int_out_K is colder than the sink.", default=None)
+def _t_gen() -> ParameterSpec: return ParameterSpec("T_gen_K", "K", None, None, "Generator (motive vapour saturation) temperature. Required.", default=None)
+def _eta_pump() -> ParameterSpec: return ParameterSpec("eta_pump", "dimensionless", 0.0, 1.0, "Condensate pump efficiency. Required. # TODO: verify source", default=None)
+def _motive_superheat() -> ParameterSpec: return ParameterSpec("motive_superheat_K", "K", 0.0, None, "Superheat of motive vapour above saturation at T_gen; 0 (default) means saturated vapour.", default=0.0)
 
 
 def _open_loop_params() -> tuple[ParameterSpec, ...]:
@@ -236,13 +213,25 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "Condenser liquid expands through an ejector nozzle, entrains "
             "evaporator vapour, and the two-phase mixture is separated at "
             "the lifted pressure P_d; vapour is compressed to the condenser. "
-            "State points 1..9 with stable role ids (see module docstring)."
+            "Selectable ejector: HEM 1D (maison) or Elbel 0D TESPy (Elbel0DEjector)."
         ),
         run=run_ejector_expansion,
         parameters=(
             *compressor_model_parameters(),
-            *ejector_model_parameters(),
+            *ejector_expansion_ejector_parameters(),
         ),
+    ),
+    _C1_TESPY_ID: CycleSpec(
+        topology_id=_C1_TESPY_ID,
+        label="C1 TESPy V2 pre-compression cycle (return pump to condenser)",
+        description=(
+            "TESPy V2 R718 pre-compression cycle with separator, vapour compressor, "
+            "return liquid pump to condenser and motive pump on condensed liquid. "
+            "Selectable TESPy ejector: Elbel 0D (Elbel0DEjector) or HEM 1D "
+            "constant-pressure. State points 1..12 contiguous."
+        ),
+        run=run_c1_return_pump_tespy_cycle,
+        parameters=c1_return_pump_tespy_parameters(),
     ),
     _BOOST_ID: CycleSpec(
         topology_id=_BOOST_ID,
@@ -340,6 +329,7 @@ __all__ = [
     "TOPOLOGIES",
     "CycleFn",
     "CycleSpec",
+    "run_c1_return_pump_tespy_cycle",
     "run_ejector_boost",
     "run_ejector_expansion",
     "run_n_stage_flash",

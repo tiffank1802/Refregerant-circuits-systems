@@ -147,6 +147,16 @@ Références :
         return failure_result(TOPOLOGY_ID, conditions, params, status, reason)
 
     check_param_types(params)
+    ej_choice = params.get("ejector_model", 0.0)
+    if isinstance(ej_choice, bool) or not isinstance(ej_choice, (int, float)):
+        raise TypeError(f"parameter 'ejector_model' must be a real number, got {type(ej_choice).__name__}")
+    ej_val = float(ej_choice)
+    if not math.isfinite(ej_val) or not ej_val.is_integer() or int(ej_val) not in (0, 1):
+        return fail("infeasible", f"ejector_model must be 0 (hem_1d) or 1 (elbel_0d), got {ej_choice!r}")
+    if int(ej_val) == 1:
+        from r718_cycles.cycles._ejector_expansion_elbel import run_ejector_expansion_elbel
+
+        return run_ejector_expansion_elbel(conditions, params, backend=backend)
     comp_spec, comp_model_reason = resolve_compressor_model(params)
     if comp_model_reason is not None or comp_spec is None:
         return fail("infeasible", comp_model_reason or "invalid compressor_model")
@@ -271,6 +281,11 @@ Références :
     if point.x_nozzle_exit is not None:
         diagnostics["nozzle_exit_quality"] = point.x_nozzle_exit
 
+    elbel_inactive = (
+        ("parameter 'eta_elbel' is inactive for ejector_model=0 and was ignored",)
+        if "eta_elbel" in params and params["eta_elbel"] is not None
+        else ()
+    )
     return Result(
         topology_id=TOPOLOGY_ID, status="ok", reason=None,
         cop=conditions.Q_evap_W / electric_power, cop_basis="electric",
@@ -290,7 +305,7 @@ Références :
             to_state_point(9, "expansion outlet / evaporator inlet", evap_inlet, "evap_inlet"),
         ),
         parameters_used=parameters_used_dict(conditions, params),
-        warnings=(FLASHING_WARNING, *model_inactive_warnings(params, has_compressor=True, has_ejector=True)),
+        warnings=(FLASHING_WARNING, *model_inactive_warnings(params, has_compressor=True, has_ejector=True), *elbel_inactive),
         stage_pressure_ratios=(p_cond / p_d,),
         stage_discharge_temperatures_K=(best.comp_discharge.T_K,),
         intercooler_duty_W=None,

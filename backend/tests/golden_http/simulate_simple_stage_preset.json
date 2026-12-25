@@ -12,26 +12,26 @@
         "ejector_throat_area_m2_per_kW": "cycle has no ejector (no ejector diagnostics)"
       },
       "values": {
-        "carnot_ratio": 0.5584196802482385,
+        "carnot_ratio": 0.5584196813345546,
         "cold_exergy_W": 107.85547366528859,
-        "compressor_specific_work_total_J_per_kg": 597878.1570990658,
-        "compressor_suction_volume_flow_m3_per_s_per_kW": 0.06332254338859183,
-        "discharge_temperature_K": 588.7041127097048,
+        "compressor_specific_work_total_J_per_kg": 597878.1559359888,
+        "compressor_suction_volume_flow_m3_per_s_per_kW": 0.06332254338859193,
+        "discharge_temperature_K": 588.7041121311469,
         "ejector_mixing_area_m2_per_kW": null,
         "ejector_mixing_to_throat_ratio": null,
         "ejector_nozzle_exit_area_m2_per_kW": null,
         "ejector_nozzle_exit_to_throat_ratio": null,
         "ejector_throat_area_m2_per_kW": null,
-        "electric_exergy_W": 257.52548362274223,
-        "evaporator_vapor_volume_flow_m3_per_s_per_kW": 0.06332254338859183,
-        "exergy_efficiency": 0.41881476018617914,
+        "electric_exergy_W": 257.52548312176765,
+        "evaporator_vapor_volume_flow_m3_per_s_per_kW": 0.06332254338859193,
+        "exergy_efficiency": 0.41881476100091614,
         "heat_exergy_W": 0.0,
         "n_wheels": 10.0,
-        "n_wheels_continuous": 9.761276034270463,
+        "n_wheels_continuous": 9.76127601528145,
         "pressure_ratio": 10.996186678681946,
-        "primary_cop": 1.5532443406104752,
-        "primary_energy_W": 643.8137090568556,
-        "tip_mach_first_wheel": 0.8482789654216079
+        "primary_cop": 1.5532443436320633,
+        "primary_energy_W": 643.8137078044191,
+        "tip_mach_first_wheel": 0.8482789654216072
       },
       "warnings": []
     },
@@ -69,7 +69,7 @@
           "id": "edge_3",
           "kind": "refrigerant",
           "label": "evap_outlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
           "source": "evaporator",
           "state_role": "evap_outlet",
           "target": "compressor_1"
@@ -79,7 +79,7 @@
           "id": "edge_4",
           "kind": "refrigerant",
           "label": "comp1_discharge",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
           "source": "compressor_1",
           "state_role": "comp1_discharge",
           "target": "condenser"
@@ -89,7 +89,7 @@
           "id": "edge_5",
           "kind": "refrigerant",
           "label": "cond_outlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
           "source": "condenser",
           "state_role": "cond_outlet",
           "target": "expansion_valve"
@@ -99,7 +99,7 @@
           "id": "edge_6",
           "kind": "refrigerant",
           "label": "evap_inlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
           "source": "expansion_valve",
           "state_role": "evap_inlet",
           "target": "evaporator"
@@ -203,25 +203,25 @@
       "topology_id": "simple_stage"
     },
     "result": {
-      "COP": 3.883110851526188,
+      "COP": 3.8831108590801584,
       "contract_version": "1.1",
       "cop_basis": "electric",
       "diagnostics": {},
-      "discharge_temperature_K": 588.7041127097048,
-      "electric_power_W": 257.52548362274223,
+      "discharge_temperature_K": 588.7041121311469,
+      "electric_power_W": 257.52548312176765,
       "flows": {
-        "Q_cond_W": 1257.5254836227423,
+        "Q_cond_W": 1257.5254831217676,
         "Q_evap_W": 1000.0,
         "Q_gen_W": null,
         "Q_int_W": null,
-        "W_comp_1_W": 257.52548362274223,
-        "W_comp_W": 257.52548362274223,
+        "W_comp_1_W": 257.52548312176765,
+        "W_comp_W": 257.52548312176765,
         "W_pump_W": null
       },
       "intercooler_duty_W": null,
       "mass_flows_kg_per_s": {
-        "condenser": 0.00043073238345462983,
-        "evaporator": 0.00043073238345462983
+        "condenser": 0.00043073238345463043,
+        "evaporator": 0.00043073238345463043
       },
       "parameters": {
         "Q_evap_W": 1000.0,
@@ -233,14 +233,14 @@
       "pressure_ratio": 10.996186678681946,
       "reason": null,
       "stage_discharge_temperatures_K": [
-        588.7041127097048
+        588.7041121311469
       ],
       "stage_intercooler_duties_W": [],
       "stage_pressure_ratios": [
         10.996186678681946
       ],
       "stage_suction_volume_flows_m3_per_s": [
-        0.06332254338859183
+        0.06332254338859193
       ],
       "state_points": [
         {
@@ -249,51 +249,51 @@
           "h_J_per_kg": 2510061.94120629,
           "index": 1,
           "label": "compressor suction / evaporator outlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
-          "rho_kg_per_m3": 0.0068021965070378144,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
+          "rho_kg_per_m3": 0.006802196507037814,
           "role": "evap_outlet",
-          "s_J_per_kgK": 9024.813965081537,
+          "s_J_per_kgK": 9024.813965081536,
           "x": 1.0
         },
         {
           "P_Pa": 9594.998843682066,
-          "T_K": 588.7041127097048,
-          "h_J_per_kg": 3107940.0983053558,
+          "T_K": 588.7041121311469,
+          "h_J_per_kg": 3107940.0971422787,
           "index": 2,
           "label": "compressor discharge / condenser inlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
-          "rho_kg_per_m3": 0.035322309741993824,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
+          "rho_kg_per_m3": 0.03532230977673497,
           "role": "comp1_discharge",
-          "s_J_per_kgK": 9355.482020655465,
+          "s_J_per_kgK": 9355.482018679808,
           "x": null
         },
         {
           "P_Pa": 9594.998843682066,
           "T_K": 318.15,
-          "h_J_per_kg": 188434.78148442818,
+          "h_J_per_kg": 188434.78148443147,
           "index": 3,
           "label": "condenser outlet / expansion inlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
           "rho_kg_per_m3": 990.1727891055814,
           "role": "cond_outlet",
-          "s_J_per_kgK": 638.6141508801651,
+          "s_J_per_kgK": 638.6141508801618,
           "x": 0.0
         },
         {
           "P_Pa": 872.575113905957,
-          "T_K": 278.1499999999996,
-          "h_J_per_kg": 188434.78148442818,
+          "T_K": 278.15000000000003,
+          "h_J_per_kg": 188434.78148443147,
           "index": 4,
           "label": "expansion outlet / evaporator inlet",
-          "mass_flow_kg_per_s": 0.00043073238345462983,
-          "rho_kg_per_m3": 0.10112219814697516,
+          "mass_flow_kg_per_s": 0.00043073238345463043,
+          "rho_kg_per_m3": 0.1011221981469563,
           "role": "evap_inlet",
-          "s_J_per_kgK": 678.1407322147021,
-          "x": 0.06726074977621295
+          "s_J_per_kgK": 678.1407322150782,
+          "x": 0.06726074977622752
         }
       ],
       "status": "ok",
-      "suction_volume_flow_m3_per_s": 0.06332254338859183,
+      "suction_volume_flow_m3_per_s": 0.06332254338859193,
       "thermal_input_W": 0.0,
       "topology_id": "simple_stage",
       "warnings": []

@@ -331,7 +331,7 @@ def _ejector_expansion_graph(params: Mapping[str, float]) -> Graph:
     """Graphe de l'expansion éjecteur : éjecteur, séparateur, compresseur."""
     b = _Builder("ejector_expansion", params)
     b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
-    b.node("ejector", "ejector", "Ejector (expansion device)", 2, 1, editable=_EJECTOR_PARAMS); b.node("separator", "separator", "Separator", 3, 1)
+    b.node("ejector", "ejector", "Ejector (expansion device)", 2, 1, editable=(*_EJECTOR_PARAMS, "eta_elbel")); b.node("separator", "separator", "Separator", 3, 1)
     b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 5, 1)
     b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_sink", "heat_sink", "Heat sink", 6, 1)
     b.node("power_source", "power_source", "Electric supply", 4, 3); b.refr("evaporator", "ejector", "evap_outlet", "suction")
@@ -363,6 +363,7 @@ def _ejector_boost_graph(params: Mapping[str, float]) -> Graph:
     b.edge("power_source", "pump", "work", "electric work", flow_key="W_pump_W")
     return b.build()
 
+from r718_cycles._graph_c1_tespy import build_c1_return_pump_tespy_graph
 from r718_cycles._graphs_open import open_graph_builders
 
 
@@ -375,6 +376,7 @@ GRAPH_BUILDERS: dict[str, Callable[[Mapping[str, float]], Graph]] = {
     "steam_jet_single": _steam_jet_graph,
     "ejector_expansion": _ejector_expansion_graph,
     "ejector_boost": _ejector_boost_graph,
+    "c1_return_pump_tespy": lambda p: build_c1_return_pump_tespy_graph(_Builder, p),
     **open_graph_builders(_Builder),
 }
 

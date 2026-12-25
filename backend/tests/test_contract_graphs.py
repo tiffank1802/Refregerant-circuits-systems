@@ -25,6 +25,7 @@ EXPECTED_COUNTS = {  # (nodes, edges) at the fixture parameters (cascades: N = 3
     "n_stage_intercooler": (11, 15),
     "steam_jet_single": (10, 11),
     "ejector_expansion": (9, 10),
+    "c1_return_pump_tespy": (13, 17),
     "ejector_boost": (11, 13),
     "open_base": (11, 15),
     "open_ejector_evap": (14, 19),

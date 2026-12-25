@@ -69,9 +69,10 @@ from r718_cycles.cycles_tespy.c1_precompression import (
     DEBIT_REFERENCE_KG_PER_S,
     TRIPLE_POINT_K,
 )
+from r718_cycles.cycles_tespy.c1_states import build_c1_v2_state_points
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
 from r718_cycles.props import DEFAULT_BACKEND, PropertyDomainError
-from r718_cycles.types import Conditions, Status
+from r718_cycles.types import Conditions, StatePoint, Status
 
 # Tolérance relative de la garde de seconde loi au niveau du cycle V2.
 _SECOND_LAW_REL_TOL = 1e-9
@@ -116,6 +117,8 @@ class C1ReturnPumpResult:
     return_pump_power_W: float | None = None
     condenser_duty_W: float | None = None
     diagnostics: dict[str, float] = field(default_factory=dict)
+    state_points: tuple[StatePoint, ...] = ()
+    mass_flows_kg_per_s: dict[str, float] = field(default_factory=dict)
 
 
 def _failure(status: Status, reason: str) -> C1ReturnPumpResult:
@@ -369,6 +372,10 @@ def _extract_and_scale(
     if electric_ref <= 0:
         return _failure("not_converged", "non-positive total electric power in solution")
     scale = conditions.Q_evap_W / q_evap
+    state_points, state_err = build_c1_v2_state_points(built, scale)
+    if state_err is not None:
+        return _failure("out_of_domain", state_err)
+    m_sec_s, m_pri_s, m_vap_s, m_liq_s = m_sec * scale, m_pri * scale, m_vap * scale, m_liq * scale
     return C1ReturnPumpResult(
         status="ok", reason=None, warnings=point.warnings, ejector_model=ejector_model,
         entrainment_ratio=w, discharge_pressure_Pa=p_d, discharge_to_evap_pressure_ratio=p_d / p_s,
@@ -376,9 +383,14 @@ def _extract_and_scale(
         compressor_power_W=p_comp * scale, motive_pump_power_W=p_mp * scale,
         return_pump_power_W=p_rp * scale, condenser_duty_W=abs(q_cond) * scale,
         diagnostics={
-            "mass_flow_secondary_kg_per_s": m_sec * scale, "mass_flow_primary_kg_per_s": m_pri * scale,
-            "mass_flow_compressor_kg_per_s": m_vap * scale, "mass_flow_return_liquid_kg_per_s": m_liq * scale,
+            "mass_flow_secondary_kg_per_s": m_sec_s, "mass_flow_primary_kg_per_s": m_pri_s,
+            "mass_flow_compressor_kg_per_s": m_vap_s, "mass_flow_return_liquid_kg_per_s": m_liq_s,
             "second_law_entropy_gap_J_per_kgK": entropy_gap,
+        },
+        state_points=state_points,
+        mass_flows_kg_per_s={
+            "suction": m_sec_s, "motive": m_pri_s,
+            "compressor": m_vap_s, "return_liquid": m_liq_s, "condenser": m_vap_s + m_liq_s,
         },
     )
 
@@ -472,21 +484,15 @@ def run_c1_return_pump_tespy(
     if q_evap_w <= 0.0:
         return _failure("infeasible", f"Q_evap_W must be positive, got {q_evap_w!r}")
     if t_cond_k <= t_evap_k:
-        return _failure(
-            "infeasible",
-            f"T_cond_K must exceed T_evap_K (got T_cond_K={t_cond_k!r}, T_evap_K={t_evap_k!r})",
-        )
+        return _failure("infeasible", f"T_cond_K must exceed T_evap_K (got {t_cond_k!r}, {t_evap_k!r})")
     if t_evap_k < TRIPLE_POINT_K:
-        return _failure(
-            "out_of_domain",
-            f"T_evap_K={t_evap_k!r} is below the water triple point ({TRIPLE_POINT_K} K)",
-        )
+        return _failure("out_of_domain", f"T_evap_K={t_evap_k!r} is below the water triple point ({TRIPLE_POINT_K} K)")
     if "ejector_model" not in params:
         return _failure("infeasible", "missing required parameter: ejector_model")
     ejector_model = str(params["ejector_model"])
-    for name in _SCALAR_PARAMS:
-        if name not in params:
-            return _failure("infeasible", f"missing required parameter: {name}")
+    missing_scalar = [name for name in _SCALAR_PARAMS if name not in params]
+    if missing_scalar:
+        return _failure("infeasible", f"missing required parameter: {missing_scalar[0]}")
     try:
         ejector_cls = get_tespy_ejector_component(ejector_model)
         ejector_params = _validate_ejector_params(ejector_cls, params)

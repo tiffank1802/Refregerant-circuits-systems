@@ -141,6 +141,14 @@ def test_cycle_equivalence_seeded_grid(topology_id: str) -> None:
         base_params: dict[str, float] = {}
         if topology_id != "steam_jet_single":
             base_params["eta_is"] = rng.uniform(0.6, 0.85)
+        if topology_id == "c1_return_pump_tespy":
+            base_params.update({  # fixtures — TODO: verify source
+                "eta_elbel": rng.uniform(0.45, 0.85),
+                "pump_pr": 1.05,
+                "pump_eta_s": 0.7,
+                "return_pump_eta_s": 0.7,
+                "discharge_to_evap_pressure_ratio": 1.3,
+            })
         if topology_id in ("two_stage_flash_tank", "two_stage_intercooler", "open_ejector_evap_two_stage"):
             base_params["P_int_Pa"] = p_geom
         if topology_id in ("two_stage_intercooler", "n_stage_intercooler", "open_ejector_evap_two_stage"):

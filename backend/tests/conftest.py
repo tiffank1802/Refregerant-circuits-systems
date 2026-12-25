@@ -34,6 +34,15 @@ def contract_fixture_params() -> dict[str, dict[str, float]]:
         },
         "steam_jet_single": {**EJECTOR, "eta_pump": 0.7, "T_gen_K": 393.15},
         "ejector_expansion": {"eta_is": 0.7, **EJECTOR},
+        "c1_return_pump_tespy": {  # illustrative fixtures — TODO: verify source
+            "ejector_model": 0.0,
+            "eta_elbel": 0.65,  # fixture — TODO: verify source
+            "eta_is": 0.7,  # fixture — TODO: verify source
+            "pump_pr": 1.05,  # fixture — TODO: verify source
+            "pump_eta_s": 0.7,  # fixture — TODO: verify source
+            "return_pump_eta_s": 0.7,  # fixture — TODO: verify source
+            "discharge_to_evap_pressure_ratio": 1.3,  # fixture — TODO: verify source
+        },
         "ejector_boost": {
             **EJECTOR, "eta_is": 0.7, "eta_pump": 0.7, "T_gen_K": 393.15, "P_mid_Pa": p_int,
         },

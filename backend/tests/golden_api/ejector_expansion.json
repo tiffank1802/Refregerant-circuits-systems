@@ -8,7 +8,7 @@
         "id": "edge_1",
         "kind": "refrigerant",
         "label": "evap_outlet",
-        "mass_flow_kg_per_s": 0.00040207696362637473,
+        "mass_flow_kg_per_s": 0.0004020769636263694,
         "source": "evaporator",
         "state_role": "evap_outlet",
         "target": "ejector"
@@ -18,7 +18,7 @@
         "id": "edge_2",
         "kind": "refrigerant",
         "label": "cond_outlet",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
         "source": "condenser",
         "state_role": "cond_outlet",
         "target": "ejector"
@@ -28,7 +28,7 @@
         "id": "edge_3",
         "kind": "refrigerant",
         "label": "ejector_outlet",
-        "mass_flow_kg_per_s": 0.0008326513847174546,
+        "mass_flow_kg_per_s": 0.0008326513847174437,
         "source": "ejector",
         "state_role": "ejector_outlet",
         "target": "separator"
@@ -38,7 +38,7 @@
         "id": "edge_4",
         "kind": "refrigerant",
         "label": "sep_vapor_out",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
         "source": "separator",
         "state_role": "sep_vapor_out",
         "target": "compressor_1"
@@ -48,7 +48,7 @@
         "id": "edge_5",
         "kind": "refrigerant",
         "label": "sep_liquid_out",
-        "mass_flow_kg_per_s": 0.00040207696362637473,
+        "mass_flow_kg_per_s": 0.0004020769636263694,
         "source": "separator",
         "state_role": "sep_liquid_out",
         "target": "expansion_valve"
@@ -58,7 +58,7 @@
         "id": "edge_6",
         "kind": "refrigerant",
         "label": "evap_inlet",
-        "mass_flow_kg_per_s": 0.00040207696362637473,
+        "mass_flow_kg_per_s": 0.0004020769636263694,
         "source": "expansion_valve",
         "state_role": "evap_inlet",
         "target": "evaporator"
@@ -68,7 +68,7 @@
         "id": "edge_7",
         "kind": "refrigerant",
         "label": "comp_discharge",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
         "source": "compressor_1",
         "state_role": "comp_discharge",
         "target": "condenser"
@@ -132,7 +132,8 @@
           "ejector_model",
           "eta_nozzle",
           "eta_mix",
-          "eta_diffuser"
+          "eta_diffuser",
+          "eta_elbel"
         ],
         "id": "ejector",
         "label": "Ejector (expansion device)",
@@ -222,43 +223,43 @@
     "topology_id": "ejector_expansion"
   },
   "result": {
-    "COP": 3.9482294550606256,
+    "COP": 3.948229455060737,
     "contract_version": "1.1",
     "cop_basis": "electric",
     "diagnostics": {
       "discharge_to_evap_pressure_ratio": 1.032917816792989,
       "ejector_discharge_pressure_Pa": 901.2983816436349,
-      "ejector_suction_volume_flow_m3_per_s": 0.05910987182013493,
-      "mixing_area_m2": 0.0009152383563418507,
-      "mixing_to_throat_area_ratio": 283.8772410322503,
-      "mixing_velocity_m_per_s": 69.10811297665093,
+      "ejector_suction_volume_flow_m3_per_s": 0.05910987182013415,
+      "mixing_area_m2": 0.0009152383563377125,
+      "mixing_to_throat_area_ratio": 283.877246101263,
+      "mixing_velocity_m_per_s": 69.10811297696023,
       "n_roots": 1.0,
-      "nozzle_exit_area_m2": 2.8479062768552976e-05,
-      "nozzle_exit_quality": 0.06328537018144952,
-      "nozzle_exit_to_throat_area_ratio": 8.833281199265468,
-      "nozzle_exit_velocity_m_per_s": 140.6761297333779,
+      "nozzle_exit_area_m2": 2.8479062768414865e-05,
+      "nozzle_exit_quality": 0.06328537018142856,
+      "nozzle_exit_to_throat_area_ratio": 8.833281356992773,
+      "nozzle_exit_velocity_m_per_s": 140.67612973400747,
       "pressure_lift_Pa": 28.72326773767793,
-      "separator_quality": 0.5171124782720835,
-      "throat_area_m2": 3.224063870051047e-06,
+      "separator_quality": 0.5171124782720907,
+      "throat_area_m2": 3.224063812466442e-06,
       "w_entrainment_ratio": 0.9338152568550349,
       "w_solver_iterations": 32.0
     },
-    "discharge_temperature_K": 584.3269880145801,
-    "electric_power_W": 253.27808613510405,
+    "discharge_temperature_K": 584.3269880145763,
+    "electric_power_W": 253.27808613509688,
     "flows": {
-      "Q_cond_W": 1253.2780861429528,
+      "Q_cond_W": 1253.2780861429312,
       "Q_evap_W": 1000.0,
       "Q_gen_W": null,
       "Q_int_W": null,
-      "W_comp_1_W": 253.27808613510405,
-      "W_comp_W": 253.27808613510405,
+      "W_comp_1_W": 253.27808613509688,
+      "W_comp_W": 253.27808613509688,
       "W_pump_W": null
     },
     "intercooler_duty_W": null,
     "mass_flows_kg_per_s": {
-      "condenser": 0.0004305744210910799,
-      "motive": 0.0004305744210910799,
-      "suction": 0.00040207696362637473
+      "condenser": 0.0004305744210910742,
+      "motive": 0.0004305744210910742,
+      "suction": 0.0004020769636263694
     },
     "parameters": {
       "Q_evap_W": 1000.0,
@@ -273,14 +274,14 @@
     "pressure_ratio": 10.996186678681946,
     "reason": null,
     "stage_discharge_temperatures_K": [
-      584.3269880145801
+      584.3269880145763
     ],
     "stage_intercooler_duties_W": [],
     "stage_pressure_ratios": [
       10.645751772220358
     ],
     "stage_suction_volume_flows_m3_per_s": [
-      0.06138361133594692
+      0.061383611335944256
     ],
     "state_points": [
       {
@@ -289,111 +290,111 @@
         "h_J_per_kg": 2510061.94120629,
         "index": 1,
         "label": "evaporator outlet / ejector suction",
-        "mass_flow_kg_per_s": 0.00040207696362637473,
-        "rho_kg_per_m3": 0.0068021965070378144,
+        "mass_flow_kg_per_s": 0.0004020769636263694,
+        "rho_kg_per_m3": 0.006802196507037814,
         "role": "evap_outlet",
-        "s_J_per_kgK": 9024.813965081537,
+        "s_J_per_kgK": 9024.813965081536,
         "x": 1.0
       },
       {
         "P_Pa": 9594.998843682066,
-        "T_K": 584.3269880145801,
-        "h_J_per_kg": 3099146.6694947137,
+        "T_K": 584.3269880145763,
+        "h_J_per_kg": 3099146.6694947053,
         "index": 2,
         "label": "compressor discharge / condenser inlet",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
-        "rho_kg_per_m3": 0.03558711946466086,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
+        "rho_kg_per_m3": 0.03558711946466109,
         "role": "comp_discharge",
-        "s_J_per_kgK": 9340.489302642858,
+        "s_J_per_kgK": 9340.489302642845,
         "x": null
       },
       {
         "P_Pa": 9594.998843682066,
         "T_K": 318.15,
-        "h_J_per_kg": 188434.78148442818,
+        "h_J_per_kg": 188434.78148443147,
         "index": 3,
         "label": "condenser outlet / ejector motive inlet",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
         "rho_kg_per_m3": 990.1727891055814,
         "role": "cond_outlet",
-        "s_J_per_kgK": 638.6141508801651,
+        "s_J_per_kgK": 638.6141508801618,
         "x": 0.0
       },
       {
         "P_Pa": 872.575113905957,
-        "T_K": 278.1499999999996,
-        "h_J_per_kg": 178539.8947460471,
+        "T_K": 278.15000000000003,
+        "h_J_per_kg": 178539.89474596182,
         "index": 4,
         "label": "motive nozzle exit",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
-        "rho_kg_per_m3": 0.10747368055179252,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
+        "rho_kg_per_m3": 0.10747368055183132,
         "role": "nozzle_exit",
-        "s_J_per_kgK": 642.5668090136189,
-        "x": 0.06328537018144952
+        "s_J_per_kgK": 642.566809013678,
+        "x": 0.06328537018142856
       },
       {
         "P_Pa": 872.575113905957,
-        "T_K": 278.1499999999996,
-        "h_J_per_kg": 1307131.6013703463,
+        "T_K": 278.15000000000003,
+        "h_J_per_kg": 1307131.6013703265,
         "index": 5,
         "label": "mixing section (constant-pressure mixing)",
-        "mass_flow_kg_per_s": 0.0008326513847174546,
-        "rho_kg_per_m3": 0.01316436640591861,
+        "mass_flow_kg_per_s": 0.0008326513847174437,
+        "rho_kg_per_m3": 0.013164366405919042,
         "role": "mixing_section",
-        "s_J_per_kgK": 4700.059912103047,
-        "x": 0.5167095032673358
+        "s_J_per_kgK": 4700.059912103156,
+        "x": 0.5167095032673343
       },
       {
         "P_Pa": 901.2983816436349,
-        "T_K": 278.6151525061669,
-        "h_J_per_kg": 1309519.567009943,
+        "T_K": 278.61515250616736,
+        "h_J_per_kg": 1309519.5670099447,
         "index": 6,
         "label": "ejector outlet (separator inlet)",
-        "mass_flow_kg_per_s": 0.0008326513847174546,
-        "rho_kg_per_m3": 0.013564629256517106,
+        "mass_flow_kg_per_s": 0.0008326513847174437,
+        "rho_kg_per_m3": 0.013564629256517332,
         "role": "ejector_outlet",
-        "s_J_per_kgK": 4700.916996011709,
-        "x": 0.5171124782720836
+        "s_J_per_kgK": 4700.916996011879,
+        "x": 0.5171124782720906
       },
       {
         "P_Pa": 901.2983816436349,
-        "T_K": 278.6151525061669,
-        "h_J_per_kg": 2510913.663239268,
+        "T_K": 278.61515250616736,
+        "h_J_per_kg": 2510913.6632392686,
         "index": 7,
         "label": "separator vapor outlet / compressor suction",
-        "mass_flow_kg_per_s": 0.0004305744210910799,
-        "rho_kg_per_m3": 0.007014485002105615,
+        "mass_flow_kg_per_s": 0.0004305744210910742,
+        "rho_kg_per_m3": 0.007014485002105827,
         "role": "sep_vapor_out",
-        "s_J_per_kgK": 9012.936946910722,
+        "s_J_per_kgK": 9012.936946910708,
         "x": 1.0
       },
       {
         "P_Pa": 901.2983816436349,
-        "T_K": 278.6151525061669,
-        "h_J_per_kg": 22975.909266300256,
+        "T_K": 278.61515250616736,
+        "h_J_per_kg": 22975.909266266794,
         "index": 8,
         "label": "separator liquid outlet",
-        "mass_flow_kg_per_s": 0.00040207696362637473,
+        "mass_flow_kg_per_s": 0.0004020769636263694,
         "rho_kg_per_m3": 999.9082687304594,
         "role": "sep_liquid_out",
-        "s_J_per_kgK": 83.27992146240952,
+        "s_J_per_kgK": 83.27992146264808,
         "x": 0.0
       },
       {
         "P_Pa": 872.575113905957,
-        "T_K": 278.1499999999996,
-        "h_J_per_kg": 22975.909266300256,
+        "T_K": 278.15000000000003,
+        "h_J_per_kg": 22975.909266266794,
         "index": 9,
         "label": "expansion outlet / evaporator inlet",
-        "mass_flow_kg_per_s": 0.00040207696362637473,
-        "rho_kg_per_m3": 8.581857875986952,
+        "mass_flow_kg_per_s": 0.0004020769636263694,
+        "rho_kg_per_m3": 8.581857875978699,
         "role": "evap_inlet",
-        "s_J_per_kgK": 83.28589770766793,
-        "x": 0.0007858277503613513
+        "s_J_per_kgK": 83.28589770793874,
+        "x": 0.000785827750362137
       }
     ],
     "status": "ok",
-    "suction_volume_flow_m3_per_s": 0.06138361133594692,
+    "suction_volume_flow_m3_per_s": 0.061383611335944256,
     "thermal_input_W": 0.0,
     "topology_id": "ejector_expansion",
     "warnings": [
@@ -407,7 +408,7 @@
       "Q_evap_W"
     ],
     "contract_version": "1.1",
-    "description": "Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. State points 1..9 with stable role ids (see module docstring).",
+    "description": "Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. Selectable ejector: HEM 1D (maison) or Elbel 0D TESPy (Elbel0DEjector).",
     "dynamic_parameters": [],
     "family": "electric",
     "id": "ejector_expansion",
@@ -454,16 +455,17 @@
       {
         "active_values": null,
         "choices": [
-          "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante"
+          "HEM 1D (maison)",
+          "Elbel 0D TESPy (Elbel0DEjector)"
         ],
         "default": 0.0,
         "depends_on": null,
-        "description": "Selected ejector model index (0 = HEM 1D constant-pressure mixing).",
+        "description": "Selected ejector component index (0 = HEM 1D maison, 1 = Elbel 0D TESPy Elbel0DEjector).",
         "group": "ejector",
         "illustrative": false,
         "kind": "int",
         "label": "Ejector model",
-        "max": 0.0,
+        "max": 1.0,
         "min": 0.0,
         "name": "ejector_model",
         "required": false,
@@ -477,7 +479,7 @@
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "Ejector motive nozzle efficiency. Required. # TODO: verify source",
+        "description": "Nozzle isentropic efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -496,7 +498,7 @@
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "Ejector mixing efficiency. Required. # TODO: verify source",
+        "description": "Mixing efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -515,7 +517,7 @@
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "Ejector diffuser efficiency. Required. # TODO: verify source",
+        "description": "Diffuser efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -523,6 +525,25 @@
         "max": 1.0,
         "min": 0.0,
         "name": "eta_diffuser",
+        "required": true,
+        "source": null,
+        "unit": "dimensionless"
+      },
+      {
+        "active_values": [
+          1
+        ],
+        "choices": null,
+        "default": null,
+        "depends_on": "ejector_model",
+        "description": "Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+        "group": "ejector",
+        "illustrative": true,
+        "kind": "float",
+        "label": "Elbel 0D efficiency",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "eta_elbel",
         "required": true,
         "source": null,
         "unit": "dimensionless"

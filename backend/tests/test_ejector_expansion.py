@@ -190,8 +190,46 @@ def test_registry_entry() -> None:
         "eta_nozzle",
         "eta_mix",
         "eta_diffuser",
+        "eta_elbel",
     }
     assert by_name["compressor_model"].default == 0.0
     assert by_name["ejector_model"].default == 0.0
-    for name in ("eta_is", "eta_nozzle", "eta_mix", "eta_diffuser"):
+    assert by_name["ejector_model"].choices is not None and len(by_name["ejector_model"].choices) == 2
+    assert by_name["eta_elbel"].depends_on == "ejector_model"
+    assert by_name["eta_elbel"].active_values == (1,)
+    for name in ("eta_is", "eta_nozzle", "eta_mix", "eta_diffuser", "eta_elbel"):
         assert by_name[name].default is None
+
+
+def test_elbel_0d_tespy_ejector_branch(conditions: Conditions) -> None:
+    """Branche Elbel 0D TESPy (ejector_model = 1) sur ejector_expansion."""
+    # TODO: verify source for eta_elbel / eta_is fixtures below.
+    params_elbel = {"ejector_model": 1.0, "eta_is": 0.7, "eta_elbel": 0.65}
+    res = run_ejector_expansion(conditions, params_elbel)
+    assert res.status == "ok", res.reason
+    assert res.cop is not None and res.cop > 0.0
+    assert res.electric_power_W is not None and res.electric_power_W > 0.0
+    assert res.condenser_duty_W == pytest.approx(
+        conditions.Q_evap_W + res.electric_power_W, rel=1e-6
+    )
+    assert [sp.id for sp in res.state_points] == list(range(1, 10))
+    assert res.diagnostics["separator_quality"] == pytest.approx(
+        1.0 / (1.0 + res.diagnostics["w_entrainment_ratio"]), rel=1e-6
+    )
+    assert "throat_area_m2" not in res.diagnostics
+    assert any("Elbel0DEjector" in w for w in res.warnings)
+
+    # Paramètres HEM inactifs signalés sans bloquer le calcul.
+    res_inactive = run_ejector_expansion(conditions, {**params_elbel, "eta_nozzle": 0.9})
+    assert res_inactive.status == "ok"
+    assert any("eta_nozzle" in w and "inactive" in w for w in res_inactive.warnings)
+
+    # eta_elbel inactif quand ejector_model = 0 est également signalé.
+    res_hem_inactive = run_ejector_expansion(conditions, {**PARAMS, "eta_elbel": 0.65})
+    assert res_hem_inactive.status == "ok"
+    assert any("eta_elbel" in w and "inactive" in w for w in res_hem_inactive.warnings)
+
+    # Paramètre manquant hors ok -> aucun nombre (règle n°5).
+    res_missing = run_ejector_expansion(conditions, {"ejector_model": 1.0, "eta_is": 0.7})
+    assert res_missing.status == "infeasible"
+    assert res_missing.cop is None and res_missing.diagnostics == {} and res_missing.state_points == ()

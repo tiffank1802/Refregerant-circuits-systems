@@ -27,7 +27,7 @@ from api.service import SimulationService
 from api.settings import Settings
 
 API_PREFIX = "/api/v1"
-LOCALHOST_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+LOCALHOST_ORIGIN_REGEX = r"^https?://((localhost|127\.0\.0\.1)(:\d+)?|([a-z0-9-]+\.)?e2b\.app)$"
 _ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
     404: {"model": ErrorResponse, "description": "Unknown topology, preset or map"},
     422: {"model": ErrorResponse, "description": "Invalid request"},

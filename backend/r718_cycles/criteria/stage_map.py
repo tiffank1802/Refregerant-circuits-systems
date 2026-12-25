@@ -121,6 +121,9 @@ TOPOLOGY_STAGE_MAP: dict[str, TopologyStages] = {
     "ejector_expansion": TopologyStages(
         "fixed", (StageSpec("sep_vapor_out", "comp_discharge", "motive"),)
     ),
+    "c1_return_pump_tespy": TopologyStages(
+        "fixed", (StageSpec("sep_vapor_out", "comp_discharge", "compressor"),)
+    ),
     "ejector_boost": TopologyStages(
         "fixed", (StageSpec("ejector_outlet", "comp_discharge", "compressor"),)
     ),
