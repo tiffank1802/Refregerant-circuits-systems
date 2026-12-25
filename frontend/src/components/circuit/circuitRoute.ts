@@ -66,33 +66,6 @@ function simplify(points: Pt[]): Pt[] {
   return out;
 }
 
-/** Longueur de superposition colinéaire avec des segments déjà routés. */
-function overlapLength(points: Pt[], previous: Pt[][]): number {
-  let total = 0;
-  for (let i = 0; i + 1 < points.length; i += 1) {
-    const a = points[i]!;
-    const b = points[i + 1]!;
-    for (const other of previous) {
-      for (let j = 0; j + 1 < other.length; j += 1) {
-        const c = other[j]!;
-        const d = other[j + 1]!;
-        if (a.y === b.y && c.y === d.y && a.y === c.y) {
-          const overlap =
-            Math.min(Math.max(a.x, b.x), Math.max(c.x, d.x)) -
-            Math.max(Math.min(a.x, b.x), Math.min(c.x, d.x));
-          total += Math.max(0, overlap);
-        } else if (a.x === b.x && c.x === d.x && a.x === c.x) {
-          const overlap =
-            Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y)) -
-            Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y));
-          total += Math.max(0, overlap);
-        }
-      }
-    }
-  }
-  return total;
-}
-
 export interface RouteOptions {
   /** Coût par crossing avec un tracé déjà posé (absent/0 = ignorés). */
   crossingCost?: number;
@@ -102,36 +75,6 @@ export interface RouteResult {
   points: Pt[];
   /** Vrai si le repli en L a été utilisé (Dijkstra sans chemin). */
   fellBack: boolean;
-}
-
-/**
- * Croisements avec les tracés déjà routés, comptés une fois : le pas
- * candidat compte l'intersection avec un segment précédent s'il arrive
- * exactement sur ce segment en un point intérieur à celui-ci (les pas
- * de grille sont adjacents — un croisement tombe toujours sur un nœud
- * de grille partagé, jamais à l'intérieur d'un pas).
- */
-function crossingCount(ax: number, ay: number, bx: number, by: number, previous: Pt[][]): number {
-  let total = 0;
-  const vertical = ax === bx;
-  for (const other of previous) {
-    for (let j = 0; j + 1 < other.length; j += 1) {
-      const c = other[j]!;
-      const d = other[j + 1]!;
-      if (vertical && c.y === d.y) {
-        // Pas vertical (ax,ay)->(ax,by) : croise la ligne horizontale y=by.
-        if (c.y === by && ((c.x < ax && ax < d.x) || (d.x < ax && ax < c.x))) {
-          total += 1;
-        }
-      } else if (!vertical && c.x === d.x) {
-        // Pas horizontal (ax,ay)->(bx,ay) : croise la ligne verticale x=bx.
-        if (c.x === bx && ((c.y < ay && ay < d.y) || (d.y < ay && ay < c.y))) {
-          total += 1;
-        }
-      }
-    }
-  }
-  return total;
 }
 
 /**
@@ -195,8 +138,52 @@ export function routeEdge(
     }
     return clear;
   };
-  const overlapOf = (ax: number, ay: number, bx: number, by: number): number =>
-    overlapLength([{ x: ax, y: ay }, { x: bx, y: by }], previous);
+  // Index des segments déjà routés par ligne : superposition et
+  // croisements ne concernent que les parallèles sur la même ligne —
+  // lookup sur les seuls segments de la ligne, pas de balayage total.
+  const hByY = new Map<number, { lo: number; hi: number }[]>();
+  const vByX = new Map<number, { lo: number; hi: number }[]>();
+  for (const path of previous) {
+    for (let j = 0; j + 1 < path.length; j += 1) {
+      const c = path[j]!;
+      const d = path[j + 1]!;
+      if (c.y === d.y && c.x !== d.x) {
+        const list = hByY.get(c.y) ?? [];
+        list.push({ lo: Math.min(c.x, d.x), hi: Math.max(c.x, d.x) });
+        hByY.set(c.y, list);
+      } else if (c.x === d.x && c.y !== d.y) {
+        const list = vByX.get(c.x) ?? [];
+        list.push({ lo: Math.min(c.y, d.y), hi: Math.max(c.y, d.y) });
+        vByX.set(c.x, list);
+      }
+    }
+  }
+  const overlapOf = (ax: number, ay: number, bx: number, by: number): number => {
+    if (ay === by) {
+      const lo = Math.min(ax, bx);
+      const hi = Math.max(ax, bx);
+      let total = 0;
+      for (const r of hByY.get(ay) ?? []) total += Math.max(0, Math.min(hi, r.hi) - Math.max(lo, r.lo));
+      return total;
+    }
+    const lo = Math.min(ay, by);
+    const hi = Math.max(ay, by);
+    let total = 0;
+    for (const r of vByX.get(ax) ?? []) total += Math.max(0, Math.min(hi, r.hi) - Math.max(lo, r.lo));
+    return total;
+  };
+  // Croisements comptés une fois, au nœud d'arrivée du pas (un pas
+  // vertical arrive sur la ligne y=by, un pas horizontal sur x=bx) ;
+  // intérieur strict au segment croisé.
+  const crossingsOf = (ax: number, ay: number, bx: number, by: number): number => {
+    let total = 0;
+    if (ax === bx) {
+      for (const r of hByY.get(by) ?? []) if (r.lo < ax && ax < r.hi) total += 1;
+    } else {
+      for (const r of vByX.get(bx) ?? []) if (r.lo < ay && ay < r.hi) total += 1;
+    }
+    return total;
+  };
 
   // État : (xi, yi, dir) avec dir 0=départ, 1=horizontal, 2=vertical.
   const stateKey = (xi: number, yi: number, dir: number): string => `${xi},${yi},${dir}`;
@@ -204,7 +191,43 @@ export function routeEdge(
   const prev = new Map<string, string>();
   const startKey = stateKey(startXi, startYi, 0);
   dist.set(startKey, 0);
-  const open = new Set<string>([startKey]);
+  // File de priorité (distance, séquence d'insertion) : même départage
+  // des égalités que l'ancien balayage linéaire, en O(log n) par pas.
+  const heap: { d: number; seq: number; key: string }[] = [];
+  let heapSeq = 0;
+  const heapLess = (a: { d: number; seq: number }, b: { d: number; seq: number }): boolean =>
+    a.d !== b.d ? a.d < b.d : a.seq < b.seq;
+  const heapPush = (d: number, key: string): void => {
+    heap.push({ d, seq: heapSeq, key });
+    heapSeq += 1;
+    let i = heap.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (!heapLess(heap[i]!, heap[parent]!)) break;
+      [heap[i], heap[parent]] = [heap[parent]!, heap[i]!];
+      i = parent;
+    }
+  };
+  const heapPop = (): { d: number; key: string } => {
+    const top = heap[0]!;
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      for (;;) {
+        const left = 2 * i + 1;
+        const right = left + 1;
+        let smallest = i;
+        if (left < heap.length && heapLess(heap[left]!, heap[smallest]!)) smallest = left;
+        if (right < heap.length && heapLess(heap[right]!, heap[smallest]!)) smallest = right;
+        if (smallest === i) break;
+        [heap[i], heap[smallest]] = [heap[smallest]!, heap[i]!];
+        i = smallest;
+      }
+    }
+    return top;
+  };
+  heapPush(0, startKey);
   let goalKey: string | null = null;
 
   const at = (key: string): { xi: number; yi: number; dir: number } => {
@@ -212,17 +235,9 @@ export function routeEdge(
     return { xi: xi!, yi: yi!, dir: dir! };
   };
 
-  while (open.size > 0) {
-    let current = "";
-    let currentDist = Number.POSITIVE_INFINITY;
-    for (const key of open) {
-      const d = dist.get(key) ?? Number.POSITIVE_INFINITY;
-      if (d < currentDist) {
-        currentDist = d;
-        current = key;
-      }
-    }
-    open.delete(current);
+  while (heap.length > 0) {
+    const { d: currentDist, key: current } = heapPop();
+    if (currentDist !== dist.get(current)) continue; // entrée périmée
     const { xi, yi, dir } = at(current);
     if (xi === goalXi && yi === goalYi && dir !== 0) {
       goalKey = current;
@@ -248,7 +263,7 @@ export function routeEdge(
       const bend = dir !== 0 && dir !== move.ndir ? BEND_COST : 0;
       const crossings =
         options.crossingCost !== undefined && options.crossingCost > 0
-          ? crossingCount(ax, ay, bx, by, previous)
+          ? crossingsOf(ax, ay, bx, by)
           : 0;
       const cost =
         currentDist + length + bend + OVERLAP_COST * overlapOf(ax, ay, bx, by) +
@@ -257,7 +272,7 @@ export function routeEdge(
       if (cost < (dist.get(nextKey) ?? Number.POSITIVE_INFINITY)) {
         dist.set(nextKey, cost);
         prev.set(nextKey, current);
-        open.add(nextKey);
+        heapPush(cost, nextKey);
       }
     }
   }

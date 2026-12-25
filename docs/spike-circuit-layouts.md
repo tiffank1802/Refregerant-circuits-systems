@@ -86,6 +86,7 @@ remplacement à périmètre constant. Si ce style est un jour souhaité,
 ELK est prêt : côtés de ports, déterminisme et recalage sur les ports
 sont démontrés par ce spike.
 
-Rien n'a été remplacé : elkjs est une devDependency utilisée uniquement
-par `scripts/spike-layouts.ts` ; les SVGs comparés sont dans
+Rien n'a été remplacé : elkjs a été retiré des dépendances après le
+spike (le script `scripts/spike-layouts.ts` le signale proprement s'il
+est relancé sans réinstallation) ; les SVGs comparés sont dans
 `exports/spike/<topologie>-<variante>.svg`.

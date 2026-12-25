@@ -231,8 +231,8 @@ describe("crossing penalty option", () => {
   };
 
   it("crosses without penalty and detours with it", () => {
-    const plain = layoutCircuit(syntheticInput());
-    const penalised = layoutCircuit(syntheticInput(), { crossingCost: 4000 });
+    const plain = layoutCircuit(syntheticInput(), { crossingCost: 0 });
+    const penalised = layoutCircuit(syntheticInput());
     expect(plain.routeFallbacks).toEqual([]);
     expect(penalised.routeFallbacks).toEqual([]);
     expect(countCrossings(plain)).toBeGreaterThan(0);

@@ -54,7 +54,13 @@ const outDir = join(here, "../../exports/spike");
 mkdirSync(outDir, { recursive: true });
 
 const require = createRequire(import.meta.url);
-const ElkMod = require("elkjs") as ElkCtor & { default?: ElkCtor };
+let ElkMod: ElkCtor & { default?: ElkCtor };
+try {
+  ElkMod = require("elkjs") as ElkCtor & { default?: ElkCtor };
+} catch {
+  console.error("elkjs introuvable — spike uniquement : npm i -D elkjs");
+  process.exit(1);
+}
 const ELK = (ElkMod.default ?? ElkMod) as ElkCtor;
 
 // ---------------------------------------------------------------- helpers
@@ -368,7 +374,7 @@ for (const topo of TOPOLOGIES) {
 
   const variants: { name: string; geometry: CircuitGeometry; extra: string }[] = [];
 
-  const base = layoutCircuit(input);
+  const base = layoutCircuit(input, { crossingCost: 0 });
   variants.push({ name: "base", geometry: base, extra: `fallbacks=${base.routeFallbacks.length}` });
 
   const cross = layoutCircuit(input, { crossingCost: CROSSING_COST });
@@ -396,7 +402,7 @@ for (const topo of TOPOLOGIES) {
       variant.name.startsWith("elk")
         ? serialize((await elkGeometry(input, variant.name === "elk-right" ? "RIGHT" : "DOWN")).geometry) === serialize(variant.geometry)
         : serialize(
-            variant.name === "cross" ? layoutCircuit(input, { crossingCost: CROSSING_COST }) : layoutCircuit(input),
+            variant.name === "cross" ? layoutCircuit(input, { crossingCost: CROSSING_COST }) : layoutCircuit(input, { crossingCost: 0 }),
           ) === serialize(variant.geometry);
     console.log(
       `| ${variant.name} | ${m.crossings} | ${m.bends} | ${m.length} | ${closedLoopReads(variant.geometry, input)} | ${det ? "yes" : "NO"} | ${variant.extra} |`,

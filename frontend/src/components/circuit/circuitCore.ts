@@ -119,12 +119,18 @@ function offset(point: Pt, axis: PortAxis, distance: number): Pt {
 }
 
 export interface LayoutOptions {
-  /** Coût par crossing entre arêtes (absent/0 = ignorés, comportement historique). */
+  /**
+   * Coût par crossing entre arêtes. Absent = défaut du routeur
+   * (`DEFAULT_CROSSING_COST`) ; 0 explicite = ignorés.
+   */
   crossingCost?: number;
 }
 
-/** Pose les symboles, résout les ports et route toutes les arêtes. */
-export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}): CircuitGeometry {
+/** Pénalité de crossing par défaut : les arêtes contournent au lieu de se croiser. */
+export const DEFAULT_CROSSING_COST = 4000;
+
+/** Pose les symboles, résout les ports et route toutes les arêtes (sans cache). */
+function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeometry {
   const symbols = input.components.map((component) => {
     const def = symbolOf(component.symbolKey);
     return {
@@ -187,7 +193,7 @@ export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}):
     const p1 = portAt(connection.from.component, connection.from.port, connection.kind, "out");
     const p2 = portAt(connection.to.component, connection.to.port, connection.kind, "in");
     if (p1 === null || p2 === null) continue;
-    const { points, fellBack } = routeEdge(p1, p2, obstacles, symbols, routed, options);
+    const { points, fellBack } = routeEdge(p1, p2, obstacles, symbols, routed, { crossingCost });
     if (fellBack) routeFallbacks.push(connection.id);
     routed.push(points);
     edges.push({
@@ -218,4 +224,137 @@ export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}):
   const width = Math.max(PAD, ...symbols.map((s) => s.x + SYMBOL_W + PAD));
   const height = Math.max(PAD, ...symbols.map((s) => s.y + SYMBOL_H + PAD));
   return { width, height, symbols, edges, stubs, frames, routeFallbacks };
+}
+
+interface LayoutTemplateSymbol {
+  id: string;
+  symbolKey: string;
+  label: string;
+  kindLabel: string;
+  x: number;
+  y: number;
+  def: SymbolDef;
+  stage: number | null;
+  usedPortIds: string[];
+}
+
+interface LayoutTemplate {
+  symbols: LayoutTemplateSymbol[];
+  edges: { id: string; kind: FlowKind; points: Pt[] }[];
+  stubs: { id: string; kind: FlowKind; dir: "in" | "out"; points: Pt[] }[];
+  frames: CircuitFrame[];
+  width: number;
+  height: number;
+  routeFallbacks: string[];
+}
+
+/**
+ * Cache structurel : la clé décrit la STRUCTURE du circuit (composants,
+ * cellules, ports nommés, ordre des arêtes, coût de crossing) — jamais
+ * les valeurs affichées (remplissages, tons, traits, titres sont
+ * ré-appliqués à chaque hit). Deux rendus de la même structure avec des
+ * valeurs différentes partagent donc les mêmes tracés routés.
+ */
+const layoutCache = new Map<string, LayoutTemplate>();
+const LAYOUT_CACHE_LIMIT = 64;
+
+function structureKey(input: CircuitInput, crossingCost: number): string {
+  return JSON.stringify([
+    crossingCost,
+    input.components.map((c) => [c.id, c.symbolKey, c.label, c.kindLabel, c.cell.x, c.cell.y, c.stage ?? null]),
+    input.connections.map((c) => [c.id, c.from.component, c.from.port, c.to.component, c.to.port, c.kind]),
+    input.stubs.map((s) => [s.id, s.at.component, s.at.port, s.kind, s.dir]),
+  ]);
+}
+
+function toTemplate(geometry: CircuitGeometry): LayoutTemplate {
+  return {
+    symbols: geometry.symbols.map((s) => ({
+      id: s.id,
+      symbolKey: s.symbolKey,
+      label: s.label,
+      kindLabel: s.kindLabel,
+      x: s.x,
+      y: s.y,
+      def: s.def,
+      stage: s.stage,
+      usedPortIds: [...s.usedPortIds],
+    })),
+    edges: geometry.edges.map((e) => ({ id: e.id, kind: e.kind, points: e.points.map((p) => ({ ...p })) })),
+    stubs: geometry.stubs.map((s) => ({ id: s.id, kind: s.kind, dir: s.dir, points: s.points.map((p) => ({ ...p })) })),
+    frames: geometry.frames.map((f) => ({ ...f })),
+    width: geometry.width,
+    height: geometry.height,
+    routeFallbacks: [...geometry.routeFallbacks],
+  };
+}
+
+function materialise(template: LayoutTemplate, input: CircuitInput): CircuitGeometry {
+  const compById = new Map(input.components.map((c) => [c.id, c]));
+  const connById = new Map(input.connections.map((c) => [c.id, c]));
+  const stubById = new Map(input.stubs.map((s) => [s.id, s]));
+  return {
+    width: template.width,
+    height: template.height,
+    frames: template.frames.map((f) => ({ ...f })),
+    routeFallbacks: [...template.routeFallbacks],
+    symbols: template.symbols.map((s) => {
+      const c = compById.get(s.id)!;
+      return {
+        id: s.id,
+        symbolKey: s.symbolKey,
+        label: s.label,
+        kindLabel: s.kindLabel,
+        x: s.x,
+        y: s.y,
+        def: s.def,
+        stage: s.stage,
+        usedPortIds: new Set(s.usedPortIds),
+        ...(c.fill !== undefined ? { fill: c.fill } : {}),
+        ...(c.tone !== undefined ? { tone: c.tone } : {}),
+        portColors: c.portColors ?? {},
+      } satisfies PlacedSymbol;
+    }),
+    edges: template.edges.map((e) => {
+      const c = connById.get(e.id)!;
+      return {
+        id: e.id,
+        kind: e.kind,
+        title: c.title,
+        points: e.points.map((p) => ({ ...p })),
+        ...(c.stroke !== undefined ? { stroke: c.stroke } : {}),
+      };
+    }),
+    stubs: template.stubs.map((s) => {
+      const st = stubById.get(s.id)!;
+      return {
+        id: s.id,
+        kind: s.kind,
+        dir: s.dir,
+        title: st.title,
+        points: s.points.map((p) => ({ ...p })),
+        ...(st.stroke !== undefined ? { stroke: st.stroke } : {}),
+      };
+    }),
+  };
+}
+
+/**
+ * Géométrie du circuit, mémoïsée par structure (voir `layoutCache`) :
+ * les hits ré-appliquent remplissages/tons/traits/titres courants sur
+ * les tracés routés mis en cache.
+ */
+export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}): CircuitGeometry {
+  const crossingCost = options.crossingCost ?? DEFAULT_CROSSING_COST;
+  const key = structureKey(input, crossingCost);
+  let template = layoutCache.get(key);
+  if (template === undefined) {
+    template = toTemplate(computeGeometry(input, crossingCost));
+    layoutCache.set(key, template);
+    if (layoutCache.size > LAYOUT_CACHE_LIMIT) {
+      const oldest = layoutCache.keys().next().value;
+      if (oldest !== undefined) layoutCache.delete(oldest);
+    }
+  }
+  return materialise(template, input);
 }
