@@ -58,8 +58,10 @@ de différences finies commun du paquet).
 
 **Limites**
 
-Spike P1 isolé : non enregistré dans TOPOLOGIES, pas exposé
-par l'API. Un seul étage, rendement constant, sans carte.
+Construction interne du solveur TESPy : le résultat est converti
+en ``Result`` uniforme par l'enveloppe
+``cycles/simple_stage_tespy.py`` enregistrée dans TOPOLOGIES.
+Un seul étage, rendement constant, sans carte.
 Validité de l'échelle linéaire : elle repose sur l'absence de
 composant dépendant de la taille dans le réseau — aucune
 géométrie n'est dimensionnée (ni diamètre de perte de charge,

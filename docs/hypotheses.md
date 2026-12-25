@@ -875,6 +875,28 @@ Un seul étage (refoulement très chaud aux forts rapports de
 pression) ; rendement constant sans carte de compresseur ; pas de
 surchauffe ni de sous-refroidissement imposés.
 
+## backend/r718_cycles/cycles/simple_stage_tespy.py
+
+### `run_simple_stage_tespy_cycle`
+
+**Hypothèses**
+
+Sorties évaporateur/condenseur saturées (titres restaurés sur les
+rôles évap_outlet/cond_outlet, la paire (P,H) étant ambiguë au
+bord de saturation), aucune perte de pression
+(``pr`` = 1 sur les échangeurs) ; conversion des états convergés
+par ``DEFAULT_BACKEND.state("P", p, "H", h)`` afin de restaurer la
+sémantique du contrat pour le titre (``None`` hors saturation, par
+exemple au refoulement surchauffé) et pour la densité ; le
+solveur maison demeure l'implémentation de référence de parité.
+
+**Limites**
+
+Un seul étage, rendement constant sans carte ; l'échelle linéaire
+cesse d'être exacte dès qu'un composant dimensionné entre dans le
+réseau ; le backend de propriétés personnalisé du cycle maison
+n'est pas applicable (TESPy impose son fluide eau).
+
 ## backend/r718_cycles/cycles/steam_jet.py
 
 ### `run_steam_jet`
@@ -1027,8 +1049,10 @@ de différences finies commun du paquet).
 
 **Limites**
 
-Spike P1 isolé : non enregistré dans TOPOLOGIES, pas exposé
-par l'API. Un seul étage, rendement constant, sans carte.
+Construction interne du solveur TESPy : le résultat est converti
+en ``Result`` uniforme par l'enveloppe
+``cycles/simple_stage_tespy.py`` enregistrée dans TOPOLOGIES.
+Un seul étage, rendement constant, sans carte.
 Validité de l'échelle linéaire : elle repose sur l'absence de
 composant dépendant de la taille dans le réseau — aucune
 géométrie n'est dimensionnée (ni diamètre de perte de charge,

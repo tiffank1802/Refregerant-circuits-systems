@@ -31,6 +31,7 @@ from r718_cycles.cycles.open_ejector_evap_cond import TOPOLOGY_ID as _OPEN_EJ_EC
 from r718_cycles.cycles.open_ejector_evap_two_stage import TOPOLOGY_ID as _OPEN_EJ_2S_ID, run_open_ejector_evap_two_stage
 from r718_cycles.cycles.open_ejector_expansion import TOPOLOGY_ID as _OPEN_EJ_EXP_ID, run_open_ejector_expansion
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID, run_simple_stage
+from r718_cycles.cycles.simple_stage_tespy import run_simple_stage_tespy_cycle
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID, run_steam_jet
 from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID, run_two_stage_flash
 from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID, run_two_stage_intercooler
@@ -101,9 +102,9 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         label="Single-stage vapour compression",
         description=(
             "Single-stage compression, saturated vapour evaporator outlet, "
-            "saturated liquid condenser outlet, isenthalpic expansion."
+            "saturated liquid condenser outlet, isenthalpic expansion. Solved by a TESPy network."
         ),
-        run=run_simple_stage,
+        run=run_simple_stage_tespy_cycle,
         parameters=compressor_model_parameters(),
     ),
     _FLASH_ID: CycleSpec(
@@ -340,6 +341,7 @@ __all__ = [
     "run_open_ejector_evap_two_stage",
     "run_open_ejector_expansion",
     "run_simple_stage",
+    "run_simple_stage_tespy_cycle",
     "run_steam_jet",
     "run_two_stage_flash",
     "run_two_stage_intercooler",

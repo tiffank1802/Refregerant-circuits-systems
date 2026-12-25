@@ -25,9 +25,10 @@ Hypothèses :
 Limites :
     Spike : le cycle de référence simple, le cycle C1 en pré-compression
     avec retour par détente (V1) et le cycle C1 en pré-compression avec
-    retour par repompage vers le condenseur (V2) sont présents ; aucun
-    enregistrement dans TOPOLOGIES tant que la phase du registre n'est
-    pas validée.
+    retour par repompage vers le condenseur (V2) sont présents. Le cycle
+    simple est servi aux appelants par l'enveloppe
+    ``cycles/simple_stage_tespy.py`` enregistrée dans TOPOLOGIES ; les
+    fonctions de ce sous-paquet restent des constructions internes.
 
 Statuts :
     Sans objet à ce niveau (voir chaque fonction de cycle).
