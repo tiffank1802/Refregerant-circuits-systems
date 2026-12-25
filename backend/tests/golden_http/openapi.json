@@ -2302,6 +2302,70 @@
         ]
       }
     },
+    "/api/v1/model/diagram": {
+      "post": {
+        "description": "Thermodynamic diagram curves (p-h / T-s families) for a pure fluid.",
+        "operationId": "post_model_diagram_api_v1_model_diagram_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Model Diagram Api V1 Model Diagram Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Post Model Diagram",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
     "/api/v1/model/fluids": {
       "get": {
         "description": "Pure CoolProp fluid names (canonical, sorted) for the Studio selector.",

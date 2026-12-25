@@ -1639,6 +1639,24 @@ Bornes souvent celles, larges, du conteneur quand le
 composant n'en déclare pas ; ports des nœuds à nombre
 variable lus aux valeurs par défaut de construction.
 
+## backend/r718_cycles/modeler/diagrams.py
+
+### `diagram_data`
+
+**Hypothèses**
+
+Fluide pur CoolProp ; températures strictement entre les points
+triple et critique par défaut (sous-critique).
+
+**Limites**
+
+Les points hors domaine du backend — et les états valides mais
+très hors échelle du graphe (surchauffe extrême à basse pression)
+— sont omis (segments brisés, jamais extrapolés) ; aucun point
+d'état de cycle n'est calculé
+ici — la fenêtre des lignes peut donc manquer une partie du
+domaine transcritique, non couvert.
+
 ## backend/r718_cycles/modeler/json_model.py
 
 ### `build_network`

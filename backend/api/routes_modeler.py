@@ -26,6 +26,7 @@ from fastapi import APIRouter, Body, Request
 
 from api.errors import ApiError
 from r718_cycles.modeler.analysis import analyze_model
+from r718_cycles.modeler.diagrams import diagram_data
 from r718_cycles.modeler.catalog import generate_catalog
 from r718_cycles.modeler.json_model import case_model, solve_json_model
 from r718_cycles.modeler.validation import LIMITS, validate_model
@@ -191,6 +192,35 @@ def post_model_analysis(request: Request, payload: Any = Body(...)) -> dict[str,
     """Structural constraint analysis of a model JSON, without solving."""
     _check_body_size(request)
     return analyze_model(payload, _catalog())
+
+
+# Rôle : Servir les courbes des diagrammes p-h/T-s du Studio pour le
+#     fluide du modèle (dôme, titres, isobares…, via props.py).
+# Entrées (unités) : Corps {fluid, diagram, families?, n_points?, domain?}.
+# Sorties (unités) : status/families en coordonnées SI (segments).
+# Équations : Aucune dans la route : calcul du module diagrams.
+# Hypothèses : Fluide pur CoolProp (props.py seul accès CoolProp).
+# Limites : Points hors domaine omis ; zoom raffiné par rejeu borné.
+# Statuts : 200 pour tout statut (error inclus, reason explicite).
+# Références : r718_cycles.modeler.diagrams.diagram_data
+@router.post("/diagram")
+def post_model_diagram(request: Request, payload: Any = Body(...)) -> dict[str, Any]:
+    """Thermodynamic diagram curves (p-h / T-s families) for a pure fluid."""
+    _check_body_size(request)
+    body = payload if isinstance(payload, dict) else {}
+    try:
+        n_points = int(body.get("n_points", 48))
+    except (TypeError, ValueError):
+        n_points = 48
+    families = body.get("families")
+    domain = body.get("domain") if isinstance(body.get("domain"), dict) else None
+    return diagram_data(
+        str(body.get("fluid", "water")),
+        str(body.get("diagram", "ph")),
+        families if isinstance(families, list) else None,
+        n_points,
+        domain,
+    )
 
 
 __all__ = ["MAX_BODY_BYTES", "TEMPLATE_NAMES", "router"]

@@ -35,6 +35,7 @@ import {
   fluidEntries,
   formatBound,
   glyphKeyForType,
+  modelFluidName,
   setComponentLabel,
   setComponentParameter,
   setConnectionGuess,
@@ -52,6 +53,7 @@ import {
   type ModelSolveResponse,
 } from "../state/modeler";
 import { SetupBlock } from "./SetupBlock";
+import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
 import { GRID_X, GRID_Y, pickEdgeSides, type PortMap } from "./openflume/CanvasLayout";
 import { CanvasControls } from "./openflume/CanvasControls";
 import { OpenFlumeNodeView, type OpenFlumeNode } from "./openflume/CanvasNodeGlyph";
@@ -867,6 +869,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [solveResult, setSolveResult] = useState<ModelSolveResponse | null>(null);
   const [analysis, setAnalysis] = useState<ModelAnalysisResponse | null>(null);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
+  const [bottomTab, setBottomTab] = useState<"results" | "ph" | "ts">("results");
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
@@ -1063,6 +1066,36 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     selection?.kind === "connection" && model !== null
       ? findConnection(model, selection.id)
       : undefined;
+
+  const modelFluid = model !== null ? modelFluidName(model) : "water";
+  const okPoints: DiagramStatePoint[] | null =
+    solveResult !== null && solveResult.status === "ok" && model !== null
+      ? model.connections.flatMap((connection, index) => {
+          const values = solveResult.connections[connection.id];
+          const p = values?.["p"];
+          const h = values?.["h"];
+          const s = values?.["s"];
+          const t = values?.["T"];
+          if (
+            typeof p !== "number" ||
+            typeof h !== "number" ||
+            typeof s !== "number" ||
+            typeof t !== "number"
+          ) {
+            return [];
+          }
+          return [
+            {
+              id: connection.id,
+              index: index + 1,
+              p_pa: p,
+              h_j_per_kg: h,
+              s_j_per_kgk: s,
+              t_k: t,
+            },
+          ];
+        })
+      : null;
 
   const statusPill =
     busy !== null ? (
@@ -1283,42 +1316,71 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
         </aside>
       </div>
 
-      {errors.length > 0 || (solveResult !== null && solveResult.status !== "ok") ? (
-        <div className="studio-bottom" role="alert">
-          <h4 className="studio-section-title">
-            {solveResult !== null && solveResult.status !== "ok"
-              ? `Solve ${solveResult.status}`
-              : "Errors"}
-          </h4>
-          {solveResult !== null && solveResult.status !== "ok" && solveResult.reason !== null ? (
-            <p className="studio-reason">{solveResult.reason}</p>
-          ) : null}
-          <ul className="studio-error-list">
-            {errors.map((error, index) => (
-              <li key={`${error.kind}-${index}`}>
-                <button
-                  type="button"
-                  className="studio-error-row"
-                  onClick={() => {
-                    if (error.component_id !== null) {
-                      setSelection({ kind: "component", id: error.component_id });
-                    } else if (error.connection_id !== null) {
-                      setSelection({ kind: "connection", id: error.connection_id });
-                    }
-                  }}
-                >
-                  <span className="of-pill tone-error">{error.kind}</span>
-                  <span>{error.message}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {solveResult !== null && solveResult.status === "ok" ? (
+      {model !== null ? (
         <div className="studio-bottom">
-          <ResultsPanel result={solveResult} />
+          <div className="studio-bottom-tabs" role="tablist" aria-label="Results and diagrams">
+            {(
+              [
+                ["results", "Results"],
+                ["ph", "p–h diagram"],
+                ["ts", "T–s diagram"],
+              ] as const
+            ).map(([tab, label]) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={bottomTab === tab}
+                className={bottomTab === tab ? "studio-bottom-tab is-active" : "studio-bottom-tab"}
+                onClick={() => setBottomTab(tab)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {bottomTab === "results" ? (
+            <>
+              {errors.length > 0 || (solveResult !== null && solveResult.status !== "ok") ? (
+                <div role="alert">
+                  <h4 className="studio-section-title">
+                    {solveResult !== null && solveResult.status !== "ok"
+                      ? `Solve ${solveResult.status}`
+                      : "Errors"}
+                  </h4>
+                  {solveResult !== null && solveResult.status !== "ok" && solveResult.reason !== null ? (
+                    <p className="studio-reason">{solveResult.reason}</p>
+                  ) : null}
+                  <ul className="studio-error-list">
+                    {errors.map((error, index) => (
+                      <li key={`${error.kind}-${index}`}>
+                        <button
+                          type="button"
+                          className="studio-error-row"
+                          onClick={() => {
+                            if (error.component_id !== null) {
+                              setSelection({ kind: "component", id: error.component_id });
+                            } else if (error.connection_id !== null) {
+                              setSelection({ kind: "connection", id: error.connection_id });
+                            }
+                          }}
+                        >
+                          <span className="of-pill tone-error">{error.kind}</span>
+                          <span>{error.message}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {solveResult !== null && solveResult.status === "ok" ? (
+                <ResultsPanel result={solveResult} />
+              ) : errors.length === 0 && solveResult === null ? (
+                <p className="studio-muted">Run Solve to see results.</p>
+              ) : null}
+            </>
+          ) : (
+            <StudioDiagram client={client} fluid={modelFluid} diagram={bottomTab} points={okPoints} />
+          )}
         </div>
       ) : null}
     </div>

@@ -13,6 +13,8 @@
 
 import type { components } from "./generated";
 import type {
+  DiagramRequest,
+  DiagramResponse,
   ModelAnalysisResponse,
   ModelCatalog,
   ModelJson,
@@ -53,6 +55,7 @@ export interface CycleClient {
   validateModel(model: ModelJson): Promise<ModelValidateResponse>;
   solveModel(model: ModelJson): Promise<ModelSolveResponse>;
   analyzeModel(model: ModelJson): Promise<ModelAnalysisResponse>;
+  getModelDiagram(request: DiagramRequest): Promise<DiagramResponse>;
 }
 
 export class ApiError extends Error {
@@ -152,6 +155,10 @@ export class ApiClient implements CycleClient {
 
   analyzeModel(model: ModelJson): Promise<ModelAnalysisResponse> {
     return this.request("POST", "/model/analysis", model) as Promise<ModelAnalysisResponse>;
+  }
+
+  getModelDiagram(request: DiagramRequest): Promise<DiagramResponse> {
+    return this.request("POST", "/model/diagram", request) as Promise<DiagramResponse>;
   }
 
   private async request(

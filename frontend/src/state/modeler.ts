@@ -147,6 +147,51 @@ export interface ModelAnalysisResponse {
   note: string;
 }
 
+/** Ligne de diagramme thermodynamique en segments contigus (unités SI). */
+export interface DiagramLine {
+  key: string;
+  label: string;
+  segments: [number, number][][];
+}
+
+/** Famille de courbes d'un diagramme (dôme, isobares…). */
+export interface DiagramFamilyData {
+  label: string;
+  lines: DiagramLine[];
+}
+
+/** Réponse de ``POST /model/diagram``. */
+export interface DiagramResponse {
+  status: string;
+  reason: string | null;
+  fluid: string;
+  diagram: string;
+  families: Record<string, DiagramFamilyData>;
+  critical_t_k?: number;
+  ranges?: { t_lo_k: number; t_hi_k: number; p_lo_pa: number; p_hi_pa: number };
+}
+
+/** Requête de diagramme : fluide pur, kind, familles et domaine (zoom) optionnels. */
+export interface DiagramRequest {
+  fluid: string;
+  diagram: "ph" | "ts";
+  families?: string[];
+  n_points?: number;
+  domain?: { t_lo_k?: number; t_hi_k?: number; p_lo_pa?: number; p_hi_pa?: number };
+}
+
+/** Fluide du modèle : première composition rencontrée, ``water`` par défaut. */
+export function modelFluidName(model: ModelJson): string {
+  for (const connection of model.connections) {
+    const fluid = connection.specifications?.["fluid"];
+    if (isRecord(fluid)) {
+      const names = Object.keys(fluid);
+      if (names.length > 0) return names[0] as string;
+    }
+  }
+  return "water";
+}
+
 export type ModelSelection =
   | { kind: "component"; id: string }
   | { kind: "connection"; id: string };

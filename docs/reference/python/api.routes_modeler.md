@@ -30,4 +30,8 @@ Validate and solve a model JSON; result values only on status ok.
 ## `def post_model_analysis(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
 
 Structural constraint analysis of a model JSON, without solving.
+
+## `def post_model_diagram(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
+
+Thermodynamic diagram curves (p-h / T-s families) for a pure fluid.
 <!-- GENERATED:end -->
