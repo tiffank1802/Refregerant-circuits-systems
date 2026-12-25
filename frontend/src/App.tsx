@@ -1,33 +1,39 @@
+/**
+ * Coque IDE OpenFLUME pour les cycles frigorifiques R718 (eau) :
+ * - barre d'outils supérieure 32 px + bouton primaire « ▶ Run » ;
+ * - dock gauche Outline / Cycles 236 px ;
+ * - colonne centrale : onglets (Model / Setup / Results / Compare / Maps),
+ *   canvas noir quadrillé coloré par grandeur (règle 13) et dock Results
+ *   repliable ;
+ * - inspecteur droit dense 296 px avec composant éjecteur commutable ;
+ * - barre d'état inférieure 24 px ;
+ * - palette de commandes Ctrl+K / Cmd+K.
+ */
+
 import { useEffect, useState } from "react";
 
 import type { SaturationOut } from "./api/client";
 import { ComparisonPage } from "./components/ComparisonPage";
-import { ConditionsPanel } from "./components/ConditionsPanel";
-import { GraphCanvas } from "./components/GraphCanvas";
 import { MapsPage } from "./components/MapsPage";
-import { NodeSidePanel } from "./components/NodeSidePanel";
-import { ParameterPanel } from "./components/ParameterPanel";
-import { PhDiagram } from "./components/PhDiagram";
-import { StatusPanel } from "./components/StatusPanel";
-import { TopologySelector } from "./components/TopologySelector";
-import { TsDiagram } from "./components/TsDiagram";
+import { CommandPalette } from "./components/openflume/CommandPalette";
+import { EditorTabBar } from "./components/openflume/EditorTabBar";
+import { InspectorDock } from "./components/openflume/InspectorDock";
+import { LeftOutlineDock } from "./components/openflume/LeftOutlineDock";
+import { OpenFlumeCanvas } from "./components/openflume/OpenFlumeCanvas";
+import { ResultsDock } from "./components/openflume/ResultsDock";
+import { ResultsTabView } from "./components/openflume/ResultsTabView";
+import { SetupForm } from "./components/openflume/SetupForm";
+import { StatusBar } from "./components/openflume/StatusBar";
+import { Toolbar } from "./components/openflume/Toolbar";
+import { activeEjectorLabel, defaultStartupTopologyId } from "./state/cyclesCatalog";
 import { fromConfigJson, toConfigJson } from "./state/config";
 import { useAppStore } from "./state/store";
+import { useWorkspaceStore } from "./state/workspaceStore";
 import "./styles.css";
 
-type Page = "simulator" | "comparison" | "maps";
-type SidebarMenu = "parameters" | "node";
-type ExpandedDiagram = "ph" | "ts" | "both" | null;
-
-const SATURATION_MIN_K = 273.16; // triple point (water, from the backend's backend)
-const SATURATION_MAX_K = 473.15; // enough for the current cycle range
+const SATURATION_MIN_K = 273.16;
+const SATURATION_MAX_K = 473.15;
 const SATURATION_POINTS = 120;
-
-const PAGES: { id: Page; label: string }[] = [
-  { id: "simulator", label: "Simulator" },
-  { id: "comparison", label: "Comparison" },
-  { id: "maps", label: "Selection maps" },
-];
 
 export function App(): React.JSX.Element {
   const client = useAppStore((s) => s.client);
@@ -37,38 +43,33 @@ export function App(): React.JSX.Element {
   const selectTopology = useAppStore((s) => s.selectTopology);
   const conditions = useAppStore((s) => s.conditions);
   const params = useAppStore((s) => s.params);
-  const setParam = useAppStore((s) => s.setParam);
   const applyConfig = useAppStore((s) => s.applyConfig);
   const simulate = useAppStore((s) => s.simulate);
+  const simulateNow = useAppStore((s) => s.simulateNow);
   const result = useAppStore((s) => s.result);
   const phase = useAppStore((s) => s.phase);
   const error = useAppStore((s) => s.error);
+  const runCount = useAppStore((s) => s.runCount);
 
-  const [page, setPage] = useState<Page>("simulator");
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
-  const [sidebarMenu, setSidebarMenu] = useState<SidebarMenu>("parameters");
-  const [expandedDiagram, setExpandedDiagram] = useState<ExpandedDiagram>(null);
-  const [canvasExpanded, setCanvasExpanded] = useState<boolean>(false);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const activeTab = useWorkspaceStore((s) => s.activeTab);
+  const leftDockOpen = useWorkspaceStore((s) => s.leftDockOpen);
+  const inspectorOpen = useWorkspaceStore((s) => s.inspectorOpen);
+  const setCommandPaletteOpen = useWorkspaceStore((s) => s.setCommandPaletteOpen);
+  const pushRunHistory = useWorkspaceStore((s) => s.pushRunHistory);
+  const clearSelection = useWorkspaceStore((s) => s.clearSelection);
+
   const [saturation, setSaturation] = useState<SaturationOut | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (expandedDiagram === null && !canvasExpanded) return;
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        setExpandedDiagram(null);
-        setCanvasExpanded(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [expandedDiagram, canvasExpanded]);
+  const spec = topologies.find((t) => t.id === selectedTopologyId) ?? null;
+  const ejectorLabel = activeEjectorLabel(spec, params, result);
 
+  // Chargement initial des topologies et presets.
   useEffect(() => {
     void loadMeta();
   }, [loadMeta]);
 
+  // Chargement de la courbe de saturation de l'eau (R718).
   useEffect(() => {
     let cancelled = false;
     client
@@ -84,19 +85,54 @@ export function App(): React.JSX.Element {
     };
   }, [client]);
 
+  // Sélection initiale : démarre directement sur c1_return_pump_tespy s'il est exposé.
   useEffect(() => {
     if (topologies.length > 0 && selectedTopologyId === null) {
-      selectTopology("simple_stage");
-      void simulate();
+      const initialId = defaultStartupTopologyId(topologies);
+      if (initialId !== null) {
+        selectTopology(initialId);
+        void simulateNow();
+      }
     }
-  }, [topologies, selectedTopologyId, selectTopology, simulate]);
+  }, [topologies, selectedTopologyId, selectTopology, simulateNow]);
 
+  // Recalcul automatique lors d'un changement de topologie, condition ou paramètre.
   useEffect(() => {
     if (selectedTopologyId !== null) void simulate();
   }, [selectedTopologyId, conditions, params, simulate]);
 
-  const spec = topologies.find((t) => t.id === selectedTopologyId) ?? null;
-  const selectedNode = result?.graph.nodes.find((n) => n.id === selectedNodeId) ?? null;
+  // Enregistre chaque nouvelle réponse dans l'historique de session (Outline -> Results).
+  useEffect(() => {
+    if (result === null || spec === null || runCount === 0) return;
+    const ej = activeEjectorLabel(spec, params, result);
+    pushRunHistory({
+      runNumber: runCount,
+      topologyId: spec.id,
+      label: spec.label,
+      status: result.result.status,
+      cop: result.result.status === "ok" ? (result.result.COP ?? null) : null,
+      ejectorBadge: ej,
+      timestamp: new Date().toLocaleTimeString(),
+    });
+  }, [result, spec, params, runCount, pushRunHistory]);
+
+  // Raccourcis clavier IDE : Ctrl/Cmd+Enter pour Run, Ctrl/Cmd+K pour la palette.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        event.preventDefault();
+        void simulateNow();
+      } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandPaletteOpen(true);
+      } else if (event.key === "Escape") {
+        setCommandPaletteOpen(false);
+        clearSelection();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [simulateNow, setCommandPaletteOpen, clearSelection]);
 
   const saveConfig = (): void => {
     if (spec === null) return;
@@ -117,224 +153,60 @@ export function App(): React.JSX.Element {
       try {
         applyConfig(fromConfigJson(text));
         setConfigError(null);
-        void simulate();
+        void simulateNow();
       } catch (loadError) {
         setConfigError(loadError instanceof Error ? loadError.message : String(loadError));
       }
     });
   };
 
+  const showSideDocks = activeTab === "model" || activeTab === "setup" || activeTab === "results";
+
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">R718</div>
-          <h1>R718 Cycles</h1>
-          <span className="pill-version">v1.1</span>
-        </div>
-        <nav className="nav" aria-label="Primary views">
-          {PAGES.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              className={page === entry.id ? "nav-button active" : "nav-button"}
-              onClick={() => setPage(entry.id)}
-            >
-              {entry.label}
-            </button>
-          ))}
-        </nav>
-        <div className="toolbar-actions">
-          {page === "simulator" ? (
-            <button
-              type="button"
-              className={sidebarOpen ? "toolbar-toggle active" : "toolbar-toggle"}
-              onClick={() => setSidebarOpen((open) => !open)}
-              aria-expanded={sidebarOpen}
-            >
-              {sidebarOpen ? "Hide menu" : "Menu"}
-            </button>
-          ) : null}
-          <button type="button" onClick={saveConfig} disabled={spec === null}>
-            Save
-          </button>
-          <label className="file-button">
-            Load
-            <input
-              type="file"
-              accept="application/json"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file !== undefined) loadConfig(file);
-                event.target.value = "";
-              }}
-            />
-          </label>
-        </div>
-      </header>
-      {configError !== null ? <div className="error-block">{configError}</div> : null}
-      {page === "comparison" ? (
-        <main className="layout-single">
-          <ComparisonPage client={client} />
-        </main>
-      ) : page === "maps" ? (
-        <main className="layout-single">
-          <MapsPage client={client} />
-        </main>
-      ) : (
-        <main className={sidebarOpen ? "layout" : "layout layout-sidebar-hidden"}>
-          {sidebarOpen ? (
-            <aside className="left">
-              <TopologySelector />
-              <div className="sidebar-menu-bar" role="tablist" aria-label="Simulator menu">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sidebarMenu === "parameters"}
-                  className={sidebarMenu === "parameters" ? "sidebar-tab active" : "sidebar-tab"}
-                  onClick={() => setSidebarMenu("parameters")}
-                >
-                  Parameters
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sidebarMenu === "node"}
-                  className={sidebarMenu === "node" ? "sidebar-tab active" : "sidebar-tab"}
-                  onClick={() => setSidebarMenu("node")}
-                >
-                  Node{selectedNode !== null ? " •" : ""}
-                </button>
-              </div>
-              <div className="sidebar-scroll">
-                {sidebarMenu === "node" ? (
-                  selectedNode !== null ? (
-                    <NodeSidePanel
-                      node={selectedNode}
-                      spec={spec}
-                      params={params}
-                      onChange={(name, value) => {
-                        setParam(name, value);
-                        void simulate();
-                      }}
-                      onReset={() => {
-                        if (spec !== null) {
-                          selectTopology(spec.id);
-                          void simulate();
-                        }
-                      }}
-                    />
-                  ) : (
-                    <section className="panel panel-compact">
-                      <h2>Component inspector</h2>
-                      <p className="muted">
-                        Click any component on the circuit diagram to inspect and edit its parameters here.
-                      </p>
-                    </section>
-                  )
-                ) : (
-                  <>
-                    <ConditionsPanel />
-                    <ParameterPanel />
-                  </>
-                )}
-              </div>
-            </aside>
-          ) : null}
-          {canvasExpanded ? (
-            <div
-              className="canvas-backdrop"
-              aria-hidden="true"
-              onClick={() => setCanvasExpanded(false)}
-            />
-          ) : null}
-          <section className={canvasExpanded ? "center center-expanded" : "center"}>
-            <GraphCanvas
-              response={result}
-              phase={phase}
-              error={error}
-              expanded={canvasExpanded}
-              onToggleExpand={() => setCanvasExpanded((v) => !v)}
-              onNodeClick={(nodeId) => {
-                setSelectedNodeId(nodeId);
-                setCanvasExpanded(false);
-                setSidebarOpen(true);
-                setSidebarMenu("node");
-              }}
-            />
-          </section>
-          <aside className="right">
-            <div className="sidebar-scroll">
-              <StatusPanel />
-              <PhDiagram
-                response={result}
-                saturation={saturation}
-                onExpand={() => setExpandedDiagram("ph")}
-              />
-              <TsDiagram
-                response={result}
-                saturation={saturation}
-                onExpand={() => setExpandedDiagram("ts")}
-              />
-            </div>
-          </aside>
-        </main>
-      )}
-      {expandedDiagram !== null ? (
-        <div
-          className="diagram-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Diagrammes thermodynamiques agrandis"
-          onClick={() => setExpandedDiagram(null)}
-        >
-          <div className="diagram-modal" onClick={(event) => event.stopPropagation()}>
-            <div className="diagram-modal-header">
-              <strong>Diagrammes thermodynamiques</strong>
-              <div className="nav" role="tablist" aria-label="Choix du diagramme">
-                <button
-                  type="button"
-                  className={expandedDiagram === "ph" ? "nav-button active" : "nav-button"}
-                  onClick={() => setExpandedDiagram("ph")}
-                >
-                  p-h
-                </button>
-                <button
-                  type="button"
-                  className={expandedDiagram === "ts" ? "nav-button active" : "nav-button"}
-                  onClick={() => setExpandedDiagram("ts")}
-                >
-                  T-s
-                </button>
-                <button
-                  type="button"
-                  className={expandedDiagram === "both" ? "nav-button active" : "nav-button"}
-                  onClick={() => setExpandedDiagram("both")}
-                >
-                  Côte à côte
-                </button>
-              </div>
-              <button type="button" onClick={() => setExpandedDiagram(null)}>
-                Fermer (Échap)
-              </button>
-            </div>
-            <div
-              className={
-                expandedDiagram === "both"
-                  ? "diagram-modal-body diagram-modal-grid"
-                  : "diagram-modal-body"
-              }
-            >
-              {expandedDiagram === "ph" || expandedDiagram === "both" ? (
-                <PhDiagram response={result} saturation={saturation} expanded />
-              ) : null}
-              {expandedDiagram === "ts" || expandedDiagram === "both" ? (
-                <TsDiagram response={result} saturation={saturation} expanded />
-              ) : null}
-            </div>
-          </div>
+    <div className="of-shell">
+      <Toolbar spec={spec} onSaveConfig={saveConfig} onLoadConfig={loadConfig} />
+      {configError !== null ? (
+        <div className="of-banner-error" role="alert">
+          {configError}
+          <button type="button" className="of-ghost-btn-xs" onClick={() => setConfigError(null)}>Dismiss</button>
         </div>
       ) : null}
+
+      <div className="of-workspace">
+        {showSideDocks && leftDockOpen ? <LeftOutlineDock spec={spec} /> : null}
+
+        <main className="of-center">
+          <EditorTabBar />
+          <div className="of-center-body">
+            {activeTab === "model" ? (
+              <div className="of-model-split">
+                <div className="of-model-canvas-slot">
+                  <OpenFlumeCanvas
+                    response={result}
+                    phase={phase}
+                    error={error}
+                    ejectorLabel={ejectorLabel}
+                  />
+                </div>
+                <ResultsDock spec={spec} saturation={saturation} />
+              </div>
+            ) : activeTab === "setup" ? (
+              <SetupForm spec={spec} />
+            ) : activeTab === "results" ? (
+              <ResultsTabView spec={spec} saturation={saturation} />
+            ) : activeTab === "compare" ? (
+              <ComparisonPage client={client} />
+            ) : (
+              <MapsPage client={client} />
+            )}
+          </div>
+        </main>
+
+        {showSideDocks && inspectorOpen ? <InspectorDock spec={spec} /> : null}
+      </div>
+
+      <StatusBar spec={spec} />
+      <CommandPalette />
     </div>
   );
 }

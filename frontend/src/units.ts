@@ -1,8 +1,10 @@
 /**
- * ALL unit conversions of the frontend live here (AGENTS.md Rule 13).
+ * Toutes les conversions d'unités du frontend vivent exclusivement ici
+ * (AGENTS.md règle 15).
  *
- * The API speaks SI (K, Pa, W, J/kg, kg/s, m3/s); the UI displays °C, kPa,
- * kW, kJ/kg. Components must import these helpers and never convert inline.
+ * L'API parle SI (K, Pa, W, J/kg, J/(kg·K), kg/s, m3/s) ; l'interface affiche
+ * °C, kPa, kW, kJ/kg, kJ/(kg·K). Les composants importent ces aides et
+ * n'effectuent jamais de conversion en ligne.
  */
 
 export const KELVIN_OFFSET = 273.15;
@@ -39,7 +41,62 @@ export function kjPerKgToJPerKg(kjPerKg: number): number {
   return kjPerKg * 1000;
 }
 
-/** Entropy J/(kg K) -> kJ/(kg K) (same factor as enthalpy, named explicitly). */
+/** Entropie J/(kg K) -> kJ/(kg K) (même facteur que l'enthalpie). */
 export function jPerKgKToKjPerKgK(jPerKgK: number): number {
   return jPerKgK / 1000;
+}
+
+/** Débit volumique m3/s -> L/s. */
+export function m3sToLps(m3s: number): number {
+  return m3s * 1000;
+}
+
+/** Eau évaporée de refroidissement (WUE) en L/kWh depuis Q_cond [W] et Q_evap [kW]. */
+export function wueLitersPerKwh(qCondW: number, qEvapKw: number): number {
+  return ((qCondW / 2.4e6) * 3600) / qEvapKw;
+}
+
+export function formatSig(value: number | null | undefined, digits = 3): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "–";
+  return Number(value.toPrecision(digits)).toString();
+}
+
+export function fmtTempC(kelvin: number | null | undefined, digits = 1): string {
+  if (kelvin === null || kelvin === undefined || !Number.isFinite(kelvin)) return "–";
+  return `${kelvinToCelsius(kelvin).toFixed(digits)} °C`;
+}
+
+export function fmtPressureKPa(pascal: number | null | undefined, digits = 2): string {
+  if (pascal === null || pascal === undefined || !Number.isFinite(pascal)) return "–";
+  return `${pascalToKilopascal(pascal).toFixed(digits)} kPa`;
+}
+
+export function fmtPowerKW(watts: number | null | undefined, digits = 3): string {
+  if (watts === null || watts === undefined || !Number.isFinite(watts)) return "–";
+  return `${Number(wattsToKilowatts(watts).toPrecision(digits))} kW`;
+}
+
+export function fmtEnthalpyKjPerKg(jPerKg: number | null | undefined, digits = 1): string {
+  if (jPerKg === null || jPerKg === undefined || !Number.isFinite(jPerKg)) return "–";
+  return `${jPerKgToKjPerKg(jPerKg).toFixed(digits)} kJ/kg`;
+}
+
+export function fmtEntropyKjPerKgK(jPerKgK: number | null | undefined, digits = 3): string {
+  if (jPerKgK === null || jPerKgK === undefined || !Number.isFinite(jPerKgK)) return "–";
+  return `${jPerKgKToKjPerKgK(jPerKgK).toFixed(digits)} kJ/(kg·K)`;
+}
+
+export function fmtMassFlowKgPerS(kgPerS: number | null | undefined, digits = 4): string {
+  if (kgPerS === null || kgPerS === undefined || !Number.isFinite(kgPerS)) return "–";
+  return `${Number(kgPerS.toPrecision(digits))} kg/s`;
+}
+
+export function fmtDensity(rho: number | null | undefined, digits = 3): string {
+  if (rho === null || rho === undefined || !Number.isFinite(rho)) return "–";
+  return `${Number(rho.toPrecision(digits))} kg/m³`;
+}
+
+export function fmtDimensionless(value: number | null | undefined, digits = 3): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "–";
+  return Number(value.toPrecision(digits)).toString();
 }

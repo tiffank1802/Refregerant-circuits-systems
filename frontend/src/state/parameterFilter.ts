@@ -112,7 +112,7 @@ export function stripInactiveParams(
 }
 
 /**
- * Retourne le pas d'incrément (attribut HTML ``step``) d'un champ numérique :
+ * Retourne le pas d'incrément (attribut HTML d'incrément) d'un champ numérique :
  * 0.1 pour les rendements (``eta_*``), 1 pour les entiers, ``"any"`` sinon.
  */
 export function stepForParameter(parameter: ParameterSpec): number | "any" {

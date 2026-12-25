@@ -1,489 +1,174 @@
 /**
- * Maps page — displays selection maps for R718 cycles.
- *
- * Behaviour:
- *   - On mount: client.getMaps(). If maps_dir_exists is false → hint block.
- *   - Map select → client.getMap(name) → display matrix + provenance.
- *   - All JSON parsing uses narrow type guards; never throws on malformed JSON.
+ * Page Cartes de sélection en thème sombre OpenFLUME (fond #000000, cartes
+ * LAYER_01). Découpée avec mapHelpers.ts pour respecter <300 lignes/fichier.
  */
 
 import { useEffect, useState } from "react";
+
 import type { CycleClient, MapIndexOut } from "../api/client";
-
-// --- narrow type guards ---
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-// --- deterministic hue from a winner name ---
-
-function winnerHue(name: string): number {
-  let sum = 0;
-  for (const ch of name) {
-    sum += ch.charCodeAt(0);
-  }
-  return sum % 360;
-}
-
-// --- asMatrix type guard ---
-
-function asMatrix(value: unknown): (string | number | null)[][] | null {
-  if (!Array.isArray(value)) return null;
-  const rows: (string | number | null)[][] = [];
-  for (const row of value) {
-    if (!Array.isArray(row)) return null;
-    const cells: (string | number | null)[] = [];
-    for (const cell of row) {
-      if (cell === null || cell === undefined) {
-        cells.push(null);
-      } else if (typeof cell === "number") {
-        cells.push(cell);
-      } else if (typeof cell === "string") {
-        cells.push(cell);
-      } else {
-        return null;
-      }
-    }
-    rows.push(cells);
-  }
-  return rows;
-}
-
-// --- provenance items ---
-
-function provenanceItems(prov: Record<string, unknown> | null): React.ReactNode {
-  if (!prov) return null;
-  const elements: React.ReactNode[] = [];
-  const keys: (keyof Record<string, unknown>)[] = [
-    "criterion",
-    "scenario",
-    "constraint_set",
-    "parsimony_tol",
-    "quick",
-    "git_commit",
-    "git_dirty",
-    "coolprop_version",
-  ];
-  for (const k of keys) {
-    const v = prov[k];
-    let disp: string;
-    if (v === null || v === undefined) {
-      disp = "–";
-    } else if (typeof v === "boolean") {
-      disp = v ? "true" : "false";
-    } else if (typeof v === "number") {
-      disp = String(v);
-    } else if (typeof v === "string") {
-      disp = v;
-    } else {
-      disp = String(v);
-    }
-    elements.push(
-      <li key={k} style={{ margin: "2px 0", fontSize: "12px" }}>
-        <strong>{k}:</strong> {disp}
-      </li>
-    );
-  }
-  return <ul style={{ margin: "4px 0 0", padding: "0 8px", listStyle: "none" }}>{elements}</ul>;
-}
-
-// --- MapsPage component ---
+import { asMatrix, asRecord, extractNumericRange, provenanceRows, winnerHue } from "./mapHelpers";
 
 export interface MapsPageProps {
   client: CycleClient;
 }
 
-export function MapsPage(props: MapsPageProps): React.JSX.Element {
-  const { client } = props;
-
-  // state
+export function MapsPage({ client }: MapsPageProps): React.JSX.Element {
   const [mapsIndex, setMapsIndex] = useState<MapIndexOut | null>(null);
   const [selectedMapName, setSelectedMapName] = useState<string | null>(null);
-  const [selectedMatrixKey, setSelectedMatrixKey] = useState<string | null>("winner");
+  const [selectedMatrixKey, setSelectedMatrixKey] = useState<string>("winner");
   const [rawRecord, setRawRecord] = useState<Record<string, unknown> | null>(null);
-  const [provenance, setProvenance] = useState<Record<string, unknown> | null>(null);
-  const [matrixMinMax, setMatrixMinMax] = useState<{ minVal: number | null; maxVal: number | null }>({
-    minVal: null,
-    maxVal: null,
-  });
   const [loadingMap, setLoadingMap] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [evapTemps, setEvapTemps] = useState<number[]>([]);
-  const [condTemps, setCondTemps] = useState<number[]>([]);
-  const [matrixKeys, setMatrixKeys] = useState<string[]>([]);
-  const [matrixData, setMatrixData] = useState<(string | number | null)[][] | null>(null);
 
-  // load map index on mount
   useEffect(() => {
+    let active = true;
     setError(null);
-    void loadMaps();
-  }, []);
+    client
+      .getMaps()
+      .then((index) => {
+        if (!active) return;
+        setMapsIndex(index);
+        if (index.maps_dir_exists && index.maps.length > 0 && index.maps[0]) {
+          setSelectedMapName(index.maps[0].name);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load maps");
+      });
+    return () => { active = false; };
+  }, [client]);
 
-  async function loadMaps() {
-    try {
-      const index: MapIndexOut = await client.getMaps();
-      setMapsIndex(index);
-      if (!index.maps_dir_exists) {
-        setSelectedMapName(null);
-        setRawRecord(null);
-        setProvenance(null);
-        setEvapTemps([]);
-        setCondTemps([]);
-        setMatrixKeys([]);
-        setMatrixData(null);
-        return;
-      }
-      if (!selectedMapName && index.maps.length > 0 && index.maps[0]) {
-        setSelectedMapName(index.maps[0].name);
-      }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load maps");
-    }
-  }
-
-  // load a specific map by name
-  async function loadMap2(name: string) {
+  useEffect(() => {
+    if (selectedMapName === null) return;
+    let active = true;
     setLoadingMap(true);
     setError(null);
-    setRawRecord(null);
-    setProvenance(null);
-    setMatrixMinMax({ minVal: null, maxVal: null });
-    setMatrixKeys([]);
-    setMatrixData(null);
-    try {
-      const raw = await client.getMap(name);
-      const record = asRecord(raw);
-      if (!record) {
-        setError("Map JSON has no recognizable provenance");
-        return;
-      }
-      setRawRecord(record);
-
-      const keys: string[] = [];
-      for (const key of ["winner", "parsimonious_winner", "margin", "value", "n_compression_stages"]) {
-        if (key in record) keys.push(key);
-      }
-      setMatrixKeys(keys);
-      if (keys.length > 0) {
-        setSelectedMatrixKey(keys[0]!);
-      }
-
-      const evap: number[] = [];
-      if (Array.isArray(record["T_evap_C"])) {
-        for (const v of record["T_evap_C"]) {
-          if (typeof v === "number") evap.push(v);
+    client
+      .getMap(selectedMapName)
+      .then((raw) => {
+        if (!active) return;
+        const rec = asRecord(raw);
+        if (!rec) { setError("Map JSON has no recognizable structure"); return; }
+        setRawRecord(rec);
+        for (const k of ["winner", "parsimonious_winner", "margin", "value", "n_compression_stages"]) {
+          if (k in rec) { setSelectedMatrixKey(k); break; }
         }
-      }
-      const cond: number[] = [];
-      if (Array.isArray(record["T_cond_C"])) {
-        for (const v of record["T_cond_C"]) {
-          if (typeof v === "number") cond.push(v);
-        }
-      }
-      setEvapTemps(evap);
-      setCondTemps(cond);
-
-      const matrixData_ = asMatrix(record[selectedMatrixKey!]);
-      setMatrixData(matrixData_ ?? null);
-
-      let nums: number[] = [];
-      if (matrixData) {
-        for (const row of matrixData) {
-          for (const cell of row) {
-            if (typeof cell === "number") nums.push(cell);
-          }
-        }
-      }
-      const minVal = nums.length > 0 ? Math.min(...nums) : null;
-      const maxVal = nums.length > 0 ? Math.max(...nums) : null;
-      setMatrixMinMax({ minVal, maxVal });
-
-      const prov = record["provenance"] ? asRecord(record["provenance"]) : null;
-      setProvenance(prov ?? null);
-
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load map");
-    } finally {
-      setLoadingMap(false);
-    }
-  }
-
-  // handle matrix key change
-  function handleMatrixKeyChange(key: string) {
-    setSelectedMatrixKey(key);
-    const matrix = asMatrix(rawRecord?.[key]);
-    setMatrixData(matrix ?? null);
-    let nums: number[] = [];
-    if (matrixData) {
-      for (const row of matrixData) {
-        for (const cell of row) {
-          if (typeof cell === "number") nums.push(cell);
-        }
-      }
-    }
-    const minVal = nums.length > 0 ? Math.min(...nums) : null;
-    const maxVal = nums.length > 0 ? Math.max(...nums) : null;
-    setMatrixMinMax({ minVal, maxVal });
-  }
-
-  // load map when selection changes
-  useEffect(() => {
-    if (selectedMapName) {
-      void loadMap2(selectedMapName);
-    }
-  }, [selectedMapName]);
-
-  // build table
-  function buildTable(): React.ReactNode | null {
-    if (evapTemps.length === 0 || condTemps.length === 0 || matrixData === null) return null;
-    return (
-      <div style={{ marginTop: "8px", overflowX: "auto" }}>
-        <table style={{ borderCollapse: "collapse", width: "auto" }}>
-          <thead>
-            <tr>
-              <th
-                colSpan={2}
-                style={{
-                  textAlign: "left",
-                  padding: "4px 8px",
-                  border: "1px solid #e5e7eb",
-                  background: "#f9fafb",
-                }}
-              >
-                T_evap°C / T_cond°C
-              </th>
-              {condTemps.map((t) => (
-                <th key={t} style={{ padding: "4px 8px", border: "1px solid #e5e7eb", background: "#f9fafb" }}>
-                  {t}°C
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {evapTemps.map((evapT, rowIdx) => (
-              <tr key={rowIdx}>
-                <th
-                  style={{
-                    padding: "4px 8px",
-                    border: "1px solid #e5e7eb",
-                    textAlign: "right",
-                    background: "#f9fafb",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {evapT}°C
-                </th>
-                {condTemps.map((condT, colIdx) => {
-                  const cell = matrixData[rowIdx]?.[colIdx];
-                  // Determine cell display, background, and title
-                  let display = "–";
-                  let title = "";
-                  let bg = "white";
-                  let color = "#111827";
-                  if (cell === null || cell === undefined) {
-                    display = "–";
-                    title = "";
-                  } else if (typeof cell === "number") {
-                    display = String(cell);
-                    title = `Row: ${evapT}°C, Column: ${condT}°C\nValue: ${cell}`;
-                    // Numeric shading
-                    if (matrixMinMax.minVal != null && matrixMinMax.maxVal != null) {
-                      if (matrixMinMax.minVal === matrixMinMax.maxVal) {
-                        bg = cell > 0 ? "#eff6ff" : "#f3f4f6";
-                        color = cell > 60 ? "#1d4ed8" : "#111827";
-                      } else {
-                        const ratio = (cell - matrixMinMax.minVal) / (matrixMinMax.maxVal - matrixMinMax.minVal);
-                        const clamped = Math.max(0, Math.min(1, ratio));
-                        const r = Math.round(239 + (29 - 239) * clamped);
-                        const g = Math.round(246 + (78 - 246) * clamped);
-                        const b = Math.round(255 + (28 - 255) * clamped);
-                        bg = `rgb(${r},${g},${b})`;
-                        const intensity = Math.sqrt(cell * cell);
-                        color = intensity > 60 ? "#1d4ed8" : "#111827";
-                      }
-                    }
-                  } else if (typeof cell === "string") {
-                    display = cell;
-                    title = `Row: ${evapT}°C, Column: ${condT}°C\nValue: ${cell}`;
-                    // Winner background colour from hue
-                    const hue = winnerHue(cell);
-                    const s = 70;
-                    const l = 85;
-                    bg = `hsl(${hue} ${s}% ${l}%)`;
-                    color = "#111827";
-                  }
-                  return (
-                    <td
-                      key={`${rowIdx}-${colIdx}`}
-                      style={{
-                        padding: "4px 8px",
-                        border: "1px solid #e5e7eb",
-                        background: bg,
-                        color: color,
-                      }}
-                      title={title}
-                    >
-                      {display}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
-  }
-
-  const table = buildTable();
-
-  // --- compute render pieces ---
-
-  // map hint
-  let hint: React.ReactNode | null = null;
-  if (mapsIndex) {
-    if (!mapsIndex.maps_dir_exists) {
-      hint = (
-        <div className="error-block">
-          No maps found. Generate them with: <code>cd backend && uv run python ../scripts/build_maps.py</code>
-        </div>
-      );
-    } else if (mapsIndex.maps.length === 0) {
-      hint = <p className="muted" aria-live="polite">No maps available</p>;
-    }
-  }
-
-  // map error
-  const err: React.ReactNode | null = error ? <div className="error-block">{error}</div> : null;
-
-  // map selector opts
-  const opts: React.ReactNode[] = mapsIndex && mapsIndex.maps_dir_exists
-    ? mapsIndex.maps.map((m) => {
-        const name = m.name;
-        const criterion = m.criterion ?? "";
-        const scenario = m.scenario ?? "";
-        const constraintSet = m.constraint_set ?? "";
-        const parts: string[] = [name];
-        if (criterion) parts.push(criterion);
-        if (scenario) parts.push(scenario);
-        if (constraintSet) parts.push(constraintSet);
-        return <option key={name} value={name}>{parts.join(" ")}</option>;
       })
+      .catch((err: unknown) => {
+        if (active) setError(err instanceof Error ? err.message : "Failed to load map");
+      })
+      .finally(() => { if (active) setLoadingMap(false); });
+    return () => { active = false; };
+  }, [client, selectedMapName]);
+
+  const matrixKeys = rawRecord
+    ? ["winner", "parsimonious_winner", "margin", "value", "n_compression_stages"].filter((k) => k in rawRecord)
     : [];
+  const evapTemps = rawRecord && Array.isArray(rawRecord["T_evap_C"])
+    ? rawRecord["T_evap_C"].filter((v): v is number => typeof v === "number")
+    : [];
+  const condTemps = rawRecord && Array.isArray(rawRecord["T_cond_C"])
+    ? rawRecord["T_cond_C"].filter((v): v is number => typeof v === "number")
+    : [];
+  const matrix = rawRecord ? asMatrix(rawRecord[selectedMatrixKey]) : null;
+  const { minVal, maxVal } = extractNumericRange(matrix);
+  const provenance = rawRecord?.["provenance"] ? asRecord(rawRecord["provenance"]) : null;
+  const provRows = provenanceRows(provenance);
 
-  // illustrative banner
-  const illustrative: React.ReactNode | null = rawRecord
-    ? (rawRecord["provenance"] as Record<string, unknown> | null)?.illustrative === true && (
-        <div
-          style={{
-            margin: "-12px -12px 12px",
-            background: "#fbbf24",
-            color: "#b45309",
-            padding: "12px 12px",
-            borderRadius: "8px 8px 0 0",
-            fontSize: "12px",
-            textTransform: "uppercase",
-          }}
-        >
-          Illustrative inputs — not literature values
-        </div>
-      ) : null;
+  return (
+    <div className="of-page-scroll">
+      <div className="of-results-page">
+        <h1 className="of-page-title">Selection Maps</h1>
 
-  // matrix key selector
-  const matrixSelector: React.ReactNode | null = matrixKeys.length > 0 ? (
-    <div className="row">
-      <label htmlFor="matrix-selector">Matrix</label>
-      <div
-        style={{
-          display: "flex",
-          gap: "8px",
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-      >
-        {matrixKeys.map((key) => {
-          const km: string = String(key);
-          return (
-            <label
-              key={km}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-                border: "1px solid #d1d5db",
-                borderRadius: "6px",
-                padding: "6px 12px",
-                cursor: "pointer",
-                userSelect: "none",
-              }}
-            >
-              <input
-                type="radio"
-                name="matrix-key"
-                value={km}
-                checked={selectedMatrixKey === km}
-                onChange={() => handleMatrixKeyChange(km)}
-                style={{ display: "none" }}
-              />{km}
-            </label>
-          );
-        })}
+        <section className="of-card">
+          {mapsIndex && !mapsIndex.maps_dir_exists ? (
+            <div className="of-notice tone-warn">
+              <strong>No selection maps generated yet</strong>
+              <p>Generate them with <code>python scripts/build_maps.py</code> to explore optimal cycles over (T_evap, T_cond).</p>
+            </div>
+          ) : null}
+          {error !== null ? <div className="of-notice tone-error">{error}</div> : null}
+
+          {mapsIndex && mapsIndex.maps_dir_exists && mapsIndex.maps.length > 0 ? (
+            <div className="of-compare-conds">
+              <div className="of-prop-row">
+                <label className="of-prop-label" htmlFor="map-selector">Map</label>
+                <div className="of-field of-field-select">
+                  <select id="map-selector" value={selectedMapName ?? ""} onChange={(e) => setSelectedMapName(e.target.value)}>
+                    {mapsIndex.maps.map((m) => (
+                      <option key={m.name} value={m.name}>
+                        {[m.name, m.criterion, m.scenario, m.constraint_set].filter(Boolean).join(" · ")}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {matrixKeys.length > 0 ? (
+                <div className="of-segmented">
+                  {matrixKeys.map((k) => (
+                    <button key={k} type="button" className={selectedMatrixKey === k ? "of-seg-btn active" : "of-seg-btn"} onClick={() => setSelectedMatrixKey(k)}>
+                      {k}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+          {loadingMap ? <p className="of-muted">Loading map…</p> : null}
+        </section>
+
+        {rawRecord !== null && matrix !== null && evapTemps.length > 0 && condTemps.length > 0 ? (
+          <section className="of-card">
+            {provenance?.["illustrative"] === true ? (
+              <div className="of-notice tone-warn">Illustrative inputs — not verified literature values</div>
+            ) : null}
+            <div className="of-table-wrap">
+              <table className="of-table">
+                <thead>
+                  <tr>
+                    <th>T_evap \ T_cond</th>
+                    {condTemps.map((t) => <th key={t}>{t} °C</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {evapTemps.map((evapT, rIdx) => (
+                    <tr key={evapT}>
+                      <td className="num">{evapT} °C</td>
+                      {condTemps.map((condT, cIdx) => {
+                        const cell = matrix[rIdx]?.[cIdx] ?? null;
+                        let bg = "transparent";
+                        let color = "#ffffff";
+                        if (typeof cell === "string") {
+                          const hue = winnerHue(cell);
+                          bg = `hsla(${hue}, 55%, 35%, 0.55)`;
+                        } else if (typeof cell === "number" && minVal !== null && maxVal !== null) {
+                          const ratio = maxVal > minVal ? (cell - minVal) / (maxVal - minVal) : 0.5;
+                          bg = `rgba(25, 124, 180, ${(0.15 + ratio * 0.55).toFixed(2)})`;
+                        }
+                        return (
+                          <td key={condT} style={{ background: bg, color }}>
+                            {cell === null ? "–" : String(cell)}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {provRows.length > 0 ? (
+              <div className="of-prop-list" style={{ marginTop: 12 }}>
+                {provRows.map((row) => (
+                  <div className="of-prop-row" key={row.key}>
+                    <span className="of-prop-label">{row.key}</span>
+                    <span className="of-prop-value"><span className="of-prop-num">{row.value}</span></span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </section>
+        ) : null}
       </div>
     </div>
-  ) : null;
-
-  // return JSX
-  const element: React.JSX.Element = (
-    <section className="panel">
-      <h2>Selection Maps</h2>
-
-      {hint}
-      {err}
-
-      {mapsIndex && mapsIndex.maps_dir_exists && mapsIndex.maps.length > 0 && (
-        <div className="row">
-          <label htmlFor="map-selector">Map</label>
-          <select
-            id="map-selector"
-            value={selectedMapName ?? ""}
-            onChange={(e) => {
-              const target = e.target as HTMLSelectElement;
-              if (target.value !== undefined) {
-                setSelectedMapName(target.value);
-              }
-            }}
-          >
-            {opts}
-          </select>
-        </div>
-      )}
-
-      {selectedMapName != null ? (
-        <>
-          {illustrative}
-
-          {matrixSelector}
-
-          {table}
-
-          {provenance !== null && provenanceItems(provenance)}
-        </>
-      ) : null}
-
-      {loadingMap ? (
-        <p className="muted" aria-live="polite">Loading map…</p>
-      ) : null}
-    </section>
   );
-
-  // load map when selection changes
-  useEffect(() => {
-    if (selectedMapName) {
-      void loadMap2(selectedMapName);
-    }
-  }, [selectedMapName]);
-
-  return element;
 }

@@ -1,17 +1,17 @@
 /**
- * Application state (Zustand).
+ * État applicatif (Zustand).
  *
- * Responsibilities:
- * - hold the topology list, the selected topology, the display conditions and
- *   the display parameters of the selected topology;
- * - prefill parameters from the illustrative preset and the sensible starting
- *   values below;
- * - run /simulate with a 300 ms debounce, guarded so that only the latest
- *   request updates the store (AbortController + request id);
- * - keep the phase ("idle" | "loading" | "ok" | "error") and the error, with
- *   a network failure distinguished from an API 4xx/5xx.
+ * Responsabilités :
+ * - détenir la liste des topologies, la topologie sélectionnée, les conditions
+ *   affichées et les paramètres affichés de la topologie active ;
+ * - préremplir les paramètres depuis le preset illustratif et les valeurs de
+ *   départ ci-dessous (y compris C1 TESPy V2 et modèles d'éjecteur) ;
+ * - lancer /simuler avec anti-rebond 300 ms (simulate) ou immédiat (simulateNow),
+ *   protégé contre les réponses obsolètes (AbortController + identifiant) ;
+ * - conserver la phase ("idle" | "loading" | "ok" | "error") et l'erreur en
+ *   distinguant panne réseau et rejet API 4xx/5xx.
  *
- * All unit conversions go through src/units.ts (AGENTS.md Rule 13).
+ * Toutes les conversions d'unités passent par src/units.ts (règle 15).
  */
 
 import { create } from "zustand";
@@ -37,11 +37,11 @@ import {
 } from "../units";
 
 const API_BASE: string =
-  (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://localhost:8000/api/v1";
+  (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
 
 export const DEBOUNCE_MS = 300;
 
-/** Parameters whose K value is an absolute temperature (displayed in °C). */
+/** Paramètres en K représentant une température absolue (affichée en °C). */
 const ABSOLUTE_TEMPERATURE_PARAMS = new Set([
   "T_gen_K",
   "T_int_out_K",
@@ -51,8 +51,9 @@ const ABSOLUTE_TEMPERATURE_PARAMS = new Set([
 ]);
 
 /**
- * UI-chosen starting values (illustrative, not literature values).
- * Pressures start at 3 kPa on a log-scale slider (0.1..100 kPa).
+ * Valeurs de départ UI en unités SI (illustratives, non issues de la littérature).
+ * Les pressions intermédiaires démarrent à 3 kPa ; les paramètres C1 TESPy V2
+ * et Elbel 0D prennent des valeurs nominales illustratives — TODO: verify source.
  */
 const START_VALUES_SI: Record<string, number> = {
   n_stages: 2,
@@ -67,6 +68,11 @@ const START_VALUES_SI: Record<string, number> = {
   P_hot_loop_Pa: 101325, // 101.325 kPa (illustrative — TODO: verify source)
   eta_pump_cold: 0.3, // illustrative — TODO: verify source
   eta_pump_hot: 0.28, // illustrative — TODO: verify source
+  eta_elbel: 0.65, // illustrative — TODO: verify source
+  pump_pr: 1.05, // illustrative — TODO: verify source
+  pump_eta_s: 0.7, // illustrative — TODO: verify source
+  return_pump_eta_s: 0.7, // illustrative — TODO: verify source
+  discharge_to_evap_pressure_ratio: 1.3,
 };
 
 export interface ConditionsDisplay {
@@ -90,18 +96,22 @@ export interface AppState {
   presetEfficiencies: Record<string, number>;
   selectedTopologyId: string | null;
   conditions: ConditionsDisplay;
-  /** Parameter values in display units (°C, kPa, or dimensionless). */
+  /** Valeurs des paramètres en unités d'affichage (°C, kPa, ou sans dimension). */
   params: Record<string, number>;
   result: SimulateResponse | null;
   phase: Phase;
   error: UiError | null;
+  runCount: number;
+  lastRunMs: number | null;
 
   loadMeta(): Promise<void>;
   selectTopology(topologyId: string): void;
   setCondition(patch: Partial<ConditionsDisplay>): void;
   setParam(name: string, value: number): void;
   applyConfig(config: SavedConfig): void;
+  resetParams(): void;
   simulate(): Promise<void>;
+  simulateNow(): Promise<void>;
 }
 
 function toUiError(error: unknown): UiError {
@@ -129,9 +139,9 @@ function displayValue(spec: TopologySpec, name: string, siValue: number): number
 }
 
 /**
- * Display unit of a parameter: absolute temperatures in °C, pressures in
- * kPa, everything else in its contract unit. The store keeps display
- * values; conversions to SI happen in buildRequestBody via units.ts.
+ * Unité d'affichage d'un paramètre : températures absolues en °C, pressions
+ * en kPa, le reste dans l'unité du contrat. Le store garde les valeurs
+ * affichées ; la conversion SI a lieu dans buildRequestBody via units.ts.
  */
 export function displayUnitFor(spec: TopologySpec, name: string): string {
   const parameter = spec.parameters.find((p) => p.name === name);
@@ -140,11 +150,7 @@ export function displayUnitFor(spec: TopologySpec, name: string): string {
   return parameter?.unit ?? "";
 }
 
-function siValue(
-  spec: TopologySpec,
-  name: string,
-  display: number,
-): number {
+function siValue(spec: TopologySpec, name: string, display: number): number {
   const parameter = spec.parameters.find((p) => p.name === name);
   if (parameter?.unit === "K" && ABSOLUTE_TEMPERATURE_PARAMS.has(name)) {
     return celsiusToKelvin(display);
@@ -165,7 +171,7 @@ function prefillParams(
     }
     if (value === undefined) value = START_VALUES_SI[parameter.name];
     if (value === undefined && parameter.default !== null) value = parameter.default;
-    if (value === undefined) continue; // leave the input empty
+    if (value === undefined) continue;
     out[parameter.name] = displayValue(spec, parameter.name, value);
   }
   return out;
@@ -198,6 +204,65 @@ export function createStore(client: CycleClient) {
   let controller: AbortController | null = null;
   let cancelPending: (() => void) | null = null;
 
+  async function executeRequest(
+    get: () => AppState,
+    set: (partial: Partial<AppState>) => void,
+    debounced: boolean,
+  ): Promise<void> {
+    const state = get();
+    const spec = state.topologies.find((t) => t.id === state.selectedTopologyId);
+    if (spec === undefined) return;
+
+    cancelPending?.();
+    if (debounced) {
+      let cancelled = false;
+      await new Promise<void>((resolve) => {
+        cancelPending = () => {
+          cancelled = true;
+          resolve();
+        };
+        setTimeout(() => {
+          cancelPending = null;
+          resolve();
+        }, DEBOUNCE_MS);
+      });
+      if (cancelled) return;
+    } else {
+      cancelPending = null;
+    }
+
+    const fresh = get();
+    const freshSpec = fresh.topologies.find((t) => t.id === fresh.selectedTopologyId);
+    if (freshSpec === undefined) return;
+
+    controller?.abort();
+    const localController = new AbortController();
+    controller = localController;
+    const localRequestId = ++requestId;
+    set({ phase: "loading", error: null });
+    const t0 = performance.now();
+
+    try {
+      const response = await client.simulate(
+        buildRequestBody(freshSpec, fresh.conditions, fresh.params),
+        localController.signal,
+      );
+      if (localRequestId !== requestId) return;
+      const elapsed = Math.round(performance.now() - t0);
+      set({
+        result: response,
+        phase: "ok",
+        error: null,
+        runCount: fresh.runCount + 1,
+        lastRunMs: elapsed,
+      });
+    } catch (error) {
+      if (localRequestId !== requestId) return;
+      if (error instanceof Error && error.name === "AbortError") return;
+      set({ result: null, phase: "error", error: toUiError(error) });
+    }
+  }
+
   return create<AppState>((set, get) => ({
     client,
     topologies: [],
@@ -208,6 +273,8 @@ export function createStore(client: CycleClient) {
     result: null,
     phase: "idle",
     error: null,
+    runCount: 0,
+    lastRunMs: null,
 
     async loadMeta() {
       try {
@@ -263,45 +330,23 @@ export function createStore(client: CycleClient) {
       });
     },
 
-    async simulate() {
+    resetParams() {
       const state = get();
       const spec = state.topologies.find((t) => t.id === state.selectedTopologyId);
       if (spec === undefined) return;
-
-      // Debounce: only the last call within DEBOUNCE_MS reaches the API;
-      // any earlier waiting call is cancelled and makes no request.
-      cancelPending?.();
-      let cancelled = false;
-      await new Promise<void>((resolve) => {
-        cancelPending = () => {
-          cancelled = true;
-          resolve();
-        };
-        setTimeout(() => {
-          cancelPending = null;
-          resolve();
-        }, DEBOUNCE_MS);
+      set({
+        conditions: { T_evap_C: 5, T_cond_C: 45, Q_evap_kW: 1 },
+        params: prefillParams(spec, state.presetEfficiencies),
+        error: null,
       });
-      if (cancelled) return;
+    },
 
-      controller?.abort();
-      const localController = new AbortController();
-      controller = localController;
-      const localRequestId = ++requestId;
-      set({ phase: "loading", error: null });
+    simulate() {
+      return executeRequest(get, set, true);
+    },
 
-      try {
-        const response = await client.simulate(
-          buildRequestBody(spec, state.conditions, state.params),
-          localController.signal,
-        );
-        if (localRequestId !== requestId) return; // stale: a newer request won
-        set({ result: response, phase: "ok", error: null });
-      } catch (error) {
-        if (localRequestId !== requestId) return; // stale: discard
-        if (error instanceof Error && error.name === "AbortError") return;
-        set({ result: null, phase: "error", error: toUiError(error) });
-      }
+    simulateNow() {
+      return executeRequest(get, set, false);
     },
   }));
 }

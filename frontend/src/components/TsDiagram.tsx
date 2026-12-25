@@ -1,29 +1,46 @@
+/**
+ * Diagramme thermodynamique T-s en thème sombre OpenFLUME (fond #000000,
+ * grille discrète, palette catégorielle CVD-safe IBM Carbon).
+ *
+ * Règle 13 : segments dérivés exclusivement du graphe servi par le backend.
+ * Règle 14 : aucune valeur numérique affichée si result.status !== "ok".
+ */
+
 import type { SaturationOut, SimulateResponse, StatePointOut } from "../api/client";
-import { jPerKgKToKjPerKgK, kelvinToCelsius, pascalToKilopascal } from "../units";
+import { TOKENS } from "../state/tokens";
+import {
+  jPerKgKToKjPerKgK,
+  kelvinToCelsius,
+  pascalToKilopascal,
+} from "../units";
 import { buildDiagramSegments, phaseLabel, segmentColor } from "./diagramSegments";
 
 export interface TsDiagramProps {
   response: SimulateResponse | null;
   saturation: SaturationOut | null;
   expanded?: boolean;
+  compact?: boolean;
+  highlightRole?: string | null;
   onExpand?: () => void;
 }
 
-const W = 480;
-const H = 330;
-const M = { top: 18, right: 18, bottom: 44, left: 60 };
+const M = { top: 14, right: 18, bottom: 36, left: 54 };
 
-const ROLE_COLORS: Record<string, string> = {
-  evap: "#0891b2",
-  comp: "#2563eb",
-  cond: "#dc2626",
+const DARK_SEGMENT_COLORS: Partial<Record<string, string>> = {
+  compressor: "#33b1ff",
+  condenser: "#fa4d56",
+  intercooler: "#ff9230",
+  evaporator: "#08bdba",
+  generator: "#d2a106",
+  expansion_valve: "#a2a9b0",
+  pump: "#8a3ffc",
+  ejector: "#ff7eb6",
+  flash_tank: "#d4bbff",
+  separator: "#d4bbff",
 };
 
-function roleColor(role: string): string {
-  for (const [key, color] of Object.entries(ROLE_COLORS)) {
-    if (role.includes(key)) return color;
-  }
-  return "#7c3aed";
+function darkSegmentColor(nodeType: Parameters<typeof segmentColor>[0]): string {
+  return DARK_SEGMENT_COLORS[nodeType] ?? segmentColor(nodeType);
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -51,40 +68,26 @@ function extent(values: number[]): { min: number; max: number } {
     const span = Math.abs(min) > 0 ? Math.abs(min) * 0.1 : 1;
     return { min: min - span, max: max + span };
   }
-  const pad = (max - min) * 0.05;
+  const pad = (max - min) * 0.06;
   return { min: min - pad, max: max + pad };
 }
 
-function niceLinearTicks(min: number, max: number, targetCount = 6): { major: number[]; minor: number[] } {
+function niceLinearTicks(min: number, max: number, targetCount = 6): number[] {
   const span = max - min;
-  if (!(span > 0)) return { major: [min], minor: [] };
+  if (!(span > 0)) return [min];
   const rawStep = span / Math.max(2, targetCount - 1);
   const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const norm = rawStep / mag;
   const step = norm <= 1.5 ? mag : norm <= 3.5 ? 2 * mag : norm <= 7.5 ? 5 * mag : 10 * mag;
-
   const first = Math.ceil(min / step) * step;
   const major: number[] = [];
-  for (let v = first; v <= max + step * 1e-6; v += step) {
-    major.push(Number(v.toPrecision(10)));
-  }
-  const minorStep = step / 2;
-  const minor: number[] = [];
-  for (let v = Math.ceil(min / minorStep) * minorStep; v <= max + minorStep * 1e-6; v += minorStep) {
-    const rounded = Number(v.toPrecision(10));
-    if (!major.some((m) => Math.abs(m - rounded) < step * 1e-4)) {
-      minor.push(rounded);
-    }
-  }
-  return { major, minor };
+  for (let v = first; v <= max + step * 1e-6; v += step) major.push(Number(v.toPrecision(10)));
+  return major;
 }
 
-function hasRequiredPointFields(sp: StatePointOut): sp is StatePointOut & {
-  h_J_per_kg: number;
-  P_Pa: number;
-  s_J_per_kgK: number;
-  T_K: number;
-} {
+function hasPointFields(
+  sp: StatePointOut,
+): sp is StatePointOut & { h_J_per_kg: number; P_Pa: number; s_J_per_kgK: number; T_K: number } {
   return (
     isFiniteNumber(sp.h_J_per_kg) &&
     isFiniteNumber(sp.P_Pa) &&
@@ -93,253 +96,187 @@ function hasRequiredPointFields(sp: StatePointOut): sp is StatePointOut & {
   );
 }
 
-function Placeholder({ message }: { message: string }): React.JSX.Element {
-  return (
-    <div
-      style={{
-        minHeight: 180,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: "#6b7280",
-        fontSize: 12.5,
-        padding: 14,
-        textAlign: "center",
-      }}
-    >
-      {message}
-    </div>
-  );
-}
-
-export function TsDiagram(props: TsDiagramProps): React.JSX.Element {
-  const { response, saturation, expanded = false, onExpand } = props;
-
-  let content: React.JSX.Element;
-  if (response === null) {
-    content = <Placeholder message="No simulation result yet." />;
-  } else if (response.result.status !== "ok") {
-    const reason = response.result.reason ?? "no reason given";
-    content = <Placeholder message={`Status: ${response.result.status} — ${reason}`} />;
-  } else if (saturation === null) {
-    content = <Placeholder message="No saturation data." />;
-  } else {
-    content = <TsSvg response={response} saturation={saturation} expanded={expanded} />;
-  }
-
-  return (
-    <figure className={expanded ? "panel diagram-card diagram-card-large" : "panel diagram-card"}>
-      <figcaption className="diagram-header">
-        <span>T-s diagram</span>
-        {onExpand !== undefined && !expanded ? (
-          <button
-            type="button"
-            className="diagram-expand-btn"
-            onClick={onExpand}
-            title="Agrandir le diagramme T-s"
-            aria-label="Agrandir le diagramme T-s"
-          >
-            ⤢ Agrandir
-          </button>
-        ) : null}
-      </figcaption>
-      {content}
-      <div className="muted" style={{ fontSize: 10.5, marginTop: 4 }}>
-        dome: saturation · lines: cycle (dashed: expansion / mixing) · hover points for values
-      </div>
-    </figure>
-  );
-}
-
-function TsSvg({
+export function TsDiagram({
   response,
   saturation,
-  expanded,
-}: {
-  response: SimulateResponse;
-  saturation: SaturationOut;
-  expanded: boolean;
-}): React.JSX.Element {
-  const w = expanded ? 760 : W;
-  const h = expanded ? 480 : H;
-  const plotW = w - M.left - M.right;
-  const plotH = h - M.top - M.bottom;
-  const points = response.result.state_points.filter(hasRequiredPointFields);
+  expanded = false,
+  compact = false,
+  highlightRole = null,
+  onExpand,
+}: TsDiagramProps): React.JSX.Element {
+  const w = expanded ? 760 : 520;
+  const h = compact ? 176 : expanded ? 440 : 310;
+  const showHeader = !compact;
 
-  const domeLiquid: { x: number; y: number }[] = [];
-  const domeVapor: { x: number; y: number }[] = [];
-  const n = Math.min(
-    saturation.T_K.length,
-    saturation.sf_J_per_kgK.length,
-    saturation.sg_J_per_kgK.length,
-  );
-  for (let i = 0; i < n; i += 1) {
-    const tK = saturation.T_K[i];
-    const sf = saturation.sf_J_per_kgK[i];
-    const sg = saturation.sg_J_per_kgK[i];
-    if (!isFiniteNumber(tK) || !isFiniteNumber(sf) || !isFiniteNumber(sg)) continue;
-    const tC = kelvinToCelsius(tK);
-    const xL = jPerKgKToKjPerKgK(sf);
-    const xV = jPerKgKToKjPerKgK(sg);
-    if (!isFiniteNumber(tC) || !isFiniteNumber(xL) || !isFiniteNumber(xV)) continue;
-    domeLiquid.push({ x: xL, y: tC });
-    domeVapor.push({ x: xV, y: tC });
-  }
-
-  const pointXY: { sp: StatePointOut; x: number; y: number }[] = [];
-  for (const sp of points) {
-    if (sp.s_J_per_kgK == null || sp.T_K == null) continue;
-    const x = jPerKgKToKjPerKgK(sp.s_J_per_kgK);
-    const y = kelvinToCelsius(sp.T_K);
-    if (isFiniteNumber(x) && isFiniteNumber(y)) pointXY.push({ sp, x, y });
-  }
-
-  const xValues = [...domeLiquid.map((p) => p.x), ...domeVapor.map((p) => p.x), ...pointXY.map((p) => p.x)];
-  const yValues = [...domeLiquid.map((p) => p.y), ...domeVapor.map((p) => p.y), ...pointXY.map((p) => p.y)];
-
-  if (xValues.length === 0 || yValues.length === 0) {
-    return (
-      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "auto" }}>
-        <text x={w / 2} y={h / 2} textAnchor="middle" fill="#6b7280" fontSize="13">
-          No plottable data.
-        </text>
-      </svg>
+  let body: React.JSX.Element;
+  if (response === null) {
+    body = <div className="of-plot-placeholder">Run simulation to plot the T-s diagram.</div>;
+  } else if (response.result.status !== "ok") {
+    // Règle 14 : jamais de valeur numérique si status !== "ok".
+    body = (
+      <div className="of-plot-placeholder tone-err">
+        <strong>Status: {response.result.status}</strong>
+        <span>{response.result.reason ?? "No valid thermodynamic state points."}</span>
+      </div>
     );
-  }
+  } else if (saturation === null) {
+    body = <div className="of-plot-placeholder">Water saturation curve unavailable.</div>;
+  } else {
+    const plotW = w - M.left - M.right;
+    const plotH = h - M.top - M.bottom;
+    const points = response.result.state_points.filter(hasPointFields);
 
-  const xExt = extent(xValues);
-  const yExt = extent(yValues);
-  const xTicks = niceLinearTicks(xExt.min, xExt.max, expanded ? 10 : 6);
-  const yTicks = niceLinearTicks(yExt.min, yExt.max, expanded ? 9 : 6);
-
-  const sx = (x: number): number => M.left + ((x - xExt.min) / (xExt.max - xExt.min)) * plotW;
-  const sy = (y: number): number => M.top + plotH - ((y - yExt.min) / (yExt.max - yExt.min)) * plotH;
-
-  const domePath = (() => {
-    if (domeLiquid.length === 0 && domeVapor.length === 0) return "";
-    const parts: string[] = [];
-    domeLiquid.forEach((p, i) => {
-      parts.push(`${i === 0 ? "M" : "L"} ${sx(p.x).toFixed(2)} ${sy(p.y).toFixed(2)}`);
-    });
-    for (let i = domeVapor.length - 1; i >= 0; i -= 1) {
-      const p = domeVapor[i];
-      if (p) parts.push(`L ${sx(p.x).toFixed(2)} ${sy(p.y).toFixed(2)}`);
+    const domeLiquid: { x: number; y: number }[] = [];
+    const domeVapor: { x: number; y: number }[] = [];
+    const n = Math.min(
+      saturation.T_K.length,
+      saturation.sf_J_per_kgK.length,
+      saturation.sg_J_per_kgK.length,
+    );
+    for (let i = 0; i < n; i += 1) {
+      const tK = saturation.T_K[i];
+      const sf = saturation.sf_J_per_kgK[i];
+      const sg = saturation.sg_J_per_kgK[i];
+      if (!isFiniteNumber(tK) || !isFiniteNumber(sf) || !isFiniteNumber(sg)) continue;
+      const tC = kelvinToCelsius(tK);
+      domeLiquid.push({ x: jPerKgKToKjPerKgK(sf), y: tC });
+      domeVapor.push({ x: jPerKgKToKjPerKgK(sg), y: tC });
     }
-    if (parts.length > 0) parts.push("Z");
-    return parts.join(" ");
-  })();
 
-  const byRole = new Map(pointXY.map((p) => [p.sp.role, p]));
-  const segments = buildDiagramSegments(response.graph, points);
+    const pointXY: { sp: StatePointOut; x: number; y: number }[] = [];
+    for (const sp of points) {
+      const x = jPerKgKToKjPerKgK(sp.s_J_per_kgK);
+      const y = kelvinToCelsius(sp.T_K);
+      if (isFiniteNumber(x) && isFiniteNumber(y)) pointXY.push({ sp, x, y });
+    }
+
+    const xValues = [...domeLiquid.map((p) => p.x), ...domeVapor.map((p) => p.x), ...pointXY.map((p) => p.x)];
+    const yValues = [...domeLiquid.map((p) => p.y), ...domeVapor.map((p) => p.y), ...pointXY.map((p) => p.y)];
+
+    if (xValues.length === 0 || yValues.length === 0) {
+      body = <div className="of-plot-placeholder">No plottable state points.</div>;
+    } else {
+      const xExt = extent(xValues);
+      const yExt = extent(yValues);
+      const xTicks = niceLinearTicks(xExt.min, xExt.max, expanded ? 9 : 6);
+      const yTicks = niceLinearTicks(yExt.min, yExt.max, expanded ? 8 : 5);
+      const sx = (x: number): number => M.left + ((x - xExt.min) / (xExt.max - xExt.min)) * plotW;
+      const sy = (y: number): number => M.top + plotH - ((y - yExt.min) / (yExt.max - yExt.min)) * plotH;
+
+      const domeParts: string[] = [];
+      domeLiquid.forEach((p, i) => domeParts.push(`${i === 0 ? "M" : "L"} ${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`));
+      for (let i = domeVapor.length - 1; i >= 0; i -= 1) {
+        const p = domeVapor[i];
+        if (p) domeParts.push(`L ${sx(p.x).toFixed(1)} ${sy(p.y).toFixed(1)}`);
+      }
+      if (domeParts.length > 0) domeParts.push("Z");
+      const domePath = domeParts.join(" ");
+
+      const byRole = new Map(pointXY.map((p) => [p.sp.role, p]));
+      const segments = buildDiagramSegments(response.graph, points);
+
+      body = (
+        <svg viewBox={`0 0 ${w} ${h}`} className="of-plot-svg" role="img" aria-label="T-s diagram">
+          <rect x={0} y={0} width={w} height={h} fill="#000000" />
+          {xTicks.map((t) => {
+            const x = sx(t);
+            return (
+              <g key={`xt-${t}`}>
+                <line x1={x} y1={M.top} x2={x} y2={M.top + plotH} stroke={TOKENS.diagramGridMinor} strokeWidth={1} />
+                <text x={x} y={M.top + plotH + 15} textAnchor="middle" fontSize="10" fill={TOKENS.textSecondary}>
+                  {formatTick(t)}
+                </text>
+              </g>
+            );
+          })}
+          {yTicks.map((t) => {
+            const y = sy(t);
+            return (
+              <g key={`yt-${t}`}>
+                <line x1={M.left} y1={y} x2={M.left + plotW} y2={y} stroke={TOKENS.diagramGridMinor} strokeWidth={1} />
+                <text x={M.left - 7} y={y + 3} textAnchor="end" fontSize="10" fill={TOKENS.textSecondary}>
+                  {formatTick(t)}
+                </text>
+              </g>
+            );
+          })}
+          <line x1={M.left} y1={M.top} x2={M.left} y2={M.top + plotH} stroke="rgba(84,84,88,0.6)" strokeWidth={1} />
+          <line x1={M.left} y1={M.top + plotH} x2={M.left + plotW} y2={M.top + plotH} stroke="rgba(84,84,88,0.6)" strokeWidth={1} />
+          <text x={M.left + plotW / 2} y={h - 5} textAnchor="middle" fontSize="10.5" fill={TOKENS.textSecondary}>
+            s (kJ/(kg·K))
+          </text>
+          <text
+            x={13}
+            y={M.top + plotH / 2}
+            textAnchor="middle"
+            fontSize="10.5"
+            fill={TOKENS.textSecondary}
+            transform={`rotate(-90 13 ${M.top + plotH / 2})`}
+          >
+            T (°C)
+          </text>
+          {domePath !== "" ? (
+            <path d={domePath} fill="#fa4d56" fillOpacity={0.1} stroke="#fa4d56" strokeOpacity={0.55} strokeWidth={1.2} />
+          ) : null}
+          {segments.map((seg) => {
+            const a = byRole.get(seg.fromRole);
+            const b = byRole.get(seg.toRole);
+            if (a === undefined || b === undefined) return null;
+            const color = darkSegmentColor(seg.nodeType);
+            return (
+              <line
+                key={`${seg.fromRole}-${seg.toRole}-${seg.nodeType}`}
+                x1={sx(a.x)}
+                y1={sy(a.y)}
+                x2={sx(b.x)}
+                y2={sy(b.y)}
+                stroke={color}
+                strokeWidth={expanded ? 2.2 : 1.8}
+                strokeDasharray={seg.dashed ? "4 3" : undefined}
+              />
+            );
+          })}
+          {pointXY.map(({ sp, x, y }) => {
+            const active = highlightRole !== null && sp.role === highlightRole;
+            const cx = sx(x);
+            const cy = sy(y);
+            return (
+              <g key={`pt-${sp.index}`}>
+                <title>
+                  {`#${sp.index} ${sp.label || sp.role} (${phaseLabel(sp)}) · s=${x.toFixed(3)} kJ/(kg·K) · T=${y.toFixed(1)} °C · p=${pascalToKilopascal(sp.P_Pa ?? 0).toFixed(2)} kPa`}
+                </title>
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={active ? 5 : 3.5}
+                  fill={active ? TOKENS.accent40 : "#ffffff"}
+                  stroke={TOKENS.bgBase}
+                  strokeWidth={1.4}
+                />
+                <text x={cx + 5} y={cy - 4} fontSize="10" fill={TOKENS.textPrimary} fontWeight={600}>
+                  {sp.index}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    }
+  }
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "auto" }} role="img" aria-label="T-s diagram">
-      <defs>
-        <marker id={expanded ? "ts-arrow-lg" : "ts-arrow"} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="context-stroke" />
-        </marker>
-      </defs>
-      <rect x={0} y={0} width={w} height={h} fill="#ffffff" />
-      {xTicks.minor.map((t) => {
-        const x = sx(t);
-        return (
-          <g key={`xmn-${t}`}>
-            <line x1={x} y1={M.top} x2={x} y2={M.top + plotH} stroke="#f1f5f9" strokeWidth={1} />
-            <line x1={x} y1={M.top + plotH} x2={x} y2={M.top + plotH + 3} stroke="#94a3b8" strokeWidth={1} />
-          </g>
-        );
-      })}
-      {yTicks.minor.map((t) => {
-        const y = sy(t);
-        return (
-          <g key={`ymn-${t}`}>
-            <line x1={M.left} y1={y} x2={M.left + plotW} y2={y} stroke="#f1f5f9" strokeWidth={1} />
-            <line x1={M.left - 3} y1={y} x2={M.left} y2={y} stroke="#94a3b8" strokeWidth={1} />
-          </g>
-        );
-      })}
-      {xTicks.major.map((t) => {
-        const x = sx(t);
-        return (
-          <g key={`xt-${t}`}>
-            <line x1={x} y1={M.top} x2={x} y2={M.top + plotH} stroke="#e2e8f0" strokeWidth={1} />
-            <line x1={x} y1={M.top + plotH} x2={x} y2={M.top + plotH + 5} stroke="#334155" strokeWidth={1} />
-            <text x={x} y={M.top + plotH + 17} textAnchor="middle" fontSize="9.5" fill="#475569">
-              {formatTick(t)}
-            </text>
-          </g>
-        );
-      })}
-      {yTicks.major.map((t) => {
-        const y = sy(t);
-        return (
-          <g key={`yt-${t}`}>
-            <line x1={M.left} y1={y} x2={M.left + plotW} y2={y} stroke="#e2e8f0" strokeWidth={1} />
-            <line x1={M.left - 5} y1={y} x2={M.left} y2={y} stroke="#334155" strokeWidth={1} />
-            <text x={M.left - 8} y={y + 3} textAnchor="end" fontSize="9.5" fill="#475569">
-              {formatTick(t)}
-            </text>
-          </g>
-        );
-      })}
-      <line x1={M.left} y1={M.top} x2={M.left} y2={M.top + plotH} stroke="#334155" strokeWidth={1.2} />
-      <line x1={M.left} y1={M.top + plotH} x2={M.left + plotW} y2={M.top + plotH} stroke="#334155" strokeWidth={1.2} />
-      <text x={M.left + plotW / 2} y={h - 6} textAnchor="middle" fontSize="10.5" fontWeight={600} fill="#0f172a">
-        s [kJ/(kg·K)]
-      </text>
-      <text
-        x={14}
-        y={M.top + plotH / 2}
-        textAnchor="middle"
-        fontSize="10.5"
-        fontWeight={600}
-        fill="#0f172a"
-        transform={`rotate(-90 14 ${M.top + plotH / 2})`}
-      >
-        T [°C]
-      </text>
-      {domePath !== "" ? (
-        <path d={domePath} fill="#fde2e2" fillOpacity={0.34} stroke="#dc2626" strokeWidth={1.2} />
+    <figure className={compact ? "of-plot-figure compact" : "of-plot-figure"}>
+      {showHeader ? (
+        <figcaption className="of-plot-header">
+          <span>T-s diagram (R718)</span>
+          {onExpand !== undefined && !expanded ? (
+            <button type="button" className="of-ghost-btn-xs" onClick={onExpand}>
+              Expand
+            </button>
+          ) : null}
+        </figcaption>
       ) : null}
-      {segments.map((seg) => {
-        const a = byRole.get(seg.fromRole);
-        const b = byRole.get(seg.toRole);
-        if (a === undefined || b === undefined) return null;
-        const x1 = sx(a.x);
-        const y1 = sy(a.y);
-        const x2 = sx(b.x);
-        const y2 = sy(b.y);
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        const color = segmentColor(seg.nodeType);
-        return (
-          <g key={`seg-${seg.fromRole}-${seg.toRole}-${seg.nodeType}`}>
-            <path
-              d={`M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${mx.toFixed(2)} ${my.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)}`}
-              fill="none"
-              stroke={color}
-              strokeWidth={expanded ? 2.2 : 1.8}
-              strokeDasharray={seg.dashed ? "4 3" : undefined}
-              markerMid={expanded ? "url(#ts-arrow-lg)" : "url(#ts-arrow)"}
-            />
-          </g>
-        );
-      })}
-      {pointXY.map(({ sp, x, y }) => {
-        const cx = sx(x);
-        const cy = sy(y);
-        const color = roleColor(sp.role);
-        const pKpa = sp.P_Pa != null ? pascalToKilopascal(sp.P_Pa).toFixed(2) : "–";
-        return (
-          <g key={`pt-${sp.index}`}>
-            <title>{`#${sp.index} ${sp.role} (${phaseLabel(sp)}) · s=${x.toFixed(3)} kJ/(kg·K) · T=${y.toFixed(1)} °C · p=${pKpa} kPa`}</title>
-            <circle cx={cx} cy={cy} r={4} fill={color} stroke="#ffffff" strokeWidth={1.2} />
-            <text x={cx + 6} y={cy - 5} fontSize="10" fill={color} fontWeight={700}>
-              {sp.index}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+      {body}
+    </figure>
   );
 }
