@@ -972,6 +972,39 @@ compresseur 2 est une vapeur saturée (évaluée par (P, x=1)).
 Le puits externe n'est pas modélisé (ni débit ni température variable) ;
 l'échangeur est réduit à sa température de sortie imposée.
 
+## backend/r718_cycles/cycles/two_stage_intercooler_tespy.py
+
+### `run_two_stage_intercooler_tespy_cycle`
+
+**Hypothèses**
+
+Celles du cycle maison (sorties saturées aux échangeurs,
+aucune perte de pression, échangeur à température de sortie
+imposée) ; les contrôles de bornes dépendant d'un état
+(température de refoulement du 1er étage pour la limite de
+refroidissement nul) sont répliqués à l'identique de la
+maison avant la résolution réseau ; conversion des états
+convergés par ``DEFAULT_BACKEND.state("P", p, "H", h)`` avec
+titres saturés restaurés sur les rôles saturés (évaporateur,
+condenseur, et sortie d'échangeur dans la bande de saturation
+de la maison) ; le solveur maison demeure l'implémentation de
+référence de parité.
+
+**Limites**
+
+Rendement constant sans carte ; l'échelle linéaire cesse
+d'être exacte dès qu'un composant dimensionné entre dans le
+réseau ; le backend de propriétés personnalisé du cycle
+maison n'est pas applicable (TESPy impose son fluide eau).
+Bande de saturation : dans la tolérance maison autour de
+``Tsat(P_int_Pa)``, la sortie d'échangeur est imposée au
+réseau en vapeur saturée (x=1) plutôt qu'en température —
+la spécification en température y fait échouer le solveur
+TESPy (mesuré, « bad input for other », TESPy 0.12.4) et,
+juste sous Tsat, décrirait un liquide aspiré là où la
+maison construit une vapeur saturée ; aucun repli sur le
+solveur maison dans les deux formulations.
+
 ## backend/r718_cycles/cycles_tespy/c1_precompression.py
 
 ### `build_c1_valve_network`
@@ -1111,6 +1144,35 @@ intensives, donc COP et points d'état sont indépendants du
 débit absolu. Dès qu'un composant dimensionné serait ajouté,
 la mise à l'échelle linéaire des débits et puissances cesserait
 d'être exacte et devrait être revue.
+
+## backend/r718_cycles/cycles_tespy/two_stage_intercooler_ref.py
+
+### `run_two_stage_intercooler_tespy`
+
+**Hypothèses**
+
+Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
+condenseur en liquide saturé (T_cond, x=0) ; pression
+intermédiaire imposée à P_int (aucune perte dans
+l'échangeur, pr=1) ; sortie d'échangeur imposée à
+T_int_out_K, chaleur rejetée hors boucle ; réseau TESPy en
+unités SI ; énergies cinétique/potentielle négligées ;
+résolution au débit de référence de 1 kg/s puis échelle
+linéaire (le réseau partage le pas de différences finies
+commun du paquet).
+
+**Limites**
+
+Construction interne du solveur TESPy : le résultat est
+converti en ``Result`` uniforme par l'enveloppe
+``cycles/two_stage_intercooler_tespy.py`` enregistrée dans
+TOPOLOGIES. Rendement constant sans carte ; validité de
+l'échelle linéaire limitée à l'absence de composant
+dimensionné dans le réseau (même remarque que
+``simple_stage_ref``). Les bornes fines de faisabilité
+(P_int entre les saturations, T_int_out entre Tsat(P_int)
+et la température de refoulement du 1er étage) relèvent de
+l'enveloppe, qui applique la même politique que la maison.
 
 ## backend/r718_cycles/graphs.py
 

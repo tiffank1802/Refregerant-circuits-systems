@@ -29,8 +29,11 @@ Limites :
     simple est servi aux appelants par l'enveloppe
     ``cycles/simple_stage_tespy.py`` enregistrée dans TOPOLOGIES, et
     ``ejector_expansion`` par l'enveloppe
-    ``cycles/ejector_expansion_tespy.py`` adossée au réseau V1 ; les
-    fonctions de ce sous-paquet restent des constructions internes.
+    ``cycles/ejector_expansion_tespy.py`` adossée au réseau V1, et
+    ``two_stage_intercooler`` par l'enveloppe
+    ``cycles/two_stage_intercooler_tespy.py`` adossée au réseau
+    ``two_stage_intercooler_ref`` ; les fonctions de ce sous-paquet
+    restent des constructions internes.
 
 Statuts :
     Sans objet à ce niveau (voir chaque fonction de cycle).
