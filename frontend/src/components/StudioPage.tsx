@@ -51,6 +51,7 @@ import {
   type ModelSelection,
   type ModelSolveResponse,
 } from "../state/modeler";
+import { SetupBlock } from "./SetupBlock";
 import { GRID_X, GRID_Y, pickEdgeSides, type PortMap } from "./openflume/CanvasLayout";
 import { CanvasControls } from "./openflume/CanvasControls";
 import { OpenFlumeNodeView, type OpenFlumeNode } from "./openflume/CanvasNodeGlyph";
@@ -416,6 +417,7 @@ interface ComponentInspectorProps {
   entry: CatalogComponentEntry | undefined;
   label: string;
   parameters: Record<string, number>;
+  errorCount: number;
   onLabel(label: string): void;
   onParameter(name: string, value: number | null): void;
 }
@@ -425,9 +427,12 @@ function ComponentInspector({
   entry,
   label,
   parameters,
+  errorCount,
   onLabel,
   onParameter,
 }: ComponentInspectorProps): React.JSX.Element {
+  const errorBadge =
+    errorCount > 0 ? { tone: "error" as const, label: String(errorCount) } : null;
   const portsSummary =
     entry === undefined
       ? "type not in catalog"
@@ -439,6 +444,7 @@ function ComponentInspector({
         ].join(" · ");
   return (
     <div className="studio-inspector-form">
+      <SetupBlock id="component" title="Component" badge={errorBadge}>
       <div className="studio-inspector-title">
         <span className="studio-mono">{componentId}</span>
         {entry !== undefined ? <span className="studio-muted">{entry.module}</span> : null}
@@ -460,7 +466,8 @@ function ComponentInspector({
         <span />
       </div>
       <p className="studio-ports">{portsSummary}</p>
-      <h4 className="studio-section-title">Parameters (catalog)</h4>
+      </SetupBlock>
+      <SetupBlock id="parameters" title="Parameters" badge={errorBadge}>
       {entry === undefined ? (
         <p className="studio-muted">No catalog entry — parameters cannot be edited safely.</p>
       ) : (
@@ -477,6 +484,7 @@ function ComponentInspector({
             />
           ))
       )}
+      </SetupBlock>
     </div>
   );
 }
@@ -489,6 +497,8 @@ interface ConnectionInspectorProps {
   entry: CatalogConnectionEntry | undefined;
   specifications: Record<string, number | Record<string, number>>;
   guesses: Record<string, number>;
+  errorCount: number;
+  missingCount: number;
   fluidList: string[] | null;
   onSpecification(name: string, value: number | null): void;
   onGuess(name: string, value: number | null): void;
@@ -503,73 +513,54 @@ function ConnectionInspector({
   entry,
   specifications,
   guesses,
+  errorCount,
+  missingCount,
   fluidList,
   onSpecification,
   onGuess,
   onFluid,
 }: ConnectionInspectorProps): React.JSX.Element {
-  const [editMode, setEditMode] = useState<"constraints" | "guesses">("constraints");
   const stateCount = countSetStateProperties(
     { id: connectionId, from: { component: "", port: "" }, to: { component: "", port: "" }, specifications },
     entry?.state_properties,
   );
+  const errorBadge =
+    errorCount > 0 ? { tone: "error" as const, label: String(errorCount) } : null;
+  const specBadge =
+    errorBadge ??
+    (missingCount > 0 ? { tone: "missing" as const, label: String(missingCount) } : null);
+  const sortedProps = Object.entries(entry?.specifiable_properties ?? {}).sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
   return (
     <div className="studio-inspector-form">
-      <div className="studio-inspector-title">
-        <span className="studio-mono">{connectionId}</span>
-        <span className="of-pill">{kind}</span>
-      </div>
-      <p className="studio-ports">
-        {fromText} → {toText}
-      </p>
+      <SetupBlock id="connection" title="Connection" badge={errorBadge}>
+        <div className="studio-inspector-title">
+          <span className="studio-mono">{connectionId}</span>
+          <span className="of-pill">{kind}</span>
+        </div>
+        <p className="studio-ports">
+          {fromText} → {toText}
+        </p>
+      </SetupBlock>
       {entry === undefined ? (
         <p className="studio-muted">No catalog entry for this connection kind.</p>
       ) : (
         <>
-          <div className="studio-mode-row" role="group" aria-label="Constraint or initial guess editing">
-            <button
-              type="button"
-              className={editMode === "constraints" ? "of-chip-select studio-mode-btn is-active" : "of-chip-select studio-mode-btn"}
-              aria-pressed={editMode === "constraints"}
-              onClick={() => setEditMode("constraints")}
-            >
-              Constraints
-            </button>
-            <button
-              type="button"
-              className={editMode === "guesses" ? "of-chip-select studio-mode-btn is-active" : "of-chip-select studio-mode-btn"}
-              aria-pressed={editMode === "guesses"}
-              onClick={() => setEditMode("guesses")}
-            >
-              Initial guesses
-            </button>
-          </div>
-          <h4 className="studio-section-title">
-            {editMode === "constraints" ? "Specifications (catalog)" : "Initial guesses (not constraints)"}
-          </h4>
-          {editMode === "guesses" ? (
-            <p className="studio-muted">
-              Starting values for the solver only — they never count toward the degrees of freedom
-              and cannot replace a missing specification.
-            </p>
-          ) : null}
-          {Object.entries(entry.specifiable_properties)
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([name, prop]) =>
+          <SetupBlock id="specifications" title="Specifications" badge={specBadge}>
+            {sortedProps.map(([name, prop]) =>
               prop.value_kind === "composition" ? (
-                editMode === "constraints" ? (
-                  <FluidEditor
-                    key={name}
-                    composition={fluidEntries({
-                      id: connectionId,
-                      from: { component: "", port: "" },
-                      to: { component: "", port: "" },
-                      specifications,
-                    })}
-                    fluidList={fluidList}
-                    onSetFluid={onFluid}
-                  />
-                ) : null
+                <FluidEditor
+                  key={name}
+                  composition={fluidEntries({
+                    id: connectionId,
+                    from: { component: "", port: "" },
+                    to: { component: "", port: "" },
+                    specifications,
+                  })}
+                  fluidList={fluidList}
+                  onSetFluid={onFluid}
+                />
               ) : (
                 <StudioNumberRow
                   key={name}
@@ -577,24 +568,39 @@ function ConnectionInspector({
                   name={name}
                   prop={prop}
                   value={
-                    editMode === "constraints"
-                      ? typeof specifications[name] === "number"
-                        ? (specifications[name] as number)
-                        : undefined
-                      : guesses[name]
+                    typeof specifications[name] === "number"
+                      ? (specifications[name] as number)
+                      : undefined
                   }
-                  onSet={(value) =>
-                    editMode === "constraints" ? onSpecification(name, value) : onGuess(name, value)
-                  }
+                  onSet={(value) => onSpecification(name, value)}
                 />
               ),
             )}
-          {editMode === "constraints" && stateCount >= 2 ? (
-            <p className="studio-warn">
-              {stateCount} state properties are set — a fluid state is fixed by two of them
-              (plus composition); the solver will report over-specification.
+            {stateCount >= 2 ? (
+              <p className="studio-warn">
+                {stateCount} state properties are set — a fluid state is fixed by two of them
+                (plus composition); the solver will report over-specification.
+              </p>
+            ) : null}
+          </SetupBlock>
+          <SetupBlock id="initial-guesses" title="Initial guesses" defaultOpen={false}>
+            <p className="studio-muted">
+              Starting values for the solver only — they never count toward the degrees of freedom
+              and cannot replace a missing specification.
             </p>
-          ) : null}
+            {sortedProps
+              .filter(([, prop]) => prop.value_kind !== "composition")
+              .map(([name, prop]) => (
+                <StudioNumberRow
+                  key={name}
+                  fieldId={`studio-guess-${connectionId}-${name}`}
+                  name={name}
+                  prop={prop}
+                  value={guesses[name]}
+                  onSet={(value) => onGuess(name, value)}
+                />
+              ))}
+          </SetupBlock>
         </>
       )}
     </div>
@@ -683,7 +689,6 @@ function ConstraintPanel({
   );
   return (
     <div className="studio-constraints">
-      <h4 className="studio-section-title">Constraints</h4>
       {analysis === null ? (
         <p className="studio-muted">Structural analysis unavailable.</p>
       ) : analysis.status === "well" ? (
@@ -1020,6 +1025,22 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   );
 
   const constraintSets = useMemo(() => analysisIdSets(analysis), [analysis]);
+  const errorCountFor = (componentId: string | null, connectionId: string | null): number =>
+    errors.filter(
+      (error) => error.component_id === componentId && error.connection_id === connectionId,
+    ).length;
+  const constraintBadge =
+    analysis === null
+      ? null
+      : analysis.status === "over"
+        ? { tone: "error" as const, label: String(analysis.conflicts.length) }
+        : analysis.status === "under"
+          ? { tone: "missing" as const, label: String(analysis.dof) }
+          : analysis.status === "invalid" || analysis.status === "build_error"
+            ? analysis.errors.length > 0
+              ? { tone: "error" as const, label: String(analysis.errors.length) }
+              : null
+            : null;
   const wellPosed = analysis?.status === "well";
   const constraintPill =
     analysis === null ? null : analysis.status === "under" ? (
@@ -1176,6 +1197,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               entry={catalog?.components[selectedComponent.type]}
               label={selectedComponent.label ?? ""}
               parameters={selectedComponent.parameters ?? {}}
+              errorCount={errorCountFor(selectedComponent.id, null)}
               onLabel={(label) => {
                 if (model !== null) editModel(setComponentLabel(model, selectedComponent.id, label));
               }}
@@ -1198,6 +1220,16 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               }
               specifications={selectedConnection.specifications ?? {}}
               guesses={selectedConnection.initial_guesses ?? {}}
+              errorCount={errorCountFor(null, selectedConnection.id)}
+              missingCount={
+                analysis === null
+                  ? 0
+                  : analysis.free_variables.filter(
+                      (variable) =>
+                        variable.id === selectedConnection.id &&
+                        variable.object_kind === "connection",
+                    ).length
+              }
               fluidList={fluidList}
               onSpecification={(name, value) => {
                 if (model !== null) {
@@ -1225,26 +1257,28 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             </div>
           )}
           {model !== null ? (
-            <ConstraintPanel
-              analysis={analysis}
-              dismissed={dismissedSuggestions}
-              onSelect={setSelection}
-              onApplySuggestion={(suggestion) => {
-                if (model !== null) {
-                  editModel(
-                    setConnectionSpecification(
-                      model,
-                      suggestion.connection_id,
-                      suggestion.property,
-                      suggestion.value,
-                    ),
-                  );
+            <SetupBlock id="constraints" title="Constraints" badge={constraintBadge}>
+              <ConstraintPanel
+                analysis={analysis}
+                dismissed={dismissedSuggestions}
+                onSelect={setSelection}
+                onApplySuggestion={(suggestion) => {
+                  if (model !== null) {
+                    editModel(
+                      setConnectionSpecification(
+                        model,
+                        suggestion.connection_id,
+                        suggestion.property,
+                        suggestion.value,
+                      ),
+                    );
+                  }
+                }}
+                onDismissSuggestion={(key) =>
+                  setDismissedSuggestions((previous) => new Set(previous).add(key))
                 }
-              }}
-              onDismissSuggestion={(key) =>
-                setDismissedSuggestions((previous) => new Set(previous).add(key))
-              }
-            />
+              />
+            </SetupBlock>
           ) : null}
         </aside>
       </div>

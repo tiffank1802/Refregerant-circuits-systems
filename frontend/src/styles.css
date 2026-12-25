@@ -11,6 +11,9 @@
  */
 
 :root {
+  /* Jetons de mouvement partagés (transitions type macOS, courtes). */
+  --motion-duration: 220ms;
+  --motion-easing: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: dark;
   --bg-base: #000000;
   --bg-layer-1: #1c1c1e;
@@ -1895,29 +1898,7 @@ body,
   box-shadow: 0 0 0 2px #e5534b;
   border-radius: 6px;
 }
-.studio-mode-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 4px;
-}
-.studio-mode-btn {
-  border: 1px solid var(--separator);
-  background: var(--bg-layer-2);
-  color: var(--text-secondary, #a2a9b0);
-  border-radius: 6px;
-  padding: 3px 10px;
-  font-size: 11px;
-  cursor: pointer;
-}
-.studio-mode-btn.is-active {
-  background: var(--accent-70);
-  color: var(--accent-10);
-  border-color: transparent;
-}
 .studio-constraints {
-  border-top: 1px solid var(--separator);
-  margin-top: 12px;
-  padding-top: 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1990,4 +1971,84 @@ body,
 .studio-ghost-value {
   width: 84px;
   flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration: 0.01ms;
+  }
+}
+.studio-block {
+  border-top: 1px solid var(--separator);
+}
+.studio-block:first-child {
+  border-top: none;
+}
+.studio-block-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 8px 2px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  border-radius: 6px;
+}
+.studio-block-head:focus-visible {
+  outline: 2px solid #6aa6ff;
+  outline-offset: 1px;
+}
+.studio-block-chevron {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-secondary, #a2a9b0);
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+.studio-block-chevron.is-closed {
+  transform: rotate(-90deg);
+}
+.studio-block-title {
+  font-size: 12px;
+  font-weight: 600;
+  flex: 1;
+}
+.studio-block-badge {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.studio-block-badge.is-error {
+  background: rgba(255, 66, 69, 0.18);
+  color: var(--text-error);
+}
+.studio-block-badge.is-missing {
+  background: rgba(59, 130, 246, 0.18);
+  color: #6aa6ff;
+}
+.studio-block-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--motion-duration) var(--motion-easing),
+    opacity var(--motion-duration) var(--motion-easing);
+}
+.studio-block.is-closed .studio-block-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-duration) var(--motion-easing),
+    opacity var(--motion-duration) var(--motion-easing),
+    visibility 0s linear var(--motion-duration);
+}
+.studio-block-body-inner {
+  overflow: hidden;
+  min-height: 0;
+  padding-bottom: 8px;
 }
