@@ -260,7 +260,6 @@ outgoing graph edges carry the two flows.
 | `compressor_inlet_temperature_K` | K | Compressor inlet temperature. |
 | `compressor_inlet_superheat_K` | K | Compressor inlet superheat above saturation. |
 | `compressor_power_W` | W | Compressor electric power. |
-| `motive_pump_power_W` | W | Motive pump electric power (TESPy-network cycles). |
 | `pump_power_W` | W | Pump electric power. |
 | `cold_pump_power_W` | W | Cold-loop pump electric power (`open_base`). |
 | `hot_pump_power_W` | W | Hot-loop pump electric power (`open_base`). |

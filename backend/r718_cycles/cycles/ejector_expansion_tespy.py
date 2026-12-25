@@ -18,12 +18,14 @@ de la résolution du réseau, fermés par l'équilibre du séparateur.
 
 Pompe primaire : le réseau V1 impose une pompe motrice entre la sortie
 du condenseur et l'entrée de l'éjecteur (``pump_pr > 1`` exigé par
-TESPy), absente du cycle maison dont le primaire est le liquide saturé
-du condenseur à ``P_cond``. Elle est traitée ici à valeurs fixtures
-constantes ``pump_pr = 1,05`` et ``pump_eta_s = 0,7`` (mêmes fixtures
-que le cycle C1 enregistré, ``# TODO: verify source``) ; sa puissance
-est comptée dans la puissance électrique et rapportée en
-``diagnostics``. Le point d'état 3 reste la sortie du condenseur
+TESPy, ``pr = 1`` y divisant par zéro), absente du cycle maison dont le
+primaire est le liquide saturé du condenseur à ``P_cond``. Elle est
+traitée ici en quasi-no-op numérique : ``pump_pr = 1 + 1e-6`` (cette
+topologie uniquement ; le réseau V1 générique conserve son paramètre
+``pump_pr``) et ``pump_eta_s = 0,7`` sans effet à cette limite. Sa
+puissance (~1e-9 W aux points fixtures) est négligeable, incluse dans
+la puissance électrique par bilan exact du réseau, et non rapportée
+en ``diagnostics``. Le point d'état 3 reste la sortie du condenseur
 (liquide saturé à ``P_cond``) ; l'état d'entrée motrice après la pompe
 est interne au réseau et n'a pas de point d'état propre.
 
@@ -64,15 +66,13 @@ from r718_cycles.props import DEFAULT_BACKEND, FluidState, PropertyDomainError
 from r718_cycles.types import Conditions, Result, Status
 
 TOPOLOGY_ID = "ejector_expansion"
-# Pompe primaire motrice du réseau V1 : fixtures C1 — TODO: verify source
-# (mêmes valeurs que le cycle C1 enregistré ; absente du cycle maison).
-PUMP_PR_FIXTURE = 1.05
-PUMP_ETA_S_FIXTURE = 0.7
-MOTIVE_PUMP_WARNING = (
-    "motive pump in TESPy network at fixed fixture pump_pr=1.05, "
-    "pump_eta_s=0.7 (absent from the house cycle; pump power counted "
-    "in electric power) # TODO: verify source"
-)
+# Pompe primaire motrice du réseau V1 ramenée à un quasi-no-op pour
+# cette topologie : le cycle maison n'a pas de pompe (primaire = liquide
+# saturé du condenseur). pr=1+1e-6 satisfait l'exigence TESPy pr>1 tout
+# en laissant l'état moteur inchangé à ~1e-5 J/kg près ; eta_s est sans
+# effet à cette limite (valeur conservée des fixtures C1).
+PUMP_PR_FIXTURE = 1.0 + 1e-6
+PUMP_ETA_S_FIXTURE = 0.7  # TODO: verify source (sans effet à pr -> 1)
 
 _SECOND_LAW_REL_TOL = 1e-9
 
@@ -112,8 +112,9 @@ def run_ejector_expansion_tespy_cycle(
         (1 dans [0, 1], requis) pour ``ejector_model = 1``.
 
     Sorties (unités) :
-        ``Result`` (SI) : COP électrique (1, compresseur + pompe
-        primaire), puissances compresseur et pompe (W),
+        ``Result`` (SI) : COP électrique (1, compresseur ; pompe
+        primaire quasi nulle à ``pr = 1 + 1e-6``, non rapportée),
+        puissance compresseur (W),
         ``Q_cond`` (W), débits motive/aspiré/condenseur (kg/s),
         9 points d'état ; diagnostics : taux d'entraînement (1),
         pression de décharge et élévation (Pa), qualité au séparateur
@@ -134,10 +135,10 @@ def run_ejector_expansion_tespy_cycle(
     Hypothèses :
         Sorties évaporateur/condenseur saturées, séparation complète
         au séparateur, aucune perte de pression (``pr`` = 1 sur les
-        échangeurs) ; pompe primaire à fixtures constantes
-        (``pump_pr = 1,05``, ``pump_eta_s = 0,7``,
-        ``# TODO: verify source``) alors que le cycle maison n'a pas
-        de pompe — l'écart induit est mesuré en parité ; états
+        pompe primaire en quasi-no-op numérique
+        (``pump_pr = 1 + 1e-6``, ``pump_eta_s = 0,7`` sans effet à
+        cette limite) alors que le cycle maison n'a pas de pompe —
+        l'écart induit est mesuré en parité (COP/w à ~1e-9 près) ; états
         internes 4/5 issus du point éjecteur réévalué à la solution
         (HEM) ou reconstruits aux références isentropique/mélangée
         (Elbel) ; titres saturés restaurés sur les rôles saturés, la
@@ -146,7 +147,10 @@ def run_ejector_expansion_tespy_cycle(
     Limites :
         Un seul point de fonctionnement par résolution, sans carte ni
         géométrie dimensionnée dans le réseau (les sections HEM sont
-        dimensionnées après résolution, comme chez la maison) ; pas
+        dimensionnées après résolution, comme chez la maison ; l'aire
+        de col reste sensible à l'état moteur à la saturation : écart
+        résiduel mesuré ~4e-4 relatif aux points fixtures, toutes les
+        autres aires à ~1e-8) ; pas
         de balayage en w : lorsque la fermeture admet plusieurs
         racines, le réseau retourne celle que son solveur atteint
         depuis ses valeurs initiales génériques, sans sélection au
@@ -315,7 +319,6 @@ def run_ejector_expansion_tespy_cycle(
         "separator_quality": m_vap / (m_vap + m_liq),
         "ejector_suction_volume_flow_m3_per_s": m_suction / states[1].rho_kg_per_m3,
         "compressor_power_W": p_comp_ref * scale,
-        "motive_pump_power_W": p_pump_ref * scale,
     }
     if not is_elbel:
         assert ej_spec is not None
@@ -342,7 +345,6 @@ def run_ejector_expansion_tespy_cycle(
         )
         warnings = (
             ELBEL_0D_WARNING,
-            MOTIVE_PUMP_WARNING,
             *inactive_param_warnings(comp_spec.parameters, params),
             *hem_inactive,
         )
@@ -356,7 +358,6 @@ def run_ejector_expansion_tespy_cycle(
         )
         warnings = (
             FLASHING_WARNING,
-            MOTIVE_PUMP_WARNING,
             *model_inactive_warnings(params, has_compressor=True, has_ejector=True),
             *elbel_inactive,
         )
@@ -397,7 +398,6 @@ def run_ejector_expansion_tespy_cycle(
 
 
 __all__ = [
-    "MOTIVE_PUMP_WARNING",
     "PUMP_ETA_S_FIXTURE",
     "PUMP_PR_FIXTURE",
     "TOPOLOGY_ID",

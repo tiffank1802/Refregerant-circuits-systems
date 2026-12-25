@@ -165,7 +165,7 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "the lifted pressure P_d; vapour is compressed to the condenser. "
             "Selectable ejector solved in the C1 V1 TESPy network: HEM 1D "
             "constant-pressure or Elbel 0D (Elbel0DEjector); motive pump at "
-            "fixed fixture values (see cycle docstring)."
+            "pr=1+1e-6, a numerical no-op absent from the house cycle."
         ),
         run=run_ejector_expansion_tespy_cycle,
         parameters=(

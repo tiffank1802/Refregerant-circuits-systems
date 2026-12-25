@@ -769,10 +769,10 @@ col indicatif pour un liquide, pas de blocage du débit aspiré.
 
 Sorties évaporateur/condenseur saturées, séparation complète
 au séparateur, aucune perte de pression (``pr`` = 1 sur les
-échangeurs) ; pompe primaire à fixtures constantes
-(``pump_pr = 1,05``, ``pump_eta_s = 0,7``,
-``# TODO: verify source``) alors que le cycle maison n'a pas
-de pompe — l'écart induit est mesuré en parité ; états
+pompe primaire en quasi-no-op numérique
+(``pump_pr = 1 + 1e-6``, ``pump_eta_s = 0,7`` sans effet à
+cette limite) alors que le cycle maison n'a pas de pompe —
+l'écart induit est mesuré en parité (COP/w à ~1e-9 près) ; états
 internes 4/5 issus du point éjecteur réévalué à la solution
 (HEM) ou reconstruits aux références isentropique/mélangée
 (Elbel) ; titres saturés restaurés sur les rôles saturés, la
@@ -782,7 +782,10 @@ paire (P,H) étant ambiguë au bord du dôme.
 
 Un seul point de fonctionnement par résolution, sans carte ni
 géométrie dimensionnée dans le réseau (les sections HEM sont
-dimensionnées après résolution, comme chez la maison) ; pas
+dimensionnées après résolution, comme chez la maison ; l'aire
+de col reste sensible à l'état moteur à la saturation : écart
+résiduel mesuré ~4e-4 relatif aux points fixtures, toutes les
+autres aires à ~1e-8) ; pas
 de balayage en w : lorsque la fermeture admet plusieurs
 racines, le réseau retourne celle que son solveur atteint
 depuis ses valeurs initiales génériques, sans sélection au
