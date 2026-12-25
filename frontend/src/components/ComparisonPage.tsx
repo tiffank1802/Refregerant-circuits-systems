@@ -9,23 +9,39 @@ import { useEffect, useState } from "react";
 
 import { ApiError, NetworkError } from "../api/client";
 import type { CompareRequest, CompareResponse, CycleClient, Preset, TopologySpec } from "../api/client";
-import { CATEGORICAL_SERIES } from "../state/tokens";
-import { celsiusToKelvin, formatSig, kelvinToCelsius, kilowattsToWatts, wattsToKilowatts, wueLitersPerKwh } from "../units";
+import { celsiusToKelvin, formatSig, kelvinToCelsius, kilowattsToWatts } from "../units";
 import {
   MAX_SELECTED,
   PRESET_ID,
   PRESET_SCENARIO,
   basisOf,
   buildCompareParams,
-  copOf,
-  type BarDatum,
+  compareRowValues,
   type CompareConditions,
+  type CompareRowValues,
 } from "./compareHelpers";
+import { CompareChart, type CompareChartGroup } from "./CompareChart";
+import { download } from "./StudioDiagram";
 
 function describeError(error: unknown): string {
   if (error instanceof ApiError) return `API error ${error.status} (${error.code}): ${error.message}`;
   if (error instanceof NetworkError) return `Network error: ${error.message}`;
   return error instanceof Error ? error.message : String(error);
+}
+
+type CompareQuantityKey = keyof CompareRowValues;
+
+const QUANTITY_DEFS: { key: CompareQuantityKey; header: string; chartTitle: string }[] = [
+  { key: "cop", header: "COP", chartTitle: "COP" },
+  { key: "welKw", header: "W_el [kW]", chartTitle: "Electric power W_el [kW]" },
+  { key: "pue", header: "PUE", chartTitle: "PUE" },
+  { key: "wue", header: "WUE [L/kWh]", chartTitle: "Water usage effectiveness [L/kWh]" },
+  { key: "exergy", header: "Exergy eff.", chartTitle: "Exergy efficiency" },
+];
+
+function csvCell(value: string | number | null): string {
+  const text = value === null ? "" : String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export interface ComparisonPageProps {
@@ -43,6 +59,7 @@ export function ComparisonPage({ client }: ComparisonPageProps): React.JSX.Eleme
   const [compareError, setCompareError] = useState<string | null>(null);
   const [rejectionMode, setRejectionMode] = useState<"dry" | "wet">("wet");
   const [response, setResponse] = useState<CompareResponse | null>(null);
+  const [chartQuantity, setChartQuantity] = useState<CompareQuantityKey>("cop");
 
   useEffect(() => {
     let active = true;
@@ -95,14 +112,50 @@ export function ComparisonPage({ client }: ComparisonPageProps): React.JSX.Eleme
     }
   }
 
-  const groups = new Map<string, BarDatum[]>();
-  for (const item of response?.items ?? []) {
-    if (item.result.status !== "ok") continue;
-    const cop = copOf(item);
-    if (cop === null) continue;
-    const basis = basisOf(item);
-    groups.set(basis, [...(groups.get(basis) ?? []), { label: item.label, cop }]);
+  // Lignes du tableau (une par configuration) : valeurs partagées par
+  // la table, le graphique et le CSV via compareRowValues.
+  const rows = (response?.items ?? []).map((item) => ({
+    item,
+    basis: basisOf(item),
+    values: compareRowValues(item, conditions.Q_evap_kW, rejectionMode),
+  }));
+  const chartGroups: CompareChartGroup[] = [];
+  for (const row of rows) {
+    if (row.item.result.status !== "ok") continue;
+    const value = row.values[chartQuantity];
+    if (value === null || !Number.isFinite(value)) continue;
+    let group = chartGroups.find((g) => g.basis === row.basis);
+    if (group === undefined) {
+      group = { basis: row.basis, bars: [] };
+      chartGroups.push(group);
+    }
+    group.bars.push({ label: row.item.label, value, formatted: formatSig(value, 3) });
   }
+  const excludedCount = rows.filter((r) => r.item.result.status !== "ok").length;
+
+  const exportCsv = (): void => {
+    const lines = ["configuration,basis,status,cop,wel_kw,pue,wue_l_per_kwh,exergy_efficiency,reason"];
+    for (const row of rows) {
+      const ok = row.item.result.status === "ok";
+      const v = row.values;
+      lines.push(
+        [
+          row.item.label,
+          row.basis,
+          row.item.result.status,
+          ok ? v.cop : null,
+          ok ? v.welKw : null,
+          ok ? v.pue : null,
+          ok ? v.wue : null,
+          ok ? v.exergy : null,
+          ok ? "" : (row.item.result.reason ?? ""),
+        ]
+          .map(csvCell)
+          .join(","),
+      );
+    }
+    download("comparison.csv", new Blob([lines.join("\n")], { type: "text/csv" }));
+  };
 
   return (
     <div className="of-page-scroll">
@@ -174,8 +227,15 @@ export function ComparisonPage({ client }: ComparisonPageProps): React.JSX.Eleme
         </section>
 
         {(response !== null || compareError !== null) ? (
-          <section className="of-card">
-            <div className="of-card-head"><h2>Comparison results</h2></div>
+          <section className="of-card of-glass-panel of-compare-results">
+            <div className="of-card-head of-compare-head">
+              <h2>Comparison results</h2>
+              {response !== null ? (
+                <button type="button" className="of-btn-secondary" onClick={exportCsv}>
+                  CSV
+                </button>
+              ) : null}
+            </div>
             {compareError !== null ? <div className="of-notice tone-error">{compareError}</div> : null}
             {response !== null ? (
               <>
@@ -183,56 +243,65 @@ export function ComparisonPage({ client }: ComparisonPageProps): React.JSX.Eleme
                   <table className="of-table">
                     <thead>
                       <tr>
-                        <th>Topology</th><th>Basis</th><th>Status</th><th>COP</th>
-                        <th>W_el [kW]</th><th>PUE</th><th>WUE [L/kWh]</th><th>Exergy eff.</th>
+                        <th>Topology</th>
+                        <th>Basis</th>
+                        <th>Status</th>
+                        {QUANTITY_DEFS.map((q) => (
+                          <th key={q.key} className="num">
+                            <button
+                              type="button"
+                              className={chartQuantity === q.key ? "of-col-btn is-active" : "of-col-btn"}
+                              aria-pressed={chartQuantity === q.key}
+                              title={`Chart: ${q.chartTitle}`}
+                              onClick={() => setChartQuantity(q.key)}
+                            >
+                              {q.header}
+                            </button>
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {response.items.map((item) => {
-                        const vals = item.criteria?.values;
-                        const elecKw = item.result.electric_power_W != null ? wattsToKilowatts(item.result.electric_power_W) : null;
+                      {rows.map((row) => {
+                        const ok = row.item.result.status === "ok";
                         return (
-                          <tr key={item.topology_id}>
-                            <td>{item.label}</td>
-                            <td><span className="of-mini-tag">{basisOf(item)}</span></td>
-                            <td>{item.result.status}</td>
-                            {item.result.status === "ok" ? (
-                              <>
-                                <td className="num">{formatSig(copOf(item), 3)}</td>
-                                <td className="num">{formatSig(elecKw, 3)}</td>
-                                <td className="num">{formatSig(elecKw !== null && conditions.Q_evap_kW > 0 ? 1 + elecKw / conditions.Q_evap_kW : null, 3)}</td>
-                                <td className="num">{rejectionMode === "dry" ? "0.000" : formatSig(item.result.flows?.Q_cond_W != null && conditions.Q_evap_kW > 0 ? wueLitersPerKwh(item.result.flows.Q_cond_W, conditions.Q_evap_kW) : null, 3)}</td>
-                                <td className="num">{formatSig(vals?.["exergy_efficiency"], 3)}</td>
-                              </>
-                            ) : (
-                              <td colSpan={5} className="tone-err">{item.result.reason ?? "no reason given"}</td>
-                            )}
+                          <tr key={row.item.topology_id}>
+                            <td>
+                              <div>{row.item.label}</div>
+                              {!ok && row.item.result.reason ? (
+                                <div className="of-muted of-cell-reason">{row.item.result.reason}</div>
+                              ) : null}
+                            </td>
+                            <td>
+                              <span className="of-mini-tag">{row.basis}</span>
+                            </td>
+                            <td>
+                              <span className={ok ? "of-pill tone-ok" : "of-pill tone-error"}>
+                                {row.item.result.status}
+                              </span>
+                            </td>
+                            {ok
+                              ? QUANTITY_DEFS.map((q) => (
+                                  <td key={q.key} className="num">
+                                    {formatSig(row.values[q.key], 3)}
+                                  </td>
+                                ))
+                              : QUANTITY_DEFS.map((q) => (
+                                  <td key={q.key} className="num of-cell-empty">
+                                    —
+                                  </td>
+                                ))}
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
                 </div>
-                <div className="of-cop-bars">
-                  {[...groups.entries()].map(([basis, bars], gIdx) => {
-                    const max = Math.max(...bars.map((b) => b.cop), 1e-9);
-                    const barColor = CATEGORICAL_SERIES[gIdx % CATEGORICAL_SERIES.length] ?? "#33b1ff";
-                    return (
-                      <div key={basis} className="of-bar-group">
-                        <div className="of-bar-basis">Basis: {basis}</div>
-                        {bars.map((b) => (
-                          <div key={b.label} className="of-bar-row">
-                            <span className="of-bar-label">{b.label}</span>
-                            <div className="of-bar-track">
-                              <div className="of-bar-fill" style={{ width: `${(b.cop / max) * 100}%`, background: barColor }} />
-                            </div>
-                            <span className="of-bar-val">{b.cop.toFixed(3)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })}
-                </div>
+                <CompareChart
+                  title={QUANTITY_DEFS.find((q) => q.key === chartQuantity)!.chartTitle}
+                  groups={chartGroups}
+                  excludedCount={excludedCount}
+                />
                 {response.criteria_provenance != null ? (
                   <p className="of-muted">
                     T0 = {kelvinToCelsius(response.criteria_provenance.T0_K).toFixed(2)} °C · preset = {response.criteria_provenance.preset_id ?? "n/a"}

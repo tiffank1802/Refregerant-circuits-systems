@@ -33,8 +33,8 @@ interface StudioDiagramProps {
   points: DiagramStatePoint[] | null;
 }
 
-const VIEW_W = 780;
-const VIEW_H = 520;
+export const VIEW_W = 780;
+export const VIEW_H = 520;
 const MARGIN = { top: 34, right: 18, bottom: 44, left: 66 };
 const PLOT_W = VIEW_W - MARGIN.left - MARGIN.right;
 const PLOT_H = VIEW_H - MARGIN.top - MARGIN.bottom;
@@ -75,7 +75,7 @@ function toDisplay(diagram: "ph" | "ts", x: number, y: number): DisplayPoint {
   return [x / 1000, y - 273.15];
 }
 
-function niceTicks(min: number, max: number, targetCount = 7): number[] {
+export function niceTicks(min: number, max: number, targetCount = 7): number[] {
   const span = max - min;
   if (!(span > 0) || !Number.isFinite(span)) return [min];
   const rawStep = span / Math.max(2, targetCount - 1);
@@ -103,7 +103,7 @@ function logTicks(min: number, max: number): { major: number[]; minor: number[] 
   return { major, minor };
 }
 
-function formatTick(value: number): string {
+export function formatTick(value: number): string {
   const abs = Math.abs(value);
   if (abs !== 0 && (abs >= 100000 || abs < 0.01)) return value.toExponential(0);
   if (abs >= 100) return value.toFixed(0);
@@ -111,7 +111,7 @@ function formatTick(value: number): string {
   return Number(value.toFixed(2)).toString();
 }
 
-function download(filename: string, blob: Blob): void {
+export function download(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

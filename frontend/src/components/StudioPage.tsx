@@ -42,6 +42,8 @@ import { circuitFromStudioModel } from "./circuit/adapters";
 import { CircuitCanvas } from "./circuit/CircuitCanvas";
 import { SetupBlock } from "./SetupBlock";
 import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
+import { StudioProfiles } from "./StudioProfiles";
+import { computeBranches } from "../state/branches";
 import { StudioTable, type StudioRow } from "./StudioTable";
 import { Icon } from "./openflume/Icons";
 
@@ -648,7 +650,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [solveResult, setSolveResult] = useState<ModelSolveResponse | null>(null);
   const [analysis, setAnalysis] = useState<ModelAnalysisResponse | null>(null);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
-  const [bottomTab, setBottomTab] = useState<"results" | "ph" | "ts">("results");
+  const [bottomTab, setBottomTab] = useState<"results" | "profiles" | "ph" | "ts">("results");
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
@@ -857,6 +859,21 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     }
     return input;
   }, [model, componentIds, connectionIds, constraintSets, wellPosed]);
+
+  // Branches du circuit (ordre graphe) pour les profils de grandeurs.
+  const modelBranches = useMemo(
+    () =>
+      model === null
+        ? []
+        : computeBranches(
+            model.connections.map((c) => ({
+              id: c.id,
+              fromComponent: c.from.component,
+              toComponent: c.to.component,
+            })),
+          ),
+    [model],
+  );
   const constraintPill =
     analysis === null ? null : analysis.status === "under" ? (
       <span className="of-pill studio-pill-under">
@@ -1134,6 +1151,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             {(
               [
                 ["results", "Results"],
+                ["profiles", "Profiles"],
                 ["ph", "p–h diagram"],
                 ["ts", "T–s diagram"],
               ] as const
@@ -1190,6 +1208,17 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 <p className="studio-muted">Run Solve to see results.</p>
               ) : null}
             </>
+          ) : bottomTab === "profiles" ? (
+            <StudioProfiles
+              branches={modelBranches}
+              values={
+                solveResult !== null && solveResult.status === "ok" ? solveResult.connections : {}
+              }
+              selectedConnectionId={selection?.kind === "connection" ? selection.id : null}
+              onSelectConnection={(id) =>
+                setSelection(id === null ? null : { kind: "connection", id })
+              }
+            />
           ) : (
             <StudioDiagram client={client} fluid={modelFluid} diagram={bottomTab} points={okPoints} />
           )}

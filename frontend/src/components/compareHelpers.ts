@@ -8,7 +8,12 @@ import type {
   Preset,
   TopologySpec,
 } from "../api/client";
-import { celsiusToKelvin, kelvinToCelsius } from "../units";
+import {
+  celsiusToKelvin,
+  kelvinToCelsius,
+  wattsToKilowatts,
+  wueLitersPerKwh,
+} from "../units";
 
 export const MAX_SELECTED = 8;
 export const PRESET_ID = "illustrative_v1";
@@ -78,4 +83,39 @@ export function copOf(item: CompareItem): number | null {
 
 export function formatProvenanceT0(t0K: number): string {
   return `${kelvinToCelsius(t0K).toFixed(2)} °C`;
+}
+
+export interface CompareRowValues {
+  cop: number | null;
+  welKw: number | null;
+  pue: number | null;
+  wue: number | null;
+  exergy: number | null;
+}
+
+/**
+ * Valeurs affichées d'une ligne de comparaison (table, graphique, CSV
+ * partagent ce calcul). Les lignes non-``ok`` ne sont jamais lues par
+ * l'appelante — aucune valeur ne doit en sortir.
+ */
+export function compareRowValues(
+  item: CompareItem,
+  qEvapKw: number,
+  rejectionMode: "dry" | "wet",
+): CompareRowValues {
+  const elecKw =
+    item.result.electric_power_W != null ? wattsToKilowatts(item.result.electric_power_W) : null;
+  const qCondW = item.result.flows?.Q_cond_W ?? null;
+  return {
+    cop: copOf(item),
+    welKw: elecKw,
+    pue: elecKw !== null && qEvapKw > 0 ? 1 + elecKw / qEvapKw : null,
+    wue:
+      rejectionMode === "dry"
+        ? 0
+        : qCondW != null && qEvapKw > 0
+          ? wueLitersPerKwh(qCondW, qEvapKw)
+          : null,
+    exergy: item.criteria?.values?.["exergy_efficiency"] ?? null,
+  };
 }

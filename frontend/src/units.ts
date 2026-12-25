@@ -100,3 +100,30 @@ export function fmtDimensionless(value: number | null | undefined, digits = 3): 
   if (value === null || value === undefined || !Number.isFinite(value)) return "–";
   return Number(value.toPrecision(digits)).toString();
 }
+
+/** Descripteur d'une grandeur lue sur une connexion (résultats Studio). */
+export interface ConnectionQuantity {
+  /** Clé dans les valeurs de connexion renvoyées par le solveur. */
+  key: string;
+  label: string;
+  /** Unité d'affichage. */
+  unit: string;
+  /** Valeur SI -> valeur affichée. */
+  toDisplay: (siValue: number) => number;
+  /** Valeur SI -> texte formaté (jamais de conversion à la main). */
+  format: (siValue: number | null | undefined) => string;
+}
+
+/**
+ * Grandeurs de connexion traçables dans les profils du Studio, dans
+ * l'ordre p, T, h, s, x, m (+ E pour les connexions de puissance).
+ */
+export const CONNECTION_QUANTITIES: ConnectionQuantity[] = [
+  { key: "p", label: "Pressure p", unit: "kPa", toDisplay: pascalToKilopascal, format: fmtPressureKPa },
+  { key: "T", label: "Temperature T", unit: "°C", toDisplay: kelvinToCelsius, format: fmtTempC },
+  { key: "h", label: "Enthalpy h", unit: "kJ/kg", toDisplay: jPerKgToKjPerKg, format: fmtEnthalpyKjPerKg },
+  { key: "s", label: "Entropy s", unit: "kJ/(kg·K)", toDisplay: jPerKgKToKjPerKgK, format: fmtEntropyKjPerKgK },
+  { key: "x", label: "Vapour quality x", unit: "—", toDisplay: (v) => v, format: fmtDimensionless },
+  { key: "m", label: "Mass flow m", unit: "kg/s", toDisplay: (v) => v, format: fmtMassFlowKgPerS },
+  { key: "E", label: "Power E", unit: "kW", toDisplay: wattsToKilowatts, format: fmtPowerKW },
+];
