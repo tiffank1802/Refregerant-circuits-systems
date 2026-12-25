@@ -2,10 +2,21 @@
  * Découpage du circuit en branches, par parcours du graphe (jamais par
  * nom) : une branche est un chemin maximal de connexions dont les
  * composants internes ont exactement une entrée et une sortie. Les
- * points de branchement (degré != 1/1) ouvrent/ferment les branches ;
- * les boucles pures sans point de branchement forment une branche
- * unique parcourue dans l'ordre du graphe. L'ordre des branches et
- * des connexions suit l'ordre du modèle — déterministe.
+ * points de branchement (degré != 1/1) ouvrent/ferment les branches.
+ *
+ * L'ordre suit toujours le sens des connexions (from -> to) et ne
+ * dépend jamais de l'ordre d'entrée du modèle :
+ * - branche ouverte ou boucle ancrée sur un point de branchement :
+ *   départ sur la connexion sortante du point de branchement, la
+ *   connexion qui referme la boucle (« cycle closer ») tombe alors en
+ *   dernier ;
+ * - boucle libre (cycle pur, sans point de branchement) : départ sur
+ *   l'aspiration du compresseur/pompe contenue dans la boucle (plus
+ *   petit id si plusieurs), sinon sur la plus petite connexion de la
+ *   boucle — dans tous les cas la connexion de fermeture
+ *   (« cycle closer ») est la dernière.
+ * Les branches sont enfin triées par identifiant de première
+ * connexion : le résultat est invariant par permutation de l'entrée.
  */
 
 export interface BranchConnection {
@@ -20,28 +31,36 @@ export interface CircuitBranch {
   connectionIds: string[];
 }
 
-export function computeBranches(connections: readonly BranchConnection[]): CircuitBranch[] {
+/** Type de composant dont l'entrée est une aspiration (compresseur, pompe). */
+function isSuctionComponentType(type: string): boolean {
+  return /compressor|pump/i.test(type);
+}
+
+export function computeBranches(
+  connections: readonly BranchConnection[],
+  components: readonly { id: string; type: string }[] = [],
+): CircuitBranch[] {
+  const suctionComponents = new Set(
+    components.filter((c) => isSuctionComponentType(c.type)).map((c) => c.id),
+  );
   const byId = new Map<string, BranchConnection>();
-  const componentOrder: string[] = [];
-  const seenComponents = new Set<string>();
   const outByComponent = new Map<string, BranchConnection[]>();
   const inCount = new Map<string, number>();
+  const componentIds = new Set<string>();
   for (const conn of connections) {
     byId.set(conn.id, conn);
-    for (const comp of [conn.fromComponent, conn.toComponent]) {
-      if (!seenComponents.has(comp)) {
-        seenComponents.add(comp);
-        componentOrder.push(comp);
-      }
-    }
+    componentIds.add(conn.fromComponent);
+    componentIds.add(conn.toComponent);
     const outs = outByComponent.get(conn.fromComponent) ?? [];
     outs.push(conn);
     outByComponent.set(conn.fromComponent, outs);
     inCount.set(conn.toComponent, (inCount.get(conn.toComponent) ?? 0) + 1);
   }
-
+  for (const outs of outByComponent.values()) {
+    outs.sort((a, b) => a.id.localeCompare(b.id));
+  }
   const branchPoints = new Set(
-    componentOrder.filter(
+    [...componentIds].filter(
       (comp) => (inCount.get(comp) ?? 0) !== 1 || (outByComponent.get(comp) ?? []).length !== 1,
     ),
   );
@@ -65,14 +84,48 @@ export function computeBranches(connections: readonly BranchConnection[]): Circu
     branches.push({ id: ids[0]!, connectionIds: ids });
   };
 
-  for (const comp of componentOrder) {
-    if (!branchPoints.has(comp)) continue;
+  // Départs depuis les points de branchement, dans le sens des
+  // connexions : une boucle ancrée est parcourue depuis son point de
+  // branchement et sa connexion de fermeture (« cycle closer ») tombe
+  // naturellement en dernier.
+  for (const comp of [...branchPoints].sort((a, b) => a.localeCompare(b))) {
     for (const conn of outByComponent.get(comp) ?? []) {
       if (!visited.has(conn.id)) walk(conn.id);
     }
   }
-  for (const conn of connections) {
-    if (!visited.has(conn.id)) walk(conn.id);
+
+  // Boucles libres restantes (cycles purs) : collecte dans le sens des
+  // connexions, puis rotation déterministe — départ sur l'aspiration
+  // compresseur/pompe si la boucle en contient une, sinon la première
+  // connexion rencontrée (plus petit id, les connexions restantes
+  // étant parcourues triées).
+  const sortedConnections = [...connections].sort((a, b) => a.id.localeCompare(b.id));
+  for (const start of sortedConnections) {
+    if (visited.has(start.id)) continue;
+    const cycle: BranchConnection[] = [];
+    let current: BranchConnection | undefined = start;
+    while (current !== undefined) {
+      cycle.push(current);
+      visited.add(current.id);
+      const nexts: BranchConnection[] = outByComponent.get(current.toComponent) ?? [];
+      const next: BranchConnection | undefined = nexts.length === 1 ? nexts[0]! : undefined;
+      current =
+        next === undefined || next.id === start.id || visited.has(next.id) ? undefined : next;
+    }
+    let startIndex = 0;
+    const suctionCandidates = cycle.filter((conn) => suctionComponents.has(conn.toComponent));
+    if (suctionCandidates.length > 0) {
+      const chosen = suctionCandidates.reduce((best, conn) =>
+        conn.id.localeCompare(best.id) < 0 ? conn : best,
+      );
+      startIndex = cycle.findIndex((conn) => conn.id === chosen.id);
+    }
+    const connectionIds = [...cycle.slice(startIndex), ...cycle.slice(0, startIndex)].map(
+      (conn) => conn.id,
+    );
+    branches.push({ id: connectionIds[0]!, connectionIds });
   }
+
+  branches.sort((a, b) => a.id.localeCompare(b.id));
   return branches;
 }

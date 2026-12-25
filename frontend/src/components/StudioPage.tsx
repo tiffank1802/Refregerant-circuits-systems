@@ -860,7 +860,8 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     return input;
   }, [model, componentIds, connectionIds, constraintSets, wellPosed]);
 
-  // Branches du circuit (ordre graphe) pour les profils de grandeurs.
+  // Branches du circuit (ordre graphe, départ déterministe : aspiration
+  // compresseur/pompe des boucles libres) pour les profils de grandeurs.
   const modelBranches = useMemo(
     () =>
       model === null
@@ -871,6 +872,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               fromComponent: c.from.component,
               toComponent: c.to.component,
             })),
+            model.components,
           ),
     [model],
   );
