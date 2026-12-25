@@ -54,6 +54,7 @@ import {
 } from "../state/modeler";
 import { SetupBlock } from "./SetupBlock";
 import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
+import { StudioTable, type StudioRow } from "./StudioTable";
 import { GRID_X, GRID_Y, pickEdgeSides, type PortMap } from "./openflume/CanvasLayout";
 import { CanvasControls } from "./openflume/CanvasControls";
 import { OpenFlumeNodeView, type OpenFlumeNode } from "./openflume/CanvasNodeGlyph";
@@ -771,85 +772,77 @@ function ConstraintPanel({
   );
 }
 
-function formatValue(value: number | null | undefined): string {
-  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  return String(Number(value.toPrecision(6)));
-}
+const COMPONENT_PARAM_KEYS = ["eta", "PR", "m", "w"] as const;
 
 function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Element {
-  const fluidRows = Object.entries(result.connections).filter(
-    ([, values]) => !("E" in values),
-  );
-  const powerRows = Object.entries(result.connections).filter(
-    ([, values]) => "E" in values,
-  );
+  const fluidRows: StudioRow[] = Object.entries(result.connections)
+    .filter(([, values]) => !("E" in values))
+    .map(([id, values]) => ({
+      id,
+      label: id,
+      values: {
+        T: values["T"] ?? null,
+        p: values["p"] ?? null,
+        h: values["h"] ?? null,
+        m: values["m"] ?? null,
+        x: values["x"] ?? null,
+      },
+    }));
+  const powerRows: StudioRow[] = Object.entries(result.connections)
+    .filter(([, values]) => "E" in values)
+    .map(([id, values]) => ({
+      id,
+      label: id,
+      values: { E: values["E"] ?? null },
+    }));
+  const componentRows: StudioRow[] = Object.entries(result.components).map(([id, values]) => ({
+    id,
+    label: id,
+    values: Object.fromEntries(
+      COMPONENT_PARAM_KEYS.map((key) => [
+        key,
+        typeof values[key] === "number" ? values[key] : null,
+      ]),
+    ),
+  }));
   return (
     <div className="studio-results">
       <h4 className="studio-section-title">Results (status ok)</h4>
       {fluidRows.length > 0 ? (
-        <table className="studio-table">
-          <thead>
-            <tr>
-              <th>connection</th>
-              <th>T [K]</th>
-              <th>p [Pa]</th>
-              <th>h [J/kg]</th>
-              <th>m [kg/s]</th>
-              <th>x [—]</th>
-            </tr>
-          </thead>
-          <tbody>
-            {fluidRows.map(([id, values]) => (
-              <tr key={id}>
-                <td className="studio-mono">{id}</td>
-                <td>{formatValue(values["T"])}</td>
-                <td>{formatValue(values["p"])}</td>
-                <td>{formatValue(values["h"])}</td>
-                <td>{formatValue(values["m"])}</td>
-                <td>{formatValue(values["x"])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <StudioTable
+          caption="Connections"
+          firstColumnHeader="connection"
+          columns={[
+            { key: "T", header: "T", unit: "K", numeric: true },
+            { key: "p", header: "p", unit: "Pa", numeric: true },
+            { key: "h", header: "h", unit: "J/kg", numeric: true },
+            { key: "m", header: "ṁ", unit: "kg/s", numeric: true },
+            { key: "x", header: "x", unit: "—", numeric: true },
+          ]}
+          rows={fluidRows}
+        />
       ) : null}
       {powerRows.length > 0 ? (
-        <table className="studio-table">
-          <thead>
-            <tr>
-              <th>power connection</th>
-              <th>E [W]</th>
-            </tr>
-          </thead>
-          <tbody>
-            {powerRows.map(([id, values]) => (
-              <tr key={id}>
-                <td className="studio-mono">{id}</td>
-                <td>{formatValue(values["E"])}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <StudioTable
+          caption="Power connections"
+          firstColumnHeader="power connection"
+          columns={[{ key: "E", header: "E", unit: "W", numeric: true }]}
+          rows={powerRows}
+        />
       ) : null}
-      <table className="studio-table">
-        <thead>
-          <tr>
-            <th>component</th>
-            <th>parameters</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(result.components).map(([id, values]) => (
-            <tr key={id}>
-              <td className="studio-mono">{id}</td>
-              <td className="studio-mono studio-params-cell">
-                {Object.entries(values)
-                  .map(([name, value]) => `${name}=${formatValue(value)}`)
-                  .join(", ")}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {componentRows.length > 0 ? (
+        <StudioTable
+          caption="Components"
+          firstColumnHeader="component"
+          columns={[
+            { key: "eta", header: "eta", unit: "—", numeric: true },
+            { key: "PR", header: "PR", unit: "—", numeric: true },
+            { key: "m", header: "m", unit: "kg", numeric: true },
+            { key: "w", header: "w", unit: "—", numeric: true },
+          ]}
+          rows={componentRows}
+        />
+      ) : null}
     </div>
   );
 }
