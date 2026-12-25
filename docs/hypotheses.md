@@ -258,6 +258,20 @@ Le dernier point est forcé à exactement T_max_K.
 
 Aucun point au-delà du critique (exclu) ni sous le triple.
 
+## backend/r718_cycles/_graph_c1_tespy.py
+
+### `build_c1_return_pump_tespy_graph`
+
+**Hypothèses**
+
+Les 12 points d'état de ``c1_return_pump_tespy`` sont tous portés par
+une arête réfrigérante (aucun rôle interne) ; chaque compresseur et
+pompe reçoit une arête de travail depuis ``power_source``.
+
+**Limites**
+
+Les positions sont indicatives (le client peut réorganiser librement).
+
 ## backend/r718_cycles/components/compressor.py
 
 ### `compress`
@@ -521,6 +535,23 @@ Chaque fonction de cycle suit la signature canonique et renvoie un Result avec s
 
 Le registre est l'unique endroit où une topologie se déclare ; un CycleSpec incomplet serait détecté par les tests de contrat.
 
+## backend/r718_cycles/cycles/_ejector_expansion_elbel.py
+
+### `run_ejector_expansion_elbel`
+
+**Hypothèses**
+
+Composant ``Elbel0DEjector`` du registre ``TESPY_EJECTOR_COMPONENTS`` ;
+liquide moteur saturé à ``T_cond`` ; vapeur aspirée saturée à ``T_evap`` ;
+séparation complète ; détente isenthalpique ; compresseur à ``eta_is``
+constant ; pas d'aires de sections 1D pour Elbel 0D.
+
+**Limites**
+
+Pas de géométrie 1D de tuyère (sections non calculées, rapportées nulles
+dans les critères avec raison explicite) ; flashing hors équilibre non
+modélisé.
+
 ## backend/r718_cycles/cycles/_roots.py
 
 ### `RootScanResult`
@@ -546,6 +577,44 @@ sur la grille compte comme une racine et supprime les brackets voisins.
 
 Une racine uniquement dans une zone invalide n'est pas trouvée ;
 les racines plus proches que 1e-7 en ln(w) sont fusionnées.
+
+## backend/r718_cycles/cycles/_specs_ejector_tespy.py
+
+### `ejector_expansion_ejector_parameters`
+
+**Hypothèses**
+
+Le choix par défaut ``ejector_model = 0`` correspond au modèle HEM 1D
+historique sans changement de comportement.
+
+**Limites**
+
+Aucune valeur numérique par défaut pour les rendements requis (``None``).
+
+## backend/r718_cycles/cycles/c1_return_pump_tespy.py
+
+### `c1_return_pump_tespy_parameters`
+
+**Hypothèses**
+
+Le choix par défaut (``ejector_model = 0``) active ``elbel_0d``
+(``Elbel0DEjector``) ; ``ejector_model = 1`` active ``hem_constant_pressure``.
+
+**Limites**
+
+Les valeurs par défaut numériques sont ``None`` (requises par l'appelant).
+
+### `run_c1_return_pump_tespy_cycle`
+
+**Hypothèses**
+
+Celles du réseau TESPy V2 ; valeurs initiales TESPy simples ; le
+test de seuils C1 non vérifié n'est pas utilisé comme critère.
+
+**Limites**
+
+Une non-convergence TESPy près des limites de domaine est rapportée
+honnêtement en ``not_converged`` sans nombre inventé.
 
 ## backend/r718_cycles/cycles/common.py
 
@@ -907,6 +976,20 @@ valeurs initiales simples peuvent échouer à converger près des
 limites de domaine ou à fort rapport ``p_d / p_evap`` (mesuré
 et retourné honnêtement en ``not_converged``, valeurs initiales
 dédiées à traiter ultérieurement).
+
+## backend/r718_cycles/cycles_tespy/c1_states.py
+
+### `build_c1_v2_state_points`
+
+**Hypothèses**
+
+Les connexions du réseau TESPy convergé portent des valeurs SI
+finies et cohérentes avec le modèle eau pure R718.
+
+**Limites**
+
+Ne vérifie ni la convergence du réseau ni la seconde loi ; suppose
+ces contrôles effectués en amont par ``_extract_and_scale``.
 
 ## backend/r718_cycles/cycles_tespy/fd_steps.py
 

@@ -21,6 +21,7 @@ nav:
   - Guides:
       - Conventions: guide/conventions.md
       - Développeur: guide/developpeur.md
+      - Interface OpenFLUME: interface_openflume.md
   - Modèles:
       - Éjecteur: ejector_model.md
       - Éjecteur HEM pression constante: modeles/ejecteur_hem_pression_constante.md

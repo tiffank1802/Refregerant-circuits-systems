@@ -71,6 +71,11 @@ def example_params(topology_id: str) -> dict[str, float]:
         "P_hot_loop_Pa": 101325.0,
         "eta_pump_cold": 0.35,  # TODO: verify source
         "eta_pump_hot": 0.35,   # TODO: verify source
+        "eta_elbel": 0.65,      # TODO: verify source
+        "pump_pr": 1.05,        # TODO: verify source
+        "pump_eta_s": 0.7,      # TODO: verify source
+        "return_pump_eta_s": 0.7,  # TODO: verify source
+        "discharge_to_evap_pressure_ratio": 1.3,  # TODO: verify source
     }
     return {p.name: candidates[p.name] for p in TOPOLOGIES[topology_id].parameters
             if p.name in candidates}
@@ -119,6 +124,8 @@ def example_table(params: dict[str, float]) -> list[str]:
         notes.append("pression intermédiaire géométrique")
     if "T_int_out_K" in params:
         notes.append("T_int_out_K = Tsat(P_2) + 0.5 K")
+    if "pump_pr" in params:
+        notes.append("paramètres illustratifs C1 TESPy (# TODO: verify source)")
     lines += ["", "Point de conception d'exemple, aucune valeur de littérature : "
               + ", ".join(notes) + "."]
     return lines
