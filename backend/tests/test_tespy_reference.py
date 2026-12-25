@@ -48,6 +48,34 @@ def test_balances_close_and_state_points_contiguous() -> None:
     )
 
 
+def test_flows_and_powers_scale_linearly_with_capacity() -> None:
+    """Débits et puissances : mise à l'échelle linéaire de la capacité.
+
+    Le réseau est résolu au débit de référence ; l'absence de composant
+    dépendant de la taille (aucune géométrie dimensionnée) impose que
+    les grandeurs extensives soient proportionnelles à Q_evap_W et que
+    le COP, intensif, reste invariant.
+    """
+    base = run_simple_stage_tespy(
+        Conditions.from_celsius(t_evap_c=10.0, t_cond_c=35.0, q_evap_w=1000.0),
+        {"eta_is": 0.75},
+    )
+    bigger = run_simple_stage_tespy(
+        Conditions.from_celsius(t_evap_c=10.0, t_cond_c=35.0, q_evap_w=5000.0),
+        {"eta_is": 0.75},
+    )
+    assert base.status == "ok"
+    assert bigger.status == "ok"
+    # Facteur d'échelle exact (5) sur les grandeurs extensives.
+    assert bigger.mass_flow_kg_per_s / base.mass_flow_kg_per_s == pytest.approx(
+        5.0, rel=1e-9
+    )
+    assert bigger.electric_power_W / base.electric_power_W == pytest.approx(5.0, rel=1e-9)
+    assert bigger.condenser_duty_W / base.condenser_duty_W == pytest.approx(5.0, rel=1e-9)
+    # COP intensif : invariant à la capacité.
+    assert bigger.cop == pytest.approx(base.cop, rel=1e-9)
+
+
 def test_missing_eta_is_is_infeasible_without_numbers() -> None:
     conditions = Conditions.from_celsius(t_evap_c=10.0, t_cond_c=35.0, q_evap_w=1000.0)
     result = run_simple_stage_tespy(conditions, {})

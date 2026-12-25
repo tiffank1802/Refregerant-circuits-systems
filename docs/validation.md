@@ -49,6 +49,7 @@ Statuts autorisés : « vérifié par invariant », « vérifié par calcul à l
 | Cycle ouvert `open_ejector_evap_two_stage` (éjecteur + bi-étagé intercooler, SERENADE fig. 12) | aucune comparaison expérimentale | Rapport ADEME/APRED SERENADE 2019 (fig. 12, p. 19–20) | — | non validé | `tests/test_open_ejector_evap_two_stage.py` |
 | Cycle ouvert `open_ejector_evap_cond` (éjecteurs évap + cond, SERENADE fig. 11) | aucune comparaison expérimentale | Rapport ADEME/APRED SERENADE 2019 (fig. 11, p. 19) | — | non validé | `tests/test_contract_graphs.py` |
 | Cycle ouvert `open_ejector_expansion` (éjecteur détendeur, SERENADE fig. 13) | aucune comparaison expérimentale | Rapport ADEME/APRED SERENADE 2019 (fig. 13, p. 19) | — | non validé | `tests/test_contract_graphs.py` |
+| Test de seuils C1 (0,65 / 0,30 / 6,07 à rapport 1,3) en V2 (TESPy) | non reproduit en V2 avec liquide moteur saturé à 35 °C ; source non vérifiée, non un critère d'acceptation tant qu'elle n'est pas retrouvée | [c1_precompression_tespy.md](modeles/cycles/c1_precompression_tespy.md) ; `RECOMMANDATION_TESPY.md` (texte d'origine inchangé) | — | non validé | `tests/test_tespy_c1_v2.py` |
 
 ## Lecture des cartes de sélection
 

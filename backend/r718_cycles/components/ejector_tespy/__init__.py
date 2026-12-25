@@ -25,7 +25,10 @@ Hypothèses :
     et des paramètres, conformément à la documentation TESPy.
 
 Limites :
-    Fluide unique (composition fixée par le réseau) ; voir ``base.py``.
+    Fluide unique (composition fixée par le réseau) ; ``Elbel0DEjector``
+    est enregistré dans ``TESPY_EJECTOR_COMPONENTS`` sous ``elbel_0d``
+    sans homologue dans le registre maison ; voir ``base.py`` et
+    ``registry.py``.
 
 Statuts :
     Voir chaque classe ; un modèle hors domaine pendant les itérations
@@ -39,16 +42,22 @@ Références :
 
 from r718_cycles.components.ejector_tespy.base import EjectorBase
 from r718_cycles.components.ejector_tespy.base import EjectorModelDomainError
+from r718_cycles.components.ejector_tespy.elbel_0d import ELBEL_0D_MODEL_ID
+from r718_cycles.components.ejector_tespy.elbel_0d import Elbel0DEjector
 from r718_cycles.components.ejector_tespy.hem_constant_pressure import (
     HemConstantPressureEjector,
 )
+from r718_cycles.components.ejector_tespy.registry import DEFAULT_TESPY_EJECTOR_MODEL_ID
 from r718_cycles.components.ejector_tespy.registry import TESPY_EJECTOR_COMPONENTS
 from r718_cycles.components.ejector_tespy.registry import get_tespy_ejector_component
 
 __all__ = [
+    "DEFAULT_TESPY_EJECTOR_MODEL_ID",
+    "ELBEL_0D_MODEL_ID",
     "TESPY_EJECTOR_COMPONENTS",
     "EjectorBase",
     "EjectorModelDomainError",
+    "Elbel0DEjector",
     "HemConstantPressureEjector",
     "get_tespy_ejector_component",
 ]

@@ -43,6 +43,7 @@ nav:
           - open_ejector_evap_cond: modeles/cycles/open_ejector_evap_cond.md
           - open_ejector_evap_two_stage: modeles/cycles/open_ejector_evap_two_stage.md
           - open_ejector_expansion: modeles/cycles/open_ejector_expansion.md
+          - c1_precompression_tespy: modeles/cycles/c1_precompression_tespy.md
   - Référence:
       - Contrat JSON: contract.md
       - API HTTP: reference/api.md
