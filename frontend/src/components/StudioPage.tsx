@@ -52,6 +52,8 @@ import {
   type ModelSelection,
   type ModelSolveResponse,
 } from "../state/modeler";
+import { circuitFromStudioModel } from "./circuit/adapters";
+import { CircuitCanvas } from "./circuit/CircuitCanvas";
 import { SetupBlock } from "./SetupBlock";
 import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
 import { StudioTable, type StudioRow } from "./StudioTable";
@@ -66,6 +68,8 @@ const STUDIO_ERROR_COLOR = "#e5534b";
 const STUDIO_UNDER_COLOR = "#3b82f6";
 const STUDIO_WELL_COLOR = "#2ea043";
 const DEFAULT_TEMPLATE = "simple_stage";
+/** Circuits rendus par le nouveau renderer partagé (validation en cours). */
+const SHARED_RENDERER_TEMPLATES = new Set(["simple_stage", "c1_ejector"]);
 
 function positionsOf(model: ModelJson): Map<string, { x: number; y: number }> {
   const positions = new Map<string, { x: number; y: number }>();
@@ -110,6 +114,7 @@ interface StudioCanvasProps {
   overConnections: Set<string>;
   wellPosed: boolean;
   fitSignal: number;
+  templateName: string;
   onSelect(selection: ModelSelection | null): void;
 }
 
@@ -124,6 +129,7 @@ function StudioCanvas({
   overConnections,
   wellPosed,
   fitSignal,
+  templateName,
   onSelect,
 }: StudioCanvasProps): React.JSX.Element {
   const { fitView } = useReactFlow();
@@ -233,6 +239,26 @@ function StudioCanvas({
     overConnections,
     wellPosed,
   ]);
+
+  if (SHARED_RENDERER_TEMPLATES.has(templateName)) {
+    return (
+      <CircuitCanvas
+        input={circuitFromStudioModel(model)}
+        selectedNodeId={selection?.kind === "component" ? selection.id : null}
+        selectedEdgeId={selection?.kind === "connection" ? selection.id : null}
+        onSelect={(picked) =>
+          onSelect(
+            picked === null
+              ? null
+              : picked.kind === "node"
+                ? { kind: "component", id: picked.id }
+                : { kind: "connection", id: picked.id },
+          )
+        }
+        ariaLabel="Studio circuit (shared renderer)"
+      />
+    );
+  }
 
   return (
     <ReactFlow
@@ -1203,6 +1229,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 overConnections={constraintSets.overConnections}
                 wellPosed={wellPosed}
                 fitSignal={fitSignal}
+                templateName={templateName}
                 onSelect={setSelection}
               />
             </ReactFlowProvider>

@@ -2181,3 +2181,36 @@ body,
 .studio-diagram-hint {
   margin: 0;
 }
+.circuit-host {
+  position: relative;
+  overflow: hidden;
+  height: 520px;
+  background: #ffffff;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.circuit-host:active {
+  cursor: grabbing;
+}
+.circuit-host.fill {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+}
+.circuit-transform {
+  transform-origin: 0 0;
+}
+.circuit-host svg {
+  display: block;
+}
+.circuit-toolbar {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}

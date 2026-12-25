@@ -32,6 +32,8 @@ import { CanvasControls } from "./CanvasControls";
 import { OpenFlumeNodeView, StageFrameView, type OpenFlumeNode, type StageFrameNode } from "./CanvasNodeGlyph";
 import { Icon } from "./Icons";
 import { QuantityLegend } from "./QuantityLegend";
+import { circuitFromGraph } from "../circuit/adapters";
+import { CircuitCanvas } from "../circuit/CircuitCanvas";
 
 const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView, stageframe: StageFrameView };
 
@@ -119,6 +121,29 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
     }
     return map;
   }, [response, responseOk]);
+
+  // Renderer partagé (phase de validation) : simple_stage uniquement.
+  const sharedRenderer = graph?.topology_id === "simple_stage";
+  const circuitTitles = useMemo(() => {
+    if (graph === null || !responseOk || response === null) return undefined;
+    const domain = computeQuantityDomain(response, colorBy, logScale);
+    const { edgeVisuals } = buildVisualsForGraph(graph, responseOk, stateByRole, colorBy, domain);
+    const titles = new Map<string, string>();
+    for (const edge of graph.edges) {
+      const vis = edgeVisuals.get(edge.id);
+      titles.set(
+        edge.id,
+        vis !== undefined && vis.readout !== ""
+          ? `${edge.label ?? edge.id} — ${vis.readout}`
+          : `${edge.label ?? edge.id} — ${edge.kind}`,
+      );
+    }
+    return titles;
+  }, [graph, response, responseOk, stateByRole, colorBy, logScale]);
+  const circuitInput = useMemo(
+    () => (sharedRenderer && graph !== null ? circuitFromGraph(graph, circuitTitles) : null),
+    [sharedRenderer, graph, circuitTitles],
+  );
 
   const { nodes, edges } = useMemo(() => {
     if (graph === null) return { nodes: [] as Node[], edges: [] as Edge[] };
@@ -240,6 +265,7 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
   }, [graph, response, responseOk, stateByRole, colorBy, logScale, selectedNodeId, selectedEdgeId, showCanvasLabels]);
 
   useEffect(() => {
+    if (sharedRenderer) return;
     if (nodes.length > 0) {
       const id = window.setTimeout(() => void fitView({ padding: 0.22, duration: 180 }), 40);
       return () => window.clearTimeout(id);
@@ -280,7 +306,20 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
       </div>
 
       <div className="of-canvas-stage">
-        {graph !== null ? (
+        {circuitInput !== null ? (
+          <CircuitCanvas
+            className="fill"
+            input={circuitInput}
+            selectedNodeId={selectedNodeId}
+            selectedEdgeId={selectedEdgeId}
+            onSelect={(picked) => {
+              if (picked === null) clearSelection();
+              else if (picked.kind === "node") selectNode(picked.id);
+              else selectEdge(picked.id);
+            }}
+            ariaLabel="Circuit diagram (shared renderer)"
+          />
+        ) : graph !== null ? (
           <ReactFlow
             nodes={nodes}
             edges={edges}
