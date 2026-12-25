@@ -1,0 +1,27 @@
+{
+  "name": "simple_stage_power_connection",
+  "units": {
+    "temperature": "K",
+    "pressure": "Pa",
+    "enthalpy": "J/kg",
+    "power": "W",
+    "heat": "W",
+    "mass_flow": "kg/s"
+  },
+  "components": [
+    {"id": "closer", "type": "CycleCloser", "label": "cycle closer", "position": {"x": 0, "y": 2}},
+    {"id": "evaporator", "type": "SimpleHeatExchanger", "label": "evaporator", "parameters": {"pr": 1.0}, "position": {"x": 1, "y": 2}},
+    {"id": "compressor", "type": "Compressor", "label": "compressor", "parameters": {"eta_s": 0.7}, "position": {"x": 3, "y": 2}},
+    {"id": "condenser", "type": "SimpleHeatExchanger", "label": "condenser", "parameters": {"pr": 1.0}, "position": {"x": 4, "y": 1}},
+    {"id": "valve", "type": "Valve", "label": "expansion valve", "position": {"x": 4, "y": 3}},
+    {"id": "grid", "type": "PowerSource", "label": "grid", "position": {"x": 3, "y": 4}}
+  ],
+  "connections": [
+    {"id": "ev_inlet", "from": {"component": "closer", "port": "out1"}, "to": {"component": "evaporator", "port": "in1"}, "specifications": {"m": 1.0}},
+    {"id": "evap_outlet", "from": {"component": "evaporator", "port": "out1"}, "to": {"component": "compressor", "port": "in1"}, "specifications": {"T": 278.15, "x": 1.0, "fluid": {"water": 1.0}}},
+    {"id": "comp_discharge", "from": {"component": "compressor", "port": "out1"}, "to": {"component": "condenser", "port": "in1"}},
+    {"id": "cond_outlet", "from": {"component": "condenser", "port": "out1"}, "to": {"component": "valve", "port": "in1"}, "specifications": {"T": 318.15, "x": 0.0}},
+    {"id": "evap_inlet", "from": {"component": "valve", "port": "out1"}, "to": {"component": "closer", "port": "in1"}},
+    {"id": "elec", "kind": "power", "from": {"component": "grid", "port": "power"}, "to": {"component": "compressor", "port": "power"}}
+  ]
+}

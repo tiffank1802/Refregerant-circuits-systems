@@ -1,0 +1,4272 @@
+{
+ "component_count": 51,
+ "components": {
+  "Absorber": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.sorption.absorber",
+   "name": "Absorber",
+   "parameters": {
+    "Q": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "td_eq": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "CombustionChamber": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.combustion.base",
+   "name": "CombustionChamber",
+   "parameters": {
+    "f_nox": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lamb": {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ti": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "CombustionEngine": {
+   "fluid_inlets": [
+    "in1",
+    "in2",
+    "in3",
+    "in4"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2",
+    "out3"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.combustion.engine",
+   "name": "CombustionEngine",
+   "parameters": {
+    "P": {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q1": {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q1_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Q2": {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q2_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Qloss": {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Qloss_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "T_v_inner": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta_mech": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "f_nox": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lamb": {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ti": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "tiP_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": [
+    "power"
+   ]
+  },
+  "Compressor": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.turbomachinery.compressor",
+   "name": "Compressor",
+   "parameters": {
+    "P": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "igva": {
+     "max": 90.0,
+     "min": -90.0,
+     "quantity": "angle",
+     "si_unit": "degree",
+     "unit": null
+    },
+    "pr": {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  },
+  "Condenser": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.condenser",
+   "name": "Condenser",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eff_cold": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_hot": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_max": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "subcooling": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_min": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "CooledAbsorber": {
+   "fluid_inlets": [
+    "in1",
+    "in2",
+    "in3"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.sorption.absorber",
+   "name": "CooledAbsorber",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "td_eq": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "CycleCloser": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.basics.cycle_closer",
+   "name": "CycleCloser",
+   "parameters": {
+    "fluid_deviation": {
+     "max": 1e-05,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "mass_deviation": {
+     "max": 0.001,
+     "min": -1000000000000.0,
+     "quantity": "mass_flow",
+     "si_unit": "kg/s",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Desorber": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.sorption.desorber",
+   "name": "Desorber",
+   "parameters": {
+    "Q": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "td_eq": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "vapor_state": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Desuperheater": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.desuperheater",
+   "name": "Desuperheater",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eff_cold": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_hot": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_max": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_min": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "DiabaticCombustionChamber": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.combustion.diabatic",
+   "name": "DiabaticCombustionChamber",
+   "parameters": {
+    "Qloss": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "f_nox": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lamb": {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ti": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "DropletSeparator": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.droplet_separator",
+   "name": "DropletSeparator",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Drum": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.drum",
+   "name": "Drum",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Elbel0DEjector": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "r718_cycles.components.ejector_tespy.elbel_0d",
+   "name": "Elbel0DEjector",
+   "parameters": {
+    "eta": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "w": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "EquilibriumSeparator": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.equilibrium_separator",
+   "name": "EquilibriumSeparator",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "FuelCell": {
+   "fluid_inlets": [
+    "in1",
+    "in2",
+    "in3"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.reactors.fuel_cell",
+   "name": "FuelCell",
+   "parameters": {
+    "P": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "e": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    "eta": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": -1000000000000.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": [
+    "power"
+   ]
+  },
+  "Generator": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.power.generator",
+   "name": "Generator",
+   "parameters": {
+    "delta_power": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "eta": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power_in"
+   ],
+   "power_outlets": [
+    "power_out"
+   ]
+  },
+  "HeatBus": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.heat.bus",
+   "name": "HeatBus",
+   "parameters": {
+    "num_in": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "num_out": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "port_count_defaults": {
+    "num_in": 0,
+    "num_out": 0
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "HeatExchanger": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.base",
+   "name": "HeatExchanger",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eff_cold": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_hot": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_max": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_min": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "HeatSink": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.heat.sink",
+   "name": "HeatSink",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "HeatSource": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.heat.source",
+   "name": "HeatSource",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "HeatedDesorber": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2",
+    "out3"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.sorption.desorber",
+   "name": "HeatedDesorber",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "td_eq": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "vapor_state": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "HemConstantPressureEjector": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "r718_cycles.components.ejector_tespy.hem_constant_pressure",
+   "name": "HemConstantPressureEjector",
+   "parameters": {
+    "eta_diffuser": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_mix": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_nozzle": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "w": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Merge": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.merge",
+   "name": "Merge",
+   "parameters": {
+    "num_in": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "port_count_defaults": {
+    "num_in": 2
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Motor": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.power.motor",
+   "name": "Motor",
+   "parameters": {
+    "delta_power": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "eta": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power_in"
+   ],
+   "power_outlets": [
+    "power_out"
+   ]
+  },
+  "MovingBoundaryHeatExchanger": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.movingboundary",
+   "name": "MovingBoundaryHeatExchanger",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "R_cond": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "thermal_resistance",
+     "si_unit": "K/W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_cecchinato": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "alpha1_g": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha1_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha1_sc": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha1_tp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_g": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_sc": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_tp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha_ratio": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "area_hot": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    "area_ratio": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "area_zones": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eff_cold": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_hot": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_max": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "phase_cold_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "phase_hot_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "re_exp_cold": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "re_exp_hot": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "td_pinch": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_min": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "NTUHeatExchanger": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.ntu",
+   "name": "NTUHeatExchanger",
+   "parameters": {
+    "C_r": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "NTU": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eff_cold": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_hot": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_max": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eps": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "flow_arrangement": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "num_shell_passes": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_min": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Node": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.node",
+   "name": "Node",
+   "parameters": {
+    "num_in": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "num_out": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "port_count_defaults": {
+    "num_in": 2,
+    "num_out": 2
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "ParabolicTrough": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.parabolic_trough",
+   "name": "ParabolicTrough",
+   "parameters": {
+    "A": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    "D": {
+     "max": 2.0,
+     "min": 0.01,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "E": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "L": {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "Q": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_loss": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Tamb": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "aoi": {
+     "max": 90.0,
+     "min": -90.0,
+     "quantity": "angle",
+     "si_unit": "degree",
+     "unit": null
+    },
+    "c_1": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "c_2": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "darcy_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dissipative": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "doc": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "energy_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_opt": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "hw_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "iam_1": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "iam_2": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "ks": {
+     "max": 0.001,
+     "min": 1e-07,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "ks_HW": {
+     "max": 1000.0,
+     "min": 0.1,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "ParallelFlowHeatExchanger": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.parallel",
+   "name": "ParallelFlowHeatExchanger",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Pipe": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.piping.pipe",
+   "name": "Pipe",
+   "parameters": {
+    "D": {
+     "max": 2.0,
+     "min": 0.01,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "L": {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "Q": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_ohc_group_subsurface": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Q_ohc_group_surface": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Tamb": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "darcy_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dissipative": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "environment_media": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "flow_speed": {
+     "max": 100.0,
+     "min": 0.01,
+     "quantity": "speed",
+     "si_unit": "m/s",
+     "unit": null
+    },
+    "flow_speed_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "hw_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "insulation_tc": {
+     "max": 100.0,
+     "min": 0.001,
+     "quantity": "thermal_conductivity",
+     "si_unit": "W/m/K",
+     "unit": null
+    },
+    "insulation_thickness": {
+     "max": 10.0,
+     "min": 0.001,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "ks": {
+     "max": 0.001,
+     "min": 1e-07,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "ks_HW": {
+     "max": 1000.0,
+     "min": 0.1,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "material": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pipe_depth": {
+     "max": 100.0,
+     "min": 0.01,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "pipe_thickness": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "wall_tc": {
+     "max": 1000.0,
+     "min": 0.001,
+     "quantity": "thermal_conductivity",
+     "si_unit": "W/m/K",
+     "unit": null
+    },
+    "wind_velocity": {
+     "max": 20.0,
+     "min": 1e-06,
+     "quantity": "speed",
+     "si_unit": "m/s",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "PolynomialCompressor": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.displacementmachinery.polynomial_compressor",
+   "name": "PolynomialCompressor",
+   "parameters": {
+    "P": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_diss": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dissipation_ratio": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "energy_balance_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s_poly": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s_poly_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_vol": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_vol_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_vol_poly": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_vol_poly_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "frequency": {
+     "max": 10000.0,
+     "min": 0.0,
+     "quantity": "frequency",
+     "si_unit": "1/s",
+     "unit": null
+    },
+    "pr": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "reference_state": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "swept_volume": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "volume",
+     "si_unit": "m3",
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  },
+  "PolynomialCompressorWithCooling": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.displacementmachinery.polynomial_compressor_with_cooling",
+   "name": "PolynomialCompressorWithCooling",
+   "parameters": {
+    "P": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_diss": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dissipation_ratio": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp_cooling": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "energy_balance_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_recovery": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s_poly": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s_poly_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_vol": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_vol_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_vol_poly": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_vol_poly_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "frequency": {
+     "max": 10000.0,
+     "min": 0.0,
+     "quantity": "frequency",
+     "si_unit": "1/s",
+     "unit": null
+    },
+    "pr": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr_cooling": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "reference_state": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "swept_volume": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "volume",
+     "si_unit": "m3",
+     "unit": null
+    },
+    "td_minimal": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  },
+  "PowerBus": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.power.bus",
+   "name": "PowerBus",
+   "parameters": {
+    "num_in": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "num_out": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "port_count_defaults": {
+    "num_in": 0,
+    "num_out": 0
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "PowerSink": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.power.sink",
+   "name": "PowerSink",
+   "parameters": {},
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  },
+  "PowerSource": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.power.source",
+   "name": "PowerSource",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": [
+    "power"
+   ]
+  },
+  "Pump": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.turbomachinery.pump",
+   "name": "Pump",
+   "parameters": {
+    "P": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta": {
+     "max": 1.01,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_flow_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_flow_map": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "flow_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "frequency": {
+     "max": 10000.0,
+     "min": 0.0,
+     "quantity": "frequency",
+     "si_unit": "1/s",
+     "unit": null
+    },
+    "head": {
+     "max": 10000.0,
+     "min": 0.0,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "head_flow_map": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "head_flow_map_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr": {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  },
+  "Rectifier": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.sorption.rectifier",
+   "name": "Rectifier",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "SectionedHeatExchanger": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.sectioned",
+   "name": "SectionedHeatExchanger",
+   "parameters": {
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "R_cond": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "thermal_resistance",
+     "si_unit": "K/W",
+     "unit": null
+    },
+    "T_cold_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_hot_sections": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_cecchinato": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char1": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char2": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "alpha1_g": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha1_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha1_sc": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha1_tp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_g": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_sc": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha2_tp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    "alpha_ratio": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "area_hot": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    "area_ratio": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "area_zones": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp1": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp2": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eff_cold": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_hot": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eff_max": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "lmtd_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "num_sections": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "phase_cold_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "phase_hot_per_section": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr1": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr2": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "re_exp_cold": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "re_exp_hot": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "td_pinch": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_l": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_min": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "ttd_u": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "zeta1_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "zeta2_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Separator": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.separator",
+   "name": "Separator",
+   "parameters": {
+    "num_out": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "port_count_defaults": {
+    "num_out": 2
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "SimpleHeatExchanger": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.simple",
+   "name": "SimpleHeatExchanger",
+   "parameters": {
+    "D": {
+     "max": 2.0,
+     "min": 0.01,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "L": {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "Q": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Tamb": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "UA": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    "UA_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_char_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "UA_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "darcy_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dissipative": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "hw_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "ks": {
+     "max": 0.001,
+     "min": 1e-07,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "ks_HW": {
+     "max": 1000.0,
+     "min": 0.1,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "lmtd": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Sink": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [],
+   "instantiation_error": null,
+   "module": "tespy.components.basics.sink",
+   "name": "Sink",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "SolarCollector": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.heat_exchangers.solar_collector",
+   "name": "SolarCollector",
+   "parameters": {
+    "A": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    "D": {
+     "max": 2.0,
+     "min": 0.01,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "E": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "L": {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "Q": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q_loss": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Tamb": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "darcy_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dissipative": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "energy_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_opt": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "hw_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "ks": {
+     "max": 0.001,
+     "min": 1e-07,
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    "ks_HW": {
+     "max": 1000.0,
+     "min": 0.1,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "lkf_lin": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "lkf_quad": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Source": {
+   "fluid_inlets": [],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.basics.source",
+   "name": "Source",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Splitter": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.nodes.splitter",
+   "name": "Splitter",
+   "parameters": {
+    "num_out": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "port_count_defaults": {
+    "num_out": 2
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "SteamTurbine": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.turbomachinery.steam_turbine",
+   "name": "SteamTurbine",
+   "parameters": {
+    "P": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "alpha": {
+     "max": 2.5,
+     "min": 0.4,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "cone": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "eta_s_dry": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_dry_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": [
+    "power"
+   ]
+  },
+  "Subsystem": {
+   "fluid_inlets": [],
+   "fluid_outlets": [],
+   "instantiation_error": "could not instantiate with label/defaults",
+   "module": "tespy.components.subsystem",
+   "name": "Subsystem",
+   "parameters": {},
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "SubsystemInterface": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.basics.subsystem_interface",
+   "name": "SubsystemInterface",
+   "parameters": {
+    "num_heat_inter": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "num_inter": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "num_power_inter": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "Turbine": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.turbomachinery.turbine",
+   "name": "Turbine",
+   "parameters": {
+    "P": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "cone": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_s_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": [
+    "power"
+   ]
+  },
+  "TurboCompressor": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.turbomachinery.turbocompressor",
+   "name": "TurboCompressor",
+   "parameters": {
+    "P": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "char_map_eta_s": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "char_map_eta_s_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "char_map_pr": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "char_map_pr_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "eta_s": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "igva": {
+     "max": 90.0,
+     "min": -90.0,
+     "quantity": "angle",
+     "si_unit": "degree",
+     "unit": null
+    },
+    "pr": {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  },
+  "Valve": {
+   "fluid_inlets": [
+    "in1"
+   ],
+   "fluid_outlets": [
+    "out1"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.piping.valve",
+   "name": "Valve",
+   "parameters": {
+    "Kv": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Kv_analytical": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Kv_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Kv_char_analytical_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "Kv_char_group": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "dp_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "opening": {
+     "max": 1.1,
+     "min": 0.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": 0.0001,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [],
+   "power_outlets": []
+  },
+  "WaterElectrolyzer": {
+   "fluid_inlets": [
+    "in1",
+    "in2"
+   ],
+   "fluid_outlets": [
+    "out1",
+    "out2",
+    "out3"
+   ],
+   "instantiation_error": null,
+   "module": "tespy.components.reactors.water_electrolyzer",
+   "name": "WaterElectrolyzer",
+   "parameters": {
+    "P": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "Q": {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    "dp": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "e": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    "eta": {
+     "max": 1.0,
+     "min": 0.0,
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    "eta_char": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "pr": {
+     "max": 1.0,
+     "min": -1000000000000.0,
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    "zeta_d4": {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   },
+   "power_inlets": [
+    "power"
+   ],
+   "power_outlets": []
+  }
+ },
+ "connections": {
+  "Connection": {
+   "kind": "fluid",
+   "specifiable_properties": {
+    "E_M": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "E_PH": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "E_T": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    "T": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_bubble": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "T_dew": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    "e_M": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    "e_PH": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    "e_T": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    "fluid": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "fluid_balance": {
+     "max": null,
+     "min": null,
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    "h": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "enthalpy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    "m": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "mass_flow",
+     "si_unit": "kg/s",
+     "unit": null
+    },
+    "p": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "pressure",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    "s": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "entropy",
+     "si_unit": "J/kg/K",
+     "unit": null
+    },
+    "td_bubble": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "td_dew": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    "v": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "volumetric_flow",
+     "si_unit": "m3/s",
+     "unit": null
+    },
+    "vol": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "specific_volume",
+     "si_unit": "m3/kg",
+     "unit": null
+    },
+    "x": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "quality",
+     "si_unit": "1",
+     "unit": null
+    }
+   }
+  },
+  "PowerConnection": {
+   "kind": "power",
+   "specifiable_properties": {
+    "E": {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    }
+   }
+  }
+ },
+ "tespy_version": "0.12.4"
+}

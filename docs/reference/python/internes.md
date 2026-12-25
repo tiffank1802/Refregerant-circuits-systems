@@ -350,6 +350,8 @@ Aucun : construction déterministe.
 
 ## r718_cycles.cycles_tespy
 
+## r718_cycles.modeler
+
 ## r718_cycles.optimization
 
 ## r718_cycles.sweeps

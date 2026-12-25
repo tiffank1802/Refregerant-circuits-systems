@@ -1,0 +1,32 @@
+{
+  "name": "c1_ejector_valve_return",
+  "units": {
+    "temperature": "K",
+    "pressure": "Pa",
+    "enthalpy": "J/kg",
+    "power": "W",
+    "heat": "W",
+    "mass_flow": "kg/s"
+  },
+  "components": [
+    {"id": "closer", "type": "CycleCloser", "label": "cycle closer", "position": {"x": 0, "y": 3}},
+    {"id": "evaporator", "type": "SimpleHeatExchanger", "label": "evaporator", "parameters": {"pr": 1.0}, "position": {"x": 1, "y": 4}},
+    {"id": "ejector", "type": "HemConstantPressureEjector", "label": "ejector", "parameters": {"eta_nozzle": 0.9, "eta_mix": 0.95, "eta_diffuser": 0.9}, "position": {"x": 3, "y": 3}},
+    {"id": "separator", "type": "EquilibriumSeparator", "label": "separator", "position": {"x": 4, "y": 3}},
+    {"id": "compressor", "type": "Compressor", "label": "compressor", "parameters": {"eta_s": 0.7}, "position": {"x": 5, "y": 2}},
+    {"id": "condenser", "type": "SimpleHeatExchanger", "label": "condenser", "parameters": {"pr": 1.0}, "position": {"x": 5, "y": 1}},
+    {"id": "pump", "type": "Pump", "label": "motive pump", "parameters": {"pr": 1.05, "eta_s": 0.7}, "position": {"x": 4, "y": 1}},
+    {"id": "valve", "type": "Valve", "label": "return valve", "position": {"x": 3, "y": 4}}
+  ],
+  "connections": [
+    {"id": "ev_in", "from": {"component": "closer", "port": "out1"}, "to": {"component": "evaporator", "port": "in1"}, "specifications": {"m": 1.0}},
+    {"id": "ev_out", "from": {"component": "evaporator", "port": "out1"}, "to": {"component": "ejector", "port": "in2"}, "specifications": {"T": 283.15, "x": 1.0, "fluid": {"water": 1.0}}},
+    {"id": "ej_out", "from": {"component": "ejector", "port": "out1"}, "to": {"component": "separator", "port": "in1"}},
+    {"id": "sep_vapor", "from": {"component": "separator", "port": "out2"}, "to": {"component": "compressor", "port": "in1"}},
+    {"id": "comp_out", "from": {"component": "compressor", "port": "out1"}, "to": {"component": "condenser", "port": "in1"}},
+    {"id": "cond_out", "from": {"component": "condenser", "port": "out1"}, "to": {"component": "pump", "port": "in1"}, "specifications": {"T": 308.15, "x": 0.0}},
+    {"id": "pump_out", "from": {"component": "pump", "port": "out1"}, "to": {"component": "ejector", "port": "in1"}},
+    {"id": "sep_liquid", "from": {"component": "separator", "port": "out1"}, "to": {"component": "valve", "port": "in1"}},
+    {"id": "valve_out", "from": {"component": "valve", "port": "out1"}, "to": {"component": "closer", "port": "in1"}}
+  ]
+}

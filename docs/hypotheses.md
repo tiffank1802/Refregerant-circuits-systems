@@ -1592,6 +1592,50 @@ Sans résultat associé, les débits massiques des arêtes restent à résoudre
 (null côté API) ; les positions portent la disposition complète
 (voir la convention de la docstring du module).
 
+## backend/r718_cycles/modeler/catalog.py
+
+### `discover_component_classes`
+
+**Hypothèses**
+
+TESPy 0.12.4 épinglé expose ses composants dans
+``tespy.components`` ; les éjecteurs maison héritent de
+``EjectorBase`` et vivent dans le paquet ``ejector_tespy``.
+
+**Limites**
+
+Un composant tiers non importé dans ces deux périmètres
+n'est pas découvert ; l'enregistrement explicite reste un
+point d'extension du modélisateur (voir le rapport du spike).
+
+### `generate_catalog`
+
+**Hypothèses**
+
+TESPy 0.12.4 épinglé ; unités SI de référence de
+``tespy.tools.units.SI_UNITS``.
+
+**Limites**
+
+Bornes souvent celles, larges, du conteneur quand le
+composant n'en déclare pas ; ports des nœuds à nombre
+variable lus aux valeurs par défaut de construction.
+
+## backend/r718_cycles/modeler/json_model.py
+
+### `build_network`
+
+**Hypothèses**
+
+Identifiants uniques ; types de composants présents dans le
+registre introspectif ; ports tels que déclarés au catalogue.
+
+**Limites**
+
+Aucune validation de complétude des spécifications ici : la
+sous/sur-spécification est le fait du solveur et de ses
+diagnostics (voir ``specification_diagnostics``).
+
 ## backend/r718_cycles/optimization/intermediate_pressure.py
 
 ### `IntermediatePressureOptimum`
