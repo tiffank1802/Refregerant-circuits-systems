@@ -39,8 +39,12 @@ Limites :
     ``two_stage_flash_tank`` par l'enveloppe
     ``cycles/two_stage_flash_tespy.py`` adossée au réseau
     ``two_stage_flash_ref`` (bouteille ``Merge`` +
-    ``EquilibriumSeparator``, gardes du même module commun) ; les
-    fonctions de ce sous-paquet restent des constructions internes.
+    ``EquilibriumSeparator``, gardes du même module commun) et
+    ``n_stage_flash_cascade`` par l'enveloppe
+    ``cycles/n_stage_flash_tespy.py`` adossée au réseau
+    ``n_stage_flash_ref`` (cascade de bouteilles, mêmes gardes) ;
+    les fonctions de ce sous-paquet restent des constructions
+    internes.
 
 Statuts :
     Sans objet à ce niveau (voir chaque fonction de cycle).

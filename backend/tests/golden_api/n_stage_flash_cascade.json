@@ -58,7 +58,7 @@
         "id": "edge_6",
         "kind": "refrigerant",
         "label": "evap_outlet",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
         "source": "evaporator",
         "state_role": "evap_outlet",
         "target": "compressor_1"
@@ -68,7 +68,7 @@
         "id": "edge_7",
         "kind": "refrigerant",
         "label": "comp1_discharge",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
         "source": "compressor_1",
         "state_role": "comp1_discharge",
         "target": "flash_tank_1"
@@ -78,7 +78,7 @@
         "id": "edge_8",
         "kind": "refrigerant",
         "label": "cond_outlet",
-        "mass_flow_kg_per_s": 0.000482014027133287,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
         "source": "condenser",
         "state_role": "cond_outlet",
         "target": "expansion_valve_from_condenser"
@@ -88,7 +88,7 @@
         "id": "edge_9",
         "kind": "refrigerant",
         "label": "tank2_inlet",
-        "mass_flow_kg_per_s": 0.000482014027133287,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
         "source": "expansion_valve_from_condenser",
         "state_role": "tank2_inlet",
         "target": "flash_tank_2"
@@ -98,7 +98,7 @@
         "id": "edge_10",
         "kind": "refrigerant",
         "label": "tank2_vapor_out",
-        "mass_flow_kg_per_s": 0.000482014027133287,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
         "source": "flash_tank_2",
         "state_role": "tank2_vapor_out",
         "target": "compressor_3"
@@ -108,7 +108,7 @@
         "id": "edge_11",
         "kind": "refrigerant",
         "label": "tank2_liquid_out",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "source": "flash_tank_2",
         "state_role": "tank2_liquid_out",
         "target": "expansion_valve_from_tank2"
@@ -118,7 +118,7 @@
         "id": "edge_12",
         "kind": "refrigerant",
         "label": "tank1_inlet",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "source": "expansion_valve_from_tank2",
         "state_role": "tank1_inlet",
         "target": "flash_tank_1"
@@ -128,7 +128,7 @@
         "id": "edge_13",
         "kind": "refrigerant",
         "label": "comp3_discharge",
-        "mass_flow_kg_per_s": 0.000482014027133287,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
         "source": "compressor_3",
         "state_role": "comp3_discharge",
         "target": "condenser"
@@ -138,7 +138,7 @@
         "id": "edge_14",
         "kind": "refrigerant",
         "label": "tank1_vapor_out",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "source": "flash_tank_1",
         "state_role": "tank1_vapor_out",
         "target": "compressor_2"
@@ -148,7 +148,7 @@
         "id": "edge_15",
         "kind": "refrigerant",
         "label": "tank1_liquid_out",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
         "source": "flash_tank_1",
         "state_role": "tank1_liquid_out",
         "target": "expansion_valve_from_tank1"
@@ -158,7 +158,7 @@
         "id": "edge_16",
         "kind": "refrigerant",
         "label": "evap_inlet",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
         "source": "expansion_valve_from_tank1",
         "state_role": "evap_inlet",
         "target": "evaporator"
@@ -168,7 +168,7 @@
         "id": "edge_17",
         "kind": "refrigerant",
         "label": "comp2_discharge",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "source": "compressor_2",
         "state_role": "comp2_discharge",
         "target": "flash_tank_2"
@@ -339,28 +339,28 @@
     "topology_id": "n_stage_flash_cascade"
   },
   "result": {
-    "COP": 4.421029864910271,
+    "COP": 4.421029864910283,
     "contract_version": "1.1",
     "cop_basis": "electric",
     "diagnostics": {},
     "discharge_temperature_K": 396.64901007466347,
-    "electric_power_W": 226.1916409877715,
+    "electric_power_W": 226.1916409877709,
     "flows": {
-      "Q_cond_W": 1226.1916409877715,
+      "Q_cond_W": 1226.1916409877708,
       "Q_evap_W": 1000.0,
       "Q_gen_W": null,
       "Q_int_W": null,
-      "W_comp_1_W": 66.3907935986524,
-      "W_comp_2_W": 74.83006097912074,
-      "W_comp_3_W": 84.97078640999837,
-      "W_comp_W": 226.1916409877715,
+      "W_comp_1_W": 66.390793598652,
+      "W_comp_2_W": 74.8300609791207,
+      "W_comp_3_W": 84.9707864099982,
+      "W_comp_W": 226.1916409877709,
       "W_pump_W": null
     },
     "intercooler_duty_W": null,
     "mass_flows_kg_per_s": {
-      "m1": 0.0004100652332718246,
-      "m2": 0.0004433842562200074,
-      "m3": 0.000482014027133287
+      "m1": 0.0004100652332718245,
+      "m2": 0.0004433842562200072,
+      "m3": 0.00048201402713328597
     },
     "parameters": {
       "Q_evap_W": 1000.0,
@@ -373,7 +373,7 @@
     "pressure_ratio": 10.996186678681946,
     "reason": null,
     "stage_discharge_temperatures_K": [
-      364.4373624783224,
+      364.4373624783223,
       379.8018298985498,
       396.64901007466347
     ],
@@ -384,58 +384,58 @@
       2.2237230684216236
     ],
     "stage_suction_volume_flows_m3_per_s": [
-      0.060284238017463236,
-      0.030564070740320064,
-      0.01561244902186579
+      0.06028423801746298,
+      0.03056407074032005,
+      0.015612449021865756
     ],
     "state_points": [
       {
         "P_Pa": 872.575113905957,
-        "T_K": 278.15,
-        "h_J_per_kg": 2510061.94120629,
+        "T_K": 278.15000000000003,
+        "h_J_per_kg": 2510061.9412062904,
         "index": 1,
         "label": "evaporator outlet / compressor-1 suction",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
-        "rho_kg_per_m3": 0.006802196507037814,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
+        "rho_kg_per_m3": 0.0068021965070378405,
         "role": "evap_outlet",
         "s_J_per_kgK": 9024.813965081536,
         "x": 1.0
       },
       {
         "P_Pa": 1940.3654097233014,
-        "T_K": 364.4373624783224,
-        "h_J_per_kg": 2671964.9464158127,
+        "T_K": 364.4373624783223,
+        "h_J_per_kg": 2671964.9464158122,
         "index": 2,
         "label": "compressor-1 discharge / flash-tank 1 inlet",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
-        "rho_kg_per_m3": 0.011540104236687606,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
+        "rho_kg_per_m3": 0.011540104236687608,
         "role": "comp1_discharge",
-        "s_J_per_kgK": 9163.030443502947,
+        "s_J_per_kgK": 9163.030443502945,
         "x": null
       },
       {
         "P_Pa": 9594.998843682066,
-        "T_K": 318.15,
-        "h_J_per_kg": 188434.78148443147,
+        "T_K": 318.1499999999998,
+        "h_J_per_kg": 188434.78148442766,
         "index": 3,
         "label": "condenser outlet / expansion inlet",
-        "mass_flow_kg_per_s": 0.000482014027133287,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
         "rho_kg_per_m3": 990.1727891055814,
         "role": "cond_outlet",
-        "s_J_per_kgK": 638.6141508801618,
+        "s_J_per_kgK": 638.6141508801774,
         "x": 0.0
       },
       {
         "P_Pa": 4314.835322769077,
         "T_K": 303.42645635142145,
-        "h_J_per_kg": 188434.78148443147,
+        "h_J_per_kg": 188434.78148442766,
         "index": 4,
         "label": "flash of condenser liquid to P_2 / flash-tank 2 inlet",
-        "mass_flow_kg_per_s": 0.000482014027133287,
-        "rho_kg_per_m3": 1.2171165021546302,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
+        "rho_kg_per_m3": 1.2171165021547055,
         "role": "tank2_inlet",
-        "s_J_per_kgK": 643.39889252709,
-        "x": 0.02533603628084517
+        "s_J_per_kgK": 643.3988925270774,
+        "x": 0.0253360362808436
       },
       {
         "P_Pa": 4314.835322769077,
@@ -443,7 +443,7 @@
         "h_J_per_kg": 126889.63842232848,
         "index": 5,
         "label": "flash-tank 2 liquid outlet",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "rho_kg_per_m3": 995.522394805143,
         "role": "tank2_liquid_out",
         "s_J_per_kgK": 440.56508626589704,
@@ -455,20 +455,20 @@
         "h_J_per_kg": 2556044.001002439,
         "index": 6,
         "label": "flash-tank 2 vapor outlet / compressor-3 suction",
-        "mass_flow_kg_per_s": 0.000482014027133287,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
         "rho_kg_per_m3": 0.03087369742301219,
         "role": "tank2_vapor_out",
         "s_J_per_kgK": 8446.308526669065,
         "x": 1.0
       },
       {
-        "P_Pa": 9594.998843682059,
+        "P_Pa": 9594.998843682066,
         "T_K": 396.64901007466347,
         "h_J_per_kg": 2732326.8094413355,
         "index": 7,
         "label": "compressor-3 discharge / condenser inlet",
-        "mass_flow_kg_per_s": 0.000482014027133287,
-        "rho_kg_per_m3": 0.05246934185989257,
+        "mass_flow_kg_per_s": 0.00048201402713328597,
+        "rho_kg_per_m3": 0.05246934185989261,
         "role": "comp3_discharge",
         "s_J_per_kgK": 8584.52545244378,
         "x": null
@@ -479,7 +479,7 @@
         "h_J_per_kg": 126889.63842232848,
         "index": 8,
         "label": "flash of tank 2 liquid to P_1 / flash-tank 1 inlet",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "rho_kg_per_m3": 0.643163424787661,
         "role": "tank1_inlet",
         "s_J_per_kgK": 444.81087362625635,
@@ -491,7 +491,7 @@
         "h_J_per_kg": 71425.55152455656,
         "index": 9,
         "label": "flash-tank 1 liquid outlet",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
         "rho_kg_per_m3": 998.729109382315,
         "role": "tank1_liquid_out",
         "s_J_per_kgK": 253.66502939261025,
@@ -503,7 +503,7 @@
         "h_J_per_kg": 2532006.145467425,
         "index": 10,
         "label": "flash-tank 1 vapor outlet / compressor-2 suction",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "rho_kg_per_m3": 0.014506714762804672,
         "role": "tank1_vapor_out",
         "s_J_per_kgK": 8733.562224870102,
@@ -515,19 +515,19 @@
         "h_J_per_kg": 2700776.3711336926,
         "index": 11,
         "label": "compressor-2 discharge / flash-tank 2 inlet",
-        "mass_flow_kg_per_s": 0.0004433842562200074,
+        "mass_flow_kg_per_s": 0.0004433842562200072,
         "rho_kg_per_m3": 0.02463027465247063,
         "role": "comp2_discharge",
         "s_J_per_kgK": 8871.78963786563,
         "x": null
       },
       {
-        "P_Pa": 872.5751139059572,
+        "P_Pa": 872.575113905957,
         "T_K": 278.15000000000003,
         "h_J_per_kg": 71425.55152455656,
         "index": 12,
         "label": "flash of tank 1 liquid to P_evap / evaporator inlet",
-        "mass_flow_kg_per_s": 0.0004100652332718246,
+        "mass_flow_kg_per_s": 0.0004100652332718245,
         "rho_kg_per_m3": 0.3357837638032065,
         "role": "evap_inlet",
         "s_J_per_kgK": 257.47120153065543,
@@ -535,10 +535,12 @@
       }
     ],
     "status": "ok",
-    "suction_volume_flow_m3_per_s": 0.060284238017463236,
+    "suction_volume_flow_m3_per_s": 0.06028423801746298,
     "thermal_input_W": 0.0,
     "topology_id": "n_stage_flash_cascade",
-    "warnings": []
+    "warnings": [
+      "n_stage_flash_cascade solved by a TESPy network (reference mass flow scaled linearly to Q_evap); house solver retained as reference implementation"
+    ]
   },
   "topology": {
     "conditions_used": [
@@ -547,7 +549,7 @@
       "Q_evap_W"
     ],
     "contract_version": "1.1",
-    "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring).",
+    "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring). Solved by a TESPy network.",
     "dynamic_parameters": [
       {
         "description": "Optional intermediate pressures P_int_1_Pa..P_int_{N-1}_Pa; all N-1 must be given together, strictly increasing and inside (P_evap, P_cond), otherwise equal ratios are used.",

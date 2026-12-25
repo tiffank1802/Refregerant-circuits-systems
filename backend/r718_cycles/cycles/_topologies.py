@@ -31,7 +31,8 @@ from r718_cycles.cycles._specs_ejector_tespy import (
 from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID, run_ejector_boost
 from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
 from r718_cycles.cycles.ejector_expansion_tespy import run_ejector_expansion_tespy_cycle
-from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID, run_n_stage_flash
+from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
+from r718_cycles.cycles.n_stage_flash_tespy import run_n_stage_flash_tespy_cycle
 from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID
 from r718_cycles.cycles.n_stage_intercooler_tespy import run_n_stage_intercooler_tespy_cycle
 from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID, run_open_base
@@ -105,9 +106,9 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         description=(
             "N-stage compression with a direct-contact flash tank between "
             "every pair of stages. State points 1..4N contiguous with stable "
-            "role ids (see module docstring)."
+            "role ids (see module docstring). Solved by a TESPy network."
         ),
-        run=run_n_stage_flash,
+        run=run_n_stage_flash_tespy_cycle,
         parameters=(
             *compressor_model_parameters(),
             _n_stages(

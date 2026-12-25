@@ -809,6 +809,33 @@ Pour N = 1, aucun ballon : le cycle se réduit au cycle simple.
 Les pressions intermédiaires ne sont pas optimisées ici (2c ne
 concerne que le cas à deux étages).
 
+## backend/r718_cycles/cycles/n_stage_flash_tespy.py
+
+### `run_n_stage_flash_tespy_cycle`
+
+**Hypothèses**
+
+Celles du cycle maison (bouteilles = mélange direct
+adiabatique puis séparation complète, sorties saturées,
+aucune perte de pression, détentes isenthalpiques) ;
+conversion des états convergés par
+``DEFAULT_BACKEND.state("P", p, "H", h)`` avec titres saturés
+restaurés sur les rôles saturés (évaporateur, condenseur,
+sorties de bouteille) ; le solveur maison demeure
+l'implémentation de référence de parité.
+
+**Limites**
+
+Rendement constant sans carte ; l'échelle linéaire cesse
+d'être exacte dès qu'un composant dimensionné entre dans le
+réseau ; le backend de propriétés personnalisé du cycle
+maison n'est pas applicable (TESPy impose son fluide eau).
+Gardes post-résolution (module commun
+``cycles_tespy/intercooler_common.py``) : toute aspiration de
+compresseur non vapeur ou sortie de bouteille hors de sa
+phase attendue rejette la solution en ``not_converged`` sans
+nombre ; aucun repli sur le solveur maison.
+
 ## backend/r718_cycles/cycles/n_stage_intercooler.py
 
 ### `run_n_stage_intercooler`
@@ -1238,6 +1265,39 @@ La garde ne couvre que la phase des sorties listées, pas les
 autres modes de convergence fautive (débits nuls sur une
 branche : ils restent visibles dans les débits rapportés et
 traités par les contrôles d'enveloppe).
+
+## backend/r718_cycles/cycles_tespy/n_stage_flash_ref.py
+
+### `run_n_stage_flash_tespy`
+
+**Hypothèses**
+
+Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
+condenseur en liquide saturé (T_cond, x=0) ; pressions
+intermédiaires imposées (aucune perte dans les bouteilles,
+égalités de pression des composants de nœud) ; bouteilles =
+mélange adiabatique suivi d'une séparation d'équilibre
+complète (même hypothèse que le cycle maison) ; réseau TESPy
+en unités SI ; énergies cinétique/potentielle négligées ;
+résolution au débit de référence de 1 kg/s sur la boucle
+basse puis échelle linéaire (le réseau partage le pas de
+différences finies commun du paquet, imposé sur toutes les
+connexions avant la première résolution).
+
+**Limites**
+
+Construction interne du solveur TESPy : le résultat est
+converti en ``Result`` uniforme par l'enveloppe
+``cycles/n_stage_flash_tespy.py`` enregistrée dans
+TOPOLOGIES. Rendement constant sans carte ; validité de
+l'échelle linéaire limitée à l'absence de composant
+dimensionné dans le réseau (même remarque que les autres
+constructions du paquet). Aucune borne haute sur N ici (la
+maison n'en impose pas ; la couche API borne les ressources).
+Les bornes fines de faisabilité (pressions strictement entre
+les saturations, bilans de bouteilles, débits positifs)
+relèvent de l'enveloppe, qui applique la même politique que
+la maison.
 
 ## backend/r718_cycles/cycles_tespy/n_stage_intercooler_ref.py
 

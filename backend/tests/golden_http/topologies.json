@@ -236,7 +236,7 @@
           "Q_evap_W"
         ],
         "contract_version": "1.1",
-        "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring).",
+        "description": "N-stage compression with a direct-contact flash tank between every pair of stages. State points 1..4N contiguous with stable role ids (see module docstring). Solved by a TESPy network.",
         "dynamic_parameters": [
           {
             "description": "Optional intermediate pressures P_int_1_Pa..P_int_{N-1}_Pa; all N-1 must be given together, strictly increasing and inside (P_evap, P_cond), otherwise equal ratios are used.",
