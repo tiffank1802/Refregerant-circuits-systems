@@ -67,6 +67,7 @@ from r718_cycles.components.ejector_tespy import (
     get_tespy_ejector_component,
 )
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
+from r718_cycles.props import PropertyDomainError, backend_for_fluid
 from r718_cycles.types import Conditions, Status
 
 # Température du point triple de l'eau [K] ; en dessous, pas de liquide.
@@ -168,6 +169,7 @@ def build_c1_valve_network(
     eta_is: float,
     pump_pr: float,
     pump_eta_s: float,
+    fluid: str = "water",
 ) -> C1ValveNetwork:
     """Construit le réseau TESPy V1 (retour par détente) sans résoudre.
 
@@ -266,7 +268,9 @@ def build_c1_valve_network(
     # Pas de différences finies commun à toutes les constructions du dépôt.
     set_mass_flow_fd_step(network)
 
-    conns["ev_out"].set_attr(T=conditions.T_evap_K, x=1.0, fluid={"water": 1.0})
+    conns["ev_out"].set_attr(
+        T=conditions.T_evap_K, x=1.0, fluid={backend_for_fluid(fluid).fluid: 1.0}
+    )
     conns["cond_out"].set_attr(T=conditions.T_cond_K, x=0.0)
     # Résolution au débit de référence : capacité et puissances suivent
     # ensuite par échelle linéaire (voir le docstring du module).
@@ -290,6 +294,7 @@ def run_c1_valve_tespy(
     params: Mapping[str, float],
     *,
     ejector_model: str = DEFAULT_TESPY_EJECTOR_MODEL_ID,
+    fluid: str = "water",
 ) -> C1ValveResult:
     """Résout le cycle C1-V1 (pré-compression, retour par détente) en TESPy.
 
@@ -410,11 +415,16 @@ def run_c1_valve_tespy(
             "T_cond_K must exceed T_evap_K "
             f"(got T_cond_K={conditions.T_cond_K!r}, T_evap_K={conditions.T_evap_K!r})",
         )
-    if conditions.T_evap_K < TRIPLE_POINT_K:
+    try:
+        backend = backend_for_fluid(fluid)
+    except PropertyDomainError as exc:
+        return _failure("out_of_domain", f"unknown fluid {fluid!r}: {exc}")
+    triple_k = backend.triple_point_temperature()
+    if conditions.T_evap_K < triple_k:
         return _failure(
             "out_of_domain",
-            f"T_evap_K={conditions.T_evap_K!r} is below the water triple point "
-            f"({TRIPLE_POINT_K} K); liquid-vapour properties are undefined there",
+            f"T_evap_K={conditions.T_evap_K!r} is below the {backend.fluid} triple point "
+            f"({triple_k} K); liquid-vapour properties are undefined there",
         )
 
     ejector_params: dict[str, float] = (
@@ -433,6 +443,7 @@ def run_c1_valve_tespy(
         eta_is=float(params["eta_is"]),
         pump_pr=pump_pr,
         pump_eta_s=float(params["pump_eta_s"]),
+        fluid=backend.fluid,
     )
     network, conns = built.network, built.conns
     try:

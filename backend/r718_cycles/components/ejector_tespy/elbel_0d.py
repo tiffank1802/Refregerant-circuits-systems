@@ -21,7 +21,6 @@ from tespy.tools.data_containers import ComponentParameter, MandatoryConstraint
 from r718_cycles.components.ejector_point import EjectorPoint
 from r718_cycles.components.ejector_tespy.base import EjectorBase
 from r718_cycles.components.ejector_tespy.base import EjectorModelDomainError
-from r718_cycles.props import DEFAULT_BACKEND
 from r718_cycles.props import PropertyDomainError
 
 # Identifiant de registre du composant Elbel 0D (sans homologue maison).
@@ -153,11 +152,12 @@ class Elbel0DEjector(EjectorBase):
                 f"values (m_primary={m_primary!r}, m_secondary={m_secondary!r})"
             )
         w = m_secondary / m_primary
+        backend = self._ejector_backend()
         try:
-            s_m = DEFAULT_BACKEND.s("P", primary.p.val_SI, "H", primary.h.val_SI)
-            s_s = DEFAULT_BACKEND.s("P", secondary.p.val_SI, "H", secondary.h.val_SI)
-            h_motive_at_pd = DEFAULT_BACKEND.h("P", outlet.p.val_SI, "S", s_m)
-            h_suction_at_pd = DEFAULT_BACKEND.h("P", outlet.p.val_SI, "S", s_s)
+            s_m = backend.s("P", primary.p.val_SI, "H", primary.h.val_SI)
+            s_s = backend.s("P", secondary.p.val_SI, "H", secondary.h.val_SI)
+            h_motive_at_pd = backend.h("P", outlet.p.val_SI, "S", s_m)
+            h_suction_at_pd = backend.h("P", outlet.p.val_SI, "S", s_s)
         except PropertyDomainError as exc:
             raise EjectorModelDomainError(
                 f"elbel0d model domain: {exc}"
@@ -195,10 +195,11 @@ class Elbel0DEjector(EjectorBase):
                 f"(m_primary={m_primary!r}, m_secondary={m_secondary!r})"
             )
         w = m_secondary / m_primary
+        backend = self._ejector_backend()
         try:
-            s_m = DEFAULT_BACKEND.s("P", primary.p.val_SI, "H", primary.h.val_SI)
-            s_s = DEFAULT_BACKEND.s("P", secondary.p.val_SI, "H", secondary.h.val_SI)
-            s_out = DEFAULT_BACKEND.s("P", outlet.p.val_SI, "H", outlet.h.val_SI)
+            s_m = backend.s("P", primary.p.val_SI, "H", primary.h.val_SI)
+            s_s = backend.s("P", secondary.p.val_SI, "H", secondary.h.val_SI)
+            s_out = backend.s("P", outlet.p.val_SI, "H", outlet.h.val_SI)
         except PropertyDomainError as exc:
             raise EjectorModelDomainError(
                 f"elbel0d model domain at solution: {exc}"

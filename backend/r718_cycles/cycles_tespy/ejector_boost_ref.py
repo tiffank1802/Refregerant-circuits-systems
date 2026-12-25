@@ -67,7 +67,7 @@ from r718_cycles.cycles_tespy.intercooler_common import (
     liquid_compressor_inlet,
 )
 from r718_cycles.cycles_tespy.simple_stage_ref import TespyStatePoint
-from r718_cycles.props import DEFAULT_BACKEND, PropertyDomainError
+from r718_cycles.props import PropertyDomainError, backend_for_fluid
 from r718_cycles.types import Conditions, Status
 
 TOPOLOGY_ID = "ejector_boost_tespy_ref"
@@ -139,6 +139,7 @@ def _failure(status: Status, reason: str) -> TespyEjectorBoostResult:
 def run_ejector_boost_tespy(
     conditions: Conditions,
     params: Mapping[str, float],
+    fluid: str = "water",
 ) -> TespyEjectorBoostResult:
     """Résout le cycle hybride compresseur + éjecteur avec un réseau TESPy.
 
@@ -283,17 +284,19 @@ def run_ejector_boost_tespy(
             "T_cond_K must exceed T_evap_K "
             f"(got T_cond_K={conditions.T_cond_K!r}, T_evap_K={conditions.T_evap_K!r})",
         )
-    if conditions.T_evap_K < TRIPLE_POINT_K or t_gen < TRIPLE_POINT_K:
-        bad = "T_evap_K" if conditions.T_evap_K < TRIPLE_POINT_K else "T_gen_K"
-        value = conditions.T_evap_K if bad == "T_evap_K" else t_gen
-        return _failure(
-            "out_of_domain",
-            f"{bad}={value!r} is below the water triple point ({TRIPLE_POINT_K} K)",
-        )
     try:
-        p_evap = DEFAULT_BACKEND.saturation_pressure(conditions.T_evap_K)
-        p_cond = DEFAULT_BACKEND.saturation_pressure(conditions.T_cond_K)
-        p_gen = DEFAULT_BACKEND.saturation_pressure(t_gen)
+        backend = backend_for_fluid(fluid)
+    except PropertyDomainError as exc:
+        return _failure("out_of_domain", f"unknown fluid {fluid!r}: {exc}")
+    triple_k = backend.triple_point_temperature()
+    if conditions.T_evap_K < triple_k or t_gen < triple_k:
+        bad, value = ("T_evap_K", conditions.T_evap_K) if conditions.T_evap_K < triple_k else ("T_gen_K", t_gen)
+        reason = f"{bad}={value!r} is below the {backend.fluid} triple point ({triple_k} K)"
+        return _failure("out_of_domain", reason)
+    try:
+        p_evap = backend.saturation_pressure(conditions.T_evap_K)
+        p_cond = backend.saturation_pressure(conditions.T_cond_K)
+        p_gen = backend.saturation_pressure(t_gen)
     except PropertyDomainError as exc:
         return _failure("out_of_domain", str(exc))
     if not (p_evap < p_mid < p_cond):
@@ -346,9 +349,9 @@ def run_ejector_boost_tespy(
     set_mass_flow_fd_step(network)
 
     if superheat == 0.0:
-        motive.set_attr(T=t_gen, x=1.0, fluid={"water": 1.0})
+        motive.set_attr(T=t_gen, x=1.0, fluid={backend.fluid: 1.0})
     else:
-        motive.set_attr(p=p_gen, T=t_gen + superheat, fluid={"water": 1.0})
+        motive.set_attr(p=p_gen, T=t_gen + superheat, fluid={backend.fluid: 1.0})
     suction.set_attr(T=conditions.T_evap_K, x=1.0)
     # Fermeture (E18) : la pression de sortie de l'éjecteur est imposée
     # à P_mid sur la connexion d'entrée du compresseur ; le résidu de

@@ -238,7 +238,7 @@
         "label": "Electric supply",
         "position": {
           "x": 5,
-          "y": 4
+          "y": 2
         },
         "stage": null,
         "type": "power_source"

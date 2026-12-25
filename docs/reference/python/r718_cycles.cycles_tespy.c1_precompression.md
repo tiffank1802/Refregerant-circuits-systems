@@ -11,7 +11,7 @@ Réseau TESPy V1 assemblé (non résolu) et références typées des objets.
 
 Résultat C1-V1 : aucun nombre tant que status != "ok" (règle n°5).
 
-## `def build_c1_valve_network(conditions: Conditions, *, ejector_model: str | type[EjectorBase] = DEFAULT_TESPY_EJECTOR_MODEL_ID, ejector_params: Mapping[str, float], eta_is: float, pump_pr: float, pump_eta_s: float) -> C1ValveNetwork`
+## `def build_c1_valve_network(conditions: Conditions, *, ejector_model: str | type[EjectorBase] = DEFAULT_TESPY_EJECTOR_MODEL_ID, ejector_params: Mapping[str, float], eta_is: float, pump_pr: float, pump_eta_s: float, fluid: str = 'water') -> C1ValveNetwork`
 
 Construit le réseau TESPy V1 (retour par détente) sans résoudre.
 
@@ -72,7 +72,7 @@ erreurs en statuts.
 ``cycles_tespy/c1_return_pump.py`` (patron du constructeur V2) ;
 ``components/ejector_tespy/registry.py``.
 
-## `def run_c1_valve_tespy(conditions: Conditions, params: Mapping[str, float], *, ejector_model: str = DEFAULT_TESPY_EJECTOR_MODEL_ID) -> C1ValveResult`
+## `def run_c1_valve_tespy(conditions: Conditions, params: Mapping[str, float], *, ejector_model: str = DEFAULT_TESPY_EJECTOR_MODEL_ID, fluid: str = 'water') -> C1ValveResult`
 
 Résout le cycle C1-V1 (pré-compression, retour par détente) en TESPy.
 

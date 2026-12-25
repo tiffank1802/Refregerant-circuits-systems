@@ -693,6 +693,103 @@ domaine ; jamais de valeur par défaut inventée.
 
 TODO: à compléter après vérification des sources.
 
+## `def coolprop_fluid_names() -> list[str]`
+
+Liste triée des fluides purs CoolProp (noms canoniques, sans alias).
+
+Énumérer le référentiel fermé des fluides purs reconnus par la
+version installée de CoolProp, pour alimenter le sélecteur de
+fluide du Studio sans qu'aucun autre module n'appelle CoolProp.
+
+**Entrées (unités)**
+
+```text
+Aucune.
+```
+
+**Sorties (unités)**
+
+```text
+Noms canoniques des fluides purs (chaînes), triés par ordre
+alphabétique croissant.
+```
+
+**Équations**
+
+```text
+Aucune : lecture directe de la table des fluides de CoolProp.
+```
+
+**Hypothèses**
+
+Les noms renvoyés sont ceux que ``PropsSI`` et ``AbstractState``
+acceptent tels quels pour ce fluide.
+
+**Limites**
+
+Les mélanges pré-mélangés de CoolProp (pseudo-fluides) n'y figurent
+pas : seuls les fluides purs y sont listés, ce qui borne le domaine
+du sélecteur aux états à un seul constituant.
+
+**Statuts**
+
+Aucun statut physique : la fonction retourne toujours la liste,
+jamais de valeur inventée.
+
+**Références**
+
+Documentation CoolProp, ``FluidsList`` (liste des fluides purs).
+
+## `def backend_for_fluid(name: str) -> CoolPropBackend`
+
+Backend CoolProp sur le fluide ``name`` (nom ou alias accepté).
+
+Construire le backend de propriétés du fluide demandé à partir de
+son nom ou de l'un de ses alias CoolProp, en canonisant le nom vers
+la forme officielle utilisée dans tous les appels ultérieurs.
+
+**Entrées (unités)**
+
+```text
+``name`` (chaîne) : nom canonique ou alias CoolProp du fluide pur
+(par exemple « R290 » pour le propane, « water » pour l'eau).
+```
+
+**Sorties (unités)**
+
+```text
+``CoolPropBackend`` prêt à l'emploi, dont l'attribut ``fluid``
+porte le nom canonique résolu.
+```
+
+**Équations**
+
+```text
+Aucune en propre : la résolution d'alias interroge la table des
+alias de CoolProp et le backend délègue ensuite à ``PropsSI``.
+```
+
+**Hypothèses**
+
+Le fluide demandé est un fluide pur présent dans la table CoolProp
+de la version installée.
+
+**Limites**
+
+Tout nom inconnu ou vide lève ``PropertyDomainError``
+immédiatement : aucun fluide de repli n'est jamais substitué
+silencieusement à celui demandé.
+
+**Statuts**
+
+``PropertyDomainError`` si le nom est invalide ou inconnu de
+CoolProp ; jamais de backend sur un autre fluide que celui nommé.
+
+**Références**
+
+Documentation CoolProp, ``get_fluid_param_string`` (alias) et
+``FluidsList`` (noms canoniques).
+
 ## `class CoolPropBackend`
 
 Backend CoolProp (corrélation interne de l'eau de CoolProp).

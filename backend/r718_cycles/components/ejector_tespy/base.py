@@ -29,7 +29,7 @@ from tespy.tools.data_containers import ComponentParameter, MandatoryConstraint
 from tespy.tools.helpers import TESPyComponentError
 
 from r718_cycles.components.ejector_point import EjectorPoint
-from r718_cycles.props import DEFAULT_BACKEND
+from r718_cycles.props import CoolPropBackend, PropertyDomainError, backend_for_fluid
 
 
 class EjectorModelDomainError(TESPyComponentError):
@@ -132,6 +132,37 @@ class EjectorBase(NodeBase):
             return {"phase": "two-phase"}
         return None
 
+    def _ejector_backend(self) -> CoolPropBackend:
+        """Backend sur le fluide commun des deux entrées (jamais un défaut).
+
+        Lit la composition des connexions in1/in2 : une entrée sans
+        fluide lisible, deux fluides différents (après canonisation des
+        alias) ou un mélange à plus d'un constituant lève
+        ``EjectorModelDomainError`` — jamais l'eau par défaut.
+        """
+        fluids: list[str] = []
+        for index, conn in enumerate(self.inl):
+            composition = conn.fluid.val
+            names = [name for name, value in composition.items() if value]
+            if len(names) != 1:
+                raise EjectorModelDomainError(
+                    f"ejector fluid: inlet {index + 1} must carry exactly one "
+                    f"pure fluid, got {composition!r}"
+                )
+            try:
+                backend = backend_for_fluid(names[0])
+            except PropertyDomainError as exc:
+                raise EjectorModelDomainError(
+                    f"ejector fluid: unknown fluid {names[0]!r} at inlet {index + 1}"
+                ) from exc
+            fluids.append(backend.fluid)
+        if fluids[0] != fluids[1]:
+            raise EjectorModelDomainError(
+                f"ejector fluid mismatch: primary {fluids[0]!r} vs "
+                f"secondary {fluids[1]!r}; both inlets must carry the same fluid"
+            )
+        return backend_for_fluid(fluids[0])
+
     def _motive_phase_hint(self) -> str:
         """Classe la phase de l'état moteur réel raccordé à in1.
 
@@ -161,7 +192,8 @@ class EjectorBase(NodeBase):
                 and math.isfinite(p_val)
                 and float(p_val) > 0.0
             ):
-                t_sat = DEFAULT_BACKEND.saturation_temperature(float(p_val))
+                backend = self._ejector_backend()
+                t_sat = backend.saturation_temperature(float(p_val))
                 if float(t_val) < t_sat:
                     return "liquid"
                 if float(t_val) > t_sat:
@@ -175,8 +207,9 @@ class EjectorBase(NodeBase):
                 and math.isfinite(h_val)
                 and float(p_val) > 0.0
             ):
-                h_f = DEFAULT_BACKEND.h("P", float(p_val), "Q", 0.0)
-                h_g = DEFAULT_BACKEND.h("P", float(p_val), "Q", 1.0)
+                backend = self._ejector_backend()
+                h_f = backend.h("P", float(p_val), "Q", 0.0)
+                h_g = backend.h("P", float(p_val), "Q", 1.0)
                 if float(h_val) <= h_f:
                     return "liquid"
                 if float(h_val) >= h_g:
@@ -282,7 +315,7 @@ class EjectorBase(NodeBase):
                 f"values (m_primary={m_primary!r}, m_secondary={m_secondary!r})"
             )
         point = self._MODEL.evaluate_point(
-            DEFAULT_BACKEND,
+            self._ejector_backend(),
             primary.h.val_SI,
             primary.p.val_SI,
             secondary.h.val_SI,

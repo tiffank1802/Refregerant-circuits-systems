@@ -11,7 +11,7 @@ Point d'état renvoyé par la résolution TESPy (SI, jamais inventé).
 
 Résultat du spike TESPy : nombres seulement si status == "ok".
 
-## `def run_simple_stage_tespy(conditions: Conditions, params: Mapping[str, float]) -> TespyReferenceResult`
+## `def run_simple_stage_tespy(conditions: Conditions, params: Mapping[str, float], fluid: str = 'water') -> TespyReferenceResult`
 
 Résout le cycle simple de référence avec un réseau TESPy.
 

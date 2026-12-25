@@ -408,7 +408,7 @@
         "id": "load",
         "label": "Cooling load",
         "position": {
-          "x": 0,
+          "x": 2,
           "y": 8
         },
         "stage": null,

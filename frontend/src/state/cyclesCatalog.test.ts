@@ -155,6 +155,7 @@ describe("cyclesCatalog and C1 TESPy V2 support", () => {
       getModelCatalog: () => Promise.reject(new Error("unused")),
       getModelTemplates: () => Promise.reject(new Error("unused")),
       getModelTemplate: () => Promise.reject(new Error("unused")),
+      getModelFluids: () => Promise.reject(new Error("unused")),
       validateModel: () => Promise.reject(new Error("unused")),
       solveModel: () => Promise.reject(new Error("unused")),
     };

@@ -44,6 +44,7 @@ from tespy.connections import Connection
 from tespy.networks import Network
 
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
+from r718_cycles.props import PropertyDomainError, backend_for_fluid
 from r718_cycles.types import Conditions, Status
 
 TOPOLOGY_ID = "simple_stage_tespy_ref"
@@ -95,7 +96,7 @@ def _failure(status: Status, reason: str) -> TespyReferenceResult:
 
 
 def run_simple_stage_tespy(
-    conditions: Conditions, params: Mapping[str, float]
+    conditions: Conditions, params: Mapping[str, float], fluid: str = "water"
 ) -> TespyReferenceResult:
     """Résout le cycle simple de référence avec un réseau TESPy.
 
@@ -182,11 +183,16 @@ def run_simple_stage_tespy(
             "T_cond_K must exceed T_evap_K "
             f"(got T_cond_K={conditions.T_cond_K!r}, T_evap_K={conditions.T_evap_K!r})",
         )
-    if conditions.T_evap_K < TRIPLE_POINT_K:
+    try:
+        backend = backend_for_fluid(fluid)
+    except PropertyDomainError as exc:
+        return _failure("out_of_domain", f"unknown fluid {fluid!r}: {exc}")
+    triple_k = backend.triple_point_temperature()
+    if conditions.T_evap_K < triple_k:
         return _failure(
             "out_of_domain",
-            f"T_evap_K={conditions.T_evap_K!r} is below the water triple point "
-            f"({TRIPLE_POINT_K} K); liquid-vapour properties are undefined there",
+            f"T_evap_K={conditions.T_evap_K!r} is below the {backend.fluid} triple point "
+            f"({triple_k} K); liquid-vapour properties are undefined there",
         )
 
     network = Network()
@@ -214,7 +220,7 @@ def run_simple_stage_tespy(
     # Pas de différences finies commun à toutes les constructions du dépôt.
     set_mass_flow_fd_step(network)
 
-    ev_outlet.set_attr(T=conditions.T_evap_K, x=1.0, fluid={"water": 1.0})
+    ev_outlet.set_attr(T=conditions.T_evap_K, x=1.0, fluid={backend.fluid: 1.0})
     cond_outlet.set_attr(T=conditions.T_cond_K, x=0.0)
     compressor.set_attr(eta_s=eta_is)
     # Résolution au débit de référence : la capacité demandée n'est

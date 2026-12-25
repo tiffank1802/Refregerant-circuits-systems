@@ -14,7 +14,7 @@ modèle) — il est ``None`` hors ``ok``. Le COP porté ici est le COP
 électrique seul (la chaleur du générateur est rapportée à part,
 comme chez la maison).
 
-## `def run_ejector_boost_tespy(conditions: Conditions, params: Mapping[str, float]) -> TespyEjectorBoostResult`
+## `def run_ejector_boost_tespy(conditions: Conditions, params: Mapping[str, float], fluid: str = 'water') -> TespyEjectorBoostResult`
 
 Résout le cycle hybride compresseur + éjecteur avec un réseau TESPy.
 

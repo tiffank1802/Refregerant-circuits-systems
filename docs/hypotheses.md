@@ -1878,6 +1878,32 @@ sont celles du contrat (K, Pa, J/kg, J/(kg K), kg/m3, 1).
 Domaine de validité propre au backend (par exemple CoolProp près du
 point triple).
 
+### `coolprop_fluid_names`
+
+**Hypothèses**
+
+Les noms renvoyés sont ceux que ``PropsSI`` et ``AbstractState``
+acceptent tels quels pour ce fluide.
+
+**Limites**
+
+Les mélanges pré-mélangés de CoolProp (pseudo-fluides) n'y figurent
+pas : seuls les fluides purs y sont listés, ce qui borne le domaine
+du sélecteur aux états à un seul constituant.
+
+### `backend_for_fluid`
+
+**Hypothèses**
+
+Le fluide demandé est un fluide pur présent dans la table CoolProp
+de la version installée.
+
+**Limites**
+
+Tout nom inconnu ou vide lève ``PropertyDomainError``
+immédiatement : aucun fluide de repli n'est jamais substitué
+silencieusement à celui demandé.
+
 ### `CoolPropBackend`
 
 **Hypothèses**

@@ -48,6 +48,7 @@ export interface CycleClient {
   getModelCatalog(): Promise<ModelCatalog>;
   getModelTemplates(): Promise<{ templates: string[] }>;
   getModelTemplate(name: string): Promise<ModelJson>;
+  getModelFluids(): Promise<{ fluids: string[] }>;
   validateModel(model: ModelJson): Promise<ModelValidateResponse>;
   solveModel(model: ModelJson): Promise<ModelSolveResponse>;
 }
@@ -133,6 +134,10 @@ export class ApiClient implements CycleClient {
       "GET",
       `/model/template/${encodeURIComponent(name)}`,
     ) as Promise<ModelJson>;
+  }
+
+  getModelFluids(): Promise<{ fluids: string[] }> {
+    return this.request("GET", "/model/fluids") as Promise<{ fluids: string[] }>;
   }
 
   validateModel(model: ModelJson): Promise<ModelValidateResponse> {

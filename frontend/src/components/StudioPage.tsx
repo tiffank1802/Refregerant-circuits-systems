@@ -278,11 +278,13 @@ function StudioNumberRow({
 
 interface FluidEditorProps {
   composition: [string, number][];
+  fluidList: string[] | null;
   onSetFluid(fluid: string, fraction: number | null): void;
 }
 
 function FluidEditor({
   composition,
+  fluidList,
   onSetFluid,
 }: FluidEditorProps): React.JSX.Element {
   const [newFluid, setNewFluid] = useState("");
@@ -291,6 +293,13 @@ function FluidEditor({
   const canAdd = newFluid.trim() !== "" && typeof parsed === "number";
   return (
     <div className="studio-fluid">
+      {fluidList !== null ? (
+        <datalist id="studio-fluid-list">
+          {fluidList.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+      ) : null}
       <div className="studio-fluid-head">
         <span className="studio-field-name">fluid</span>
         <span className="studio-field-bounds">composition (fractions)</span>
@@ -326,7 +335,8 @@ function FluidEditor({
           className="studio-fluid-name-input"
           aria-label="new fluid name"
           type="text"
-          placeholder="e.g. water"
+          list={fluidList !== null ? "studio-fluid-list" : undefined}
+          placeholder="Search a CoolProp fluid (e.g. R134a)"
           value={newFluid}
           onChange={(event) => setNewFluid(event.target.value)}
         />
@@ -436,6 +446,7 @@ interface ConnectionInspectorProps {
   toText: string;
   entry: CatalogConnectionEntry | undefined;
   specifications: Record<string, number | Record<string, number>>;
+  fluidList: string[] | null;
   onSpecification(name: string, value: number | null): void;
   onFluid(fluid: string, fraction: number | null): void;
 }
@@ -447,6 +458,7 @@ function ConnectionInspector({
   toText,
   entry,
   specifications,
+  fluidList,
   onSpecification,
   onFluid,
 }: ConnectionInspectorProps): React.JSX.Element {
@@ -480,6 +492,7 @@ function ConnectionInspector({
                     to: { component: "", port: "" },
                     specifications,
                   })}
+                  fluidList={fluidList}
                   onSetFluid={onFluid}
                 />
               ) : (
@@ -594,6 +607,7 @@ export interface StudioPageProps {
 
 export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<CycleClient["getModelCatalog"]>> | null>(null);
+  const [fluidList, setFluidList] = useState<string[] | null>(null);
   const [templateNames, setTemplateNames] = useState<string[]>([]);
   const [templateName, setTemplateName] = useState(DEFAULT_TEMPLATE);
   const [model, setModel] = useState<ModelJson | null>(null);
@@ -655,6 +669,12 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
           setTemplateName(initial);
           openTemplate(initial);
         }
+      })
+      .catch(() => undefined);
+    client
+      .getModelFluids()
+      .then((data) => {
+        if (!cancelled) setFluidList(data.fluids);
       })
       .catch(() => undefined);
     return () => {
@@ -886,6 +906,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 ]
               }
               specifications={selectedConnection.specifications ?? {}}
+              fluidList={fluidList}
               onSpecification={(name, value) => {
                 if (model !== null) {
                   editModel(setConnectionSpecification(model, selectedConnection.id, name, value));

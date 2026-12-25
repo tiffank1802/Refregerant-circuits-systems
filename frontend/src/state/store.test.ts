@@ -73,6 +73,10 @@ class FakeClient implements CycleClient {
     return Promise.reject(new Error("not used in store tests"));
   }
 
+  getModelFluids(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
   validateModel(): Promise<never> {
     return Promise.reject(new Error("not used in store tests"));
   }

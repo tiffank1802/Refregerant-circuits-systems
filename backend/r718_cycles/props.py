@@ -1,4 +1,4 @@
-"""Propriétés de l'eau (R718) : backend unique, seul import de CoolProp.
+"""Propriétés fluide (tout fluide pur CoolProp) : backend unique, seul import de CoolProp.
 
 Toutes les propriétés d'un fluide passent par le protocole
 ``PropertyBackend`` défini ici, pour qu'un backend IF97 ou tabulé puisse
@@ -119,9 +119,11 @@ def _quality_or_none(raw: float) -> float | None:
 
 
 @lru_cache(maxsize=8192)
-def _props_si_cached(output: str, key1: str, value1: float, key2: str, value2: float) -> float:
-    """Appel CoolProp mis en cache (par sortie et paire d'entrées exactes)."""
-    return float(cp.PropsSI(output, key1, value1, key2, value2, "Water"))
+def _props_si_cached(
+    output: str, key1: str, value1: float, key2: str, value2: float, fluid: str
+) -> float:
+    """Appel CoolProp mis en cache (par sortie, paire d'entrées et fluide)."""
+    return float(cp.PropsSI(output, key1, value1, key2, value2, fluid))
 
 
 class PropertyBackend(Protocol):
@@ -572,6 +574,108 @@ Références :
         ...
 
 
+@lru_cache(maxsize=None)
+def _fluid_alias_map() -> dict[str, str]:
+    """Carte nom/alias minuscules -> nom canonique de chaque fluide pur."""
+    mapping: dict[str, str] = {}
+    for name in cp.FluidsList():
+        mapping[name.lower()] = name
+        try:
+            aliases = cp.get_fluid_param_string(name, "aliases")
+        except Exception:  # pragma: no cover - CoolProp renvoie toujours les alias
+            continue
+        for alias in aliases.split(","):
+            mapping.setdefault(alias.strip().lower(), name)
+    return mapping
+
+
+def coolprop_fluid_names() -> list[str]:
+    """Liste triée des fluides purs CoolProp (noms canoniques, sans alias).
+
+Rôle :
+    Énumérer le référentiel fermé des fluides purs reconnus par la
+    version installée de CoolProp, pour alimenter le sélecteur de
+    fluide du Studio sans qu'aucun autre module n'appelle CoolProp.
+
+Entrées (unités) :
+    Aucune.
+
+Sorties (unités) :
+    Noms canoniques des fluides purs (chaînes), triés par ordre
+    alphabétique croissant.
+
+Équations :
+    Aucune : lecture directe de la table des fluides de CoolProp.
+
+Hypothèses :
+    Les noms renvoyés sont ceux que ``PropsSI`` et ``AbstractState``
+    acceptent tels quels pour ce fluide.
+
+Limites :
+    Les mélanges pré-mélangés de CoolProp (pseudo-fluides) n'y figurent
+    pas : seuls les fluides purs y sont listés, ce qui borne le domaine
+    du sélecteur aux états à un seul constituant.
+
+Statuts :
+    Aucun statut physique : la fonction retourne toujours la liste,
+    jamais de valeur inventée.
+
+Références :
+    Documentation CoolProp, ``FluidsList`` (liste des fluides purs).
+"""
+    return sorted(cp.FluidsList())
+
+
+def _canonical_fluid_name(name: str) -> str | None:
+    """Nom canonique CoolProp d'un nom ou alias, ou None s'il est inconnu."""
+    return _fluid_alias_map().get(name.strip().lower())
+
+
+def backend_for_fluid(name: str) -> CoolPropBackend:
+    """Backend CoolProp sur le fluide ``name`` (nom ou alias accepté).
+
+Rôle :
+    Construire le backend de propriétés du fluide demandé à partir de
+    son nom ou de l'un de ses alias CoolProp, en canonisant le nom vers
+    la forme officielle utilisée dans tous les appels ultérieurs.
+
+Entrées (unités) :
+    ``name`` (chaîne) : nom canonique ou alias CoolProp du fluide pur
+    (par exemple « R290 » pour le propane, « water » pour l'eau).
+
+Sorties (unités) :
+    ``CoolPropBackend`` prêt à l'emploi, dont l'attribut ``fluid``
+    porte le nom canonique résolu.
+
+Équations :
+    Aucune en propre : la résolution d'alias interroge la table des
+    alias de CoolProp et le backend délègue ensuite à ``PropsSI``.
+
+Hypothèses :
+    Le fluide demandé est un fluide pur présent dans la table CoolProp
+    de la version installée.
+
+Limites :
+    Tout nom inconnu ou vide lève ``PropertyDomainError``
+    immédiatement : aucun fluide de repli n'est jamais substitué
+    silencieusement à celui demandé.
+
+Statuts :
+    ``PropertyDomainError`` si le nom est invalide ou inconnu de
+    CoolProp ; jamais de backend sur un autre fluide que celui nommé.
+
+Références :
+    Documentation CoolProp, ``get_fluid_param_string`` (alias) et
+    ``FluidsList`` (noms canoniques).
+"""
+    if not isinstance(name, str) or not name.strip():
+        raise PropertyDomainError(f"invalid fluid name {name!r}", "backend_for_fluid")
+    canonical = _canonical_fluid_name(name)
+    if canonical is None:
+        raise PropertyDomainError(f"unknown CoolProp fluid {name!r}", "backend_for_fluid")
+    return CoolPropBackend(canonical)
+
+
 class CoolPropBackend:
     """Backend CoolProp (corrélation interne de l'eau de CoolProp).
 
@@ -604,16 +708,34 @@ Références :
     TODO: à compléter après vérification des sources.
 """
 
+    def __init__(self, fluid: str = "Water") -> None:
+        """Backend sur un fluide pur CoolProp explicite ou alias reconnu.
+
+        Le nom est canonisé (forme longue officielle, ex. « R290 » devient
+        « Propane ») via la liste des alias CoolProp ; un fluide inconnu
+        lève immédiatement ``PropertyDomainError`` plutôt qu'un échec
+        tardif au premier calcul. L'instanciation sans argument reste
+        l'eau (``DEFAULT_BACKEND``) pour la compatibilité des cycles
+        historiques ; le code éjecteur n'utilise jamais ce défaut : il
+        lit le fluide aux entrées et construit le backend correspondant.
+        """
+        if not isinstance(fluid, str) or not fluid.strip():
+            raise PropertyDomainError(f"invalid fluid name {fluid!r}", "CoolPropBackend")
+        canonical = _canonical_fluid_name(fluid)
+        if canonical is None:
+            raise PropertyDomainError(f"unknown CoolProp fluid {fluid!r}", "CoolPropBackend")
+        self.fluid = canonical
+
     def _eval(self, output: str, key1: str, value1: float, key2: str, value2: float) -> float:
         """Évalue une sortie CoolProp, avec contrôles et cache."""
-        inputs = f"{output}, {key1}={value1!r}, {key2}={value2!r}, Water"
+        inputs = f"{output}, {key1}={value1!r}, {key2}={value2!r}, {self.fluid}"
         for key, value in ((key1, value1), (key2, value2)):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise PropertyDomainError(f"non-numeric value for pair key {key!r}", inputs)
             if not math.isfinite(float(value)):
                 raise PropertyDomainError(f"non-finite value for pair key {key!r}", inputs)
         try:
-            result = _props_si_cached(output, key1, float(value1), key2, float(value2))
+            result = _props_si_cached(output, key1, float(value1), key2, float(value2), self.fluid)
         except Exception as exc:  # CoolProp raises ValueError and others
             raise PropertyDomainError(str(exc) or type(exc).__name__, inputs) from exc
         if not math.isfinite(result):
@@ -665,7 +787,7 @@ Références :
 
     def sound_speed(self, key1: str, value1: float, key2: str, value2: float) -> float:
         """Vitesse du son par AbstractState ; PT refuse toute phase non gazeuse."""
-        inputs = f"speed_sound, {key1}={value1!r}, {key2}={value2!r}, Water"
+        inputs = f"speed_sound, {key1}={value1!r}, {key2}={value2!r}, {self.fluid}"
         pair = {key1, key2}
         values = {key1: value1, key2: value2}
         if pair == {"P", "T"}:
@@ -683,7 +805,7 @@ Références :
                 raise PropertyDomainError(f"non-numeric value for pair key {key!r}", inputs)
             if not math.isfinite(float(value)):
                 raise PropertyDomainError(f"non-finite value for pair key {key!r}", inputs)
-        state = cp.AbstractState("HEOS", "Water")
+        state = cp.AbstractState("HEOS", self.fluid)
         try:
             state.update(input_type, float(args[0]), float(args[1]))
             if pair == {"P", "T"} and int(state.phase()) != int(cp.iphase_gas):
@@ -702,21 +824,29 @@ Références :
     def triple_point_temperature(self) -> float:
         """Température du point triple lue dans CoolProp (Ttriple)."""
         try:
-            result = float(cp.PropsSI("Ttriple", "Water"))
+            result = float(cp.PropsSI("Ttriple", self.fluid))
         except Exception as exc:
-            raise PropertyDomainError(str(exc) or type(exc).__name__, "Ttriple, Water") from exc
+            raise PropertyDomainError(
+                str(exc) or type(exc).__name__, f"Ttriple, {self.fluid}"
+            ) from exc
         if not math.isfinite(result):
-            raise PropertyDomainError("non-finite triple-point temperature", "Ttriple, Water")
+            raise PropertyDomainError(
+                "non-finite triple-point temperature", f"Ttriple, {self.fluid}"
+            )
         return result
 
     def critical_temperature(self) -> float:
         """Température critique lue dans CoolProp (Tcrit)."""
         try:
-            result = float(cp.PropsSI("Tcrit", "Water"))
+            result = float(cp.PropsSI("Tcrit", self.fluid))
         except Exception as exc:
-            raise PropertyDomainError(str(exc) or type(exc).__name__, "Tcrit, Water") from exc
+            raise PropertyDomainError(
+                str(exc) or type(exc).__name__, f"Tcrit, {self.fluid}"
+            ) from exc
         if not math.isfinite(result):
-            raise PropertyDomainError("non-finite critical temperature", "Tcrit, Water")
+            raise PropertyDomainError(
+                "non-finite critical temperature", f"Tcrit, {self.fluid}"
+            )
         return result
 
 

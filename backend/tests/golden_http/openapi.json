@@ -2238,6 +2238,60 @@
         ]
       }
     },
+    "/api/v1/model/fluids": {
+      "get": {
+        "description": "Pure CoolProp fluid names (canonical, sorted) for the Studio selector.",
+        "operationId": "get_model_fluids_api_v1_model_fluids_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Model Fluids Api V1 Model Fluids Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Model Fluids",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
     "/api/v1/model/solve": {
       "post": {
         "description": "Validate and solve a model JSON; result values only on status ok.",
