@@ -1007,6 +1007,32 @@ repos) ; géométrie issue du point calculé, jamais en entrée.
 Voir le module : HEM à ~1000 m/s, pas de blocage sonique du débit aspiré
 aspiré, rendement constants, point de conception unique.
 
+## backend/r718_cycles/cycles/steam_jet_tespy.py
+
+### `run_steam_jet_tespy_cycle`
+
+**Hypothèses**
+
+Celles du cycle maison (sorties saturées aux échangeurs,
+aucune perte de pression hors éjecteur, pompe incompressible
+à rendement constant côté TESPy) ; conversion des états
+convergés par ``DEFAULT_BACKEND.state("P", p, "H", h)`` avec
+titres saturés restaurés sur les rôles saturés (générateur si
+moteur saturé, évaporateur, condenseur) ; le solveur maison
+demeure l'implémentation de référence de parité et n'intervient
+jamais dans ce chemin.
+
+**Limites**
+
+Rendements constants sans carte ; l'échelle linéaire cesse
+d'être exacte dès qu'un composant dimensionné entre dans le
+réseau ; le backend de propriétés personnalisé du cycle
+maison n'est pas applicable (TESPy impose son fluide eau).
+Gardes post-résolution (spike) : aspiration ou moteur non
+vapeur, ou modèle désavouant la solution convergée, rejettent
+la solution en ``not_converged`` sans nombre ; aucun repli sur
+le solveur maison.
+
 ## backend/r718_cycles/cycles/two_stage_flash.py
 
 ### `run_two_stage_flash`
@@ -1359,6 +1385,40 @@ intensives, donc COP et points d'état sont indépendants du
 débit absolu. Dès qu'un composant dimensionné serait ajouté,
 la mise à l'échelle linéaire des débits et puissances cesserait
 d'être exacte et devrait être revue.
+
+## backend/r718_cycles/cycles_tespy/steam_jet_ref.py
+
+### `run_steam_jet_tespy`
+
+**Hypothèses**
+
+Vapeur motrice saturée à ``T_gen`` (ou surchauffée à pression
+de saturation du générateur), vapeur aspirée saturée à
+``T_evap``, condensat saturé liquide à ``T_cond``, aucune
+perte de pression hors éjecteur (``pr = 1`` sur les
+échangeurs, dont la pression de sortie moteur est celle du
+générateur) ; réseau TESPy en unités SI ; résolutions au
+débit de référence sur l'aspiration puis échelle linéaire (le
+réseau partage le pas de différences finies commun du paquet,
+imposé sur toutes les connexions avant la première
+résolution) ; la phase du port moteur de l'éjecteur suit
+l'état moteur réel imposé (composant de base), ce qui couvre
+les deux branches saturée et surchauffée.
+
+**Limites**
+
+Construction interne du solveur TESPy : le résultat est
+converti en ``Result`` uniforme par l'enveloppe
+``cycles/steam_jet_tespy.py`` enregistrée dans TOPOLOGIES.
+Rendements constants sans carte ; validité de l'échelle
+linéaire limitée à l'absence de composant dimensionné dans le
+réseau (les sections éjecteur sont dimensionnées après
+résolution, côté enveloppe). Ce module ne décide jamais seul
+de l'infaisabilité physique : un échec de résolution y vaut
+``not_converged`` ; la preuve explicite d'infaisabilité par
+évaluations directes du modèle d'éjecteur relève de
+l'enveloppe, qui seule connaît la politique de statuts du
+contrat.
 
 ## backend/r718_cycles/cycles_tespy/two_stage_flash_ref.py
 

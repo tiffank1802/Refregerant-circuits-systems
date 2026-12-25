@@ -42,7 +42,8 @@ from r718_cycles.cycles.open_ejector_evap_two_stage import TOPOLOGY_ID as _OPEN_
 from r718_cycles.cycles.open_ejector_expansion import TOPOLOGY_ID as _OPEN_EJ_EXP_ID, run_open_ejector_expansion
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage_tespy import run_simple_stage_tespy_cycle
-from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID, run_steam_jet
+from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID
+from r718_cycles.cycles.steam_jet_tespy import run_steam_jet_tespy_cycle
 from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID
 from r718_cycles.cycles.two_stage_flash_tespy import run_two_stage_flash_tespy_cycle
 from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID
@@ -154,7 +155,7 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "expansion valve. State points 1..8 with stable role ids "
             "(see module docstring)."
         ),
-        run=run_steam_jet,
+        run=run_steam_jet_tespy_cycle,
         parameters=(
             _t_gen(),
             *ejector_model_parameters(),

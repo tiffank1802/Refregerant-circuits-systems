@@ -1,0 +1,446 @@
+"""Cycle thermique à jet de vapeur mono-éjecteur en réseau TESPy.
+
+La vapeur motrice du générateur entraîne la vapeur de l'évaporateur
+dans l'éjecteur HEM à pression constante, qui refoule au condenseur ;
+le condensat se divise entre la pompe vers le générateur et le
+détendeur vers l'évaporateur, le tout fermé par un CycleCloser TESPy.
+Toute la résolution (bilans par composant, équation du modèle
+d'éjecteur, solveur non linéaire) est assurée par TESPy ; ce module ne
+fait que construire le réseau, imposer les spécifications aux
+conditions d'entrée et traduire le verdict du solveur en statuts
+explicites — aucun nombre n'est calculé par un solveur de cycle
+maison ici.
+
+Boucle : générateur -> éjecteur (in1) ; évaporateur -> éjecteur (in2)
+-> condenseur -> division : pompe -> générateur, et détendeur ->
+CycleCloser -> évaporateur.
+
+Points d'état du réseau (sous-ensemble du contrat 1..8 de la maison,
+mêmes rôles et identifiants) : 1 generator_outlet (vapeur motrice),
+3 evap_outlet (vapeur aspirée), 5 ejector_outlet (sortie éjecteur),
+6 cond_outlet (condensat, point de division), 7 pump_outlet,
+8 evap_inlet (sortie du détendeur). Les points internes à l'éjecteur
+2 (nozzle_exit) et 4 (mixing_section) ne sont pas des connexions du
+réseau : ils sont lus sur le point éjecteur réévalué à la solution
+convergée (``model_at_solution`` du composant), comme dans
+l'enveloppe ``ejector_expansion``.
+
+Paramètres requis : ``T_gen_K`` (K), ``eta_nozzle``, ``eta_mix``,
+``eta_diffuser``, ``eta_pump`` (1, sans défaut) ; optionnel :
+``motive_superheat_K`` (K, défaut 0 = vapeur motrice saturée).
+
+Résolution : le réseau est résolu à un débit de référence de 1 kg/s
+sur l'aspiration (imposé en sortie d'évaporateur), puis les débits et
+les puissances sont mis à l'échelle linéaire vers la capacité
+demandée ``Q_evap_W`` (réseau sans géométrie dimensionnée, équations
+intensives) ; le taux d'entraînement ``w`` sort des bilans résolus,
+sans imposition. La fermeture réseau est exactement la fermeture
+maison (E17) relue par le solveur : la pression de sortie de
+l'éjecteur doit égaler ``P_cond``, propagée au nœud de sortie par le
+condenseur à ``pr = 1`` ; aucune pression n'est imposée sur la sortie
+de l'éjecteur.
+"""
+
+from __future__ import annotations
+
+import math
+import numbers
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from tespy.components import CycleCloser, Pump, SimpleHeatExchanger, Splitter, Valve
+from tespy.connections import Connection
+from tespy.networks import Network
+
+from r718_cycles.components.ejector import EjectorPoint
+from r718_cycles.components.ejector_tespy.base import EjectorModelDomainError
+from r718_cycles.components.ejector_tespy.hem_constant_pressure import (
+    HemConstantPressureEjector,
+)
+from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
+from r718_cycles.cycles_tespy.intercooler_common import (
+    VAPOUR_X_TOLERANCE,
+    liquid_compressor_inlet,
+)
+from r718_cycles.cycles_tespy.simple_stage_ref import TespyStatePoint
+from r718_cycles.props import DEFAULT_BACKEND, PropertyDomainError
+from r718_cycles.types import Conditions, Status
+
+TOPOLOGY_ID = "steam_jet_tespy_ref"
+
+# Température du point triple de l'eau [K] ; en dessous, pas de liquide.
+TRIPLE_POINT_K = 273.16
+
+# Débit de référence imposé sur l'aspiration avant mise à l'échelle [kg/s].
+DEBIT_REFERENCE_KG_PER_S = 1.0
+
+_REQUIRED = ("T_gen_K", "eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump")
+
+
+@dataclass(frozen=True)
+class TespySteamJetResult:
+    """Résultat du réseau TESPy à jet de vapeur : nombres seulement si ok.
+
+    ``state_points`` ne contient que les points du réseau (1, 3, 5, 6,
+    7, 8) ; ``ejector_point`` est le point éjecteur réévalué à la
+    solution (états internes 2 et 4, vitesses, pression de décharge du
+    modèle) — il est ``None`` hors ``ok``.
+    """
+
+    status: Status
+    reason: str | None
+    cop: float | None
+    thermal_input_power_W: float | None
+    electric_power_W: float | None
+    condenser_duty_W: float | None
+    m_motive_kg_per_s: float | None
+    m_suction_kg_per_s: float | None
+    w_entrainment_ratio: float | None
+    state_points: tuple[TespyStatePoint, ...]
+    ejector_point: EjectorPoint | None
+
+
+def _failure(status: Status, reason: str) -> TespySteamJetResult:
+    """Résultat en échec : statut et raison, aucun nombre (règle n°5)."""
+    return TespySteamJetResult(
+        status=status,
+        reason=reason,
+        cop=None,
+        thermal_input_power_W=None,
+        electric_power_W=None,
+        condenser_duty_W=None,
+        m_motive_kg_per_s=None,
+        m_suction_kg_per_s=None,
+        w_entrainment_ratio=None,
+        state_points=(),
+        ejector_point=None,
+    )
+
+
+def run_steam_jet_tespy(
+    conditions: Conditions,
+    params: Mapping[str, float],
+) -> TespySteamJetResult:
+    """Résout le cycle à jet de vapeur mono-éjecteur avec un réseau TESPy.
+
+    Rôle :
+        Construire le réseau TESPy (générateur, évaporateur, éjecteur
+        HEM à pression constante, condenseur, division du condensat
+        entre pompe de retour et détendeur, fermé par un CycleCloser),
+        imposer les spécifications (vapeur motrice saturée à
+        ``T_gen`` ou surchauffée de ``motive_superheat_K``, vapeur
+        aspirée saturée à ``T_evap``, liquide saturé en sortie de
+        condenseur, débit de référence 1 kg/s sur l'aspiration,
+        rendements éjecteur et pompe), résoudre par le solveur TESPy
+        sans aucun calcul de cycle maison, garde post-résolution
+        (aspiration vapeur), réévaluation du modèle d'éjecteur à la
+        solution, puis mise à l'échelle linéaire des débits et
+        puissances vers la capacité demandée.
+
+    Entrées (unités) :
+        conditions (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
+        params : ``T_gen_K`` (K, requis), ``eta_nozzle``,
+        ``eta_mix``, ``eta_diffuser``, ``eta_pump`` (1, requis, dans
+        (0, 1], sans défaut), ``motive_superheat_K`` (K, optionnel,
+        défaut 0, fini et >= 0).
+
+    Sorties (unités) :
+        TespySteamJetResult (SI) : COP thermique (1), ``Q_gen`` (W,
+        chaleur motrice positive), puissance pompe (W), chaleur
+        rejetée au condenseur (W, positive), débits moteur et aspiré
+        (kg/s), taux d'entraînement (1) issu des bilans du réseau,
+        points d'état du réseau 1, 3, 5, 6, 7, 8 et point éjecteur
+        réévalué à la solution. Débits et puissances sont les valeurs
+        de référence multipliées par le facteur ``Q_evap_W / Q_ref`` ;
+        le COP et ``w`` sont intensifs.
+
+    Équations :
+        Celles des composants TESPy : bilans masse/énergie des
+        échangeurs, de l'éjecteur (masse totale, énergie adiabatique,
+        résidu de pression du modèle HEM (E1)-(E12) par le composant
+        ``HemConstantPressureEjector``), de la pompe et du détendeur
+        isenthalpique ; échangeurs à ``pr = 1`` ; propriétés du fluide
+        par TESPy (CoolProp en interne). COP thermique =
+        ``Q_evap / Q_gen`` (grandeurs TESPy).
+
+    Hypothèses :
+        Vapeur motrice saturée à ``T_gen`` (ou surchauffée à pression
+        de saturation du générateur), vapeur aspirée saturée à
+        ``T_evap``, condensat saturé liquide à ``T_cond``, aucune
+        perte de pression hors éjecteur (``pr = 1`` sur les
+        échangeurs, dont la pression de sortie moteur est celle du
+        générateur) ; réseau TESPy en unités SI ; résolutions au
+        débit de référence sur l'aspiration puis échelle linéaire (le
+        réseau partage le pas de différences finies commun du paquet,
+        imposé sur toutes les connexions avant la première
+        résolution) ; la phase du port moteur de l'éjecteur suit
+        l'état moteur réel imposé (composant de base), ce qui couvre
+        les deux branches saturée et surchauffée.
+
+    Limites :
+        Construction interne du solveur TESPy : le résultat est
+        converti en ``Result`` uniforme par l'enveloppe
+        ``cycles/steam_jet_tespy.py`` enregistrée dans TOPOLOGIES.
+        Rendements constants sans carte ; validité de l'échelle
+        linéaire limitée à l'absence de composant dimensionné dans le
+        réseau (les sections éjecteur sont dimensionnées après
+        résolution, côté enveloppe). Ce module ne décide jamais seul
+        de l'infaisabilité physique : un échec de résolution y vaut
+        ``not_converged`` ; la preuve explicite d'infaisabilité par
+        évaluations directes du modèle d'éjecteur relève de
+        l'enveloppe, qui seule connaît la politique de statuts du
+        contrat.
+
+    Statuts :
+        ``infeasible`` si un paramètre requis manque, si un rendement
+        est hors (0, 1], si la surchauffe motrice est négative, si
+        Q_evap <= 0 ou si T_cond <= T_evap ; ``out_of_domain`` si
+        T_evap ou T_gen est sous le point triple ou si la pression de
+        saturation du générateur est hors domaine ; ``not_converged``
+        si le solveur TESPy échoue ou ne converge pas, si une
+        aspiration n'est pas de la vapeur après résolution, si le
+        modèle réévaluant la solution converge répond autre chose que
+        ``ok``, ou si les grandeurs extraites sont non finies. Les
+        types faux des paramètres lèvent TypeError.
+
+    Références :
+        ``cycles/steam_jet.py`` (même physique, référence de parité,
+        fermeture (E17)) ; ``cycles/ejector_expansion_tespy.py``
+        (même patron pour les points internes d'éjecteur) ;
+        ``cycles_tespy/n_stage_flash_ref.py`` (construction voisine) ;
+        ``docs/RECOMMANDATION_TESPY.md``.
+    """
+    for key, value in params.items():
+        if isinstance(value, bool) or not isinstance(value, numbers.Real):
+            raise TypeError(
+                f"parameter {key!r} must be a real number, got {type(value).__name__}"
+            )
+    for name in _REQUIRED:
+        if name not in params or params[name] is None:
+            return _failure("infeasible", f"missing required parameter: {name}")
+    eta_values: dict[str, float] = {}
+    for name in ("eta_nozzle", "eta_mix", "eta_diffuser", "eta_pump"):
+        eta = float(params[name])
+        if not math.isfinite(eta) or not (0.0 < eta <= 1.0):
+            return _failure("infeasible", f"{name} must lie in (0, 1], got {eta!r}")
+        eta_values[name] = eta
+    t_gen = float(params["T_gen_K"])
+    if not math.isfinite(t_gen):
+        return _failure("infeasible", f"T_gen_K must be finite, got {t_gen!r}")
+    superheat_raw = params.get("motive_superheat_K", 0.0)
+    superheat = float(superheat_raw) if superheat_raw is not None else 0.0
+    if not math.isfinite(superheat) or superheat < 0.0:
+        return _failure(
+            "infeasible",
+            f"motive_superheat_K must be finite and >= 0, got {superheat!r}",
+        )
+    if conditions.Q_evap_W <= 0.0:
+        return _failure(
+            "infeasible", f"Q_evap_W must be positive, got {conditions.Q_evap_W!r}"
+        )
+    if conditions.T_cond_K <= conditions.T_evap_K:
+        return _failure(
+            "infeasible",
+            "T_cond_K must exceed T_evap_K "
+            f"(got T_cond_K={conditions.T_cond_K!r}, T_evap_K={conditions.T_evap_K!r})",
+        )
+    if conditions.T_evap_K < TRIPLE_POINT_K or t_gen < TRIPLE_POINT_K:
+        bad = "T_evap_K" if conditions.T_evap_K < TRIPLE_POINT_K else "T_gen_K"
+        value = conditions.T_evap_K if bad == "T_evap_K" else t_gen
+        return _failure(
+            "out_of_domain",
+            f"{bad}={value!r} is below the water triple point ({TRIPLE_POINT_K} K)",
+        )
+
+    network = Network()
+    network.units.set_defaults(
+        temperature="K",
+        pressure="Pa",
+        enthalpy="J/kg",
+        power="W",
+        heat="W",
+        mass_flow="kg/s",
+    )
+    network.iterinfo = False  # pas de journal du solveur dans les logs appelants
+    closer = CycleCloser("cycle closer")
+    generator = SimpleHeatExchanger("generator")
+    evaporator = SimpleHeatExchanger("evaporator")
+    condenser = SimpleHeatExchanger("condenser")
+    ejector = HemConstantPressureEjector("ejector")
+    splitter = Splitter("condensate splitter", num_out=2)
+    return_pump = Pump("return pump")
+    valve = Valve("evaporator expansion valve")
+
+    ev_inlet = Connection(closer, "out1", evaporator, "in1", label="8b")
+    suction = Connection(evaporator, "out1", ejector, "in2", label="3")
+    motive = Connection(generator, "out1", ejector, "in1", label="1")
+    ej_outlet = Connection(ejector, "out1", condenser, "in1", label="5")
+    cond_outlet = Connection(condenser, "out1", splitter, "in1", label="6")
+    pump_inlet = Connection(splitter, "out1", return_pump, "in1", label="6b")
+    pump_outlet = Connection(return_pump, "out1", generator, "in1", label="7")
+    valve_inlet = Connection(splitter, "out2", valve, "in1", label="6c")
+    evap_inlet = Connection(valve, "out1", closer, "in1", label="8")
+    network.add_conns(
+        ev_inlet,
+        suction,
+        motive,
+        ej_outlet,
+        cond_outlet,
+        pump_inlet,
+        pump_outlet,
+        valve_inlet,
+        evap_inlet,
+    )
+    # Pas de différences finies commun à toutes les constructions du dépôt,
+    # imposé sur toutes les connexions avant la première résolution.
+    set_mass_flow_fd_step(network)
+
+    if superheat == 0.0:
+        motive.set_attr(T=t_gen, x=1.0, fluid={"water": 1.0})
+    else:
+        try:
+            p_gen = DEFAULT_BACKEND.saturation_pressure(t_gen)
+        except PropertyDomainError as exc:
+            return _failure("out_of_domain", str(exc))
+        motive.set_attr(p=p_gen, T=t_gen + superheat, fluid={"water": 1.0})
+    suction.set_attr(T=conditions.T_evap_K, x=1.0)
+    cond_outlet.set_attr(T=conditions.T_cond_K, x=0.0)
+    # Résolution au débit de référence sur l'aspiration : le débit
+    # moteur (donc w) sort des bilans du réseau, sans imposition.
+    suction.set_attr(m=DEBIT_REFERENCE_KG_PER_S)
+    ejector.set_attr(
+        eta_nozzle=eta_values["eta_nozzle"],
+        eta_mix=eta_values["eta_mix"],
+        eta_diffuser=eta_values["eta_diffuser"],
+    )
+    return_pump.set_attr(eta_s=eta_values["eta_pump"])
+    # pr=1 : aucune perte de pression (même hypothèse que le cycle maison).
+    generator.set_attr(pr=1.0)
+    evaporator.set_attr(pr=1.0)
+    condenser.set_attr(pr=1.0)
+
+    try:
+        network.solve(mode="design")
+    except Exception as exc:  # tout échec TESPy devient un statut, jamais un nombre
+        return _failure("not_converged", f"TESPy solve failed: {exc}")
+    if not network.converged:
+        return _failure("not_converged", "TESPy solver did not converge")
+
+    def _point(point_id: int, role: str, conn: Connection) -> TespyStatePoint:
+        x_raw = conn.x.val
+        x_val = (
+            float(x_raw)
+            if (x_raw is not None and math.isfinite(float(x_raw)))
+            else None
+        )
+        return TespyStatePoint(
+            id=point_id,
+            role=role,
+            T_K=float(conn.T.val),
+            P_Pa=float(conn.p.val),
+            h_J_per_kg=float(conn.h.val),
+            s_J_per_kgK=float(conn.s.val),
+            x=x_val,
+        )
+
+    # Points du réseau dans l'ordre du contrat (1, 3, 5, 6, 7, 8).
+    points = (
+        _point(1, "generator_outlet", motive),
+        _point(3, "evap_outlet", suction),
+        _point(5, "ejector_outlet", ej_outlet),
+        _point(6, "cond_outlet", cond_outlet),
+        _point(7, "pump_outlet", pump_outlet),
+        _point(8, "evap_inlet", evap_inlet),
+    )
+
+    # Garde post-résolution (helper commun) : l'aspiration doit être de
+    # la vapeur — toute violation rejette la solution entière, sans
+    # nombre. Même garde sur le port moteur : un titre moteur hors
+    # vapeur contredirait la spécification imposée au générateur.
+    bad_inlet = liquid_compressor_inlet(points, frozenset({"evap_outlet"}))
+    if bad_inlet is not None:
+        return _failure(
+            "not_converged",
+            f"TESPy solution rejected: ejector suction at point {bad_inlet.id} "
+            f"is not vapour (x={bad_inlet.x!r}); liquid suction after solve",
+        )
+    motive_point = points[0]
+    if motive_point.x is not None and motive_point.x < 1.0 - VAPOUR_X_TOLERANCE:
+        return _failure(
+            "not_converged",
+            "TESPy solution rejected: motive inlet at point 1 is not vapour "
+            f"(x={motive_point.x!r}); liquid motive after solve",
+        )
+
+    # Le modèle réévalue la solution convergée : réponse autre que ok,
+    # ou états internes absents, la solution réseau n'est pas présentée
+    # comme valide (même discipline que l'enveloppe ejector_expansion).
+    try:
+        ejector_point = ejector.model_at_solution()
+    except EjectorModelDomainError as exc:
+        return _failure(
+            "not_converged", f"ejector model rejected converged solution: {exc}"
+        )
+    if (
+        ejector_point.status != "ok"
+        or ejector_point.nozzle_exit_state is None
+        or ejector_point.mixed_state is None
+        or ejector_point.outlet_state is None
+    ):
+        return _failure(
+            "not_converged",
+            "ejector model rejected converged solution: "
+            f"status={ejector_point.status!r}, reason={ejector_point.reason!r}",
+        )
+
+    # Échelle linéaire : le réseau a été résolu au débit de référence
+    # de l'aspiration, débits et puissances sont proportionnels à la
+    # capacité demandée. Les signes des bilans (effet frigorifique,
+    # chaleur générateur) relèvent des contrôles physiques de
+    # l'enveloppe, qui applique la même politique que la maison.
+    q_evap_ref = float(evaporator.Q.val)
+    q_gen_ref = float(generator.Q.val)
+    q_cond_ref = float(condenser.Q.val)
+    pump_power_ref = float(return_pump.P.val)
+    m_suction_ref = float(suction.m.val)
+    m_motive_ref = float(motive.m.val)
+    if not all(
+        math.isfinite(v)
+        for v in (
+            q_evap_ref,
+            q_gen_ref,
+            q_cond_ref,
+            pump_power_ref,
+            m_suction_ref,
+            m_motive_ref,
+        )
+    ):
+        return _failure(
+            "not_converged", "non-finite duty, power or flow in extracted solution"
+        )
+    if q_evap_ref <= 0.0 or m_suction_ref <= 0.0 or m_motive_ref <= 0.0:
+        return _failure(
+            "not_converged", "non-positive evaporator duty or mass flow in solution"
+        )
+    capacity_scale = conditions.Q_evap_W / q_evap_ref
+    q_gen = q_gen_ref * capacity_scale
+    return TespySteamJetResult(
+        status="ok",
+        reason=None,
+        cop=conditions.Q_evap_W / q_gen if q_gen != 0.0 else None,
+        thermal_input_power_W=q_gen,
+        electric_power_W=pump_power_ref * capacity_scale,
+        condenser_duty_W=abs(q_cond_ref) * capacity_scale,
+        m_motive_kg_per_s=m_motive_ref * capacity_scale,
+        m_suction_kg_per_s=m_suction_ref * capacity_scale,
+        w_entrainment_ratio=m_suction_ref / m_motive_ref,
+        state_points=points,
+        ejector_point=ejector_point,
+    )
+
+
+__all__ = [
+    "TOPOLOGY_ID",
+    "TespySteamJetResult",
+    "run_steam_jet_tespy",
+]

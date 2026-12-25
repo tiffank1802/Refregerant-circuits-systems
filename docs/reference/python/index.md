@@ -54,6 +54,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles.simple_stage` | [r718_cycles.cycles.simple_stage](r718_cycles.cycles.simple_stage.md) |
 | `r718_cycles.cycles.simple_stage_tespy` | [r718_cycles.cycles.simple_stage_tespy](r718_cycles.cycles.simple_stage_tespy.md) |
 | `r718_cycles.cycles.steam_jet` | [r718_cycles.cycles.steam_jet](r718_cycles.cycles.steam_jet.md) |
+| `r718_cycles.cycles.steam_jet_tespy` | [r718_cycles.cycles.steam_jet_tespy](r718_cycles.cycles.steam_jet_tespy.md) |
 | `r718_cycles.cycles.two_stage_flash` | [r718_cycles.cycles.two_stage_flash](r718_cycles.cycles.two_stage_flash.md) |
 | `r718_cycles.cycles.two_stage_flash_tespy` | [r718_cycles.cycles.two_stage_flash_tespy](r718_cycles.cycles.two_stage_flash_tespy.md) |
 | `r718_cycles.cycles.two_stage_intercooler` | [r718_cycles.cycles.two_stage_intercooler](r718_cycles.cycles.two_stage_intercooler.md) |
@@ -66,6 +67,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles_tespy.n_stage_flash_ref` | [r718_cycles.cycles_tespy.n_stage_flash_ref](r718_cycles.cycles_tespy.n_stage_flash_ref.md) |
 | `r718_cycles.cycles_tespy.n_stage_intercooler_ref` | [r718_cycles.cycles_tespy.n_stage_intercooler_ref](r718_cycles.cycles_tespy.n_stage_intercooler_ref.md) |
 | `r718_cycles.cycles_tespy.simple_stage_ref` | [r718_cycles.cycles_tespy.simple_stage_ref](r718_cycles.cycles_tespy.simple_stage_ref.md) |
+| `r718_cycles.cycles_tespy.steam_jet_ref` | [r718_cycles.cycles_tespy.steam_jet_ref](r718_cycles.cycles_tespy.steam_jet_ref.md) |
 | `r718_cycles.cycles_tespy.two_stage_flash_ref` | [r718_cycles.cycles_tespy.two_stage_flash_ref](r718_cycles.cycles_tespy.two_stage_flash_ref.md) |
 | `r718_cycles.cycles_tespy.two_stage_intercooler_ref` | [r718_cycles.cycles_tespy.two_stage_intercooler_ref](r718_cycles.cycles_tespy.two_stage_intercooler_ref.md) |
 | `r718_cycles.graphs` | [r718_cycles.graphs](r718_cycles.graphs.md) |

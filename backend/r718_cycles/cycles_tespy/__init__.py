@@ -42,7 +42,11 @@ Limites :
     ``EquilibriumSeparator``, gardes du même module commun) et
     ``n_stage_flash_cascade`` par l'enveloppe
     ``cycles/n_stage_flash_tespy.py`` adossée au réseau
-    ``n_stage_flash_ref`` (cascade de bouteilles, mêmes gardes) ;
+    ``n_stage_flash_ref`` (cascade de bouteilles, mêmes gardes) et
+    ``steam_jet_single`` par l'enveloppe
+    ``cycles/steam_jet_tespy.py`` adossée au réseau
+    ``steam_jet_ref`` (éjecteur HEM, infaisabilité prouvée aux bornes
+    par évaluations directes du modèle) ;
     les fonctions de ce sous-paquet restent des constructions
     internes.
 

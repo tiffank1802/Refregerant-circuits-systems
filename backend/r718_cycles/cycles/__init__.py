@@ -28,6 +28,7 @@ from r718_cycles.cycles.open_ejector_expansion import run_open_ejector_expansion
 from r718_cycles.cycles.simple_stage import run_simple_stage
 from r718_cycles.cycles.simple_stage_tespy import run_simple_stage_tespy_cycle
 from r718_cycles.cycles.steam_jet import run_steam_jet
+from r718_cycles.cycles.steam_jet_tespy import run_steam_jet_tespy_cycle
 from r718_cycles.cycles.two_stage_flash import run_two_stage_flash
 from r718_cycles.cycles.two_stage_flash_tespy import run_two_stage_flash_tespy_cycle
 from r718_cycles.cycles.two_stage_intercooler import run_two_stage_intercooler
@@ -53,6 +54,7 @@ __all__ = [
     "run_simple_stage",
     "run_simple_stage_tespy_cycle",
     "run_steam_jet",
+    "run_steam_jet_tespy_cycle",
     "run_two_stage_flash",
     "run_two_stage_flash_tespy_cycle",
     "run_two_stage_intercooler",

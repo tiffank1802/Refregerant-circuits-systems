@@ -91,6 +91,12 @@ Rôles des ports pour l'interface (zone Model).
 
 Phases attendues aux ports, pour les valeurs initiales du solveur.
 
+Le port moteur suit l'état moteur réel de la connexion in1
+(``_motive_phase_hint``) : liquide pour les réseaux à moteur
+liquide, gaz pour les réseaux à moteur vapeur — l'historique
+« liquide » fixe ne vaut que comme repli quand l'état n'est pas
+encore lisible à cet appel.
+
 ### `def get_parameters(self) -> dict`
 
 Paramètres communs : ``w`` calculé en post-traitement (pattern A).

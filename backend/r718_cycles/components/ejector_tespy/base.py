@@ -22,6 +22,8 @@ numériquement. Les valeurs initiales du solveur sont aidées par
 
 from __future__ import annotations
 
+import math
+
 from tespy.components.nodes.base import NodeBase
 from tespy.tools.data_containers import ComponentParameter, MandatoryConstraint
 from tespy.tools.helpers import TESPyComponentError
@@ -114,14 +116,75 @@ class EjectorBase(NodeBase):
         }
 
     def initial_state(self, port: str) -> dict[str, str] | None:
-        """Phases attendues aux ports, pour les valeurs initiales du solveur."""
+        """Phases attendues aux ports, pour les valeurs initiales du solveur.
+
+        Le port moteur suit l'état moteur réel de la connexion in1
+        (``_motive_phase_hint``) : liquide pour les réseaux à moteur
+        liquide, gaz pour les réseaux à moteur vapeur — l'historique
+        « liquide » fixe ne vaut que comme repli quand l'état n'est pas
+        encore lisible à cet appel.
+        """
         if port == "in1":
-            return {"phase": "liquid"}
+            return {"phase": self._motive_phase_hint()}
         if port == "in2":
             return {"phase": "gas"}
         if port == "out1":
             return {"phase": "two-phase"}
         return None
+
+    def _motive_phase_hint(self) -> str:
+        """Classe la phase de l'état moteur réel raccordé à in1.
+
+        Ordre de lecture sur la connexion primaire : titre imposé
+        (``x`` spécifié), comparaison température/pression à la
+        saturation, puis enthalpie à pression donnée face aux
+        enthalpies saturées. Tout échec de lecture (variable non
+        fixée, valeur non finie, hors domaine) retombe sur le repli
+        historique « liquide ». Ce n'est qu'une amorce du solveur :
+        seuls les bilans et le résidu du modèle font foi ensuite.
+        """
+        conn = self.inl[0]
+        try:
+            x_val = conn.x.val_SI
+            if x_val is not None and math.isfinite(x_val):
+                if x_val <= 0.0:
+                    return "liquid"
+                if x_val >= 1.0:
+                    return "gas"
+                return "two-phase"
+            t_val = conn.T.val_SI
+            p_val = conn.p.val_SI
+            if (
+                t_val is not None
+                and p_val is not None
+                and math.isfinite(t_val)
+                and math.isfinite(p_val)
+                and float(p_val) > 0.0
+            ):
+                t_sat = DEFAULT_BACKEND.saturation_temperature(float(p_val))
+                if float(t_val) < t_sat:
+                    return "liquid"
+                if float(t_val) > t_sat:
+                    return "gas"
+                return "two-phase"
+            h_val = conn.h.val_SI
+            if (
+                p_val is not None
+                and h_val is not None
+                and math.isfinite(p_val)
+                and math.isfinite(h_val)
+                and float(p_val) > 0.0
+            ):
+                h_f = DEFAULT_BACKEND.h("P", float(p_val), "Q", 0.0)
+                h_g = DEFAULT_BACKEND.h("P", float(p_val), "Q", 1.0)
+                if float(h_val) <= h_f:
+                    return "liquid"
+                if float(h_val) >= h_g:
+                    return "gas"
+                return "two-phase"
+        except Exception:  # l'amorce ne doit jamais faire échouer le pré-traitement
+            pass
+        return "liquid"
 
     def _initial_affine_edges(self) -> list[tuple]:
         # Patron Merge : pressions et enthalpies des entrées vers la sortie
