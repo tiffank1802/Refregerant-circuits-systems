@@ -57,7 +57,8 @@ def test_openapi_documents_units_and_error_envelope(api_client: TestClient) -> N
     spec = api_client.get("/api/v1/openapi.json").json()
     assert sorted(spec["paths"]) == [
         "/api/v1/compare", "/api/v1/graph", "/api/v1/health", "/api/v1/maps",
-        "/api/v1/maps/{name}", "/api/v1/presets", "/api/v1/simulate",
+        "/api/v1/maps/{name}", "/api/v1/model/catalog", "/api/v1/model/solve",
+        "/api/v1/model/validate", "/api/v1/presets", "/api/v1/simulate",
         "/api/v1/topologies", "/api/v1/topologies/{topology_id}",
         "/api/v1/water/saturation",
     ]

@@ -1,4 +1,4 @@
-"""Modèle JSON générique TESPy : construction, résolution, diagnostics (spike).
+"""Modèle JSON générique TESPy : validation, construction, résolution, diagnostics.
 
 Schéma du modèle (unités SI par défaut, surchargeables par le champ
 ``units`` transmis à ``Network.units.set_defaults``) :
@@ -17,13 +17,11 @@ Schéma du modèle (unités SI par défaut, surchargeables par le champ
   "specifications"?}`` ; les spécifications sont les propriétés TESPy
   de la connexion (``T``, ``p``, ``h``, ``m``, ``x``…, ``E`` en
   puissance), y compris un ``fluid`` en objet imbriqué ;
-- ``equations`` (optionnel) : équations utilisateur
-  ``{"label", "expression", "variables": {alias: {"connection",
-  "variable"}}, "constants"?}`` traduites en
-  ``UserDefinedEquation`` TESPy (fonction de résidu + dépendances) ;
-  l'expression est évaluée côté spike avec les seules variables
-  déclarées — un analyseur d'expressions restreint est un jalon de
-  l'architecture proposée, pas un acquis du spike.
+- ``equations`` : tout contenu non vide est rejeté par la
+  validation (``modeler.validation``) — aucun analyseur à liste
+  blanche n'existe encore, donc aucune expression fournie par
+  l'entrée n'est évaluée, nulle part ; le champ est réservé aux
+  jalons suivants de l'architecture proposée.
 
 Le constructeur ne contient aucune topologie de cycle : les cas
 fournis (``cases/*.json``) sont de simples données confrontées aux
@@ -34,20 +32,22 @@ fluide, mode ``design``) ; aucun nombre n'est calculé hors TESPy.
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import math
 import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from tespy.connections import Connection, PowerConnection
 from tespy.networks import Network
-from tespy.tools.helpers import UserDefinedEquation
 
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
-from r718_cycles.modeler.catalog import discover_component_classes
+from r718_cycles.modeler.catalog import discover_component_classes, generate_catalog
+from r718_cycles.modeler.validation import validate_model
 
 _DEFAULT_UNITS: dict[str, str] = {
     "temperature": "K",
@@ -108,7 +108,9 @@ def build_network(model: Mapping[str, Any]) -> BuiltModel:
         créer les connexions fluide puis puissance (le pas de
         différences finies commun ne s'applique qu'aux connexions
         fluide), imposer spécifications de connexions et paramètres
-        de composants, enregistrer les équations utilisateur.
+        de composants. Les types ne sont résolus que dans le
+        registre interne : aucun module nommé par l'entrée n'est
+        importé, et toute équation utilisateur est rejetée.
 
     Entrées (unités) :
         ``model`` : mapping JSON du schéma décrit au module.
@@ -118,9 +120,7 @@ def build_network(model: Mapping[str, Any]) -> BuiltModel:
         par identifiant JSON, positions et libellés conservés.
 
     Équations :
-        Celles des composants TESPy ; les équations utilisateur sont
-        évaluées par ``eval`` restreint aux alias déclarés et aux
-        constantes du modèle (spike uniquement).
+        Celles des composants TESPy uniquement.
 
     Hypothèses :
         Identifiants uniques ; types de composants présents dans le
@@ -138,13 +138,14 @@ def build_network(model: Mapping[str, Any]) -> BuiltModel:
         de résolution.
 
     Références :
-        ``tespy.networks.Network`` (0.12.4) ;
-        ``tespy.tools.helpers.UserDefinedEquation``.
+        ``tespy.networks.Network`` (0.12.4).
     """
     if not isinstance(model.get("components"), list) or not isinstance(
         model.get("connections"), list
     ):
         raise ValueError("model must provide 'components' and 'connections' lists")
+    if model.get("equations"):  # défense du moteur, la validation rejette déjà
+        raise ValueError("user equations are not supported yet (no whitelist parser)")
     registry = discover_component_classes()
     network = Network()
     network.units.set_defaults(**{**_DEFAULT_UNITS, **model.get("units", {})})
@@ -194,41 +195,9 @@ def build_network(model: Mapping[str, Any]) -> BuiltModel:
     for spec in model["components"]:
         if "parameters" in spec:
             components[spec["id"]].set_attr(**spec["parameters"])
-    for eq in model.get("equations", []):
-        _add_user_equation(network, connections, eq)
     return BuiltModel(
         network=network, components=components, connections=connections,
         positions=positions, labels=labels,
-    )
-
-
-def _add_user_equation(network: Network, connections: dict[str, Any], eq: Mapping[str, Any]) -> None:
-    """Traduit une équation JSON en ``UserDefinedEquation`` TESPy."""
-    varmap: dict[str, tuple[Any, str]] = {}
-    dep_conns: list[Any] = []
-    for alias, ref in eq["variables"].items():
-        conn = connections[ref["connection"]]
-        varmap[alias] = (conn, str(ref["variable"]))
-        if conn not in dep_conns:
-            dep_conns.append(conn)
-    constants = {str(k): float(v) for k, v in eq.get("constants", {}).items()}
-    expression = str(eq["expression"])
-
-    def func(ude: Any) -> float:
-        namespace = dict(constants)
-        for alias, (conn, var) in varmap.items():
-            namespace[alias] = float(getattr(conn, var).val_SI)
-        return float(eval(expression, {"__builtins__": {}}, namespace))  # spike only
-
-    def dependents(ude: Any) -> list[Any]:
-        return [getattr(conn, var) for conn, var in varmap.values()]
-
-    network.add_ude(
-        UserDefinedEquation(
-            str(eq["label"]), func, dependents,
-            conns=dep_conns, params=dict(constants),
-            infer_composition=bool(eq.get("infer_composition", True)),
-        )
     )
 
 
@@ -279,21 +248,42 @@ def _diagnostics(network: Network) -> dict[str, Any]:
     return diag
 
 
-def solve_json_model(model: Mapping[str, Any]) -> dict[str, Any]:
-    """Construit puis résout un modèle JSON ; statut explicite, jamais de nombre inventé.
+@lru_cache(maxsize=1)
+def _snapshot_catalog() -> dict[str, Any]:
+    """Catalogue commité (instantané régénéré par le code), génération en repli."""
+    path = Path(__file__).resolve().parent / "catalog.json"
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return generate_catalog()
+    return loaded if isinstance(loaded, dict) else generate_catalog()
 
-    Statuts du spike : ``ok`` (convergé, valeurs extraites),
-    ``not_converged`` (échec ou non-convergence TESPy, diagnostics de
-    spécification joints), ``build_error`` (modèle JSON mal formé).
-    """
+
+def _empty_result(status: str, reason: str | None) -> dict[str, Any]:
+    """Résultat sans aucune valeur, pour tout statut différent de ``ok``."""
+    return {
+        "status": status, "reason": reason, "converged": False,
+        "connections": {}, "components": {}, "positions": {},
+        "diagnostics": None, "errors": [],
+    }
+
+
+def _error_entry(kind: str, message: str) -> dict[str, Any]:
+    """Erreur structurée générique (composant/connexion inconnus ici)."""
+    return {
+        "kind": kind, "message": message, "component_id": None,
+        "connection_id": None, "field": None,
+    }
+
+
+def _solve_validated(model: Mapping[str, Any]) -> dict[str, Any]:
+    """Construit puis résout un modèle déjà validé ; jamais de nombre inventé."""
     try:
         built = build_network(model)
     except Exception as exc:
-        return {
-            "status": "build_error", "reason": f"{type(exc).__name__}: {exc}",
-            "converged": False, "connections": {}, "components": {},
-            "positions": {}, "diagnostics": None,
-        }
+        reason = f"{type(exc).__name__}: {exc}"
+        return {**_empty_result("build_error", reason),
+                "errors": [_error_entry("build_error", reason)]}
     error: Exception | None = None
     try:
         built.network.solve(mode="design")
@@ -304,17 +294,83 @@ def solve_json_model(model: Mapping[str, Any]) -> dict[str, Any]:
             f"{type(error).__name__}: {error}" if error is not None
             else "TESPy solver did not converge"
         )
-        return {
-            "status": "not_converged", "reason": reason,
-            "converged": False, "connections": {}, "components": {},
-            "positions": built.positions, "diagnostics": _diagnostics(built.network),
-        }
+        return {**_empty_result("not_converged", reason),
+                "diagnostics": _diagnostics(built.network),
+                "errors": [_error_entry("not_converged", reason)]}
     extracted = _extract(built)
     return {
         "status": "ok", "reason": None, "converged": True,
         "connections": extracted["connections"], "components": extracted["components"],
         "positions": built.positions, "diagnostics": _diagnostics(built.network),
+        "errors": [],
     }
+
+
+def solve_json_model(
+    model: Mapping[str, Any],
+    catalog: Mapping[str, Any] | None = None,
+    timeout_s: float | None = None,
+) -> dict[str, Any]:
+    """Valide contre le catalogue, construit et résout un modèle JSON.
+
+    Rôle :
+        Barrière complète entre l'entrée et TESPy : validation
+        catalogue d'abord (aucune construction si elle échoue), puis
+        construction et résolution, éventuellement bornées en temps.
+
+    Entrées (unités) :
+        ``model`` : mapping JSON du schéma du module ; ``catalog`` :
+        catalogue de validation (instantané commité par défaut) ;
+        ``timeout_s`` : borne de temps de résolution en secondes
+        (aucune borne si ``None``).
+
+    Sorties (unités) :
+        Statuts explicites : ``ok`` (convergé, valeurs extraites),
+        ``not_converged`` (échec TESPy, diagnostics joints),
+        ``build_error`` (validation ou construction),
+        ``timeout`` (borne de temps dépassée). Hors ``ok``, aucune
+        valeur de résultat n'est rapportée et ``errors`` structure
+        les problèmes (composant/connexion fautifs quand connus).
+
+    Équations :
+        Celles des composants TESPy uniquement.
+
+    Hypothèses :
+        ``catalog`` a la forme de ``generate_catalog`` ; le modèle
+        JSON respecte le schéma du module hors les défauts que la
+        validation rapporte.
+
+    Limites :
+        Le dépassement de borne abandonne le résultat du fil de
+        résolution sans le tuer (il se termine seul, ignoré) ; les
+        équations utilisateur restent rejetées faute d'analyseur.
+
+    Statuts :
+        Voir Sorties ; aucun nombre n'est calculé hors TESPy.
+
+    Références :
+        ``modeler.validation.validate_model`` ;
+        ``tespy.networks.Network`` (0.12.4).
+    """
+    errors = validate_model(
+        model, catalog if catalog is not None else _snapshot_catalog()
+    )
+    if errors:
+        return {**_empty_result("build_error", errors[0]["message"]), "errors": errors}
+    if timeout_s is None:
+        return _solve_validated(model)
+    executor = concurrent.futures.ThreadPoolExecutor(
+        max_workers=1, thread_name_prefix="modeler-solve"
+    )
+    future = executor.submit(_solve_validated, model)
+    try:
+        return future.result(timeout=timeout_s)
+    except TimeoutError:
+        reason = f"solve exceeded {timeout_s} seconds"
+        return {**_empty_result("timeout", reason),
+                "errors": [_error_entry("solve_timeout", reason)]}
+    finally:
+        executor.shutdown(wait=False)
 
 
 def specification_diagnostics(model: Mapping[str, Any]) -> dict[str, Any]:
@@ -330,6 +386,7 @@ def specification_diagnostics(model: Mapping[str, Any]) -> dict[str, Any]:
         "status": result["status"],
         "converged": result["converged"],
         "reason": result["reason"],
+        "errors": result.get("errors", []),
         "error_type": (
             result["reason"].split(":", 1)[0] if result["reason"] else None
         ),

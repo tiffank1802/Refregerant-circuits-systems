@@ -65,8 +65,12 @@ def render_operation(method: str, path: str, op: dict) -> list[str]:
         lines.append("")
     body = op.get("requestBody")
     if body:
-        ref = body["content"]["application/json"]["schema"]["$ref"]
-        lines += [f"Corps de requête : [{schema_name(ref)}](#{schema_name(ref).lower()})"
+        schema = body["content"]["application/json"]["schema"]
+        if "$ref" in schema:
+            target = f"[{schema_name(schema['$ref'])}](#{schema_name(schema['$ref']).lower()})"
+        else:
+            target = type_of(schema) if schema.get("type") else "JSON libre"
+        lines += [f"Corps de requête : {target}"
                   f"{' (requis)' if body.get('required') else ''}", ""]
     responses = op.get("responses", {})
     if responses:

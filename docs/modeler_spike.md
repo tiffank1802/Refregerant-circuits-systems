@@ -197,3 +197,43 @@ frontend ; les cycles continuent d'être servis par les réseaux
 codés en dur validés. Le constructeur JSON n'a été éprouvé que sur
 trois topologies simples : il prouve le mécanisme, pas encore la
 couverture du catalogue complet.
+
+## 6. Mise à jour M1 — API modélisateur minimale (faite)
+
+Le jalon M1 ci-dessus est implémenté côté backend uniquement
+(pas d'éditeur), sous l'espace de noms ``/api/v1/model`` ; les
+endpoints existants et le contrat 1.1 des cycles sont inchangés,
+et le JSON du modélisateur reste le format de référence versionné
+(l'export natif TESPy n'est pas servi : échange seulement).
+
+| Endpoint | Rôle |
+|---|---|
+| ``GET /api/v1/model/catalog`` | Catalogue introspectif complet (ports fluide/puissance, paramètres bornés, arguments de construction), généré une fois par processus |
+| ``POST /api/v1/model/validate`` | Validation structurelle contre le catalogue, sans résoudre |
+| ``POST /api/v1/model/solve`` | Validation, construction, résolution bornée en temps |
+
+Règles de sécurité appliquées (``modeler/validation.py``,
+couvertes par ``backend/tests/test_modeler_api.py`` dont des
+entrées malveillantes) : types de composants uniquement au
+catalogue (aucun module ni classe nommé par l'entrée n'est
+importé — les chemins pointés et ``__import__`` sont rejetés
+comme types inconnus) ; arguments de construction et paramètres
+uniquement dans les listes du catalogue, valeurs numériques
+finies (``num_in``/``num_out`` entiers bornés) ; ports vérifiés
+pour le genre fluide/puissance compte tenu des nombres construits ;
+spécifications limitées aux propriétés du catalogue ; équations
+utilisateur rejetées sans exception tant qu'aucun analyseur à
+liste blanche n'existe — le chemin ``eval`` du spike a été
+supprimé du moteur, et un test prouve qu'une expression hostile
+ne produit aucun effet ; corps de requête limité à 1 Mo (413),
+modèle limité en nombre de composants/connexions ; borne de
+temps de résolution = ``request_timeout_s`` des réglages (statut
+``timeout`` explicite, sans valeurs). Les erreurs sont
+structurées (``kind``, ``message``, ``component_id``,
+``connection_id``, ``field``) et pointent le composant ou la
+connexion fautif ; hors statut ``ok``, ``components`` et
+``connections`` sont vides. Le constructeur a gagné
+``constructor_arguments`` au catalogue (les constructeurs TESPy
+sont en ``(label, **kwargs)`` : admis = noms de paramètres de
+l'instance, mesuré) et ``solve_json_model`` accepte un catalogue
+injecté et une borne de temps, sans changer les cas JSON fournis.

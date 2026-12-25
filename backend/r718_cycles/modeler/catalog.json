@@ -2,6 +2,24 @@
  "component_count": 51,
  "components": {
   "Absorber": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_eq",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -32,6 +50,32 @@
    "power_outlets": []
   },
   "CombustionChamber": {
+   "constructor_arguments": [
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "f_nox",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "name": "lamb",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ti",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -69,6 +113,160 @@
    "power_outlets": []
   },
   "CombustionEngine": {
+   "constructor_arguments": [
+    {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "name": "Q1",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q1_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "name": "Q2",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q2_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": -1.0,
+     "min": -1000000000000.0,
+     "name": "Qloss",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Qloss_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_v_inner",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_mech",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "f_nox",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "name": "lamb",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ti",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "tiP_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2",
@@ -224,6 +422,56 @@
    ]
   },
   "Compressor": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 90.0,
+     "min": -90.0,
+     "name": "igva",
+     "quantity": "angle",
+     "si_unit": "degree",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -283,6 +531,200 @@
    "power_outlets": []
   },
   "Condenser": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_cold",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_hot",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_max",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "subcooling",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_min",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -468,6 +910,56 @@
    "power_outlets": []
   },
   "CooledAbsorber": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_eq",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2",
@@ -528,6 +1020,24 @@
    "power_outlets": []
   },
   "CycleCloser": {
+   "constructor_arguments": [
+    {
+     "max": 1e-05,
+     "min": -1000000000000.0,
+     "name": "fluid_deviation",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 0.001,
+     "min": -1000000000000.0,
+     "name": "mass_deviation",
+     "quantity": "mass_flow",
+     "si_unit": "kg/s",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -557,6 +1067,32 @@
    "power_outlets": []
   },
   "Desorber": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_eq",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "vapor_state",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -594,6 +1130,192 @@
    "power_outlets": []
   },
   "Desuperheater": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_cold",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_hot",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_max",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_min",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -772,6 +1494,64 @@
    "power_outlets": []
   },
   "DiabaticCombustionChamber": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Qloss",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "f_nox",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "name": "lamb",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ti",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -837,6 +1617,7 @@
    "power_outlets": []
   },
   "DropletSeparator": {
+   "constructor_arguments": [],
    "fluid_inlets": [
     "in1"
    ],
@@ -852,6 +1633,7 @@
    "power_outlets": []
   },
   "Drum": {
+   "constructor_arguments": [],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -868,6 +1650,24 @@
    "power_outlets": []
   },
   "Elbel0DEjector": {
+   "constructor_arguments": [
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "w",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -898,6 +1698,7 @@
    "power_outlets": []
   },
   "EquilibriumSeparator": {
+   "constructor_arguments": [],
    "fluid_inlets": [
     "in1"
    ],
@@ -913,6 +1714,64 @@
    "power_outlets": []
   },
   "FuelCell": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "e",
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": -1000000000000.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2",
@@ -982,6 +1841,32 @@
    ]
   },
   "Generator": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "delta_power",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -1018,6 +1903,24 @@
    ]
   },
   "HeatBus": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_in",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_out",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -1047,6 +1950,192 @@
    "power_outlets": []
   },
   "HeatExchanger": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_cold",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_hot",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_max",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_min",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1225,6 +2314,7 @@
    "power_outlets": []
   },
   "HeatSink": {
+   "constructor_arguments": [],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -1235,6 +2325,7 @@
    "power_outlets": []
   },
   "HeatSource": {
+   "constructor_arguments": [],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -1245,6 +2336,64 @@
    "power_outlets": []
   },
   "HeatedDesorber": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_eq",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "vapor_state",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1312,6 +2461,40 @@
    "power_outlets": []
   },
   "HemConstantPressureEjector": {
+   "constructor_arguments": [
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_diffuser",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_mix",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_nozzle",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "w",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1356,6 +2539,16 @@
    "power_outlets": []
   },
   "Merge": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_in",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1382,6 +2575,32 @@
    "power_outlets": []
   },
   "Motor": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "delta_power",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -1418,6 +2637,344 @@
    ]
   },
   "MovingBoundaryHeatExchanger": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "R_cond",
+     "quantity": "thermal_resistance",
+     "si_unit": "K/W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_cecchinato",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_g",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_l",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_sc",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_tp",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_g",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_l",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_sc",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_tp",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha_ratio",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "area_hot",
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "area_ratio",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "area_zones",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_cold",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_hot",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_max",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "phase_cold_per_section",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "phase_hot_per_section",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "re_exp_cold",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "re_exp_hot",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_pinch",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_min",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1729,6 +3286,232 @@
    "power_outlets": []
   },
   "NTUHeatExchanger": {
+   "constructor_arguments": [
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "C_r",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "NTU",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_cold",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_hot",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_max",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eps",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "flow_arrangement",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_shell_passes",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_min",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1942,6 +3725,24 @@
    "power_outlets": []
   },
   "Node": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_in",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_out",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -1977,6 +3778,192 @@
    "power_outlets": []
   },
   "ParabolicTrough": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "A",
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    {
+     "max": 2.0,
+     "min": 0.01,
+     "name": "D",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "E",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "name": "L",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q_loss",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Tamb",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 90.0,
+     "min": -90.0,
+     "name": "aoi",
+     "quantity": "angle",
+     "si_unit": "degree",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "c_1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "c_2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "darcy_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "dissipative",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "doc",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "energy_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_opt",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "hw_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "iam_1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "iam_2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 0.001,
+     "min": 1e-07,
+     "name": "ks",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000.0,
+     "min": 0.1,
+     "name": "ks_HW",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -2153,6 +4140,160 @@
    "power_outlets": []
   },
   "ParallelFlowHeatExchanger": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -2303,6 +4444,240 @@
    "power_outlets": []
   },
   "Pipe": {
+   "constructor_arguments": [
+    {
+     "max": 2.0,
+     "min": 0.01,
+     "name": "D",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "name": "L",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_ohc_group_subsurface",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_ohc_group_surface",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Tamb",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "darcy_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "dissipative",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "environment_media",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 100.0,
+     "min": 0.01,
+     "name": "flow_speed",
+     "quantity": "speed",
+     "si_unit": "m/s",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "flow_speed_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "hw_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 100.0,
+     "min": 0.001,
+     "name": "insulation_tc",
+     "quantity": "thermal_conductivity",
+     "si_unit": "W/m/K",
+     "unit": null
+    },
+    {
+     "max": 10.0,
+     "min": 0.001,
+     "name": "insulation_thickness",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 0.001,
+     "min": 1e-07,
+     "name": "ks",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000.0,
+     "min": 0.1,
+     "name": "ks_HW",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "material",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 100.0,
+     "min": 0.01,
+     "name": "pipe_depth",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "pipe_thickness",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000.0,
+     "min": 0.001,
+     "name": "wall_tc",
+     "quantity": "thermal_conductivity",
+     "si_unit": "W/m/K",
+     "unit": null
+    },
+    {
+     "max": 20.0,
+     "min": 1e-06,
+     "name": "wind_velocity",
+     "quantity": "speed",
+     "si_unit": "m/s",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -2521,6 +4896,144 @@
    "power_outlets": []
   },
   "PolynomialCompressor": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q_diss",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "dissipation_ratio",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "energy_balance_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_poly",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_poly_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_vol",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_vol_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_vol_poly",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_vol_poly_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 10000.0,
+     "min": 0.0,
+     "name": "frequency",
+     "quantity": "frequency",
+     "si_unit": "1/s",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "reference_state",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "swept_volume",
+     "quantity": "volume",
+     "si_unit": "m3",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -2657,6 +5170,176 @@
    "power_outlets": []
   },
   "PolynomialCompressorWithCooling": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q_diss",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "dissipation_ratio",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp_cooling",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "energy_balance_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "eta_recovery",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_poly",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_poly_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_vol",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_vol_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_vol_poly",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_vol_poly_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 10000.0,
+     "min": 0.0,
+     "name": "frequency",
+     "quantity": "frequency",
+     "si_unit": "1/s",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "pr_cooling",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "reference_state",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "swept_volume",
+     "quantity": "volume",
+     "si_unit": "m3",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_minimal",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -2823,6 +5506,24 @@
    "power_outlets": []
   },
   "PowerBus": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_in",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_out",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -2852,6 +5553,7 @@
    "power_outlets": []
   },
   "PowerSink": {
+   "constructor_arguments": [],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -2864,6 +5566,7 @@
    "power_outlets": []
   },
   "PowerSource": {
+   "constructor_arguments": [],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": null,
@@ -2876,6 +5579,112 @@
    ]
   },
   "Pump": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.01,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_flow_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_flow_map",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "flow_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 10000.0,
+     "min": 0.0,
+     "name": "frequency",
+     "quantity": "frequency",
+     "si_unit": "1/s",
+     "unit": null
+    },
+    {
+     "max": 10000.0,
+     "min": 0.0,
+     "name": "head",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "head_flow_map",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "head_flow_map_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -2984,6 +5793,16 @@
    "power_outlets": []
   },
   "Rectifier": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3007,6 +5826,352 @@
    "power_outlets": []
   },
   "SectionedHeatExchanger": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_per_section",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Q_sections",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "R_cond",
+     "quantity": "thermal_resistance",
+     "si_unit": "K/W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_cold_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "T_hot_sections",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_cecchinato",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char1",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char2",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_g",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_l",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_sc",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha1_tp",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_g",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_l",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_sc",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha2_tp",
+     "quantity": "heat_transfer_coefficient_per_area",
+     "si_unit": "W/m**2/K",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "alpha_ratio",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "area_hot",
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "area_ratio",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "area_zones",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp1",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp2",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_cold",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_hot",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eff_max",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "lmtd_per_section",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_sections",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "phase_cold_per_section",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "phase_hot_per_section",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr1",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr2",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "re_exp_cold",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "re_exp_hot",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "td_pinch",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_l",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_min",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "ttd_u",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta1_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta2_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"
@@ -3325,6 +6490,16 @@
    "power_outlets": []
   },
   "Separator": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_out",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3351,6 +6526,144 @@
    "power_outlets": []
   },
   "SimpleHeatExchanger": {
+   "constructor_arguments": [
+    {
+     "max": 2.0,
+     "min": 0.01,
+     "name": "D",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "name": "L",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Tamb",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "UA",
+     "quantity": "heat_transfer_coefficient",
+     "si_unit": "W/K",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_char_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "UA_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "darcy_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "dissipative",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "hw_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 0.001,
+     "min": 1e-07,
+     "name": "ks",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000.0,
+     "min": 0.1,
+     "name": "ks_HW",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lmtd",
+     "quantity": "temperature_difference",
+     "si_unit": "delta_degC",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3485,6 +6798,7 @@
    "power_outlets": []
   },
   "Sink": {
+   "constructor_arguments": [],
    "fluid_inlets": [
     "in1"
    ],
@@ -3497,6 +6811,160 @@
    "power_outlets": []
   },
   "SolarCollector": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "A",
+     "quantity": "area",
+     "si_unit": "m2",
+     "unit": null
+    },
+    {
+     "max": 2.0,
+     "min": 0.01,
+     "name": "D",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "E",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.1,
+     "name": "L",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q_loss",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "name": "Tamb",
+     "quantity": "temperature",
+     "si_unit": "kelvin",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "darcy_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "dissipative",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "energy_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_opt",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "hw_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 0.001,
+     "min": 1e-07,
+     "name": "ks",
+     "quantity": "length",
+     "si_unit": "m",
+     "unit": null
+    },
+    {
+     "max": 1000.0,
+     "min": 0.1,
+     "name": "ks_HW",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lkf_lin",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "lkf_quad",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3645,6 +7113,7 @@
    "power_outlets": []
   },
   "Source": {
+   "constructor_arguments": [],
    "fluid_inlets": [],
    "fluid_outlets": [
     "out1"
@@ -3657,6 +7126,16 @@
    "power_outlets": []
   },
   "Splitter": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_out",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3683,6 +7162,80 @@
    "power_outlets": []
   },
   "SteamTurbine": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 2.5,
+     "min": 0.4,
+     "name": "alpha",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "cone",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s_dry",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_dry_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3763,6 +7316,7 @@
    ]
   },
   "Subsystem": {
+   "constructor_arguments": [],
    "fluid_inlets": [],
    "fluid_outlets": [],
    "instantiation_error": "could not instantiate with label/defaults",
@@ -3773,6 +7327,32 @@
    "power_outlets": []
   },
   "SubsystemInterface": {
+   "constructor_arguments": [
+    {
+     "max": null,
+     "min": null,
+     "name": "num_heat_inter",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_inter",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "num_power_inter",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3809,6 +7389,56 @@
    "power_outlets": []
   },
   "Turbine": {
+   "constructor_arguments": [
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "cone",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_s_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3868,6 +7498,80 @@
    ]
   },
   "TurboCompressor": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "char_map_eta_s",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "char_map_eta_s_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "char_map_pr",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "char_map_pr_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta_s",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 90.0,
+     "min": -90.0,
+     "name": "igva",
+     "quantity": "angle",
+     "si_unit": "degree",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 1.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -3948,6 +7652,88 @@
    "power_outlets": []
   },
   "Valve": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "Kv",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Kv_analytical",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Kv_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Kv_char_analytical_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "Kv_char_group",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "dp_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.1,
+     "min": 0.0,
+     "name": "opening",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0001,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1"
    ],
@@ -4033,6 +7819,72 @@
    "power_outlets": []
   },
   "WaterElectrolyzer": {
+   "constructor_arguments": [
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "P",
+     "quantity": "power",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 0.0,
+     "min": -1000000000000.0,
+     "name": "Q",
+     "quantity": "heat",
+     "si_unit": "W",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "dp",
+     "quantity": "pressure_difference",
+     "si_unit": "Pa",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "e",
+     "quantity": "specific_energy",
+     "si_unit": "J/kg",
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": 0.0,
+     "name": "eta",
+     "quantity": "efficiency",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": null,
+     "min": null,
+     "name": "eta_char",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    },
+    {
+     "max": 1.0,
+     "min": -1000000000000.0,
+     "name": "pr",
+     "quantity": "ratio",
+     "si_unit": "1",
+     "unit": null
+    },
+    {
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "name": "zeta_d4",
+     "quantity": null,
+     "si_unit": null,
+     "unit": null
+    }
+   ],
    "fluid_inlets": [
     "in1",
     "in2"

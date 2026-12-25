@@ -15,8 +15,8 @@ Preuves mesurées à la construction (TESPy 0.12.4 épinglé) :
   rapport de pression identiques aux chiffres imprimés) ; la
   connexion de puissance explicite ``PowerSource -> Compressor``
   donne ``E`` exactement égal à la puissance compresseur ;
-- une équation utilisateur JSON remplaçant la spécification de débit
-  de référence résout le même modèle ;
+- les équations utilisateur sont rejetées sans évaluation depuis
+  l'API minimale (aucun analyseur à liste blanche encore) ;
 - sous-spécification (débit retiré) : ``TESPyNetworkError``
   comptable (« 2 required, 1 supplied »), analyse structurelle
   structurée ``underdetermined`` et journal de pré-solution ;
@@ -90,6 +90,13 @@ def test_catalog_ports_parameters_units_bounds() -> None:
     assert catalog["components"]["PowerSource"]["power_outlets"] == ["power"]
     assert (compressor["parameters"]["eta_s"]["min"],
             compressor["parameters"]["eta_s"]["max"]) == (0.0, 1.0)
+    # Arguments de construction : noms issus des paramètres d'instance.
+    splitter_args = catalog["components"]["Splitter"]["constructor_arguments"]
+    assert [a["name"] for a in splitter_args] == ["num_out"]
+    compressor_args = {a["name"] for a in compressor["constructor_arguments"]}
+    assert "eta_s" in compressor_args
+    hem_args = {a["name"] for a in hem["constructor_arguments"]}
+    assert "eta_nozzle" in hem_args
     fluid_props = catalog["connections"]["Connection"]["specifiable_properties"]
     for name in ("T", "p", "h", "m", "x"):
         assert name in fluid_props
@@ -170,26 +177,27 @@ def test_json_power_connection_carries_compressor_power() -> None:
     )
 
 
-def test_json_user_equation_replaces_reference_flow_specification() -> None:
+def test_user_equations_rejected_without_evaluation() -> None:
+    """Aucun analyseur à liste blanche : rejet explicite, expression jamais évaluée."""
+    marker = Path("/tmp/modeler_pwned_marker")
+    marker.unlink(missing_ok=True)
     model = copy.deepcopy(case_model("simple_stage"))
-    for conn in model["connections"]:
-        if conn["id"] == "ev_inlet":
-            conn.pop("specifications", None)
     model["equations"] = [
         {
-            "label": "reference_flow",
-            "expression": "ref_m - 1.0",
-            "variables": {
-                "ref_m": {"connection": "ev_inlet", "variable": "m"}
-            },
+            "label": "evil",
+            "expression": (
+                "__import__('pathlib').Path('/tmp/modeler_pwned_marker')"
+                ".write_text('pwned')"
+            ),
+            "variables": {"ref_m": {"connection": "ev_inlet", "variable": "m"}},
         }
     ]
     result = solve_json_model(model)
-    assert result["status"] == "ok", result["reason"]
-    plain = solve_json_model(case_model("simple_stage"))
-    assert result["components"]["compressor"]["P"] == pytest.approx(
-        plain["components"]["compressor"]["P"], rel=1e-9
-    )
+    assert result["status"] == "build_error"
+    assert result["errors"][0]["kind"] == "user_equations_not_supported"
+    assert result["components"] == {}
+    assert result["connections"] == {}
+    assert not marker.exists()
 
 
 def test_under_specified_model_diagnostics() -> None:

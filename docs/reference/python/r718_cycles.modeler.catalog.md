@@ -73,8 +73,9 @@ Aucune.
 ```text
 Dictionnaire sérialisable JSON : version TESPy, nombre de
 composants, entrées par nom de classe (module, ports,
-paramètres avec quantité/unité SI/bornes, erreur
-d'instanciation éventuelle) et connexions.
+paramètres avec quantité/unité SI/bornes, arguments de
+construction admis, erreur d'instanciation éventuelle) et
+connexions.
 ```
 
 **Équations**

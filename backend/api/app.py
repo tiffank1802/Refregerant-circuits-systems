@@ -20,6 +20,7 @@ from api.errors import install_error_handlers
 from api.logging_mw import install_logging
 from api.routes_maps import router as maps_router
 from api.routes_meta import router as meta_router
+from api.routes_modeler import router as modeler_router
 from api.routes_simulate import router as simulate_router
 from api.routes_water import router as water_router
 from api.schemas_http import ErrorResponse
@@ -103,7 +104,7 @@ Références :
         allow_headers=["*"],
         expose_headers=["X-Cache"],
     )
-    for router in (meta_router, simulate_router, water_router, maps_router):
+    for router in (meta_router, simulate_router, water_router, maps_router, modeler_router):
         app.include_router(router, prefix=API_PREFIX, responses=_ERROR_RESPONSES)
     return app
 

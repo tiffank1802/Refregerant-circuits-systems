@@ -12,6 +12,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `api.presets` | [api.presets](api.presets.md) |
 | `api.routes_maps` | [api.routes_maps](api.routes_maps.md) |
 | `api.routes_meta` | [api.routes_meta](api.routes_meta.md) |
+| `api.routes_modeler` | [api.routes_modeler](api.routes_modeler.md) |
 | `api.routes_simulate` | [api.routes_simulate](api.routes_simulate.md) |
 | `api.routes_water` | [api.routes_water](api.routes_water.md) |
 | `api.runtime` | [api.runtime](api.runtime.md) |
@@ -75,6 +76,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.graphs` | [r718_cycles.graphs](r718_cycles.graphs.md) |
 | `r718_cycles.modeler.catalog` | [r718_cycles.modeler.catalog](r718_cycles.modeler.catalog.md) |
 | `r718_cycles.modeler.json_model` | [r718_cycles.modeler.json_model](r718_cycles.modeler.json_model.md) |
+| `r718_cycles.modeler.validation` | [r718_cycles.modeler.validation](r718_cycles.modeler.validation.md) |
 | `r718_cycles.optimization.intermediate_pressure` | [r718_cycles.optimization.intermediate_pressure](r718_cycles.optimization.intermediate_pressure.md) |
 | `r718_cycles.props` | [r718_cycles.props](r718_cycles.props.md) |
 | `r718_cycles.sweeps.maps` | [r718_cycles.sweeps.maps](r718_cycles.sweeps.maps.md) |

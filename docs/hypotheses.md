@@ -1636,6 +1636,35 @@ Aucune validation de complétude des spécifications ici : la
 sous/sur-spécification est le fait du solveur et de ses
 diagnostics (voir ``specification_diagnostics``).
 
+### `solve_json_model`
+
+**Hypothèses**
+
+``catalog`` a la forme de ``generate_catalog`` ; le modèle
+JSON respecte le schéma du module hors les défauts que la
+validation rapporte.
+
+**Limites**
+
+Le dépassement de borne abandonne le résultat du fil de
+résolution sans le tuer (il se termine seul, ignoré) ; les
+équations utilisateur restent rejetées faute d'analyseur.
+
+## backend/r718_cycles/modeler/validation.py
+
+### `validate_model`
+
+**Hypothèses**
+
+Le catalogue vient de ``generate_catalog`` (schéma complet) ;
+un catalogue partiel dégrade les contrôles *_de* port en
+listes vides plutôt qu'en exception.
+
+**Limites**
+
+La complétude des spécifications (modèle sous/sur-spécifié)
+n'est pas jugée ici : c'est le diagnostic du solveur.
+
 ## backend/r718_cycles/optimization/intermediate_pressure.py
 
 ### `IntermediatePressureOptimum`

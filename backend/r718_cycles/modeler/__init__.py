@@ -1,12 +1,12 @@
-"""Spike de modélisateur graphique TESPy générique (hors API et frontend).
+"""Modélisateur graphique TESPy générique (pré-traitement/solveur/post-traitement).
 
-Faisabilité uniquement : catalogue de composants par introspection
-(``catalog``), modèle JSON (composants, connexions, spécifications,
-équations utilisateur, positions) construit et résolu en réseau
-TESPy (``json_model``), cas de référence en données JSON
-(``cases/``). Aucun branchement au registre ``TOPOLOGIES``, à l'API
-ou au frontend ; les propositions d'architecture et de jalons sont
-dans ``docs/modeler_spike.md``.
+Catalogue de composants par introspection (``catalog``), validation
+structurelle pilotée par le catalogue (``validation``), modèle JSON
+(composants, connexions, spécifications, positions) construit et
+résolu en réseau TESPy (``json_model``), cas de référence en données
+JSON (``cases/``). L'API minimale du modélisateur est servie par
+``api.routes_modeler`` ; la proposition d'architecture et les jalons
+sont dans ``docs/modeler_spike.md``.
 """
 
 from r718_cycles.modeler.catalog import discover_component_classes, generate_catalog
@@ -17,8 +17,10 @@ from r718_cycles.modeler.json_model import (
     solve_json_model,
     specification_diagnostics,
 )
+from r718_cycles.modeler.validation import LIMITS, validate_model
 
 __all__ = [
+    "LIMITS",
     "build_network",
     "case_model",
     "discover_component_classes",
@@ -26,4 +28,5 @@ __all__ = [
     "generate_catalog",
     "solve_json_model",
     "specification_diagnostics",
+    "validate_model",
 ]

@@ -15,7 +15,12 @@ par défaut du conteneur (±1e12) quand le composant n'en déclare pas
 de plus serrées ; les ports des nœuds à nombre variable (``Merge``,
 ``Splitter``, ``PowerBus``) dépendent des arguments de construction
 (``num_in``/``num_out``), le catalogue les lit sur une instance aux
-valeurs par défaut et rapporte ces valeurs.
+valeurs par défaut et rapporte ces valeurs. Les constructeurs TESPy
+sont tous de la forme ``(label, **kwargs)`` : les arguments de
+construction admis sont les noms des paramètres de l'instance
+(mesuré : ``eta_s``, ``num_out``, ``eta_nozzle`` acceptés à la
+construction), exposés comme ``constructor_arguments`` pour que la
+validation du modèle reste entièrement pilotée par le catalogue.
 """
 
 from __future__ import annotations
@@ -166,6 +171,7 @@ def _component_entry(name: str, cls: type) -> dict[str, Any]:
         "power_inlets": [],
         "power_outlets": [],
         "parameters": {},
+        "constructor_arguments": [],
         "instantiation_error": None,
     }
     instance = _instantiate(cls)
@@ -190,6 +196,11 @@ def _component_entry(name: str, cls: type) -> dict[str, Any]:
         entry["instantiation_error"] = f"get_parameters failed: {exc}"
         return entry
     entry["parameters"] = {k: _parameter_entry(v) for k, v in sorted(params.items())}
+    # Constructeurs TESPy (label, **kwargs) : les arguments admis sont
+    # les noms de paramètres de l'instance (voir docstring du module).
+    entry["constructor_arguments"] = [
+        {"name": name, **params} for name, params in entry["parameters"].items()
+    ]
     return entry
 
 
@@ -225,8 +236,9 @@ def generate_catalog() -> dict[str, Any]:
     Sorties (unités) :
         Dictionnaire sérialisable JSON : version TESPy, nombre de
         composants, entrées par nom de classe (module, ports,
-        paramètres avec quantité/unité SI/bornes, erreur
-        d'instanciation éventuelle) et connexions.
+        paramètres avec quantité/unité SI/bornes, arguments de
+        construction admis, erreur d'instanciation éventuelle) et
+        connexions.
 
     Équations :
         Aucune : introspection seule.
