@@ -71,11 +71,30 @@ export interface ModelConnectionJson {
   initial_guesses?: Record<string, number>;
 }
 
+/** Terme d'un indicateur de performance : paramètre résolu d'un composant. */
+export interface PerformanceTerm {
+  component: string;
+  quantity: string;
+  /** +1 par défaut ; -1 pour une grandeur au signe inversé (ex. Q rejeté). */
+  sign?: 1 | -1;
+}
+
+/**
+ * Indicateur-ratio du modèle (ex. COP = chaleur utile / puissances
+ * absorbées) : termes structurés uniquement, jamais d'expression.
+ */
+export interface PerformanceIndicator {
+  id: string;
+  numerator: PerformanceTerm;
+  denominator: PerformanceTerm[];
+}
+
 export interface ModelJson {
   name?: string;
   units?: Record<string, string>;
   components: ModelComponentJson[];
   connections: ModelConnectionJson[];
+  performance?: PerformanceIndicator[];
   equations?: unknown;
 }
 
@@ -99,6 +118,8 @@ export interface ModelSolveResponse {
   converged: boolean;
   components: Record<string, Record<string, number | null>>;
   connections: Record<string, Record<string, number | null>>;
+  /** Valeurs des indicateurs du modèle (``null`` si terme absent/nul). */
+  performance: Record<string, number | null>;
   positions: Record<string, { x: number; y: number }>;
   diagnostics: unknown;
   errors: ModelError[];
@@ -433,3 +454,21 @@ export function formatBound(value: number | null | undefined): string {
  * défaut) : correspondance volontairement grossière par inclusion de nom,
  * le glyphe exact n'est qu'un habillage — aucune forme n'en dépend.
  */
+
+/** Pose (ou retire si la liste est vide) les indicateurs de performance. */
+export function setPerformanceIndicators(
+  model: ModelJson,
+  indicators: readonly PerformanceIndicator[],
+): ModelJson {
+  const next = cloneModel(model);
+  if (indicators.length > 0) {
+    next.performance = indicators.map((indicator) => ({
+      id: indicator.id,
+      numerator: { ...indicator.numerator },
+      denominator: indicator.denominator.map((term) => ({ ...term })),
+    }));
+  } else {
+    delete next.performance;
+  }
+  return next;
+}

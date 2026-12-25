@@ -17,6 +17,7 @@ import {
   basisOf,
   buildCompareParams,
   compareRowValues,
+  csvCell,
   type CompareConditions,
   type CompareRowValues,
 } from "./compareHelpers";
@@ -38,11 +39,6 @@ const QUANTITY_DEFS: { key: CompareQuantityKey; header: string; chartTitle: stri
   { key: "wue", header: "WUE [L/kWh]", chartTitle: "Water usage effectiveness [L/kWh]" },
   { key: "exergy", header: "Exergy eff.", chartTitle: "Exergy efficiency" },
 ];
-
-function csvCell(value: string | number | null): string {
-  const text = value === null ? "" : String(value);
-  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
 
 export interface ComparisonPageProps {
   client: CycleClient;

@@ -46,6 +46,10 @@ export function jPerKgKToKjPerKgK(jPerKgK: number): number {
   return jPerKgK / 1000;
 }
 
+export function kjPerKgKToJPerKgK(kjPerKgK: number): number {
+  return kjPerKgK * 1000;
+}
+
 /** Débit volumique m3/s -> L/s. */
 export function m3sToLps(m3s: number): number {
   return m3s * 1000;
@@ -110,6 +114,8 @@ export interface ConnectionQuantity {
   unit: string;
   /** Valeur SI -> valeur affichée. */
   toDisplay: (siValue: number) => number;
+  /** Valeur affichée -> valeur SI (inverse exact de ``toDisplay``). */
+  fromDisplay: (displayValue: number) => number;
   /** Valeur SI -> texte formaté (jamais de conversion à la main). */
   format: (siValue: number | null | undefined) => string;
 }
@@ -119,11 +125,11 @@ export interface ConnectionQuantity {
  * l'ordre p, T, h, s, x, m (+ E pour les connexions de puissance).
  */
 export const CONNECTION_QUANTITIES: ConnectionQuantity[] = [
-  { key: "p", label: "Pressure p", unit: "kPa", toDisplay: pascalToKilopascal, format: fmtPressureKPa },
-  { key: "T", label: "Temperature T", unit: "°C", toDisplay: kelvinToCelsius, format: fmtTempC },
-  { key: "h", label: "Enthalpy h", unit: "kJ/kg", toDisplay: jPerKgToKjPerKg, format: fmtEnthalpyKjPerKg },
-  { key: "s", label: "Entropy s", unit: "kJ/(kg·K)", toDisplay: jPerKgKToKjPerKgK, format: fmtEntropyKjPerKgK },
-  { key: "x", label: "Vapour quality x", unit: "—", toDisplay: (v) => v, format: fmtDimensionless },
-  { key: "m", label: "Mass flow m", unit: "kg/s", toDisplay: (v) => v, format: fmtMassFlowKgPerS },
-  { key: "E", label: "Power E", unit: "kW", toDisplay: wattsToKilowatts, format: fmtPowerKW },
+  { key: "p", label: "Pressure p", unit: "kPa", toDisplay: pascalToKilopascal, fromDisplay: kilopascalToPascal, format: fmtPressureKPa },
+  { key: "T", label: "Temperature T", unit: "°C", toDisplay: kelvinToCelsius, fromDisplay: celsiusToKelvin, format: fmtTempC },
+  { key: "h", label: "Enthalpy h", unit: "kJ/kg", toDisplay: jPerKgToKjPerKg, fromDisplay: kjPerKgToJPerKg, format: fmtEnthalpyKjPerKg },
+  { key: "s", label: "Entropy s", unit: "kJ/(kg·K)", toDisplay: jPerKgKToKjPerKgK, fromDisplay: kjPerKgKToJPerKgK, format: fmtEntropyKjPerKgK },
+  { key: "x", label: "Vapour quality x", unit: "—", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtDimensionless },
+  { key: "m", label: "Mass flow m", unit: "kg/s", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtMassFlowKgPerS },
+  { key: "E", label: "Power E", unit: "kW", toDisplay: wattsToKilowatts, fromDisplay: kilowattsToWatts, format: fmtPowerKW },
 ];

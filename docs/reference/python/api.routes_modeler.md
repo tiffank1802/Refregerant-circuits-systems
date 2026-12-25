@@ -34,4 +34,16 @@ Structural constraint analysis of a model JSON, without solving.
 ## `def post_model_diagram(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
 
 Thermodynamic diagram curves (p-h / T-s families) for a pure fluid.
+
+## `def post_model_sweep(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
+
+Start a parametric sweep of one model input as a cancellable job.
+
+## `def get_model_sweep(sweep_id: str) -> dict[str, Any]`
+
+Poll one parametric sweep job (progress and per-point results).
+
+## `def post_model_sweep_cancel(sweep_id: str) -> dict[str, Any]`
+
+Cancel a running parametric sweep job (cooperative, between points).
 <!-- GENERATED:end -->

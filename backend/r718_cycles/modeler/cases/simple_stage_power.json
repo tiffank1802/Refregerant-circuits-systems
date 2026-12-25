@@ -23,5 +23,9 @@
     {"id": "cond_outlet", "from": {"component": "condenser", "port": "out1"}, "to": {"component": "valve", "port": "in1"}, "specifications": {"T": 318.15, "x": 0.0}},
     {"id": "evap_inlet", "from": {"component": "valve", "port": "out1"}, "to": {"component": "closer", "port": "in1"}},
     {"id": "elec", "kind": "power", "from": {"component": "grid", "port": "power"}, "to": {"component": "compressor", "port": "power"}}
+  ],
+  "performance": [
+    {"id": "COP", "numerator": {"component": "evaporator", "quantity": "Q"},
+     "denominator": [{"component": "compressor", "quantity": "P"}]}
   ]
 }

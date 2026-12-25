@@ -2267,3 +2267,146 @@ body,
 .studio-profiles-point:focus {
   outline: none;
 }
+
+/* Studio : éditeur d'indicateurs de performance (ratios structurés). */
+.studio-performance-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px 2px;
+}
+.studio-perf-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.studio-perf-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio-perf-head input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-weight: 600;
+  padding: 4px 6px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  background: #ffffff;
+}
+.studio-perf-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.studio-perf-term {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.studio-perf-term select,
+.studio-perf-term input {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-primary);
+  max-width: 150px;
+}
+.studio-perf-add {
+  align-self: flex-start;
+}
+
+/* Studio : étude paramétrique (balayage une entrée, tâche annulable). */
+.studio-sweep {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 2px 2px;
+}
+.studio-sweep-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio-sweep-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.studio-sweep-field select,
+.studio-sweep-field input {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 5px 6px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text-primary);
+}
+.studio-sweep-field input {
+  width: 110px;
+}
+.studio-sweep-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.studio-sweep-outputs {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.studio-sweep-output-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 170px;
+}
+.studio-sweep-output-group h5 {
+  margin: 0 0 2px;
+}
+.studio-sweep-output-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.studio-sweep-status {
+  margin: 0;
+}
+.studio-sweep-chart-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.studio-sweep-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--separator);
+  border-radius: 12px;
+  background: #ffffff;
+}

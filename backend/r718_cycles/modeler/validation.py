@@ -181,6 +181,11 @@ def validate_model(model: Any, catalog: Mapping[str, Any]) -> list[dict[str, Any
         add(_error("model_too_large", f"at most {MAX_CONNECTIONS} connections are allowed", field="connections"))
     known = _validate_components(components, catalog, add)
     _validate_connections(connections, catalog, known, add)
+    # Import paresseux : ``performance`` importe les helpers de ce module
+    # et le budget de lignes (300) interdit l'inverse au niveau module.
+    from r718_cycles.modeler.performance import validate_performance
+
+    validate_performance(model.get("performance"), known, add)
     return errors
 
 

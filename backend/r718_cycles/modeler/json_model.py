@@ -25,7 +25,13 @@ Schéma du modèle (unités SI par défaut, surchargeables par le champ
   validation (``modeler.validation``) — aucun analyseur à liste
   blanche n'existe encore, donc aucune expression fournie par
   l'entrée n'est évaluée, nulle part ; le champ est réservé aux
-  jalons suivants de l'architecture proposée.
+  jalons suivants de l'architecture proposée ;
+- ``performance`` (optionnel) : liste d'indicateurs-ratio structurés
+  (``id``, numérateur et termes de dénominateur ``{component,
+  quantity, sign?}`` désignant des paramètres résolus du catalogue —
+  aucune expression) calculés sur le résultat ``ok`` et rendus dans
+  le champ ``performance`` de la réponse (``None`` si un terme manque
+  ou si le dénominateur est nul) ; voir ``modeler.performance``.
 
 Le constructeur ne contient aucune topologie de cycle : les cas
 fournis (``cases/*.json``) sont de simples données confrontées aux
@@ -51,6 +57,7 @@ from tespy.networks import Network
 
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
 from r718_cycles.modeler.catalog import discover_component_classes, generate_catalog
+from r718_cycles.modeler.performance import compute_performance
 from r718_cycles.modeler.validation import validate_model
 
 _DEFAULT_UNITS: dict[str, str] = {
@@ -271,7 +278,7 @@ def _empty_result(status: str, reason: str | None) -> dict[str, Any]:
     return {
         "status": status, "reason": reason, "converged": False,
         "connections": {}, "components": {}, "positions": {},
-        "diagnostics": None, "errors": [],
+        "performance": {}, "diagnostics": None, "errors": [],
     }
 
 
@@ -308,7 +315,9 @@ def _solve_validated(model: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "status": "ok", "reason": None, "converged": True,
         "connections": extracted["connections"], "components": extracted["components"],
-        "positions": built.positions, "diagnostics": _diagnostics(built.network),
+        "positions": built.positions,
+        "performance": compute_performance(model, extracted["components"]),
+        "diagnostics": _diagnostics(built.network),
         "errors": [],
     }
 

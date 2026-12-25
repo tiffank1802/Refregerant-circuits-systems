@@ -119,3 +119,9 @@ export function compareRowValues(
     exergy: item.criteria?.values?.["exergy_efficiency"] ?? null,
   };
 }
+
+/** Échappe une cellule CSV (guillemets doublés, champ cité si besoin). */
+export function csvCell(value: string | number | null): string {
+  const text = value === null ? "" : String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}

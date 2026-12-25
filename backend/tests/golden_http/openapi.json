@@ -2497,6 +2497,200 @@
         ]
       }
     },
+    "/api/v1/model/sweep": {
+      "post": {
+        "description": "Start a parametric sweep of one model input as a cancellable job.",
+        "operationId": "post_model_sweep_api_v1_model_sweep_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Model Sweep Api V1 Model Sweep Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Post Model Sweep",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
+    "/api/v1/model/sweep/{sweep_id}": {
+      "get": {
+        "description": "Poll one parametric sweep job (progress and per-point results).",
+        "operationId": "get_model_sweep_api_v1_model_sweep__sweep_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sweep_id",
+            "required": true,
+            "schema": {
+              "title": "Sweep Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Model Sweep Api V1 Model Sweep  Sweep Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Model Sweep",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
+    "/api/v1/model/sweep/{sweep_id}/cancel": {
+      "post": {
+        "description": "Cancel a running parametric sweep job (cooperative, between points).",
+        "operationId": "post_model_sweep_cancel_api_v1_model_sweep__sweep_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sweep_id",
+            "required": true,
+            "schema": {
+              "title": "Sweep Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Model Sweep Cancel Api V1 Model Sweep  Sweep Id  Cancel Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Post Model Sweep Cancel",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
     "/api/v1/model/template/{name}": {
       "get": {
         "description": "One shipped reference model, by closed-list name only.",

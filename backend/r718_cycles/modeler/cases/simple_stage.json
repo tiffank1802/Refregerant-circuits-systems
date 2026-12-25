@@ -21,5 +21,9 @@
     {"id": "comp_discharge", "from": {"component": "compressor", "port": "out1"}, "to": {"component": "condenser", "port": "in1"}},
     {"id": "cond_outlet", "from": {"component": "condenser", "port": "out1"}, "to": {"component": "valve", "port": "in1"}, "specifications": {"T": 318.15, "x": 0.0}},
     {"id": "evap_inlet", "from": {"component": "valve", "port": "out1"}, "to": {"component": "closer", "port": "in1"}}
+  ],
+  "performance": [
+    {"id": "COP", "numerator": {"component": "evaporator", "quantity": "Q"},
+     "denominator": [{"component": "compressor", "quantity": "P"}]}
   ]
 }

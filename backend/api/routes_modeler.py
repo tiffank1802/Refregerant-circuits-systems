@@ -14,11 +14,20 @@ taille de corps et de modèle limitées, borne de temps de résolution
 (``settings.request_timeout_s``, statut ``timeout`` sans valeurs).
 Les erreurs de validation sont structurées et pointent le composant
 ou la connexion fautif ; hors statut ``ok``, aucune valeur de
-résultat n'est rapportée.
+résultat n'est rapportée. Les études paramétriques (``/sweep``)
+tournent en tâche asynchrone annulable : le modèle de base n'est
+jamais muté, les points sont résolus séquentiellement avec démarrage
+à chaud, et les tâches terminées sont perdues au redémarrage.
 """
 
 from __future__ import annotations
 
+import copy
+import math
+import threading
+import uuid
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any
 
@@ -29,6 +38,13 @@ from r718_cycles.modeler.analysis import analyze_model
 from r718_cycles.modeler.diagrams import diagram_data
 from r718_cycles.modeler.catalog import generate_catalog
 from r718_cycles.modeler.json_model import case_model, solve_json_model
+from r718_cycles.modeler.sweep import (
+    DEFAULT_TIME_BUDGET_S,
+    MAX_TIME_BUDGET_S,
+    SweepSpecError,
+    run_sweep,
+    validate_sweep_spec,
+)
 from r718_cycles.modeler.validation import LIMITS, validate_model
 from r718_cycles.props import coolprop_fluid_names
 
@@ -222,5 +238,168 @@ def post_model_diagram(request: Request, payload: Any = Body(...)) -> dict[str, 
         domain,
     )
 
+
+
+@dataclass
+class _SweepJob:
+    """Tâche de balayage asynchrone : progression visible, annulation réelle."""
+
+    sweep_id: str
+    status: str
+    n_points: int
+    points: list[dict[str, Any]] = field(default_factory=list)
+    error: str | None = None
+    cancel_event: threading.Event = field(default_factory=threading.Event)
+
+
+_SWEEP_JOBS: dict[str, _SweepJob] = {}
+_SWEEP_JOBS_LOCK = threading.Lock()
+_MAX_SWEEP_JOBS = 32
+
+
+def _find_sweep_job(sweep_id: str) -> _SweepJob:
+    """Tâche par id, sinon 404 structurée."""
+    with _SWEEP_JOBS_LOCK:
+        job = _SWEEP_JOBS.get(sweep_id)
+    if job is None:
+        raise ApiError(404, "unknown_sweep", f"unknown sweep {sweep_id!r}", field="sweep_id")
+    return job
+
+
+def _sweep_snapshot(job: _SweepJob) -> dict[str, Any]:
+    """Instantané JSON de la tâche (points copiés sous verrou)."""
+    with _SWEEP_JOBS_LOCK:
+        return {
+            "sweep_id": job.sweep_id,
+            "status": job.status,
+            "n_points": job.n_points,
+            "points": list(job.points),
+            "error": job.error,
+        }
+
+
+def _append_sweep_point(job: _SweepJob, point: dict[str, Any]) -> None:
+    """Ajoute un point résolu à la progression visible de la tâche."""
+    with _SWEEP_JOBS_LOCK:
+        job.points.append(point)
+
+
+def _run_sweep_job(
+    job: _SweepJob,
+    model: Any,
+    vary: Any,
+    values: list[float],
+    catalog: dict[str, Any],
+    point_timeout_s: float | None,
+    time_budget_s: float,
+) -> None:
+    """Exécute le balayage en fil dédié et clôt le statut de la tâche."""
+    try:
+        result = run_sweep(
+            model,
+            vary,
+            values,
+            catalog=catalog,
+            point_timeout_s=point_timeout_s,
+            time_budget_s=time_budget_s,
+            should_cancel=job.cancel_event.is_set,
+            on_point=lambda point: _append_sweep_point(job, point),
+        )
+        with _SWEEP_JOBS_LOCK:
+            job.status = "completed" if result["status"] == "ok" else result["status"]
+    except Exception as exc:  # jamais de 500 opaque côté tâche asynchrone
+        with _SWEEP_JOBS_LOCK:
+            job.status = "error"
+            job.error = f"{type(exc).__name__}: {exc}"
+
+
+def _sweep_budget(body: Mapping[str, Any]) -> float:
+    """Budget de temps total depuis le corps (défaut borné, sinon 422)."""
+    raw = body.get("time_budget_s")
+    if raw is None:
+        return DEFAULT_TIME_BUDGET_S
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(float(raw)) or not 0 < float(raw) <= MAX_TIME_BUDGET_S:
+        raise SweepSpecError(f"time_budget_s must be a finite number in (0, {MAX_TIME_BUDGET_S}]")
+    return float(raw)
+
+
+# Rôle : Lancer une étude paramétrique (une entrée variée) en tâche
+#     asynchrone annulable ; jamais de mutation du modèle de base.
+# Entrées (unités) : Corps {model, vary, values (SI), time_budget_s?} ;
+#     borne par point = settings.request_timeout_s (secondes).
+# Sorties (unités) : {sweep_id, status, n_points, points, error} ;
+#     progression par GET /sweep/{id}, annulation par POST cancel.
+# Équations : Celles des composants TESPy (modeler.sweep).
+# Hypothèses : Spécification validée ici (422 sinon) avant le fil.
+# Limites : Tâches en mémoire, perdues au redémarrage ; registre borné.
+# Statuts : 200 running au lancement ; 422 invalid_sweep ; 413 corps.
+# Références : r718_cycles.modeler.sweep.run_sweep
+@router.post("/sweep")
+def post_model_sweep(request: Request, payload: Any = Body(...)) -> dict[str, Any]:
+    """Start a parametric sweep of one model input as a cancellable job."""
+    _check_body_size(request)
+    body = payload if isinstance(payload, dict) else {}
+    model, vary, values = body.get("model"), body.get("vary"), body.get("values")
+    try:
+        validate_sweep_spec(model, vary, values)
+        time_budget_s = _sweep_budget(body)
+    except SweepSpecError as exc:
+        raise ApiError(422, "invalid_sweep", str(exc), field="sweep") from exc
+    job = _SweepJob(sweep_id=uuid.uuid4().hex, status="running", n_points=len(values))
+    with _SWEEP_JOBS_LOCK:
+        while len(_SWEEP_JOBS) >= _MAX_SWEEP_JOBS:
+            finished = [key for key, other in _SWEEP_JOBS.items() if other.status != "running"]
+            if not finished:
+                break
+            del _SWEEP_JOBS[finished[0]]
+        _SWEEP_JOBS[job.sweep_id] = job
+    thread = threading.Thread(
+        target=_run_sweep_job,
+        args=(
+            job,
+            copy.deepcopy(model),
+            copy.deepcopy(vary),
+            list(values),
+            _catalog(),
+            request.app.state.settings.request_timeout_s,
+            time_budget_s,
+        ),
+        daemon=True,
+        name=f"model-sweep-{job.sweep_id[:8]}",
+    )
+    thread.start()
+    return _sweep_snapshot(job)
+
+
+# Rôle : Lire la progression/résultat d'une tâche de balayage.
+# Entrées (unités) : sweep_id du lancement.
+# Sorties (unités) : {sweep_id, status, n_points, points, error} ;
+#     status running/completed/cancelled/timeout/invalid/error.
+# Équations : Aucune : lecture de l'instantané de la tâche.
+# Hypothèses : Id émis par POST /sweep dans ce processus.
+# Limites : Voir POST /sweep (mémoire, redémarrage).
+# Statuts : 200, ou 404 unknown_sweep.
+# Références : _sweep_snapshot ci-dessus.
+@router.get("/sweep/{sweep_id}")
+def get_model_sweep(sweep_id: str) -> dict[str, Any]:
+    """Poll one parametric sweep job (progress and per-point results)."""
+    return _sweep_snapshot(_find_sweep_job(sweep_id))
+
+
+# Rôle : Demander l'annulation d'une tâche de balayage en cours.
+# Entrées (unités) : sweep_id du lancement.
+# Sorties (unités) : Instantané courant ; le fil s'arrête entre les
+#     points et les points restants deviennent ``skipped``.
+# Équations : Aucune : drapeau coopératif pour le fil de la tâche.
+# Hypothèses : Annulation déjà consommée = sans effet.
+# Limites : Un point en cours se termine (borne par point).
+# Statuts : 200, ou 404 unknown_sweep.
+# Références : r718_cycles.modeler.sweep.run_sweep (should_cancel).
+@router.post("/sweep/{sweep_id}/cancel")
+def post_model_sweep_cancel(sweep_id: str) -> dict[str, Any]:
+    """Cancel a running parametric sweep job (cooperative, between points)."""
+    job = _find_sweep_job(sweep_id)
+    job.cancel_event.set()
+    return _sweep_snapshot(job)
 
 __all__ = ["MAX_BODY_BYTES", "TEMPLATE_NAMES", "router"]

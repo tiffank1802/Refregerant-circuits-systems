@@ -28,5 +28,9 @@
     {"id": "pump_out", "from": {"component": "pump", "port": "out1"}, "to": {"component": "ejector", "port": "in1"}},
     {"id": "sep_liquid", "from": {"component": "separator", "port": "out1"}, "to": {"component": "valve", "port": "in1"}},
     {"id": "valve_out", "from": {"component": "valve", "port": "out1"}, "to": {"component": "closer", "port": "in1"}}
+  ],
+  "performance": [
+    {"id": "COP", "numerator": {"component": "evaporator", "quantity": "Q"},
+     "denominator": [{"component": "compressor", "quantity": "P"}, {"component": "pump", "quantity": "P"}]}
   ]
 }

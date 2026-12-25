@@ -21,6 +21,7 @@ import type {
   ModelSolveResponse,
   ModelValidateResponse,
 } from "../state/modeler";
+import type { SweepSnapshot, SweepStartRequest } from "../state/sweep";
 
 export type TopologySpec = components["schemas"]["TopologySpecOut"];
 export type TopologyList = components["schemas"]["TopologyListOut"];
@@ -56,6 +57,9 @@ export interface CycleClient {
   solveModel(model: ModelJson): Promise<ModelSolveResponse>;
   analyzeModel(model: ModelJson): Promise<ModelAnalysisResponse>;
   getModelDiagram(request: DiagramRequest): Promise<DiagramResponse>;
+  startModelSweep(body: SweepStartRequest): Promise<SweepSnapshot>;
+  getModelSweep(sweepId: string): Promise<SweepSnapshot>;
+  cancelModelSweep(sweepId: string): Promise<SweepSnapshot>;
 }
 
 export class ApiError extends Error {
@@ -159,6 +163,21 @@ export class ApiClient implements CycleClient {
 
   getModelDiagram(request: DiagramRequest): Promise<DiagramResponse> {
     return this.request("POST", "/model/diagram", request) as Promise<DiagramResponse>;
+  }
+
+  startModelSweep(body: SweepStartRequest): Promise<SweepSnapshot> {
+    return this.request("POST", "/model/sweep", body) as Promise<SweepSnapshot>;
+  }
+
+  getModelSweep(sweepId: string): Promise<SweepSnapshot> {
+    return this.request("GET", `/model/sweep/${encodeURIComponent(sweepId)}`) as Promise<SweepSnapshot>;
+  }
+
+  cancelModelSweep(sweepId: string): Promise<SweepSnapshot> {
+    return this.request(
+      "POST",
+      `/model/sweep/${encodeURIComponent(sweepId)}/cancel`,
+    ) as Promise<SweepSnapshot>;
   }
 
   private async request(

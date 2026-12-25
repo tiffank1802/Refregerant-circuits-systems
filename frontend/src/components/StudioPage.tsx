@@ -41,6 +41,9 @@ import {
 import { circuitFromStudioModel } from "./circuit/adapters";
 import { CircuitCanvas } from "./circuit/CircuitCanvas";
 import { SetupBlock } from "./SetupBlock";
+import { setPerformanceIndicators } from "../state/modeler";
+import { StudioPerformanceEditor } from "./StudioPerformanceEditor";
+import { StudioSweep } from "./StudioSweep";
 import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
 import { StudioProfiles } from "./StudioProfiles";
 import { computeBranches } from "../state/branches";
@@ -631,6 +634,18 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
           rows={componentRows}
         />
       ) : null}
+      {Object.keys(result.performance).length > 0 ? (
+        <StudioTable
+          caption="Performance"
+          firstColumnHeader="indicator"
+          columns={[{ key: "value", header: "value", unit: "—", numeric: true }]}
+          rows={Object.entries(result.performance).map(([id, value]) => ({
+            id,
+            label: id,
+            values: { value },
+          }))}
+        />
+      ) : null}
     </div>
   );
 }
@@ -650,7 +665,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [solveResult, setSolveResult] = useState<ModelSolveResponse | null>(null);
   const [analysis, setAnalysis] = useState<ModelAnalysisResponse | null>(null);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
-  const [bottomTab, setBottomTab] = useState<"results" | "profiles" | "ph" | "ts">("results");
+  const [bottomTab, setBottomTab] = useState<"results" | "profiles" | "sweep" | "ph" | "ts">("results");
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
@@ -1144,6 +1159,17 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               />
             </SetupBlock>
           ) : null}
+          {model !== null ? (
+            <SetupBlock id="performance" title="Performance">
+              <StudioPerformanceEditor
+                model={model}
+                catalog={catalog}
+                onChange={(indicators) => {
+                  editModel(setPerformanceIndicators(model, indicators));
+                }}
+              />
+            </SetupBlock>
+          ) : null}
         </aside>
       </div>
 
@@ -1154,6 +1180,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               [
                 ["results", "Results"],
                 ["profiles", "Profiles"],
+                ["sweep", "Sweep"],
                 ["ph", "p–h diagram"],
                 ["ts", "T–s diagram"],
               ] as const
@@ -1221,6 +1248,8 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 setSelection(id === null ? null : { kind: "connection", id })
               }
             />
+          ) : bottomTab === "sweep" ? (
+            <StudioSweep client={client} model={model} catalog={catalog} />
           ) : (
             <StudioDiagram client={client} fluid={modelFluid} diagram={bottomTab} points={okPoints} />
           )}
