@@ -10,8 +10,10 @@
         "label": "cooling load",
         "mass_flow_kg_per_s": null,
         "source": "load",
+        "source_port": "out",
         "state_role": null,
-        "target": "evaporator"
+        "target": "evaporator",
+        "target_port": "hot_in"
       },
       {
         "flow_key": "Q_cond_W",
@@ -20,8 +22,10 @@
         "label": "condenser heat",
         "mass_flow_kg_per_s": null,
         "source": "condenser",
+        "source_port": "hot_out",
         "state_role": null,
-        "target": "heat_sink"
+        "target": "heat_sink",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -30,8 +34,10 @@
         "label": "evap_outlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "evaporator",
+        "source_port": "refrigerant_out",
         "state_role": "evap_outlet",
-        "target": "compressor_1"
+        "target": "compressor_1",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -40,8 +46,10 @@
         "label": "comp1_discharge",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "compressor_1",
+        "source_port": "discharge",
         "state_role": "comp1_discharge",
-        "target": "intercooler_1"
+        "target": "intercooler_1",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -50,8 +58,10 @@
         "label": "intercooler1_outlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "intercooler_1",
+        "source_port": "refrigerant_out",
         "state_role": "intercooler1_outlet",
-        "target": "compressor_2"
+        "target": "compressor_2",
+        "target_port": "suction"
       },
       {
         "flow_key": "Q_int_1_W",
@@ -60,8 +70,10 @@
         "label": "intercooler heat",
         "mass_flow_kg_per_s": null,
         "source": "intercooler_1",
+        "source_port": "hot_out",
         "state_role": null,
-        "target": "heat_sink"
+        "target": "heat_sink",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -70,8 +82,10 @@
         "label": "comp2_discharge",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "compressor_2",
+        "source_port": "discharge",
         "state_role": "comp2_discharge",
-        "target": "intercooler_2"
+        "target": "intercooler_2",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -80,8 +94,10 @@
         "label": "intercooler2_outlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "intercooler_2",
+        "source_port": "refrigerant_out",
         "state_role": "intercooler2_outlet",
-        "target": "compressor_3"
+        "target": "compressor_3",
+        "target_port": "suction"
       },
       {
         "flow_key": "Q_int_2_W",
@@ -90,8 +106,10 @@
         "label": "intercooler heat",
         "mass_flow_kg_per_s": null,
         "source": "intercooler_2",
+        "source_port": "hot_out",
         "state_role": null,
-        "target": "heat_sink"
+        "target": "heat_sink",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -100,8 +118,10 @@
         "label": "comp3_discharge",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "compressor_3",
+        "source_port": "discharge",
         "state_role": "comp3_discharge",
-        "target": "condenser"
+        "target": "condenser",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -110,8 +130,10 @@
         "label": "cond_outlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "condenser",
+        "source_port": "refrigerant_out",
         "state_role": "cond_outlet",
-        "target": "expansion_valve"
+        "target": "expansion_valve",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -120,8 +142,10 @@
         "label": "evap_inlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "expansion_valve",
+        "source_port": "out",
         "state_role": "evap_inlet",
-        "target": "evaporator"
+        "target": "evaporator",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": "W_comp_1_W",
@@ -130,8 +154,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_1"
+        "target": "compressor_1",
+        "target_port": "power"
       },
       {
         "flow_key": "W_comp_2_W",
@@ -140,8 +166,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_2"
+        "target": "compressor_2",
+        "target_port": "power"
       },
       {
         "flow_key": "W_comp_3_W",
@@ -150,8 +178,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_3"
+        "target": "compressor_3",
+        "target_port": "power"
       }
     ],
     "nodes": [

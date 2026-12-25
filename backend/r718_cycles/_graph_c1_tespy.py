@@ -67,26 +67,26 @@ def build_c1_return_pump_tespy_graph(builder_cls: type[Any], params: Mapping[str
     b.node("return_pump", "pump", "Return pump", 5, 3, editable=("return_pump_eta_s",))
     b.node("condenser_merge", "mixer", "Condenser inlet merge", 5, 1)
     b.node("condenser", "condenser", "Condenser", 4, 0)
-    b.node("condenser_splitter", "mixer", "Condensate splitter", 2, 0)
+    b.node("condenser_splitter", "splitter", "Condensate splitter", 2, 0)
     b.node("heat_sink", "heat_sink", "Heat sink", 5, 0)
 
     # 12 arêtes réfrigérantes couvrant les 12 rôles contigus 1..12.
-    b.refr("evap_valve", "evaporator", "evap_inlet", "suction")
-    b.refr("evaporator", "ejector", "evap_outlet", "suction")
-    b.refr("motive_pump", "ejector", "ejector_motive_in", "motive")
-    b.refr("ejector", "separator", "ejector_outlet", "ejector_total")
-    b.refr("separator", "compressor_1", "sep_vapor_out", "compressor")
-    b.refr("separator", "return_pump", "sep_liquid_out", "return_liquid")
-    b.refr("compressor_1", "condenser_merge", "comp_discharge", "compressor")
-    b.refr("return_pump", "condenser_merge", "return_pump_out", "return_liquid")
-    b.refr("condenser_merge", "condenser", "cond_inlet", "condenser")
-    b.refr("condenser", "condenser_splitter", "cond_outlet", "condenser")
-    b.refr("condenser_splitter", "motive_pump", "motive_pump_in", "motive")
-    b.refr("condenser_splitter", "evap_valve", "evap_feed", "suction")
+    b.refr("evap_valve", "evaporator", "evap_inlet", "suction", "out", "refrigerant_in")
+    b.refr("evaporator", "ejector", "evap_outlet", "suction", "refrigerant_out", "suction")
+    b.refr("motive_pump", "ejector", "ejector_motive_in", "motive", "discharge", "motive")
+    b.refr("ejector", "separator", "ejector_outlet", "ejector_total", "outlet", "inlet")
+    b.refr("separator", "compressor_1", "sep_vapor_out", "compressor", "vapour_out", "suction")
+    b.refr("separator", "return_pump", "sep_liquid_out", "return_liquid", "liquid_out", "suction")
+    b.refr("compressor_1", "condenser_merge", "comp_discharge", "compressor", "discharge", "in_1")
+    b.refr("return_pump", "condenser_merge", "return_pump_out", "return_liquid", "discharge", "in_2")
+    b.refr("condenser_merge", "condenser", "cond_inlet", "condenser", "out", "refrigerant_in")
+    b.refr("condenser", "condenser_splitter", "cond_outlet", "condenser", "refrigerant_out", "in")
+    b.refr("condenser_splitter", "motive_pump", "motive_pump_in", "motive", "out_1", "suction")
+    b.refr("condenser_splitter", "evap_valve", "evap_feed", "suction", "out_2", "in")
 
     # Arêtes thermiques et électriques.
-    b.edge("load", "evaporator", "heat", "cooling load", flow_key="Q_evap_W")
-    b.edge("condenser", "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
+    b.edge("load", "evaporator", "heat", "cooling load", "out", "hot_in", flow_key="Q_evap_W")
+    b.edge("condenser", "heat_sink", "heat", "condenser heat", "hot_out", "in", flow_key="Q_cond_W")
     b.power(
         [
             ("compressor_1", "W_comp_1_W"),

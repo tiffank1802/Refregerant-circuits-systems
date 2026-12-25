@@ -31,10 +31,10 @@ describe("buildDiagramSegments", () => {
         { id: "valve", type: "expansion_valve", label: "Valve", stage: null, editable_params: [], position: { x: 2, y: 1 } },
       ],
       edges: [
-        { id: "e1", source: "evap", target: "comp", kind: "refrigerant", state_role: "evap_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
-        { id: "e2", source: "comp", target: "cond", kind: "refrigerant", state_role: "comp1_discharge", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
-        { id: "e3", source: "cond", target: "valve", kind: "refrigerant", state_role: "cond_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
-        { id: "e4", source: "valve", target: "evap", kind: "refrigerant", state_role: "evap_inlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
+        { id: "e1", source: "evap", source_port: "refrigerant_out", target: "comp", target_port: "suction", kind: "refrigerant", state_role: "evap_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
+        { id: "e2", source: "comp", source_port: "discharge", target: "cond", target_port: "refrigerant_in", kind: "refrigerant", state_role: "comp1_discharge", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
+        { id: "e3", source: "cond", source_port: "refrigerant_out", target: "valve", target_port: "in", kind: "refrigerant", state_role: "cond_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
+        { id: "e4", source: "valve", source_port: "out", target: "evap", target_port: "refrigerant_in", kind: "refrigerant", state_role: "evap_inlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
       ],
     };
     const points = [
@@ -66,9 +66,9 @@ describe("buildDiagramSegments", () => {
         { id: "cond", type: "condenser", label: "Cond", stage: null, editable_params: [], position: { x: 2, y: 0 } },
       ],
       edges: [
-        { id: "e1", source: "gen", target: "ej", kind: "refrigerant", state_role: "generator_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
-        { id: "e2", source: "evap", target: "ej", kind: "refrigerant", state_role: "evap_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
-        { id: "e3", source: "ej", target: "cond", kind: "refrigerant", state_role: "ejector_outlet", flow_key: null, mass_flow_kg_per_s: 0.2, label: "" },
+        { id: "e1", source: "gen", source_port: "refrigerant_out", target: "ej", target_port: "motive", kind: "refrigerant", state_role: "generator_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
+        { id: "e2", source: "evap", source_port: "refrigerant_out", target: "ej", target_port: "suction", kind: "refrigerant", state_role: "evap_outlet", flow_key: null, mass_flow_kg_per_s: 0.1, label: "" },
+        { id: "e3", source: "ej", source_port: "outlet", target: "cond", target_port: "refrigerant_in", kind: "refrigerant", state_role: "ejector_outlet", flow_key: null, mass_flow_kg_per_s: 0.2, label: "" },
       ],
     };
     const points = [

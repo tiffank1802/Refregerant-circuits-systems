@@ -9,8 +9,10 @@
         "label": "cooling load",
         "mass_flow_kg_per_s": null,
         "source": "load",
+        "source_port": "out",
         "state_role": null,
-        "target": "evaporator"
+        "target": "evaporator",
+        "target_port": "hot_in"
       },
       {
         "flow_key": "Q_cond_W",
@@ -19,8 +21,10 @@
         "label": "condenser heat",
         "mass_flow_kg_per_s": null,
         "source": "condenser",
+        "source_port": "hot_out",
         "state_role": null,
-        "target": "heat_sink"
+        "target": "heat_sink",
+        "target_port": "in"
       },
       {
         "flow_key": "W_comp_1_W",
@@ -29,8 +33,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_1"
+        "target": "compressor_1",
+        "target_port": "power"
       },
       {
         "flow_key": "W_comp_2_W",
@@ -39,8 +45,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_2"
+        "target": "compressor_2",
+        "target_port": "power"
       },
       {
         "flow_key": "W_comp_3_W",
@@ -49,8 +57,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_3"
+        "target": "compressor_3",
+        "target_port": "power"
       },
       {
         "flow_key": null,
@@ -59,8 +69,10 @@
         "label": "evap_outlet",
         "mass_flow_kg_per_s": null,
         "source": "evaporator",
+        "source_port": "refrigerant_out",
         "state_role": "evap_outlet",
-        "target": "compressor_1"
+        "target": "compressor_1",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -69,8 +81,10 @@
         "label": "comp1_discharge",
         "mass_flow_kg_per_s": null,
         "source": "compressor_1",
+        "source_port": "discharge",
         "state_role": "comp1_discharge",
-        "target": "flash_tank_1"
+        "target": "flash_tank_1",
+        "target_port": "inlet"
       },
       {
         "flow_key": null,
@@ -79,8 +93,10 @@
         "label": "cond_outlet",
         "mass_flow_kg_per_s": null,
         "source": "condenser",
+        "source_port": "refrigerant_out",
         "state_role": "cond_outlet",
-        "target": "expansion_valve_from_condenser"
+        "target": "expansion_valve_from_condenser",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -89,8 +105,10 @@
         "label": "tank2_inlet",
         "mass_flow_kg_per_s": null,
         "source": "expansion_valve_from_condenser",
+        "source_port": "out",
         "state_role": "tank2_inlet",
-        "target": "flash_tank_2"
+        "target": "flash_tank_2",
+        "target_port": "inlet"
       },
       {
         "flow_key": null,
@@ -99,8 +117,10 @@
         "label": "tank2_vapor_out",
         "mass_flow_kg_per_s": null,
         "source": "flash_tank_2",
+        "source_port": "vapour_out",
         "state_role": "tank2_vapor_out",
-        "target": "compressor_3"
+        "target": "compressor_3",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -109,8 +129,10 @@
         "label": "tank2_liquid_out",
         "mass_flow_kg_per_s": null,
         "source": "flash_tank_2",
+        "source_port": "liquid_out",
         "state_role": "tank2_liquid_out",
-        "target": "expansion_valve_from_tank2"
+        "target": "expansion_valve_from_tank2",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -119,8 +141,10 @@
         "label": "tank1_inlet",
         "mass_flow_kg_per_s": null,
         "source": "expansion_valve_from_tank2",
+        "source_port": "out",
         "state_role": "tank1_inlet",
-        "target": "flash_tank_1"
+        "target": "flash_tank_1",
+        "target_port": "inlet"
       },
       {
         "flow_key": null,
@@ -129,8 +153,10 @@
         "label": "comp3_discharge",
         "mass_flow_kg_per_s": null,
         "source": "compressor_3",
+        "source_port": "discharge",
         "state_role": "comp3_discharge",
-        "target": "condenser"
+        "target": "condenser",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -139,8 +165,10 @@
         "label": "tank1_vapor_out",
         "mass_flow_kg_per_s": null,
         "source": "flash_tank_1",
+        "source_port": "vapour_out",
         "state_role": "tank1_vapor_out",
-        "target": "compressor_2"
+        "target": "compressor_2",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -149,8 +177,10 @@
         "label": "tank1_liquid_out",
         "mass_flow_kg_per_s": null,
         "source": "flash_tank_1",
+        "source_port": "liquid_out",
         "state_role": "tank1_liquid_out",
-        "target": "expansion_valve_from_tank1"
+        "target": "expansion_valve_from_tank1",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -159,8 +189,10 @@
         "label": "evap_inlet",
         "mass_flow_kg_per_s": null,
         "source": "expansion_valve_from_tank1",
+        "source_port": "out",
         "state_role": "evap_inlet",
-        "target": "evaporator"
+        "target": "evaporator",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -169,8 +201,10 @@
         "label": "comp2_discharge",
         "mass_flow_kg_per_s": null,
         "source": "compressor_2",
+        "source_port": "discharge",
         "state_role": "comp2_discharge",
-        "target": "flash_tank_2"
+        "target": "flash_tank_2",
+        "target_port": "inlet"
       }
     ],
     "nodes": [

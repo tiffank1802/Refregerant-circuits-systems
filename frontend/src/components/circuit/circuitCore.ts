@@ -42,6 +42,18 @@ export interface PlacedSymbol {
   y: number;
   def: SymbolDef;
   usedPortIds: Set<string>;
+  stage: number | null;
+  fill?: string;
+  tone?: string;
+  portColors: Record<string, string>;
+}
+
+export interface CircuitFrame {
+  stage: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface RoutedEdge {
@@ -49,6 +61,7 @@ export interface RoutedEdge {
   kind: FlowKind;
   title: string;
   points: Pt[];
+  stroke?: string;
 }
 
 export interface RoutedStub {
@@ -57,6 +70,7 @@ export interface RoutedStub {
   dir: "in" | "out";
   title: string;
   points: Pt[];
+  stroke?: string;
 }
 
 export interface CircuitGeometry {
@@ -65,6 +79,7 @@ export interface CircuitGeometry {
   symbols: PlacedSymbol[];
   edges: RoutedEdge[];
   stubs: RoutedStub[];
+  frames: CircuitFrame[];
 }
 
 const PITCH_X = 168;
@@ -114,6 +129,10 @@ export function layoutCircuit(input: CircuitInput): CircuitGeometry {
       y: PAD + component.cell.y * PITCH_Y + (PITCH_Y - SYMBOL_H) / 2,
       def,
       usedPortIds: new Set<string>(),
+      stage: component.stage ?? null,
+      ...(component.fill !== undefined ? { fill: component.fill } : {}),
+      ...(component.tone !== undefined ? { tone: component.tone } : {}),
+      portColors: component.portColors ?? {},
     } satisfies PlacedSymbol;
   });
   const byId = new Map(symbols.map((s) => [s.id, s]));
@@ -136,7 +155,25 @@ export function layoutCircuit(input: CircuitInput): CircuitGeometry {
     return port;
   };
 
+  const stubs: RoutedStub[] = [];
   const routed: Pt[][] = [];
+  for (const stub of input.stubs) {
+    const port = portAt(stub.at.component, stub.at.port, stub.kind, stub.dir);
+    if (port === null) continue;
+    const far = offset(port, port.axis, 34);
+    const origin = { x: port.x, y: port.y };
+    const points = stub.dir === "in" ? [far, origin] : [origin, far];
+    routed.push(points);
+    stubs.push({
+      id: stub.id,
+      kind: stub.kind,
+      dir: stub.dir,
+      title: stub.title,
+      points,
+      ...(stub.stroke !== undefined ? { stroke: stub.stroke } : {}),
+    });
+  }
+
   const edges: RoutedEdge[] = [];
   for (const connection of input.connections) {
     const p1 = portAt(connection.from.component, connection.from.port, connection.kind, "out");
@@ -144,25 +181,32 @@ export function layoutCircuit(input: CircuitInput): CircuitGeometry {
     if (p1 === null || p2 === null) continue;
     const points = routeEdge(p1, p2, obstacles, symbols, routed);
     routed.push(points);
-    edges.push({ id: connection.id, kind: connection.kind, title: connection.title, points });
+    edges.push({
+      id: connection.id,
+      kind: connection.kind,
+      title: connection.title,
+      points,
+      ...(connection.stroke !== undefined ? { stroke: connection.stroke } : {}),
+    });
   }
 
-  const stubs: RoutedStub[] = [];
-  for (const stub of input.stubs) {
-    const port = portAt(stub.at.component, stub.at.port, stub.kind, stub.dir);
-    if (port === null) continue;
-    const far = offset(port, port.axis, 34);
-    const origin = { x: port.x, y: port.y };
-    stubs.push({
-      id: stub.id,
-      kind: stub.kind,
-      dir: stub.dir,
-      title: stub.title,
-      points: stub.dir === "in" ? [far, origin] : [origin, far],
-    });
+  const frames: CircuitFrame[] = [];
+  const byStage = new Map<number, PlacedSymbol[]>();
+  for (const symbol of symbols) {
+    if (symbol.stage === null) continue;
+    const group = byStage.get(symbol.stage) ?? [];
+    group.push(symbol);
+    byStage.set(symbol.stage, group);
+  }
+  for (const [stage, members] of byStage) {
+    const x0 = Math.min(...members.map((m) => m.x)) - 14;
+    const y0 = Math.min(...members.map((m) => m.y)) - 14;
+    const x1 = Math.max(...members.map((m) => m.x + SYMBOL_W)) + 14;
+    const y1 = Math.max(...members.map((m) => m.y + SYMBOL_H)) + 14;
+    frames.push({ stage, x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
   }
 
   const width = Math.max(PAD, ...symbols.map((s) => s.x + SYMBOL_W + PAD));
   const height = Math.max(PAD, ...symbols.map((s) => s.y + SYMBOL_H + PAD));
-  return { width, height, symbols, edges, stubs };
+  return { width, height, symbols, edges, stubs, frames };
 }

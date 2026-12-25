@@ -448,6 +448,11 @@
             "type": "string",
             "unit": "-"
           },
+          "source_port": {
+            "title": "Source Port",
+            "type": "string",
+            "unit": "-"
+          },
           "state_role": {
             "anyOf": [
               {
@@ -464,12 +469,19 @@
             "title": "Target",
             "type": "string",
             "unit": "-"
+          },
+          "target_port": {
+            "title": "Target Port",
+            "type": "string",
+            "unit": "-"
           }
         },
         "required": [
           "id",
           "source",
           "target",
+          "source_port",
+          "target_port",
           "kind",
           "label"
         ],
@@ -912,6 +924,7 @@
               "pump",
               "separator",
               "mixer",
+              "splitter",
               "heat_sink",
               "heat_source",
               "power_source",

@@ -40,8 +40,8 @@ function makeResponse(status: "ok" | "infeasible", points: StatePointOut[]): Sim
         { id: "evap", type: "evaporator", label: "Evaporator", stage: null, editable_params: [], position: { x: 1, y: 1 } },
       ],
       edges: [
-        { id: "e1", source: "evap", target: "evap", kind: "refrigerant", state_role: "evap_outlet", flow_key: null, mass_flow_kg_per_s: 0.01, label: "evap_outlet" },
-        { id: "e2", source: "evap", target: "evap", kind: "heat", state_role: null, flow_key: "Q_evap_W", mass_flow_kg_per_s: null, label: "cooling load" },
+        { id: "e1", source: "evap", source_port: "refrigerant_out", target: "evap", target_port: "refrigerant_out", kind: "refrigerant", state_role: "evap_outlet", flow_key: null, mass_flow_kg_per_s: 0.01, label: "evap_outlet" },
+        { id: "e2", source: "evap", source_port: "cold_out", target: "evap", target_port: "cold_out", kind: "heat", state_role: null, flow_key: "Q_evap_W", mass_flow_kg_per_s: null, label: "cooling load" },
       ],
     },
     result: {

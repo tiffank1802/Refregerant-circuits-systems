@@ -302,6 +302,8 @@ outgoing graph edges carry the two flows.
 | `id` | - | string. Unique within the graph. |
 | `source` | - | string. Source node id. |
 | `target` | - | string. Target node id. |
+| `source_port` | - | string. Named port on the source node where the edge leaves (e.g. `motive`, `discharge`, `refrigerant_out`). |
+| `target_port` | - | string. Named port on the target node where the edge lands (e.g. `suction`, `refrigerant_in`). |
 | `kind` | - | string. `refrigerant`, `heat` or `work`. |
 | `state_role` | - | string or null. Role of the state point on a refrigerant edge (the state leaving the source node), else null. |
 | `flow_key` | - | string or null. Key into `flows` for heat and work edges, else null. |

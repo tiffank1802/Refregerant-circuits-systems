@@ -1,31 +1,38 @@
 /**
- * Exporte les SVG des circuits validés (simple_stage, c1_ejector) par le
- * renderer partagé — mêmes modules que les canvas Studio/OpenFLUME
- * (adapters + circuitCore + circuitSvg), aucune géométrie propre.
+ * Exporte un SVG par topologie backend (14) en utilisant le MÊME code
+ * de rendu que les canvas Studio et OpenFLUME — aucun rendu séparé.
+ * Les graphes viennent de ``graphFixtures.json`` (sérialisation exacte
+ * de l'API, régénérés par ``scripts/gen_circuit_fixtures.py``).
  *
- * Usage : npx tsx scripts/export-circuits.ts  (depuis frontend/)
- * Sortie : <racine du dépôt>/exports/simple_stage.svg et c1_ejector.svg
+ * Usage : npx tsx scripts/export-circuits.ts [dossier-sortie]
+ * Défaut : ../exports/
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { circuitFromStudioModel } from "../src/components/circuit/adapters";
+import { circuitFromGraph } from "../src/components/circuit/adapters";
 import { layoutCircuit } from "../src/components/circuit/circuitCore";
 import { circuitToSvg } from "../src/components/circuit/circuitSvg";
-import type { ModelJson } from "../src/state/modeler";
+import type { GraphOut } from "../src/api/client";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = join(here, "..", "..");
-const casesDir = join(repoRoot, "backend", "r718_cycles", "modeler", "cases");
-const outDir = join(repoRoot, "exports");
+const fixturesPath = join(here, "../src/components/circuit/graphFixtures.json");
+const outDir = resolve(process.argv[2] ?? join(here, "../../exports"));
 
-for (const name of ["simple_stage", "c1_ejector"] as const) {
-  const model = JSON.parse(readFileSync(join(casesDir, `${name}.json`), "utf8")) as ModelJson;
-  const geometry = layoutCircuit(circuitFromStudioModel(model));
-  const svg = circuitToSvg(geometry, { title: `${name} — circuit diagram` });
-  const outPath = join(outDir, `${name}.svg`);
-  writeFileSync(outPath, svg + "\n", "utf8");
-  console.log(`wrote ${outPath} (${geometry.symbols.length} symbols, ${geometry.edges.length} edges, ${geometry.stubs.length} stubs)`);
+if (!existsSync(fixturesPath)) {
+  throw new Error(`Fixtures introuvables : ${fixturesPath} — lancer scripts/gen_circuit_fixtures.py`);
 }
+const fixtures = JSON.parse(readFileSync(fixturesPath, "utf8")) as Record<string, GraphOut>;
+mkdirSync(outDir, { recursive: true });
+
+const ids = Object.keys(fixtures).sort();
+for (const id of ids) {
+  const geometry = layoutCircuit(circuitFromGraph(fixtures[id]!));
+  const svg = circuitToSvg(geometry, { title: id });
+  const file = join(outDir, `${id}.svg`);
+  writeFileSync(file, svg);
+  console.log(`${id}: ${geometry.symbols.length} symbols, ${geometry.edges.length} edges, ${geometry.stubs.length} stubs -> ${file}`);
+}
+console.log(`Exported ${ids.length} topologies.`);

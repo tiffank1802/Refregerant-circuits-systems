@@ -745,97 +745,6 @@ body,
   padding: 24px;
 }
 
-/* Nœuds sur fond noir OpenFLUME */
-.of-cnode {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  cursor: pointer;
-}
-.of-node-svg {
-  display: block;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
-}
-.of-cnode-caption {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 15px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
-  z-index: 6;
-  background: rgba(0, 0, 0, 0.85);
-  padding: 3px 8px;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-.of-cnode:hover .of-cnode-caption,
-.of-cnode:focus-within .of-cnode-caption,
-.of-cnode.selected .of-cnode-caption,
-.react-flow__node:focus-visible .of-cnode-caption,
-.react-flow__node:focus-within .of-cnode-caption {
-  opacity: 1;
-}
-.of-cnode-type {
-  font-size: 10px;
-  color: var(--text-secondary);
-  text-transform: capitalize;
-}
-.studio-edge .react-flow__edge-label {
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-.studio-edge:hover .react-flow__edge-label,
-.studio-edge.selected .react-flow__edge-label {
-  opacity: 1;
-}
-.of-cnode-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-  text-shadow: 0 1px 3px #000000;
-}
-.of-cnode-name.selected {
-  color: var(--accent-20);
-}
-.of-cnode-readout {
-  font-size: 11px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  text-shadow: 0 1px 3px #000000;
-}
-.of-stage-frame {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: 1.5px dashed rgba(89, 177, 237, 0.55);
-  border-radius: 14px;
-  background: rgba(89, 177, 237, 0.045);
-  pointer-events: none;
-}
-.of-stage-frame-label {
-  position: absolute;
-  top: -10px;
-  left: 14px;
-  background: #000000;
-  color: #59b1ed;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0 7px;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-
 /* Contrôle flottant bas-gauche sur canvas (LAYER_02) */
 .of-floating-controls {
   display: flex;
@@ -1931,18 +1840,6 @@ body,
 .of-pill.studio-pill-under {
   background: rgba(59, 130, 246, 0.18);
   color: #6aa6ff;
-}
-.of-cnode--under {
-  box-shadow: 0 0 0 2px #3b82f6;
-  border-radius: 6px;
-}
-.of-cnode--well {
-  box-shadow: 0 0 0 2px rgba(46, 160, 67, 0.55);
-  border-radius: 6px;
-}
-.of-cnode--over {
-  box-shadow: 0 0 0 2px #e5534b;
-  border-radius: 6px;
 }
 .studio-constraints {
   display: flex;

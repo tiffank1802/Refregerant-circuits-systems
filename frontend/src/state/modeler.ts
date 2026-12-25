@@ -433,13 +433,3 @@ export function formatBound(value: number | null | undefined): string {
  * défaut) : correspondance volontairement grossière par inclusion de nom,
  * le glyphe exact n'est qu'un habillage — aucune forme n'en dépend.
  */
-export function glyphKeyForType(type: string): string {
-  const lower = type.toLowerCase();
-  if (lower.includes("ejector")) return "ejector";
-  if (lower.includes("compressor")) return "compressor";
-  if (lower.includes("separator")) return "separator";
-  if (lower.includes("pump")) return "pump";
-  if (lower.includes("valve")) return "expansion_valve";
-  if (lower.includes("power")) return "power_source";
-  return lower;
-}

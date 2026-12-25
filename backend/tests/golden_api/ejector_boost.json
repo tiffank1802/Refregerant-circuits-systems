@@ -10,8 +10,10 @@
         "label": "evap_outlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "evaporator",
+        "source_port": "refrigerant_out",
         "state_role": "evap_outlet",
-        "target": "ejector"
+        "target": "ejector",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -20,8 +22,10 @@
         "label": "gen_outlet",
         "mass_flow_kg_per_s": 0.0005297138775432917,
         "source": "generator",
+        "source_port": "refrigerant_out",
         "state_role": "gen_outlet",
-        "target": "ejector"
+        "target": "ejector",
+        "target_port": "motive"
       },
       {
         "flow_key": null,
@@ -30,8 +34,10 @@
         "label": "ejector_outlet",
         "mass_flow_kg_per_s": 0.0009604462609979215,
         "source": "ejector",
+        "source_port": "outlet",
         "state_role": "ejector_outlet",
-        "target": "compressor_1"
+        "target": "compressor_1",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -40,8 +46,10 @@
         "label": "comp_discharge",
         "mass_flow_kg_per_s": 0.0009604462609979215,
         "source": "compressor_1",
+        "source_port": "discharge",
         "state_role": "comp_discharge",
-        "target": "condenser"
+        "target": "condenser",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -50,8 +58,10 @@
         "label": "cond_outlet",
         "mass_flow_kg_per_s": 0.0005297138775432917,
         "source": "condenser",
+        "source_port": "refrigerant_out",
         "state_role": "cond_outlet",
-        "target": "pump"
+        "target": "pump",
+        "target_port": "suction"
       },
       {
         "flow_key": null,
@@ -60,8 +70,10 @@
         "label": "cond_outlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "condenser",
+        "source_port": "refrigerant_out",
         "state_role": "cond_outlet",
-        "target": "expansion_valve"
+        "target": "expansion_valve",
+        "target_port": "in"
       },
       {
         "flow_key": null,
@@ -70,8 +82,10 @@
         "label": "pump_outlet",
         "mass_flow_kg_per_s": 0.0005297138775432917,
         "source": "pump",
+        "source_port": "discharge",
         "state_role": "pump_outlet",
-        "target": "generator"
+        "target": "generator",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": null,
@@ -80,8 +94,10 @@
         "label": "evap_inlet",
         "mass_flow_kg_per_s": 0.00043073238345462967,
         "source": "expansion_valve",
+        "source_port": "out",
         "state_role": "evap_inlet",
-        "target": "evaporator"
+        "target": "evaporator",
+        "target_port": "refrigerant_in"
       },
       {
         "flow_key": "Q_evap_W",
@@ -90,8 +106,10 @@
         "label": "cooling load",
         "mass_flow_kg_per_s": null,
         "source": "load",
+        "source_port": "out",
         "state_role": null,
-        "target": "evaporator"
+        "target": "evaporator",
+        "target_port": "hot_in"
       },
       {
         "flow_key": "Q_gen_W",
@@ -100,8 +118,10 @@
         "label": "generator heat",
         "mass_flow_kg_per_s": null,
         "source": "heat_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "generator"
+        "target": "generator",
+        "target_port": "hot_in"
       },
       {
         "flow_key": "Q_cond_W",
@@ -110,8 +130,10 @@
         "label": "condenser heat",
         "mass_flow_kg_per_s": null,
         "source": "condenser",
+        "source_port": "hot_out",
         "state_role": null,
-        "target": "heat_sink"
+        "target": "heat_sink",
+        "target_port": "in"
       },
       {
         "flow_key": "W_comp_1_W",
@@ -120,8 +142,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "compressor_1"
+        "target": "compressor_1",
+        "target_port": "power"
       },
       {
         "flow_key": "W_pump_W",
@@ -130,8 +154,10 @@
         "label": "electric work",
         "mass_flow_kg_per_s": null,
         "source": "power_source",
+        "source_port": "out",
         "state_role": null,
-        "target": "pump"
+        "target": "pump",
+        "target_port": "power"
       }
     ],
     "nodes": [

@@ -1,14 +1,14 @@
 /**
- * Bibliothèque de symboles schématiques partagée par les deux canvas
+ * Bibliothèque de symboles schématique partagée par les deux canvas
  * (Studio et OpenFLUME). Un nœud EST son symbole : boîte locale unique
- * 72×56, traits normalisés (voir circuitSvg), ports définis en
- * coordonnées du symbole, sur le trait même du dessin. Les classes
- * d'axe indiquent la normale sortante au port (routage orthogonal).
+ * 72×56, traits normalisés, ports nommés sémantiquement définis en
+ * coordonnées du symbole, sur le trait même du dessin.
  *
- * ``body`` est le marquage SVG local (origine en haut à gauche de la
- * boîte) ; ``bodyBox`` est l'emprise de l'encre hors tronçons de port
- * (obstacle du routeur). Le cœur dessine le tronçon port→encre pour
- * chaque port effectivement utilisé.
+ * Les identifiants de ports canoniques sont la langue commune des deux
+ * sources : le backend émet des rôles (``hot_in``, ``cold_out``…), TESPy
+ * des noms de ports (``in1``, ``out1``…) — les tables d'alias ci-dessous
+ * traduisent vers le canonique, jamais l'inverse, et aucun port n'est
+ * deviné d'après l'ordre des arêtes.
  */
 
 export type FlowKind = "refrigerant" | "heat" | "work";
@@ -42,6 +42,8 @@ const P = (
   axis: PortAxis,
 ): PortDef => ({ id, kind, dir, x, y, axis });
 
+const RI: FlowKind = "refrigerant";
+
 const COMPRESSOR_BODY = `<circle cx="36" cy="28" r="17"/><line x1="36" y1="11" x2="36" y2="19"/>`;
 const PUMP_BODY =
   `<circle cx="36" cy="28" r="15"/>` +
@@ -66,44 +68,42 @@ const JUNCTION_BODY = `<circle class="fill" cx="36" cy="28" r="4"/>`;
 const FALLBACK_BODY =
   `<rect x="12" y="12" width="48" height="32"/><circle cx="36" cy="28" r="6"/>`;
 
+const MACHINE_PORTS = (key: string, body: string): SymbolDef => ({
+  key,
+  bodyBox: { x0: 19, y0: 11, x1: 53, y1: 45 },
+  ports: [
+    P("suction", RI, "in", 19, 28, "left"),
+    P("discharge", RI, "out", 53, 28, "right"),
+    P("power", "work", "in", 36, 0, "top"),
+  ],
+  body,
+});
+
 export const SYMBOLS: Record<string, SymbolDef> = {
-  compressor: {
-    key: "compressor",
-    bodyBox: { x0: 19, y0: 11, x1: 53, y1: 45 },
-    ports: [
-      P("in1", "refrigerant", "in", 19, 28, "left"),
-      P("out1", "refrigerant", "out", 53, 28, "right"),
-      P("power", "work", "in", 36, 0, "top"),
-    ],
-    body: COMPRESSOR_BODY,
-  },
+  compressor: MACHINE_PORTS("compressor", COMPRESSOR_BODY),
   pump: {
-    key: "pump",
+    ...MACHINE_PORTS("pump", PUMP_BODY),
     bodyBox: { x0: 21, y0: 13, x1: 51, y1: 43 },
     ports: [
-      P("in1", "refrigerant", "in", 21, 28, "left"),
-      P("out1", "refrigerant", "out", 51, 28, "right"),
+      P("suction", RI, "in", 21, 28, "left"),
+      P("discharge", RI, "out", 51, 28, "right"),
       P("power", "work", "in", 36, 0, "top"),
     ],
-    body: PUMP_BODY,
   },
   expansion_valve: {
     key: "expansion_valve",
     bodyBox: { x0: 8, y0: 16, x1: 64, y1: 40 },
-    ports: [
-      P("in1", "refrigerant", "in", 0, 28, "left"),
-      P("out1", "refrigerant", "out", 72, 28, "right"),
-    ],
+    ports: [P("in", RI, "in", 0, 28, "left"), P("out", RI, "out", 72, 28, "right")],
     body: VALVE_BODY,
   },
   heat_exchanger: {
     key: "heat_exchanger",
     bodyBox: { x0: 10, y0: 8, x1: 62, y1: 48 },
     ports: [
-      P("in1", "refrigerant", "in", 0, 38, "left"),
-      P("out1", "refrigerant", "out", 72, 38, "right"),
-      P("sec_in", "heat", "in", 72, 18, "right"),
-      P("sec_out", "heat", "out", 0, 18, "left"),
+      P("refrigerant_in", RI, "in", 0, 38, "left"),
+      P("refrigerant_out", RI, "out", 72, 38, "right"),
+      P("secondary_in", "heat", "in", 72, 18, "right"),
+      P("secondary_out", "heat", "out", 0, 18, "left"),
     ],
     body: HX_BODY,
   },
@@ -111,9 +111,9 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     key: "ejector",
     bodyBox: { x0: 6, y0: 12, x1: 58, y1: 44 },
     ports: [
-      P("in1", "refrigerant", "in", 24, 0, "top"),
-      P("in2", "refrigerant", "in", 0, 28, "left"),
-      P("out1", "refrigerant", "out", 72, 28, "right"),
+      P("motive", RI, "in", 24, 0, "top"),
+      P("suction", RI, "in", 0, 28, "left"),
+      P("outlet", RI, "out", 72, 28, "right"),
     ],
     body: EJECTOR_BODY,
   },
@@ -121,29 +121,37 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     key: "separator",
     bodyBox: { x0: 20, y0: 10, x1: 52, y1: 44 },
     ports: [
-      P("in1", "refrigerant", "in", 0, 16, "left"),
-      P("out2", "refrigerant", "out", 36, 0, "top"),
-      P("out1", "refrigerant", "out", 36, 56, "bottom"),
+      P("inlet", RI, "in", 0, 16, "left"),
+      P("inlet_2", RI, "in", 0, 40, "left"),
+      P("vapour_out", RI, "out", 36, 0, "top"),
+      P("liquid_out", RI, "out", 36, 56, "bottom"),
     ],
     body: SEPARATOR_BODY,
   },
-  junction: {
-    key: "junction",
+  mixer: {
+    key: "mixer",
     bodyBox: { x0: 32, y0: 24, x1: 40, y1: 32 },
     ports: [
-      P("in1", "refrigerant", "in", 0, 28, "left"),
-      P("in2", "refrigerant", "in", 36, 56, "bottom"),
-      P("out1", "refrigerant", "out", 72, 28, "right"),
+      P("in_1", RI, "in", 0, 28, "left"),
+      P("in_2", RI, "in", 36, 56, "bottom"),
+      P("out", RI, "out", 72, 28, "right"),
+    ],
+    body: JUNCTION_BODY,
+  },
+  splitter: {
+    key: "splitter",
+    bodyBox: { x0: 32, y0: 24, x1: 40, y1: 32 },
+    ports: [
+      P("in", RI, "in", 0, 28, "left"),
+      P("out_1", RI, "out", 36, 56, "bottom"),
+      P("out_2", RI, "out", 72, 28, "right"),
     ],
     body: JUNCTION_BODY,
   },
   fallback: {
     key: "fallback",
     bodyBox: { x0: 12, y0: 12, x1: 60, y1: 44 },
-    ports: [
-      P("in1", "refrigerant", "in", 0, 28, "left"),
-      P("out1", "refrigerant", "out", 72, 28, "right"),
-    ],
+    ports: [P("in", RI, "in", 0, 28, "left"), P("out", RI, "out", 72, 28, "right")],
     body: FALLBACK_BODY,
   },
 };
@@ -164,9 +172,10 @@ export function symbolKeyForTespyType(type: string): string | null {
   if (t.includes("ejector")) return "ejector";
   if (t.includes("compressor")) return "compressor";
   if (t.includes("separator")) return "separator";
+  if (t.includes("merge")) return "mixer";
+  if (t.includes("splitter")) return "splitter";
   if (t.includes("pump")) return "pump";
   if (t.includes("valve")) return "expansion_valve";
-  if (t.includes("merge") || t.includes("splitter")) return "junction";
   if (t.includes("heatexchanger")) return "heat_exchanger";
   return "fallback";
 }
@@ -182,11 +191,52 @@ export function symbolKeyForGraphType(type: string): string | null {
       return "heat_exchanger";
     case "flash_tank":
       return "separator";
-    case "mixer":
-      return "junction";
     default:
       return type in SYMBOLS ? type : "fallback";
   }
+}
+
+/**
+ * Ports TESPy → canonique, par clé de symbole. Les noms TESPy (in1/out1…)
+ * ne disent pas le rôle du flux : la table oui, une fois pour toutes.
+ */
+const TESPY_PORT_ALIASES: Record<string, Record<string, string>> = {
+  compressor: { in1: "suction", out1: "discharge", power: "power" },
+  pump: { in1: "suction", out1: "discharge", power: "power" },
+  expansion_valve: { in1: "in", out1: "out" },
+  heat_exchanger: {
+    in1: "refrigerant_in",
+    out1: "refrigerant_out",
+    in2: "secondary_in",
+    out2: "secondary_out",
+  },
+  ejector: { in1: "motive", in2: "suction", out1: "outlet" },
+  separator: { in1: "inlet", out2: "vapour_out", out1: "liquid_out" },
+  mixer: { in1: "in_1", in2: "in_2", out1: "out" },
+  splitter: { in1: "in", out1: "out_1", out2: "out_2" },
+  fallback: { in1: "in", out1: "out" },
+};
+
+/** Traduit un nom de port TESPy vers l'identifiant canonique du symbole. */
+export function canonicalTespyPort(symbolKey: string, tespyPort: string): string {
+  return TESPY_PORT_ALIASES[symbolKey]?.[tespyPort] ?? tespyPort;
+}
+
+/**
+ * Ports backend par rôle d'échangeur → canonique : le flux secondaire
+ * entrant est chaud (évaporateur, générateur) ou froid (condenseur,
+ * refroidisseur), sortant à l'inverse — les positions sont les mêmes.
+ */
+const GRAPH_HX_ALIASES: Record<string, Record<string, string>> = {
+  evaporator: { hot_in: "secondary_in", cold_out: "secondary_out" },
+  generator: { hot_in: "secondary_in", cold_out: "secondary_out" },
+  condenser: { cold_in: "secondary_in", hot_out: "secondary_out" },
+  intercooler: { cold_in: "secondary_in", hot_out: "secondary_out" },
+};
+
+/** Traduit un nom de port backend vers l'identifiant canonique. */
+export function canonicalGraphPort(nodeType: string, port: string): string {
+  return GRAPH_HX_ALIASES[nodeType]?.[port] ?? port;
 }
 
 /** Normale sortante unitaire d'un axe de port. */

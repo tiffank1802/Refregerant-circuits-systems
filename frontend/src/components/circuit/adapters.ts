@@ -1,19 +1,26 @@
 /**
  * Adaptation des deux sources de circuit vers la description normalisée
- * du renderer partagé : modèle Studio (JSON TESPy, ports explicites) et
- * graphe backend OpenFLUME (nœuds/arêtes typés, ports à dériver).
+ * du renderer partagé : modèle Studio (JSON TESPy, ports traduits par
+ * table) et graphe backend OpenFLUME (ports sémantiques nommés dans les
+ * données, traduits par rôle). Aucun port n'est déduit de l'ordre des
+ * arêtes : chaque connexion arrive avec ses deux extrémités nommées.
  *
  * Un composant physique = un nœud. Les auxiliaires (CycleCloser,
  * charge/puits/source de chaleur, source électrique) sont repliés :
  * le CycleCloser soude ses deux connexions en une seule arête, les
  * utilités deviennent des tronçons ("stubs") sur les ports du composant
  * réel — échangeur côté secondaire, machine côté travail.
+ *
+ * Les hôtes (canvas) peuvent tamponner ``stroke``/``fill``/``tone``/
+ * ``portColors`` sur leur copie pour la coloration (grandeur tracée,
+ * état structurel, erreurs) sans toucher aux données.
  */
 
 import type { GraphOut } from "../../api/client";
 import type { ModelJson } from "../../state/modeler";
 import {
-  SYMBOLS,
+  canonicalGraphPort,
+  canonicalTespyPort,
   symbolKeyForGraphType,
   symbolKeyForTespyType,
   type FlowKind,
@@ -30,6 +37,10 @@ export interface CircuitComponentInput {
   label: string;
   kindLabel: string;
   cell: { x: number; y: number };
+  stage?: number | null;
+  fill?: string;
+  tone?: string;
+  portColors?: Record<string, string>;
 }
 
 export interface CircuitConnectionInput {
@@ -38,6 +49,9 @@ export interface CircuitConnectionInput {
   to: PortRef;
   kind: FlowKind;
   title: string;
+  stroke?: string;
+  /** Connexion soudée via le CycleCloser replié (sélection Studio). */
+  mergedFrom?: string;
 }
 
 export interface CircuitStubInput {
@@ -46,6 +60,7 @@ export interface CircuitStubInput {
   kind: FlowKind;
   dir: "in" | "out";
   title: string;
+  stroke?: string;
 }
 
 export interface CircuitInput {
@@ -60,23 +75,14 @@ function flowKind(raw: string | undefined): FlowKind {
   return "refrigerant";
 }
 
-/** Premier port libre du symbole correspondant (genre, sens). */
-function derivePort(symbolKey: string, kind: FlowKind, dir: "in" | "out", used: Set<string>): string {
-  const def = SYMBOLS[symbolKey] ?? SYMBOLS["fallback"]!;
-  const port =
-    def.ports.find((p) => p.kind === kind && p.dir === dir && !used.has(p.id)) ??
-    def.ports.find((p) => p.dir === dir && !used.has(p.id)) ??
-    def.ports[0]!;
-  used.add(port.id);
-  return port.id;
-}
-
 /** Modèle Studio → circuit normalisé (le CycleCloser est soudé). */
 export function circuitFromStudioModel(model: ModelJson): CircuitInput {
   const components: CircuitComponentInput[] = [];
   const folded = new Set<string>();
+  const symbolById = new Map<string, string>();
   model.components.forEach((component, index) => {
     const symbolKey = symbolKeyForTespyType(component.type);
+    symbolById.set(component.id, symbolKey ?? "fallback");
     if (symbolKey === null) {
       folded.add(component.id);
       return;
@@ -87,16 +93,14 @@ export function circuitFromStudioModel(model: ModelJson): CircuitInput {
       label: component.label ?? component.id,
       kindLabel: component.type,
       cell: component.position ?? { x: index % 4, y: Math.floor(index / 4) },
+      stage: null,
     });
   });
 
-  const byId = new Map(components.map((c) => [c.id, c]));
-  const usedPorts = new Map<string, Set<string>>();
-  const markUsed = (component: string, port: string): void => {
-    const set = usedPorts.get(component) ?? new Set<string>();
-    set.add(port);
-    usedPorts.set(component, set);
-  };
+  const canon = (ref: { component: string; port: string }): PortRef => ({
+    component: ref.component,
+    port: canonicalTespyPort(symbolById.get(ref.component) ?? "fallback", ref.port),
+  });
 
   const connections: CircuitConnectionInput[] = [];
   const stubs: CircuitStubInput[] = [];
@@ -110,47 +114,39 @@ export function circuitFromStudioModel(model: ModelJson): CircuitInput {
   }
 
   for (const connection of model.connections) {
-    const from = connection.from;
-    const to = connection.to;
+    const { from, to } = connection;
     if (folded.has(from.component) && folded.has(to.component)) continue;
     if (folded.has(to.component)) continue;
     const closerFeeder = closerIns.get(from.component);
     if (closerFeeder !== undefined) {
       connections.push({
         id: connection.id,
-        from: closerFeeder.from,
-        to,
+        from: canon(closerFeeder.from),
+        to: canon(to),
         kind: flowKind(connection.kind),
         title: `${connection.id} — ${flowKind(connection.kind)} (via ${closerFeeder.id})`,
+        mergedFrom: closerFeeder.id,
       });
-      markUsed(closerFeeder.from.component, closerFeeder.from.port);
-      markUsed(to.component, to.port);
       continue;
     }
     if (folded.has(from.component)) {
       // Source électrique repliée : tronçon de travail sur la machine.
-      const target = byId.get(to.component);
-      if (target !== undefined) {
-        stubs.push({
-          id: connection.id,
-          at: { component: to.component, port: to.port },
-          kind: "work",
-          dir: "in",
-          title: `${connection.id} — electric work`,
-        });
-        markUsed(to.component, to.port);
-      }
+      stubs.push({
+        id: connection.id,
+        at: canon(to),
+        kind: "work",
+        dir: "in",
+        title: `${connection.id} — electric work`,
+      });
       continue;
     }
     connections.push({
       id: connection.id,
-      from,
-      to,
+      from: canon(from),
+      to: canon(to),
       kind: flowKind(connection.kind),
       title: `${connection.id} — ${flowKind(connection.kind)}`,
     });
-    markUsed(from.component, from.port);
-    markUsed(to.component, to.port);
   }
   return { components, connections, stubs };
 }
@@ -162,7 +158,9 @@ export function circuitFromGraph(
 ): CircuitInput {
   const components: CircuitComponentInput[] = [];
   const folded = new Set<string>();
+  const typeById = new Map<string, string>();
   for (const node of graph.nodes) {
+    typeById.set(node.id, node.type);
     const symbolKey = symbolKeyForGraphType(node.type);
     if (symbolKey === null) {
       folded.add(node.id);
@@ -174,15 +172,11 @@ export function circuitFromGraph(
       label: node.label,
       kindLabel: node.type,
       cell: { x: node.position.x, y: node.position.y },
+      stage: node.stage ?? null,
     });
   }
-  const byId = new Map(components.map((c) => [c.id, c]));
-  const usedPorts = new Map<string, Set<string>>();
-  const portOf = (componentId: string, kind: FlowKind, dir: "in" | "out"): string => {
-    const set = usedPorts.get(componentId) ?? new Set<string>();
-    usedPorts.set(componentId, set);
-    return derivePort(byId.get(componentId)?.symbolKey ?? "fallback", kind, dir, set);
-  };
+  const canon = (nodeId: string, port: string): string =>
+    canonicalGraphPort(typeById.get(nodeId) ?? "", port);
 
   const connections: CircuitConnectionInput[] = [];
   const stubs: CircuitStubInput[] = [];
@@ -193,7 +187,7 @@ export function circuitFromGraph(
     if (folded.has(edge.source)) {
       stubs.push({
         id: edge.id,
-        at: { component: edge.target, port: portOf(edge.target, kind, "in") },
+        at: { component: edge.target, port: canon(edge.target, edge.target_port) },
         kind,
         dir: "in",
         title,
@@ -203,7 +197,7 @@ export function circuitFromGraph(
     if (folded.has(edge.target)) {
       stubs.push({
         id: edge.id,
-        at: { component: edge.source, port: portOf(edge.source, kind, "out") },
+        at: { component: edge.source, port: canon(edge.source, edge.source_port) },
         kind,
         dir: "out",
         title,
@@ -212,8 +206,8 @@ export function circuitFromGraph(
     }
     connections.push({
       id: edge.id,
-      from: { component: edge.source, port: portOf(edge.source, kind, "out") },
-      to: { component: edge.target, port: portOf(edge.target, kind, "in") },
+      from: { component: edge.source, port: canon(edge.source, edge.source_port) },
+      to: { component: edge.target, port: canon(edge.target, edge.target_port) },
       kind,
       title,
     });

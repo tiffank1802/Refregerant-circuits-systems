@@ -11,19 +11,6 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Background,
-  BackgroundVariant,
-  MarkerType,
-  Panel,
-  ReactFlow,
-  ReactFlowProvider,
-  useReactFlow,
-  type Edge,
-  type Node,
-  type NodeTypes,
-} from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 
 import type { CycleClient } from "../api/client";
 import {
@@ -34,7 +21,6 @@ import {
   findConnection,
   fluidEntries,
   formatBound,
-  glyphKeyForType,
   modelFluidName,
   setComponentLabel,
   setComponentParameter,
@@ -57,238 +43,12 @@ import { CircuitCanvas } from "./circuit/CircuitCanvas";
 import { SetupBlock } from "./SetupBlock";
 import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
 import { StudioTable, type StudioRow } from "./StudioTable";
-import { GRID_X, GRID_Y, pickEdgeSides, type PortMap } from "./openflume/CanvasLayout";
-import { CanvasControls } from "./openflume/CanvasControls";
-import { OpenFlumeNodeView, type OpenFlumeNode } from "./openflume/CanvasNodeGlyph";
 import { Icon } from "./openflume/Icons";
-import { TOKENS } from "../state/tokens";
 
-const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView };
 const STUDIO_ERROR_COLOR = "#e5534b";
 const STUDIO_UNDER_COLOR = "#3b82f6";
 const STUDIO_WELL_COLOR = "#2ea043";
 const DEFAULT_TEMPLATE = "simple_stage";
-/** Circuits rendus par le nouveau renderer partagé (validation en cours). */
-const SHARED_RENDERER_TEMPLATES = new Set(["simple_stage", "c1_ejector"]);
-
-function positionsOf(model: ModelJson): Map<string, { x: number; y: number }> {
-  const positions = new Map<string, { x: number; y: number }>();
-  model.components.forEach((component, index) => {
-    const cell = component.position ?? {
-      x: index % 4,
-      y: Math.floor(index / 4),
-    };
-    positions.set(component.id, { x: cell.x * GRID_X, y: cell.y * GRID_Y });
-  });
-  return positions;
-}
-
-function portsOf(model: ModelJson): Map<string, PortMap> {
-  const positions = positionsOf(model);
-  const ports = new Map<string, PortMap>();
-  for (const component of model.components) {
-    ports.set(component.id, { inPorts: {}, outPorts: {} });
-  }
-  for (const connection of model.connections) {
-    const kind = connection.kind === "power" ? "work" : "refrigerant";
-    const { sourceSide, targetSide } = pickEdgeSides(
-      positions.get(connection.from.component),
-      positions.get(connection.to.component),
-    );
-    const source = ports.get(connection.from.component);
-    const target = ports.get(connection.to.component);
-    if (source !== undefined) source.outPorts[sourceSide] = kind;
-    if (target !== undefined) target.inPorts[targetSide] = kind;
-  }
-  return ports;
-}
-
-interface StudioCanvasProps {
-  model: ModelJson;
-  selection: ModelSelection | null;
-  errorComponents: Set<string>;
-  errorConnections: Set<string>;
-  underComponents: Set<string>;
-  overComponents: Set<string>;
-  underConnections: Set<string>;
-  overConnections: Set<string>;
-  wellPosed: boolean;
-  fitSignal: number;
-  templateName: string;
-  onSelect(selection: ModelSelection | null): void;
-}
-
-function StudioCanvas({
-  model,
-  selection,
-  errorComponents,
-  errorConnections,
-  underComponents,
-  overComponents,
-  underConnections,
-  overConnections,
-  wellPosed,
-  fitSignal,
-  templateName,
-  onSelect,
-}: StudioCanvasProps): React.JSX.Element {
-  const { fitView } = useReactFlow();
-
-  useEffect(() => {
-    if (fitSignal === 0) return;
-    const id = window.setTimeout(() => void fitView({ padding: 0.22, duration: 180 }), 40);
-    return () => window.clearTimeout(id);
-  }, [fitSignal, fitView]);
-
-  const { nodes, edges } = useMemo(() => {
-    const positions = positionsOf(model);
-    const ports = portsOf(model);
-    const flowNodes: OpenFlumeNode[] = model.components.map((component) => {
-      const isSelected =
-        selection?.kind === "component" && selection.id === component.id;
-      const hasError = errorComponents.has(component.id);
-      const constraintTone = overComponents.has(component.id)
-        ? "over"
-        : underComponents.has(component.id)
-          ? "under"
-          : wellPosed
-            ? "well"
-            : undefined;
-      return {
-        id: component.id,
-        type: "openflume",
-        position: positions.get(component.id) ?? { x: 0, y: 0 },
-        selected: isSelected,
-        data: {
-          label: component.label ?? component.id,
-          nodeType: glyphKeyForType(component.type),
-          stage: null,
-          fillColor: hasError ? STUDIO_ERROR_COLOR : TOKENS.accent60,
-          readout: "",
-          selected: isSelected,
-          showLabels: true,
-          ports: ports.get(component.id) ?? { inPorts: {}, outPorts: {} },
-          constraintTone,
-        },
-      };
-    });
-    const flowEdges: Edge[] = model.connections.map((connection) => {
-      const { sourceSide, targetSide } = pickEdgeSides(
-        positions.get(connection.from.component),
-        positions.get(connection.to.component),
-      );
-      const isSelected =
-        selection?.kind === "connection" && selection.id === connection.id;
-      const hasError = errorConnections.has(connection.id);
-      const isPower = connection.kind === "power";
-      const isOver = overConnections.has(connection.id);
-      const isUnder = underConnections.has(connection.id);
-      const stroke = hasError
-        ? STUDIO_ERROR_COLOR
-        : isOver
-          ? STUDIO_ERROR_COLOR
-          : isUnder
-            ? STUDIO_UNDER_COLOR
-            : isSelected
-              ? TOKENS.accent40
-              : wellPosed
-                ? STUDIO_WELL_COLOR
-                : isPower
-                  ? TOKENS.diagramBranch
-                  : TOKENS.diagramFluid;
-      return {
-        id: connection.id,
-        source: connection.from.component,
-        target: connection.to.component,
-        sourceHandle: `${sourceSide}-out`,
-        targetHandle: `${targetSide}-in`,
-        type: "smoothstep",
-        className: "studio-edge",
-        label: connection.id,
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-          width: 12,
-          height: 12,
-          color: stroke,
-        },
-        style: {
-          stroke,
-          strokeWidth: isSelected || hasError || isOver || isUnder ? 2.8 : 1.8,
-          strokeDasharray: isPower ? "2 3" : undefined,
-        },
-        labelStyle: { fontSize: 10, fill: "#ebebf5", fontVariantNumeric: "tabular-nums" },
-        labelBgStyle: {
-          fill: "#1c1c1e",
-          fillOpacity: 0.92,
-          stroke: "rgba(84,84,88,0.6)",
-          strokeWidth: 1,
-        },
-        labelBgPadding: [4, 2] as [number, number],
-        labelBgBorderRadius: 4,
-      };
-    });
-    return { nodes: flowNodes as Node[], edges: flowEdges };
-  }, [
-    model,
-    selection,
-    errorComponents,
-    errorConnections,
-    underComponents,
-    overComponents,
-    underConnections,
-    overConnections,
-    wellPosed,
-  ]);
-
-  if (SHARED_RENDERER_TEMPLATES.has(templateName)) {
-    return (
-      <CircuitCanvas
-        input={circuitFromStudioModel(model)}
-        selectedNodeId={selection?.kind === "component" ? selection.id : null}
-        selectedEdgeId={selection?.kind === "connection" ? selection.id : null}
-        onSelect={(picked) =>
-          onSelect(
-            picked === null
-              ? null
-              : picked.kind === "node"
-                ? { kind: "component", id: picked.id }
-                : { kind: "connection", id: picked.id },
-          )
-        }
-        ariaLabel="Studio circuit (shared renderer)"
-      />
-    );
-  }
-
-  return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      nodeTypes={nodeTypes}
-      fitView
-      fitViewOptions={{ padding: 0.22 }}
-      minZoom={0.25}
-      maxZoom={2.2}
-      nodesDraggable={false}
-      nodesConnectable={false}
-      elementsSelectable
-      onNodeClick={(_event, node) => onSelect({ kind: "component", id: node.id })}
-      onEdgeClick={(_event, edge) => onSelect({ kind: "connection", id: edge.id })}
-      onPaneClick={() => onSelect(null)}
-      proOptions={{ hideAttribution: true }}
-    >
-      <Background
-        variant={BackgroundVariant.Lines}
-        gap={24}
-        size={1}
-        color={TOKENS.diagramGridMinor}
-      />
-      <Panel position="bottom-left">
-        <CanvasControls />
-      </Panel>
-    </ReactFlow>
-  );
-}
 
 /** Triplet -> nombre : ``undefined`` = ignorer la frappe, ``null`` = effacer. */
 function parseNumberInput(raw: string): number | null | undefined {
@@ -892,7 +652,6 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const [fitSignal, setFitSignal] = useState(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const applyModel = (next: ModelJson): void => {
@@ -902,7 +661,6 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     setSolveResult(null);
     setBanner(null);
     setDismissedSuggestions(new Set());
-    setFitSignal((signal) => signal + 1);
   };
 
   // Analyse structurelle (sans résolution) relancée à chaque édition du modèle.
@@ -1064,6 +822,41 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               : null
             : null;
   const wellPosed = analysis?.status === "well";
+
+  // Renderer partagé : coloration structurelle tamponnée sur l'entrée
+  // (erreurs, survoles/déficits d'analyse, puits complet) — mêmes
+  // précédences que l'ancien canvas.
+  const studioCircuitInput = useMemo(() => {
+    if (model === null) return null;
+    const input = circuitFromStudioModel(model);
+    for (const component of input.components) {
+      const tone: string | undefined =
+        componentIds.has(component.id) || constraintSets.overComponents.has(component.id)
+          ? STUDIO_ERROR_COLOR
+          : constraintSets.underComponents.has(component.id)
+            ? STUDIO_UNDER_COLOR
+            : wellPosed
+              ? STUDIO_WELL_COLOR
+              : undefined;
+      if (tone !== undefined) component.tone = tone;
+    }
+    for (const connection of input.connections) {
+      const ids = [connection.id, ...(connection.mergedFrom !== undefined ? [connection.mergedFrom] : [])];
+      const stroke: string | undefined =
+        ids.some((id) => connectionIds.has(id)) || ids.some((id) => constraintSets.overConnections.has(id))
+          ? STUDIO_ERROR_COLOR
+          : ids.some((id) => constraintSets.underConnections.has(id))
+            ? STUDIO_UNDER_COLOR
+            : wellPosed
+              ? STUDIO_WELL_COLOR
+              : undefined;
+      if (stroke !== undefined) connection.stroke = stroke;
+    }
+    for (const stub of input.stubs) {
+      if (connectionIds.has(stub.id)) stub.stroke = STUDIO_ERROR_COLOR;
+    }
+    return input;
+  }, [model, componentIds, connectionIds, constraintSets, wellPosed]);
   const constraintPill =
     analysis === null ? null : analysis.status === "under" ? (
       <span className="of-pill studio-pill-under">
@@ -1216,23 +1009,22 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
 
       <div className="studio-body">
         <div className="studio-canvas">
-          {model !== null ? (
-            <ReactFlowProvider>
-              <StudioCanvas
-                model={model}
-                selection={selection}
-                errorComponents={componentIds}
-                errorConnections={connectionIds}
-                underComponents={constraintSets.underComponents}
-                overComponents={constraintSets.overComponents}
-                underConnections={constraintSets.underConnections}
-                overConnections={constraintSets.overConnections}
-                wellPosed={wellPosed}
-                fitSignal={fitSignal}
-                templateName={templateName}
-                onSelect={setSelection}
-              />
-            </ReactFlowProvider>
+          {model !== null && studioCircuitInput !== null ? (
+            <CircuitCanvas
+              input={studioCircuitInput}
+              selectedNodeId={selection?.kind === "component" ? selection.id : null}
+              selectedEdgeId={selection?.kind === "connection" ? selection.id : null}
+              onSelect={(picked) =>
+                setSelection(
+                  picked === null
+                    ? null
+                    : picked.kind === "node"
+                      ? { kind: "component", id: picked.id }
+                      : { kind: "connection", id: picked.id },
+                )
+              }
+              ariaLabel="Studio circuit"
+            />
           ) : (
             <div className="of-canvas-empty">
               <div className="of-floating-card">

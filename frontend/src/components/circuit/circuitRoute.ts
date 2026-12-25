@@ -18,7 +18,7 @@ export interface Box {
 }
 
 const BEND_COST = 14;
-const OVERLAP_COST = 2.5;
+const OVERLAP_COST = 10000;
 const GRID_MARGIN = 12;
 
 /** Vrai si le segment (orthogonal) pénètre l'intérieur de la boîte. */
@@ -119,14 +119,27 @@ export function routeEdge(
       ys.add(symbol.y + port.y);
     }
   }
+  // Lignes de dégagement des ports d'extrémité (8px le long de la
+  // normale, côté accessible) : première sortie/dernière entrée
+  // possibles même pour un port sur la frontière de la grille, et
+  // jonction courte sur les ports partagés (tés). Lignes de frontière
+  // au-delà des coordonnées extrêmes.
+  const n1 = axisNormal(p1.axis);
+  const n2 = axisNormal(p2.axis);
+  if (n1.dx !== 0) xs.add(p1.x + n1.dx * 8);
+  else ys.add(p1.y + n1.dy * 8);
+  if (n2.dx !== 0) xs.add(p2.x + n2.dx * 8);
+  else ys.add(p2.y + n2.dy * 8);
+  xs.add(Math.min(...xs) - GRID_MARGIN);
+  xs.add(Math.max(...xs) + GRID_MARGIN);
+  ys.add(Math.min(...ys) - GRID_MARGIN);
+  ys.add(Math.max(...ys) + GRID_MARGIN);
   const xList = [...xs].sort((a, b) => a - b);
   const yList = [...ys].sort((a, b) => a - b);
   const startXi = xList.indexOf(p1.x);
   const startYi = yList.indexOf(p1.y);
   const goalXi = xList.indexOf(p2.x);
   const goalYi = yList.indexOf(p2.y);
-  const n1 = axisNormal(p1.axis);
-  const n2 = axisNormal(p2.axis);
 
   const segClear = new Map<string, boolean>();
   const isClear = (ax: number, ay: number, bx: number, by: number): boolean => {

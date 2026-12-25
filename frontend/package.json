@@ -12,7 +12,6 @@
     "smoke:contract": "tsx scripts/contract_smoke.ts"
   },
   "dependencies": {
-    "@xyflow/react": "13.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zustand": "5.1.0"

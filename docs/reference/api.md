@@ -425,8 +425,10 @@ Explicit comparison inputs (all required; none has a default).
 | label | string | - | oui |
 | mass_flow_kg_per_s | number | null | kg/s | non |
 | source | string | - | oui |
+| source_port | string | - | oui |
 | state_role | string | null | - | non |
 | target | string | - | oui |
+| target_port | string | - | oui |
 
 ### ErrorDetail
 

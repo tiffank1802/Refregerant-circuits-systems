@@ -409,6 +409,7 @@ Références :
         edges=[
             EdgeOut(
                 id=e.id, source=e.source, target=e.target, kind=e.kind,  # type: ignore[arg-type]
+                source_port=e.source_port, target_port=e.target_port,
                 state_role=e.state_role, flow_key=e.flow_key,
                 mass_flow_kg_per_s=_edge_mass_flow(result, e.mass_flow_key),
                 label=e.label,

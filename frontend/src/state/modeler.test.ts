@@ -8,7 +8,6 @@ import {
   findConnection,
   fluidEntries,
   formatBound,
-  glyphKeyForType,
   setComponentLabel,
   setComponentParameter,
   setConnectionGuess,
@@ -199,10 +198,5 @@ describe("display helpers", () => {
     expect(formatBound(1e12)).toBe("1.00e+12");
   });
 
-  it("derives glyph keys coarsely by type name", () => {
-    expect(glyphKeyForType("Compressor")).toBe("compressor");
-    expect(glyphKeyForType("HemConstantPressureEjector")).toBe("ejector");
-    expect(glyphKeyForType("Valve")).toBe("expansion_valve");
-    expect(glyphKeyForType("SimpleHeatExchanger")).toBe("simpleheatexchanger");
-  });
+
 });

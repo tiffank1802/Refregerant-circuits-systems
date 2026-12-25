@@ -13,8 +13,10 @@
           "label": "cooling load",
           "mass_flow_kg_per_s": null,
           "source": "load",
+          "source_port": "out",
           "state_role": null,
-          "target": "evaporator"
+          "target": "evaporator",
+          "target_port": "hot_in"
         },
         {
           "flow_key": "Q_cond_W",
@@ -23,8 +25,10 @@
           "label": "condenser heat",
           "mass_flow_kg_per_s": null,
           "source": "condenser",
+          "source_port": "hot_out",
           "state_role": null,
-          "target": "heat_sink"
+          "target": "heat_sink",
+          "target_port": "in"
         },
         {
           "flow_key": null,
@@ -33,8 +37,10 @@
           "label": "evap_outlet",
           "mass_flow_kg_per_s": null,
           "source": "evaporator",
+          "source_port": "refrigerant_out",
           "state_role": "evap_outlet",
-          "target": "compressor_1"
+          "target": "compressor_1",
+          "target_port": "suction"
         },
         {
           "flow_key": null,
@@ -43,8 +49,10 @@
           "label": "comp1_discharge",
           "mass_flow_kg_per_s": null,
           "source": "compressor_1",
+          "source_port": "discharge",
           "state_role": "comp1_discharge",
-          "target": "condenser"
+          "target": "condenser",
+          "target_port": "refrigerant_in"
         },
         {
           "flow_key": null,
@@ -53,8 +61,10 @@
           "label": "cond_outlet",
           "mass_flow_kg_per_s": null,
           "source": "condenser",
+          "source_port": "refrigerant_out",
           "state_role": "cond_outlet",
-          "target": "expansion_valve"
+          "target": "expansion_valve",
+          "target_port": "in"
         },
         {
           "flow_key": null,
@@ -63,8 +73,10 @@
           "label": "evap_inlet",
           "mass_flow_kg_per_s": null,
           "source": "expansion_valve",
+          "source_port": "out",
           "state_role": "evap_inlet",
-          "target": "evaporator"
+          "target": "evaporator",
+          "target_port": "refrigerant_in"
         },
         {
           "flow_key": "W_comp_1_W",
@@ -73,8 +85,10 @@
           "label": "electric work",
           "mass_flow_kg_per_s": null,
           "source": "power_source",
+          "source_port": "out",
           "state_role": null,
-          "target": "compressor_1"
+          "target": "compressor_1",
+          "target_port": "power"
         }
       ],
       "nodes": [

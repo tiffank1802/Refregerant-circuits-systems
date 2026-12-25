@@ -37,13 +37,13 @@ const GRAPH_SIMPLE_STAGE = {
     { id: "power_source", type: "power_source", label: "Electric supply", stage: null, position: { x: 5, y: 2 } },
   ],
   edges: [
-    { id: "edge_1", source: "load", target: "evaporator", kind: "heat", label: "cooling load" },
-    { id: "edge_2", source: "condenser", target: "heat_sink", kind: "heat", label: "condenser heat" },
-    { id: "edge_3", source: "evaporator", target: "compressor_1", kind: "refrigerant", label: "evap_outlet" },
-    { id: "edge_4", source: "compressor_1", target: "condenser", kind: "refrigerant", label: "comp1_discharge" },
-    { id: "edge_5", source: "condenser", target: "expansion_valve", kind: "refrigerant", label: "cond_outlet" },
-    { id: "edge_6", source: "expansion_valve", target: "evaporator", kind: "refrigerant", label: "evap_inlet" },
-    { id: "edge_7", source: "power_source", target: "compressor_1", kind: "work", label: "electric work" },
+    { id: "edge_1", source: "load", source_port: "out", target: "evaporator", target_port: "hot_in", kind: "heat", label: "cooling load" },
+    { id: "edge_2", source: "condenser", source_port: "hot_out", target: "heat_sink", target_port: "in", kind: "heat", label: "condenser heat" },
+    { id: "edge_3", source: "evaporator", source_port: "refrigerant_out", target: "compressor_1", target_port: "suction", kind: "refrigerant", label: "evap_outlet" },
+    { id: "edge_4", source: "compressor_1", source_port: "discharge", target: "condenser", target_port: "refrigerant_in", kind: "refrigerant", label: "comp1_discharge" },
+    { id: "edge_5", source: "condenser", source_port: "refrigerant_out", target: "expansion_valve", target_port: "in", kind: "refrigerant", label: "cond_outlet" },
+    { id: "edge_6", source: "expansion_valve", source_port: "out", target: "evaporator", target_port: "refrigerant_in", kind: "refrigerant", label: "evap_inlet" },
+    { id: "edge_7", source: "power_source", source_port: "out", target: "compressor_1", target_port: "power", kind: "work", label: "electric work" },
   ],
 } as unknown as GraphOut;
 
@@ -177,8 +177,8 @@ describe("circuit renderer acceptance — simple_stage (backend graph)", () => {
       const stub = built.input.stubs.find((x) => x.id === s.id);
       return `${stub!.at.component}.${stub!.at.port}`;
     });
-    expect(stubPorts).toContain("evaporator.sec_in");
-    expect(stubPorts).toContain("condenser.sec_out");
+    expect(stubPorts).toContain("evaporator.secondary_in");
+    expect(stubPorts).toContain("condenser.secondary_out");
     expect(stubPorts).toContain("compressor_1.power");
   });
 });

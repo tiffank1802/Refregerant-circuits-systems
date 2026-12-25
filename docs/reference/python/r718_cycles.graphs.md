@@ -53,7 +53,7 @@ Arête d'un graphe de circuit.
 **Entrées (unités)**
 
 ```text
-``id``/``source``/``target``/``kind``/``label`` ; ``state_role`` (str ou None, arêtes réfrigérantes) ; ``flow_key`` (str ou None, arêtes chaleur/travail, clé dans les flux du résultat) ; ``mass_flow_key`` (str ou None, clé de débit pour la sérialisation).
+``id``/``source``/``target``/``kind``/``label`` ; ``source_port``/``target_port`` (ports sémantiques nommés des nœuds extrémités, voir ``NODE_PORTS``) ; ``state_role`` (str ou None, arêtes réfrigérantes) ; ``flow_key`` (str ou None, arêtes chaleur/travail, clé dans les flux du résultat) ; ``mass_flow_key`` (str ou None, clé de débit pour la sérialisation).
 ```
 
 **Sorties (unités)**
@@ -128,11 +128,11 @@ TODO: à compléter après vérification des sources.
 
 Ajoute un nœud au graphe en cours de construction.
 
-### `def edge(self, source: str, target: str, kind: str, label: str, state_role: str | None = None, flow_key: str | None = None, mass_flow_key: str | None = None) -> None`
+### `def edge(self, source: str, target: str, kind: str, label: str, source_port: str, target_port: str, state_role: str | None = None, flow_key: str | None = None, mass_flow_key: str | None = None) -> None`
 
-Ajoute une arête entre deux nœuds déjà construits.
+Ajoute une arête entre deux nœuds déjà construits, ports nommés.
 
-### `def refr(self, source: str, target: str, role: str, mass_key: str) -> None`
+### `def refr(self, source: str, target: str, role: str, mass_key: str, source_port: str, target_port: str) -> None`
 
 Ajoute une arête réfrigérante (rôle d'état + clé de débit massique).
 
@@ -146,7 +146,7 @@ Ajoute la source électrique en ``at`` et ses arêtes de travail.
 
 ### `def build(self) -> Graph`
 
-Fige les nœuds et arêtes accumulés en un Graph immuable.
+Fige les nœuds et arêtes accumulés en un Graph immuable (ports té validés).
 
 ## `def graph_for(topology_id: str, params: Mapping[str, float]) -> Graph`
 

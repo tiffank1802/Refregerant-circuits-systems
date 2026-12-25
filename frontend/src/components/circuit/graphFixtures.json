@@ -1,0 +1,4578 @@
+{
+ "c1_return_pump_tespy": {
+  "contract_version": "1.1",
+  "topology_id": "c1_return_pump_tespy",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "evap_valve",
+    "type": "expansion_valve",
+    "label": "Evaporator expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 3
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Ejector (TESPy)",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_elbel",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser",
+     "discharge_to_evap_pressure_ratio"
+    ],
+    "position": {
+     "x": 3,
+     "y": 3
+    }
+   },
+   {
+    "id": "motive_pump",
+    "type": "pump",
+    "label": "Motive pump",
+    "stage": null,
+    "editable_params": [
+     "pump_pr",
+     "pump_eta_s"
+    ],
+    "position": {
+     "x": 4,
+     "y": 5
+    }
+   },
+   {
+    "id": "separator",
+    "type": "separator",
+    "label": "Separator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor",
+    "stage": 1,
+    "editable_params": [
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "return_pump",
+    "type": "pump",
+    "label": "Return pump",
+    "stage": null,
+    "editable_params": [
+     "return_pump_eta_s"
+    ],
+    "position": {
+     "x": 5,
+     "y": 3
+    }
+   },
+   {
+    "id": "condenser_merge",
+    "type": "mixer",
+    "label": "Condenser inlet merge",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "condenser_splitter",
+    "type": "splitter",
+    "label": "Condensate splitter",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 0
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "evap_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_2",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_3",
+    "source": "motive_pump",
+    "target": "ejector",
+    "source_port": "discharge",
+    "target_port": "motive",
+    "kind": "refrigerant",
+    "state_role": "ejector_motive_in",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_motive_in"
+   },
+   {
+    "id": "edge_4",
+    "source": "ejector",
+    "target": "separator",
+    "source_port": "outlet",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_5",
+    "source": "separator",
+    "target": "compressor_1",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep_vapor_out"
+   },
+   {
+    "id": "edge_6",
+    "source": "separator",
+    "target": "return_pump",
+    "source_port": "liquid_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep_liquid_out"
+   },
+   {
+    "id": "edge_7",
+    "source": "compressor_1",
+    "target": "condenser_merge",
+    "source_port": "discharge",
+    "target_port": "in_1",
+    "kind": "refrigerant",
+    "state_role": "comp_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp_discharge"
+   },
+   {
+    "id": "edge_8",
+    "source": "return_pump",
+    "target": "condenser_merge",
+    "source_port": "discharge",
+    "target_port": "in_2",
+    "kind": "refrigerant",
+    "state_role": "return_pump_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "return_pump_out"
+   },
+   {
+    "id": "edge_9",
+    "source": "condenser_merge",
+    "target": "condenser",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_inlet"
+   },
+   {
+    "id": "edge_10",
+    "source": "condenser",
+    "target": "condenser_splitter",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_11",
+    "source": "condenser_splitter",
+    "target": "motive_pump",
+    "source_port": "out_1",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "motive_pump_in",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "motive_pump_in"
+   },
+   {
+    "id": "edge_12",
+    "source": "condenser_splitter",
+    "target": "evap_valve",
+    "source_port": "out_2",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "evap_feed",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_feed"
+   },
+   {
+    "id": "edge_13",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_14",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_15",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_16",
+    "source": "power_source",
+    "target": "motive_pump",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_17",
+    "source": "power_source",
+    "target": "return_pump",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "ejector_boost": {
+  "contract_version": "1.1",
+  "topology_id": "ejector_boost",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "generator",
+    "type": "generator",
+    "label": "Generator",
+    "stage": null,
+    "editable_params": [
+     "T_gen_K",
+     "motive_superheat_K"
+    ],
+    "position": {
+     "x": 5,
+     "y": 3
+    }
+   },
+   {
+    "id": "pump",
+    "type": "pump",
+    "label": "Pump",
+    "stage": null,
+    "editable_params": [
+     "eta_pump"
+    ],
+    "position": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   {
+    "id": "expansion_valve",
+    "type": "expansion_valve",
+    "label": "Expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 2
+    }
+   },
+   {
+    "id": "heat_source",
+    "type": "heat_source",
+    "label": "Heat source",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 3
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_2",
+    "source": "generator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "motive",
+    "kind": "refrigerant",
+    "state_role": "gen_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "gen_outlet"
+   },
+   {
+    "id": "edge_3",
+    "source": "ejector",
+    "target": "compressor_1",
+    "source_port": "outlet",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "compressor_1",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp_discharge"
+   },
+   {
+    "id": "edge_5",
+    "source": "condenser",
+    "target": "pump",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "condenser",
+    "target": "expansion_valve",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "pump",
+    "target": "generator",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "pump_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "pump_outlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "expansion_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_9",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_10",
+    "source": "heat_source",
+    "target": "generator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_gen_W",
+    "mass_flow_kg_per_s": null,
+    "label": "generator heat"
+   },
+   {
+    "id": "edge_11",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_12",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_13",
+    "source": "power_source",
+    "target": "pump",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "ejector_expansion": {
+  "contract_version": "1.1",
+  "topology_id": "ejector_expansion",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Ejector (expansion device)",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser",
+     "eta_elbel"
+    ],
+    "position": {
+     "x": 3,
+     "y": 3
+    }
+   },
+   {
+    "id": "separator",
+    "type": "separator",
+    "label": "Separator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 0
+    }
+   },
+   {
+    "id": "expansion_valve",
+    "type": "expansion_valve",
+    "label": "Expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 4
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "motive",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_3",
+    "source": "ejector",
+    "target": "separator",
+    "source_port": "outlet",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "separator",
+    "target": "compressor_1",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep_vapor_out"
+   },
+   {
+    "id": "edge_5",
+    "source": "separator",
+    "target": "expansion_valve",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "sep_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep_liquid_out"
+   },
+   {
+    "id": "edge_6",
+    "source": "expansion_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "compressor_1",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp_discharge"
+   },
+   {
+    "id": "edge_8",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_9",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_10",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "n_stage_flash_cascade": {
+  "contract_version": "1.1",
+  "topology_id": "n_stage_flash_cascade",
+  "params_echo": {
+   "n_stages": 3.0
+  },
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 7
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 5
+    }
+   },
+   {
+    "id": "compressor_2",
+    "type": "compressor",
+    "label": "Compressor 2",
+    "stage": 2,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "compressor_3",
+    "type": "compressor",
+    "label": "Compressor 3",
+    "stage": 3,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "flash_tank_1",
+    "type": "flash_tank",
+    "label": "Flash tank 1",
+    "stage": 1,
+    "editable_params": [
+     "P_int_1_Pa"
+    ],
+    "position": {
+     "x": 4,
+     "y": 4
+    }
+   },
+   {
+    "id": "flash_tank_2",
+    "type": "flash_tank",
+    "label": "Flash tank 2",
+    "stage": 2,
+    "editable_params": [
+     "P_int_2_Pa"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 7
+    }
+   },
+   {
+    "id": "expansion_valve_from_condenser",
+    "type": "expansion_valve",
+    "label": "Expansion valve (from condenser)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 2
+    }
+   },
+   {
+    "id": "expansion_valve_from_tank2",
+    "type": "expansion_valve",
+    "label": "Expansion valve (tank 2)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 4
+    }
+   },
+   {
+    "id": "expansion_valve_from_tank1",
+    "type": "expansion_valve",
+    "label": "Expansion valve (to evaporator)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 6
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 7
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_4",
+    "source": "power_source",
+    "target": "compressor_2",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_5",
+    "source": "power_source",
+    "target": "compressor_3",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_3_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_6",
+    "source": "evaporator",
+    "target": "compressor_1",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "compressor_1",
+    "target": "flash_tank_1",
+    "source_port": "discharge",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_8",
+    "source": "condenser",
+    "target": "expansion_valve_from_condenser",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_9",
+    "source": "expansion_valve_from_condenser",
+    "target": "flash_tank_2",
+    "source_port": "out",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "tank2_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank2_inlet"
+   },
+   {
+    "id": "edge_10",
+    "source": "flash_tank_2",
+    "target": "compressor_3",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "tank2_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank2_vapor_out"
+   },
+   {
+    "id": "edge_11",
+    "source": "flash_tank_2",
+    "target": "expansion_valve_from_tank2",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "tank2_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank2_liquid_out"
+   },
+   {
+    "id": "edge_12",
+    "source": "expansion_valve_from_tank2",
+    "target": "flash_tank_1",
+    "source_port": "out",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "tank1_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank1_inlet"
+   },
+   {
+    "id": "edge_13",
+    "source": "compressor_3",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp3_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp3_discharge"
+   },
+   {
+    "id": "edge_14",
+    "source": "flash_tank_1",
+    "target": "compressor_2",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "tank1_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank1_vapor_out"
+   },
+   {
+    "id": "edge_15",
+    "source": "flash_tank_1",
+    "target": "expansion_valve_from_tank1",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "tank1_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank1_liquid_out"
+   },
+   {
+    "id": "edge_16",
+    "source": "expansion_valve_from_tank1",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_17",
+    "source": "compressor_2",
+    "target": "flash_tank_2",
+    "source_port": "discharge",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "comp2_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp2_discharge"
+   }
+  ]
+ },
+ "n_stage_intercooler": {
+  "contract_version": "1.1",
+  "topology_id": "n_stage_intercooler",
+  "params_echo": {
+   "n_stages": 3.0
+  },
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 7
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 5
+    }
+   },
+   {
+    "id": "intercooler_1",
+    "type": "intercooler",
+    "label": "Intercooler 1",
+    "stage": 1,
+    "editable_params": [
+     "T_int_out_K",
+     "T_sink_K"
+    ],
+    "position": {
+     "x": 4,
+     "y": 6
+    }
+   },
+   {
+    "id": "compressor_2",
+    "type": "compressor",
+    "label": "Compressor 2",
+    "stage": 2,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "intercooler_2",
+    "type": "intercooler",
+    "label": "Intercooler 2",
+    "stage": 2,
+    "editable_params": [
+     "T_int_out_K",
+     "T_sink_K"
+    ],
+    "position": {
+     "x": 4,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_3",
+    "type": "compressor",
+    "label": "Compressor 3",
+    "stage": 3,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "expansion_valve",
+    "type": "expansion_valve",
+    "label": "Expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 4
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 7
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 7
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "evaporator",
+    "target": "compressor_1",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "compressor_1",
+    "target": "intercooler_1",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_5",
+    "source": "intercooler_1",
+    "target": "compressor_2",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "intercooler1_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler1_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "intercooler_1",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_int_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler heat"
+   },
+   {
+    "id": "edge_7",
+    "source": "compressor_2",
+    "target": "intercooler_2",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp2_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp2_discharge"
+   },
+   {
+    "id": "edge_8",
+    "source": "intercooler_2",
+    "target": "compressor_3",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "intercooler2_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler2_outlet"
+   },
+   {
+    "id": "edge_9",
+    "source": "intercooler_2",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_int_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler heat"
+   },
+   {
+    "id": "edge_10",
+    "source": "compressor_3",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp3_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp3_discharge"
+   },
+   {
+    "id": "edge_11",
+    "source": "condenser",
+    "target": "expansion_valve",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_12",
+    "source": "expansion_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_13",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_14",
+    "source": "power_source",
+    "target": "compressor_2",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_15",
+    "source": "power_source",
+    "target": "compressor_3",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_3_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "open_base": {
+  "contract_version": "1.1",
+  "topology_id": "open_base",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "pump_cold",
+    "type": "pump",
+    "label": "Cold loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_cold_loop_Pa",
+     "eta_pump_cold"
+    ],
+    "position": {
+     "x": 1,
+     "y": 5
+    }
+   },
+   {
+    "id": "valve_cold",
+    "type": "expansion_valve",
+    "label": "Cold loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_cold_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 5
+    }
+   },
+   {
+    "id": "valve_makeup",
+    "type": "expansion_valve",
+    "label": "Condensate return valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 2
+    }
+   },
+   {
+    "id": "pump_hot",
+    "type": "pump",
+    "label": "Hot loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_hot_loop_Pa",
+     "eta_pump_hot"
+    ],
+    "position": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_hot",
+    "type": "expansion_valve",
+    "label": "Hot loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_hot_return_K"
+    ],
+    "position": {
+     "x": 2,
+     "y": 1
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "evaporator",
+    "target": "compressor_1",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "compressor_1",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_5",
+    "source": "evaporator",
+    "target": "pump_cold",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_liquid_out"
+   },
+   {
+    "id": "edge_6",
+    "source": "pump_cold",
+    "target": "valve_cold",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cold_load_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_load_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "valve_cold",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "condenser",
+    "target": "pump_hot",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_9",
+    "source": "pump_hot",
+    "target": "valve_hot",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "hot_sink_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "hot_sink_outlet"
+   },
+   {
+    "id": "edge_10",
+    "source": "valve_hot",
+    "target": "condenser",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_inlet"
+   },
+   {
+    "id": "edge_11",
+    "source": "condenser",
+    "target": "valve_makeup",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_12",
+    "source": "valve_makeup",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "makeup_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "makeup_inlet"
+   },
+   {
+    "id": "edge_13",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_14",
+    "source": "power_source",
+    "target": "pump_cold",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_15",
+    "source": "power_source",
+    "target": "pump_hot",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "open_ejector_evap": {
+  "contract_version": "1.1",
+  "topology_id": "open_ejector_evap",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "sep2",
+    "type": "separator",
+    "label": "Evaporator sep2",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 5
+    }
+   },
+   {
+    "id": "pump_cold",
+    "type": "pump",
+    "label": "Cold loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_cold_loop_Pa",
+     "eta_pump_cold"
+    ],
+    "position": {
+     "x": 1,
+     "y": 6
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Cold load (evap)",
+    "stage": null,
+    "editable_params": [
+     "T_cold_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 6
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Evap ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 3,
+     "y": 3
+    }
+   },
+   {
+    "id": "sep1",
+    "type": "separator",
+    "label": "Ejector sep1",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "valve_sep1",
+    "type": "expansion_valve",
+    "label": "Sep1 valve (eV2)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_makeup",
+    "type": "expansion_valve",
+    "label": "Condensate valve (eV1)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 2
+    }
+   },
+   {
+    "id": "pump_hot",
+    "type": "pump",
+    "label": "Hot loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_hot_loop_Pa",
+     "eta_pump_hot"
+    ],
+    "position": {
+     "x": 2,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_hot",
+    "type": "expansion_valve",
+    "label": "Hot loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_hot_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 1
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 7
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "sep2",
+    "target": "pump_cold",
+    "source_port": "liquid_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_liquid_out"
+   },
+   {
+    "id": "edge_4",
+    "source": "pump_cold",
+    "target": "evaporator",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cold_pump_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_pump_outlet"
+   },
+   {
+    "id": "edge_5",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cold_load_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_load_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "sep2",
+    "target": "ejector",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "ejector",
+    "target": "sep1",
+    "source_port": "outlet",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "sep1",
+    "target": "compressor_1",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep1_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_vapor_out"
+   },
+   {
+    "id": "edge_9",
+    "source": "sep1",
+    "target": "valve_sep1",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "sep1_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_liquid_out"
+   },
+   {
+    "id": "edge_10",
+    "source": "valve_sep1",
+    "target": "sep2",
+    "source_port": "out",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "sep1_return_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_return_inlet"
+   },
+   {
+    "id": "edge_11",
+    "source": "compressor_1",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_12",
+    "source": "condenser",
+    "target": "valve_makeup",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_13",
+    "source": "valve_makeup",
+    "target": "sep2",
+    "source_port": "out",
+    "target_port": "inlet_2",
+    "kind": "refrigerant",
+    "state_role": "makeup_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "makeup_inlet"
+   },
+   {
+    "id": "edge_14",
+    "source": "condenser",
+    "target": "pump_hot",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_15",
+    "source": "pump_hot",
+    "target": "valve_hot",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "hot_sink_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "hot_sink_outlet"
+   },
+   {
+    "id": "edge_16",
+    "source": "valve_hot",
+    "target": "condenser",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_inlet"
+   },
+   {
+    "id": "edge_17",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_18",
+    "source": "power_source",
+    "target": "pump_cold",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_19",
+    "source": "power_source",
+    "target": "pump_hot",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "open_ejector_evap_cond": {
+  "contract_version": "1.1",
+  "topology_id": "open_ejector_evap_cond",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "sep2",
+    "type": "separator",
+    "label": "Evaporator sep2",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 5
+    }
+   },
+   {
+    "id": "pump_cold",
+    "type": "pump",
+    "label": "Cold loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_cold_loop_Pa",
+     "eta_pump_cold"
+    ],
+    "position": {
+     "x": 1,
+     "y": 6
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Cold load (evap)",
+    "stage": null,
+    "editable_params": [
+     "T_cold_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 6
+    }
+   },
+   {
+    "id": "ejector_evap",
+    "type": "ejector",
+    "label": "Evap ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 3,
+     "y": 3
+    }
+   },
+   {
+    "id": "sep1",
+    "type": "separator",
+    "label": "Ejector sep1",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "valve_sep1",
+    "type": "expansion_valve",
+    "label": "Sep1 valve (eV2)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 5,
+     "y": 3
+    }
+   },
+   {
+    "id": "ejector_cond",
+    "type": "ejector",
+    "label": "Cond ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 5,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_makeup",
+    "type": "expansion_valve",
+    "label": "Condensate valve (eV1)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 2
+    }
+   },
+   {
+    "id": "pump_hot",
+    "type": "pump",
+    "label": "Hot loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_hot_loop_Pa",
+     "eta_pump_hot"
+    ],
+    "position": {
+     "x": 2,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_hot",
+    "type": "expansion_valve",
+    "label": "Hot loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_hot_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 1
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 7
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 4
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "sep2",
+    "target": "pump_cold",
+    "source_port": "liquid_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_liquid_out"
+   },
+   {
+    "id": "edge_4",
+    "source": "pump_cold",
+    "target": "evaporator",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cold_pump_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_pump_outlet"
+   },
+   {
+    "id": "edge_5",
+    "source": "evaporator",
+    "target": "ejector_evap",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cold_load_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_load_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "sep2",
+    "target": "ejector_evap",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "ejector_evap",
+    "target": "sep1",
+    "source_port": "outlet",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "sep1",
+    "target": "compressor_1",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep1_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_vapor_out"
+   },
+   {
+    "id": "edge_9",
+    "source": "sep1",
+    "target": "valve_sep1",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "sep1_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_liquid_out"
+   },
+   {
+    "id": "edge_10",
+    "source": "valve_sep1",
+    "target": "sep2",
+    "source_port": "out",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "sep1_return_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_return_inlet"
+   },
+   {
+    "id": "edge_11",
+    "source": "compressor_1",
+    "target": "ejector_cond",
+    "source_port": "discharge",
+    "target_port": "motive",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_12",
+    "source": "ejector_cond",
+    "target": "condenser",
+    "source_port": "outlet",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_ejector_outlet"
+   },
+   {
+    "id": "edge_13",
+    "source": "condenser",
+    "target": "valve_makeup",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_14",
+    "source": "valve_makeup",
+    "target": "sep2",
+    "source_port": "out",
+    "target_port": "inlet_2",
+    "kind": "refrigerant",
+    "state_role": "makeup_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "makeup_inlet"
+   },
+   {
+    "id": "edge_15",
+    "source": "condenser",
+    "target": "pump_hot",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_16",
+    "source": "pump_hot",
+    "target": "valve_hot",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "hot_sink_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "hot_sink_outlet"
+   },
+   {
+    "id": "edge_17",
+    "source": "valve_hot",
+    "target": "condenser",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_inlet"
+   },
+   {
+    "id": "edge_18",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_19",
+    "source": "power_source",
+    "target": "pump_cold",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_20",
+    "source": "power_source",
+    "target": "pump_hot",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "open_ejector_evap_two_stage": {
+  "contract_version": "1.1",
+  "topology_id": "open_ejector_evap_two_stage",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "sep2",
+    "type": "separator",
+    "label": "Evaporator sep2",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 6
+    }
+   },
+   {
+    "id": "pump_cold",
+    "type": "pump",
+    "label": "Cold loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_cold_loop_Pa",
+     "eta_pump_cold"
+    ],
+    "position": {
+     "x": 1,
+     "y": 7
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Cold load (evap)",
+    "stage": null,
+    "editable_params": [
+     "T_cold_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 7
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Evap ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 3,
+     "y": 4
+    }
+   },
+   {
+    "id": "sep1",
+    "type": "separator",
+    "label": "Ejector sep1",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 4
+    }
+   },
+   {
+    "id": "valve_sep1",
+    "type": "expansion_valve",
+    "label": "Sep1 valve (eV2)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 5
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 5,
+     "y": 4
+    }
+   },
+   {
+    "id": "intercooler_1",
+    "type": "intercooler",
+    "label": "Intercooler 1",
+    "stage": 1,
+    "editable_params": [
+     "P_int_Pa",
+     "T_int_out_K",
+     "T_sink_K"
+    ],
+    "position": {
+     "x": 5,
+     "y": 3
+    }
+   },
+   {
+    "id": "compressor_2",
+    "type": "compressor",
+    "label": "Compressor 2",
+    "stage": 2,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 5,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_makeup",
+    "type": "expansion_valve",
+    "label": "Condensate valve (eV1)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 2
+    }
+   },
+   {
+    "id": "pump_hot",
+    "type": "pump",
+    "label": "Hot loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_hot_loop_Pa",
+     "eta_pump_hot"
+    ],
+    "position": {
+     "x": 2,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_hot",
+    "type": "expansion_valve",
+    "label": "Hot loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_hot_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 1
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 8
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 3
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "intercooler_1",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_int_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler heat"
+   },
+   {
+    "id": "edge_4",
+    "source": "sep2",
+    "target": "pump_cold",
+    "source_port": "liquid_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_liquid_out"
+   },
+   {
+    "id": "edge_5",
+    "source": "pump_cold",
+    "target": "evaporator",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cold_pump_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_pump_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cold_load_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_load_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "sep2",
+    "target": "ejector",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "ejector",
+    "target": "sep1",
+    "source_port": "outlet",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_9",
+    "source": "sep1",
+    "target": "compressor_1",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep1_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_vapor_out"
+   },
+   {
+    "id": "edge_10",
+    "source": "sep1",
+    "target": "valve_sep1",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "sep1_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_liquid_out"
+   },
+   {
+    "id": "edge_11",
+    "source": "valve_sep1",
+    "target": "sep2",
+    "source_port": "out",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "sep1_return_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep1_return_inlet"
+   },
+   {
+    "id": "edge_12",
+    "source": "compressor_1",
+    "target": "intercooler_1",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_13",
+    "source": "intercooler_1",
+    "target": "compressor_2",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "intercooler1_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler1_outlet"
+   },
+   {
+    "id": "edge_14",
+    "source": "compressor_2",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp2_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp2_discharge"
+   },
+   {
+    "id": "edge_15",
+    "source": "condenser",
+    "target": "valve_makeup",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_16",
+    "source": "valve_makeup",
+    "target": "sep2",
+    "source_port": "out",
+    "target_port": "inlet_2",
+    "kind": "refrigerant",
+    "state_role": "makeup_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "makeup_inlet"
+   },
+   {
+    "id": "edge_17",
+    "source": "condenser",
+    "target": "pump_hot",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_18",
+    "source": "pump_hot",
+    "target": "valve_hot",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "hot_sink_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "hot_sink_outlet"
+   },
+   {
+    "id": "edge_19",
+    "source": "valve_hot",
+    "target": "condenser",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_inlet"
+   },
+   {
+    "id": "edge_20",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_21",
+    "source": "power_source",
+    "target": "compressor_2",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_22",
+    "source": "power_source",
+    "target": "pump_cold",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_23",
+    "source": "power_source",
+    "target": "pump_hot",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "open_ejector_expansion": {
+  "contract_version": "1.1",
+  "topology_id": "open_ejector_expansion",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 5
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Expansion ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 3,
+     "y": 4
+    }
+   },
+   {
+    "id": "separator",
+    "type": "separator",
+    "label": "Separator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser vessel",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "pump_cold",
+    "type": "pump",
+    "label": "Cold loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_cold_loop_Pa",
+     "eta_pump_cold"
+    ],
+    "position": {
+     "x": 1,
+     "y": 6
+    }
+   },
+   {
+    "id": "valve_cold",
+    "type": "expansion_valve",
+    "label": "Cold loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_cold_return_K"
+    ],
+    "position": {
+     "x": 3,
+     "y": 6
+    }
+   },
+   {
+    "id": "pump_hot",
+    "type": "pump",
+    "label": "Hot loop pump",
+    "stage": null,
+    "editable_params": [
+     "P_hot_loop_Pa",
+     "eta_pump_hot"
+    ],
+    "position": {
+     "x": 1,
+     "y": 0
+    }
+   },
+   {
+    "id": "valve_hot",
+    "type": "expansion_valve",
+    "label": "Hot loop valve",
+    "stage": null,
+    "editable_params": [
+     "T_hot_return_K"
+    ],
+    "position": {
+     "x": 2,
+     "y": 1
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 5
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "condenser",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "motive",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_5",
+    "source": "ejector",
+    "target": "separator",
+    "source_port": "outlet",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "separator",
+    "target": "compressor_1",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "sep_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep_vapor_out"
+   },
+   {
+    "id": "edge_7",
+    "source": "separator",
+    "target": "evaporator",
+    "source_port": "liquid_out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "sep_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "sep_liquid_out"
+   },
+   {
+    "id": "edge_8",
+    "source": "compressor_1",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_9",
+    "source": "evaporator",
+    "target": "pump_cold",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_liquid_out"
+   },
+   {
+    "id": "edge_10",
+    "source": "pump_cold",
+    "target": "valve_cold",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cold_load_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cold_load_outlet"
+   },
+   {
+    "id": "edge_11",
+    "source": "valve_cold",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_12",
+    "source": "condenser",
+    "target": "pump_hot",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_13",
+    "source": "pump_hot",
+    "target": "valve_hot",
+    "source_port": "discharge",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "hot_sink_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "hot_sink_outlet"
+   },
+   {
+    "id": "edge_14",
+    "source": "valve_hot",
+    "target": "condenser",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "cond_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_inlet"
+   },
+   {
+    "id": "edge_15",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_16",
+    "source": "power_source",
+    "target": "pump_cold",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_17",
+    "source": "power_source",
+    "target": "pump_hot",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "simple_stage": {
+  "contract_version": "1.1",
+  "topology_id": "simple_stage",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "expansion_valve",
+    "type": "expansion_valve",
+    "label": "Expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 2
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "evaporator",
+    "target": "compressor_1",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "compressor_1",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_5",
+    "source": "condenser",
+    "target": "expansion_valve",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "expansion_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "steam_jet_single": {
+  "contract_version": "1.1",
+  "topology_id": "steam_jet_single",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "ejector",
+    "type": "ejector",
+    "label": "Steam-jet ejector",
+    "stage": null,
+    "editable_params": [
+     "ejector_model",
+     "eta_nozzle",
+     "eta_mix",
+     "eta_diffuser"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "generator",
+    "type": "generator",
+    "label": "Generator",
+    "stage": null,
+    "editable_params": [
+     "T_gen_K",
+     "motive_superheat_K"
+    ],
+    "position": {
+     "x": 5,
+     "y": 1
+    }
+   },
+   {
+    "id": "pump",
+    "type": "pump",
+    "label": "Pump",
+    "stage": null,
+    "editable_params": [
+     "eta_pump"
+    ],
+    "position": {
+     "x": 5,
+     "y": 3
+    }
+   },
+   {
+    "id": "expansion_valve",
+    "type": "expansion_valve",
+    "label": "Expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 2
+    }
+   },
+   {
+    "id": "heat_source",
+    "type": "heat_source",
+    "label": "Heat source",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 1
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 6,
+     "y": 4
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "generator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "motive",
+    "kind": "refrigerant",
+    "state_role": "generator_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "generator_outlet"
+   },
+   {
+    "id": "edge_2",
+    "source": "evaporator",
+    "target": "ejector",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_3",
+    "source": "ejector",
+    "target": "condenser",
+    "source_port": "outlet",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "ejector_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "ejector_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "condenser",
+    "target": "pump",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_5",
+    "source": "condenser",
+    "target": "expansion_valve",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "pump",
+    "target": "generator",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "pump_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "pump_outlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "expansion_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_9",
+    "source": "heat_source",
+    "target": "generator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_gen_W",
+    "mass_flow_kg_per_s": null,
+    "label": "generator heat"
+   },
+   {
+    "id": "edge_10",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_11",
+    "source": "power_source",
+    "target": "pump",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_pump_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "two_stage_flash_tank": {
+  "contract_version": "1.1",
+  "topology_id": "two_stage_flash_tank",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "flash_tank_1",
+    "type": "flash_tank",
+    "label": "Flash tank 1",
+    "stage": 1,
+    "editable_params": [
+     "P_int_Pa"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "compressor_2",
+    "type": "compressor",
+    "label": "Compressor 2",
+    "stage": 2,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "expansion_valve_1",
+    "type": "expansion_valve",
+    "label": "Expansion valve (to tank)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 1
+    }
+   },
+   {
+    "id": "expansion_valve_2",
+    "type": "expansion_valve",
+    "label": "Expansion valve (to evaporator)",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 3
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "evaporator",
+    "target": "compressor_1",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "compressor_1",
+    "target": "flash_tank_1",
+    "source_port": "discharge",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_5",
+    "source": "condenser",
+    "target": "expansion_valve_1",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "expansion_valve_1",
+    "target": "flash_tank_1",
+    "source_port": "out",
+    "target_port": "inlet",
+    "kind": "refrigerant",
+    "state_role": "tank1_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank1_inlet"
+   },
+   {
+    "id": "edge_7",
+    "source": "flash_tank_1",
+    "target": "compressor_2",
+    "source_port": "vapour_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "tank1_vapor_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank1_vapor_out"
+   },
+   {
+    "id": "edge_8",
+    "source": "flash_tank_1",
+    "target": "expansion_valve_2",
+    "source_port": "liquid_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "tank1_liquid_out",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "tank1_liquid_out"
+   },
+   {
+    "id": "edge_9",
+    "source": "expansion_valve_2",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_10",
+    "source": "compressor_2",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp2_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp2_discharge"
+   },
+   {
+    "id": "edge_11",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_12",
+    "source": "power_source",
+    "target": "compressor_2",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ },
+ "two_stage_intercooler": {
+  "contract_version": "1.1",
+  "topology_id": "two_stage_intercooler",
+  "params_echo": {},
+  "nodes": [
+   {
+    "id": "evaporator",
+    "type": "evaporator",
+    "label": "Evaporator",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 2,
+     "y": 4
+    }
+   },
+   {
+    "id": "compressor_1",
+    "type": "compressor",
+    "label": "Compressor 1",
+    "stage": 1,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 3
+    }
+   },
+   {
+    "id": "intercooler_1",
+    "type": "intercooler",
+    "label": "Intercooler 1",
+    "stage": 1,
+    "editable_params": [
+     "T_int_out_K",
+     "T_sink_K"
+    ],
+    "position": {
+     "x": 4,
+     "y": 2
+    }
+   },
+   {
+    "id": "compressor_2",
+    "type": "compressor",
+    "label": "Compressor 2",
+    "stage": 2,
+    "editable_params": [
+     "compressor_model",
+     "eta_is"
+    ],
+    "position": {
+     "x": 4,
+     "y": 1
+    }
+   },
+   {
+    "id": "condenser",
+    "type": "condenser",
+    "label": "Condenser",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 3,
+     "y": 0
+    }
+   },
+   {
+    "id": "expansion_valve",
+    "type": "expansion_valve",
+    "label": "Expansion valve",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 1,
+     "y": 2
+    }
+   },
+   {
+    "id": "load",
+    "type": "load",
+    "label": "Cooling load",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 0,
+     "y": 4
+    }
+   },
+   {
+    "id": "heat_sink",
+    "type": "heat_sink",
+    "label": "Heat sink",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 4,
+     "y": 0
+    }
+   },
+   {
+    "id": "power_source",
+    "type": "power_source",
+    "label": "Electric supply",
+    "stage": null,
+    "editable_params": [],
+    "position": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "edge_1",
+    "source": "load",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "hot_in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_evap_W",
+    "mass_flow_kg_per_s": null,
+    "label": "cooling load"
+   },
+   {
+    "id": "edge_2",
+    "source": "condenser",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_cond_W",
+    "mass_flow_kg_per_s": null,
+    "label": "condenser heat"
+   },
+   {
+    "id": "edge_3",
+    "source": "evaporator",
+    "target": "compressor_1",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "evap_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_outlet"
+   },
+   {
+    "id": "edge_4",
+    "source": "compressor_1",
+    "target": "intercooler_1",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp1_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp1_discharge"
+   },
+   {
+    "id": "edge_5",
+    "source": "intercooler_1",
+    "target": "compressor_2",
+    "source_port": "refrigerant_out",
+    "target_port": "suction",
+    "kind": "refrigerant",
+    "state_role": "intercooler1_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler1_outlet"
+   },
+   {
+    "id": "edge_6",
+    "source": "compressor_2",
+    "target": "condenser",
+    "source_port": "discharge",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "comp2_discharge",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "comp2_discharge"
+   },
+   {
+    "id": "edge_7",
+    "source": "condenser",
+    "target": "expansion_valve",
+    "source_port": "refrigerant_out",
+    "target_port": "in",
+    "kind": "refrigerant",
+    "state_role": "cond_outlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "cond_outlet"
+   },
+   {
+    "id": "edge_8",
+    "source": "expansion_valve",
+    "target": "evaporator",
+    "source_port": "out",
+    "target_port": "refrigerant_in",
+    "kind": "refrigerant",
+    "state_role": "evap_inlet",
+    "flow_key": null,
+    "mass_flow_kg_per_s": null,
+    "label": "evap_inlet"
+   },
+   {
+    "id": "edge_9",
+    "source": "intercooler_1",
+    "target": "heat_sink",
+    "source_port": "hot_out",
+    "target_port": "in",
+    "kind": "heat",
+    "state_role": null,
+    "flow_key": "Q_int_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "intercooler heat"
+   },
+   {
+    "id": "edge_10",
+    "source": "power_source",
+    "target": "compressor_1",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_1_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   },
+   {
+    "id": "edge_11",
+    "source": "power_source",
+    "target": "compressor_2",
+    "source_port": "out",
+    "target_port": "power",
+    "kind": "work",
+    "state_role": null,
+    "flow_key": "W_comp_2_W",
+    "mass_flow_kg_per_s": null,
+    "label": "electric work"
+   }
+  ]
+ }
+}

@@ -519,10 +519,14 @@ export interface components {
             mass_flow_kg_per_s?: number | null;
             /** Source */
             source: string;
+            /** Source Port */
+            source_port: string;
             /** State Role */
             state_role?: string | null;
             /** Target */
             target: string;
+            /** Target Port */
+            target_port: string;
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -682,7 +686,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "evaporator" | "condenser" | "compressor" | "flash_tank" | "intercooler" | "expansion_valve" | "ejector" | "generator" | "pump" | "separator" | "mixer" | "heat_sink" | "heat_source" | "power_source" | "load";
+            type: "evaporator" | "condenser" | "compressor" | "flash_tank" | "intercooler" | "expansion_valve" | "ejector" | "generator" | "pump" | "separator" | "mixer" | "splitter" | "heat_sink" | "heat_source" | "power_source" | "load";
         };
         /**
          * ParameterSpecOut

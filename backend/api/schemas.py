@@ -327,7 +327,7 @@ class PositionOut(_Model):
 
 NodeType = Literal[
     "evaporator", "condenser", "compressor", "flash_tank", "intercooler",
-    "expansion_valve", "ejector", "generator", "pump", "separator", "mixer",
+    "expansion_valve", "ejector", "generator", "pump", "separator", "mixer", "splitter",
     "heat_sink", "heat_source", "power_source", "load",
 ]
 
@@ -377,6 +377,8 @@ class EdgeOut(_Model):
     id: str = _f("-")
     source: str = _f("-")
     target: str = _f("-")
+    source_port: str = _f("-")
+    target_port: str = _f("-")
     kind: Literal["refrigerant", "heat", "work"] = _f("-")
     state_role: str | None = _f("-", None)
     flow_key: str | None = _f("-", None)
