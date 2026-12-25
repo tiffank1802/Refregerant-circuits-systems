@@ -19,6 +19,8 @@ export interface OpenFlumeNodeData extends Record<string, unknown> {
   selected: boolean;
   showLabels: boolean;
   ports: PortMap;
+  /** Couleurs de grandeur par port (``in-top``…) quand une grandeur est tracée. */
+  portColors?: Partial<Record<string, string>> | undefined;
 }
 
 export type OpenFlumeNode = Node<OpenFlumeNodeData, "openflume">;
@@ -35,14 +37,16 @@ function portStyle(
   kind: PortKind | undefined,
   direction: "in" | "out",
   side: PortSide,
+  colorOverride?: string | undefined,
 ): React.CSSProperties {
   if (kind === undefined) return HIDDEN_HANDLE;
-  const color =
+  const kindColor =
     kind === "refrigerant"
       ? TOKENS.diagramFluid
       : kind === "heat"
         ? TOKENS.diagramSolid
         : TOKENS.diagramBranch;
+  const color = colorOverride ?? kindColor;
   const isCircle = kind === "refrigerant";
   const offset: React.CSSProperties =
     side === "left" || side === "right"
@@ -69,8 +73,8 @@ function GlyphSvg({
   fill: string;
   selected: boolean;
 }): React.JSX.Element {
-  const w = 56;
-  const h = 46;
+  const w = 82;
+  const h = 68;
   const halo = selected ? TOKENS.accent40 : "transparent";
   const stroke = "#e5e5ea";
 
@@ -210,25 +214,26 @@ export function StageFrameView({ data }: NodeProps<StageFrameNode>): React.JSX.E
 }
 
 export function OpenFlumeNodeView({ data }: NodeProps<OpenFlumeNode>): React.JSX.Element {
-  const { ports } = data;
+  const { ports, portColors } = data;
   const title = data.stage === null ? data.label : `${data.label}_${data.stage}`;
 
   return (
     <div className={data.selected ? "of-cnode selected" : "of-cnode"}>
-      <Handle id="top-in" type="target" position={Position.Top} style={portStyle(ports.inPorts.top, "in", "top")} />
-      <Handle id="top-out" type="source" position={Position.Top} style={portStyle(ports.outPorts.top, "out", "top")} />
-      <Handle id="right-in" type="target" position={Position.Right} style={portStyle(ports.inPorts.right, "in", "right")} />
-      <Handle id="right-out" type="source" position={Position.Right} style={portStyle(ports.outPorts.right, "out", "right")} />
-      <Handle id="bottom-in" type="target" position={Position.Bottom} style={portStyle(ports.inPorts.bottom, "in", "bottom")} />
-      <Handle id="bottom-out" type="source" position={Position.Bottom} style={portStyle(ports.outPorts.bottom, "out", "bottom")} />
-      <Handle id="left-in" type="target" position={Position.Left} style={portStyle(ports.inPorts.left, "in", "left")} />
-      <Handle id="left-out" type="source" position={Position.Left} style={portStyle(ports.outPorts.left, "out", "left")} />
+      <Handle id="top-in" type="target" position={Position.Top} style={portStyle(ports.inPorts.top, "in", "top", portColors?.["in-top"])} />
+      <Handle id="top-out" type="source" position={Position.Top} style={portStyle(ports.outPorts.top, "out", "top", portColors?.["out-top"])} />
+      <Handle id="right-in" type="target" position={Position.Right} style={portStyle(ports.inPorts.right, "in", "right", portColors?.["in-right"])} />
+      <Handle id="right-out" type="source" position={Position.Right} style={portStyle(ports.outPorts.right, "out", "right", portColors?.["out-right"])} />
+      <Handle id="bottom-in" type="target" position={Position.Bottom} style={portStyle(ports.inPorts.bottom, "in", "bottom", portColors?.["in-bottom"])} />
+      <Handle id="bottom-out" type="source" position={Position.Bottom} style={portStyle(ports.outPorts.bottom, "out", "bottom", portColors?.["out-bottom"])} />
+      <Handle id="left-in" type="target" position={Position.Left} style={portStyle(ports.inPorts.left, "in", "left", portColors?.["in-left"])} />
+      <Handle id="left-out" type="source" position={Position.Left} style={portStyle(ports.outPorts.left, "out", "left", portColors?.["out-left"])} />
 
       <GlyphSvg nodeType={data.nodeType} fill={data.fillColor} selected={data.selected} />
 
       {data.showLabels ? (
         <div className="of-cnode-caption">
           <span className={data.selected ? "of-cnode-name selected" : "of-cnode-name"}>{title}</span>
+          <span className="of-cnode-type">{data.nodeType.replaceAll("_", " ")}</span>
           {data.readout !== "" ? <span className="of-cnode-readout">{data.readout}</span> : null}
         </div>
       ) : null}

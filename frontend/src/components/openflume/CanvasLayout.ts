@@ -12,8 +12,8 @@ import {
 } from "../../state/canvasColor";
 import type { QuantityKey } from "../../state/tokens";
 
-export const GRID_X = 250;
-export const GRID_Y = 175;
+export const GRID_X = 165;
+export const GRID_Y = 128;
 
 export type PortKind = "refrigerant" | "heat" | "work";
 export type PortSide = "top" | "right" | "bottom" | "left";

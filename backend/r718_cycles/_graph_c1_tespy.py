@@ -93,7 +93,7 @@ def build_c1_return_pump_tespy_graph(builder_cls: type[Any], params: Mapping[str
             ("motive_pump", "W_pump_1_W"),
             ("return_pump", "W_pump_2_W"),
         ],
-        at=(6, 5),
+        at=(5, 2),
     )
     return b.build()
 

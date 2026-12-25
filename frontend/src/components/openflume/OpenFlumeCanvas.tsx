@@ -37,8 +37,8 @@ const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView, stageframe: StageFr
 
 // Boîte estimée d'un nœud rendu (glyphe + légende), miroir des constantes
 // du test backend d'absence de chevauchement (test_graph_layout.py).
-const NODE_BOX_W = 215;
-const NODE_BOX_H = 100;
+const NODE_BOX_W = 120;
+const NODE_BOX_H = 92;
 const STAGE_FRAME_PAD = 16;
 
 export interface OpenFlumeCanvasProps {
@@ -131,6 +131,29 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
 
     const { nodeVisuals, edgeVisuals } = buildVisualsForGraph(graph, responseOk, stateByRole, colorBy, domain);
 
+    // Grandeur tracée (et statut ok) : symboles blancs, couleurs de la
+    // grandeur reportées sur les ports et les lignes ; sinon apparence
+    // normale (remplissages par type, ports par genre).
+    const quantityActive = colorBy !== "none" && responseOk && domain.hasData;
+    const portColorsByNode = new Map<string, Partial<Record<string, string>>>();
+    if (quantityActive) {
+      for (const edge of graph.edges) {
+        if (edge.kind !== "refrigerant") continue;
+        const visual = edgeVisuals.get(edge.id);
+        if (visual === undefined) continue;
+        const { sourceSide, targetSide } = pickEdgeSides(
+          positions.get(edge.source),
+          positions.get(edge.target),
+        );
+        const srcColors = portColorsByNode.get(edge.source) ?? {};
+        srcColors[`out-${sourceSide}`] = visual.strokeColor;
+        portColorsByNode.set(edge.source, srcColors);
+        const dstColors = portColorsByNode.get(edge.target) ?? {};
+        dstColors[`in-${targetSide}`] = visual.strokeColor;
+        portColorsByNode.set(edge.target, dstColors);
+      }
+    }
+
     const absoluteNodes: OpenFlumeNode[] = graph.nodes.map((node) => {
       const pos = positions.get(node.id) ?? { x: node.position.x * GRID_X, y: node.position.y * GRID_Y };
       const vis = nodeVisuals.get(node.id);
@@ -143,11 +166,12 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
           label: node.label,
           nodeType: node.type,
           stage: node.stage ?? null,
-          fillColor: vis?.fillColor ?? TOKENS.accent60,
+          fillColor: quantityActive ? "#ffffff" : (vis?.fillColor ?? TOKENS.accent60),
           readout: vis?.readout ?? "",
           selected: node.id === selectedNodeId,
           showLabels: showCanvasLabels,
           ports: portsByNode.get(node.id) ?? { inPorts: {}, outPorts: {} },
+          portColors: portColorsByNode.get(node.id),
         },
       };
     });

@@ -38,7 +38,7 @@ def build_open_base_graph(builder_cls: type[Any], params: Mapping[str, float]) -
     b.refr("valve_hot", "condenser", "cond_inlet", "hot_loop")
     b.refr("condenser", "valve_makeup", "cond_outlet", "makeup")
     b.refr("valve_makeup", "evaporator", "makeup_inlet", "makeup")
-    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], at=(5, 4))
+    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], at=(5, 2))
     return b.build()
 
 
@@ -56,7 +56,7 @@ def build_open_ejector_evap_graph(builder_cls: type[Any], params: Mapping[str, f
     b.node("valve_makeup", "expansion_valve", "Condensate valve (eV1)", 2, 2)
     b.node("pump_hot", "pump", "Hot loop pump", 2, 0, editable=("P_hot_loop_Pa", "eta_pump_hot"))
     b.node("valve_hot", "expansion_valve", "Hot loop valve", 3, 1, editable=("T_hot_return_K",))
-    b.node("load", "load", "Cooling load", 0, 7)
+    b.node("load", "load", "Cooling load", 2, 7)
     b.node("heat_sink", "heat_sink", "Heat sink", 5, 0)
     b.edge("load", "evaporator", "heat", "cooling load", flow_key="Q_evap_W")
     b.edge("condenser", "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
@@ -74,7 +74,7 @@ def build_open_ejector_evap_graph(builder_cls: type[Any], params: Mapping[str, f
     b.refr("condenser", "pump_hot", "cond_outlet", "hot_loop")
     b.refr("pump_hot", "valve_hot", "hot_sink_outlet", "hot_loop")
     b.refr("valve_hot", "condenser", "cond_inlet", "hot_loop")
-    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], at=(6, 5))
+    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], at=(6, 2))
     return b.build()
 
 
@@ -94,7 +94,7 @@ def build_open_ejector_evap_two_stage_graph(builder_cls: type[Any], params: Mapp
     b.node("valve_makeup", "expansion_valve", "Condensate valve (eV1)", 2, 2)
     b.node("pump_hot", "pump", "Hot loop pump", 2, 0, editable=("P_hot_loop_Pa", "eta_pump_hot"))
     b.node("valve_hot", "expansion_valve", "Hot loop valve", 3, 1, editable=("T_hot_return_K",))
-    b.node("load", "load", "Cooling load", 0, 8)
+    b.node("load", "load", "Cooling load", 2, 8)
     b.node("heat_sink", "heat_sink", "Heat sink", 6, 0)
     b.edge("load", "evaporator", "heat", "cooling load", flow_key="Q_evap_W")
     b.edge("condenser", "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
@@ -134,7 +134,7 @@ def build_open_ejector_evap_cond_graph(builder_cls: type[Any], params: Mapping[s
     b.node("valve_makeup", "expansion_valve", "Condensate valve (eV1)", 2, 2)
     b.node("pump_hot", "pump", "Hot loop pump", 2, 0, editable=("P_hot_loop_Pa", "eta_pump_hot"))
     b.node("valve_hot", "expansion_valve", "Hot loop valve", 3, 1, editable=("T_hot_return_K",))
-    b.node("load", "load", "Cooling load", 0, 7)
+    b.node("load", "load", "Cooling load", 2, 7)
     b.node("heat_sink", "heat_sink", "Heat sink", 5, 0)
     b.edge("load", "evaporator", "heat", "cooling load", flow_key="Q_evap_W")
     b.edge("condenser", "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
@@ -182,7 +182,7 @@ def build_open_ejector_expansion_graph(builder_cls: type[Any], params: Mapping[s
     b.refr("condenser", "pump_hot", "cond_outlet", "hot_loop")
     b.refr("pump_hot", "valve_hot", "hot_sink_outlet", "hot_loop")
     b.refr("valve_hot", "condenser", "cond_inlet", "hot_loop")
-    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], at=(5, 6))
+    b.power([("compressor_1", "W_comp_1_W"), ("pump_cold", "W_pump_1_W"), ("pump_hot", "W_pump_2_W")], at=(5, 2))
     return b.build()
 
 

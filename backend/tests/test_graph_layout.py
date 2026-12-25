@@ -19,13 +19,14 @@ import pytest
 from r718_cycles.graphs import GRAPH_BUILDERS, graph_for
 
 # Miroirs de la grille frontend (frontend/src/components/openflume/CanvasLayout.ts).
-GRID_X_PX = 250
-GRID_Y_PX = 175
-# Boîte maximale d'un nœud rendu : glyphe 56×46 px, nom et relevé en
-# légende (deux lignes ≈ 30 px), rembourrage — largeur dominée par les
-# libellés les plus longs (≈ 200 px à 12 px de police).
-NODE_BOX_W_PX = 215
-NODE_BOX_H_PX = 100
+GRID_X_PX = 165
+GRID_Y_PX = 128
+# Boîte maximale d'un nœud rendu : glyphe 82×68 px dominant, rembourrage
+# et ombre portée ; le nom/type n'apparaît qu'au survol (overlay absolu,
+# hors boîte). Largeur et hauteur strictement sous la grille : des
+# cellules distinctes donnent donc des boîtes disjointes.
+NODE_BOX_W_PX = 120
+NODE_BOX_H_PX = 92
 
 _CASCADE_IDS = ("n_stage_flash_cascade", "n_stage_intercooler")
 

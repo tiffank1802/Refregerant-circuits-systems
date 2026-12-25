@@ -161,6 +161,7 @@ function StudioCanvas({
         sourceHandle: `${sourceSide}-out`,
         targetHandle: `${targetSide}-in`,
         type: "smoothstep",
+        className: "studio-edge",
         label: connection.id,
         markerEnd: {
           type: MarkerType.ArrowClosed,

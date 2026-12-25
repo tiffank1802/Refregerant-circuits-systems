@@ -228,7 +228,7 @@ def _simple_graph(params: Mapping[str, float]) -> Graph:
     b.utilities("evaporator", "condenser", load_xy=(0, 4), sink_xy=(4, 0))
     b.refr("evaporator", "compressor_1", "evap_outlet", "evaporator"); b.refr("compressor_1", "condenser", "comp1_discharge", "evaporator")
     b.refr("condenser", "expansion_valve", "cond_outlet", "evaporator"); b.refr("expansion_valve", "evaporator", "evap_inlet", "evaporator")
-    b.power([("compressor_1", "W_comp_1_W")], at=(5, 4))
+    b.power([("compressor_1", "W_comp_1_W")], at=(5, 2))
     return b.build()
 
 def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
@@ -243,7 +243,7 @@ def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     b.refr("condenser", "expansion_valve_1", "cond_outlet", "condenser"); b.refr("expansion_valve_1", "flash_tank_1", "tank1_inlet", "condenser")
     b.refr("flash_tank_1", "compressor_2", "tank1_vapor_out", "condenser"); b.refr("flash_tank_1", "expansion_valve_2", "tank1_liquid_out", "evaporator")
     b.refr("expansion_valve_2", "evaporator", "evap_inlet", "evaporator"); b.refr("compressor_2", "condenser", "comp2_discharge", "condenser")
-    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], at=(5, 4))
+    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], at=(5, 2))
     return b.build()
 
 def _two_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
@@ -259,7 +259,7 @@ def _two_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     b.refr("intercooler_1", "compressor_2", "intercooler1_outlet", "evaporator"); b.refr("compressor_2", "condenser", "comp2_discharge", "evaporator")
     b.refr("condenser", "expansion_valve", "cond_outlet", "evaporator"); b.refr("expansion_valve", "evaporator", "evap_inlet", "evaporator")
     b.edge("intercooler_1", "heat_sink", "heat", "intercooler heat", flow_key="Q_int_1_W")
-    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], at=(5, 4))
+    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], at=(5, 2))
     return b.build()
 
 def _n_stage_flash_graph(params: Mapping[str, float]) -> Graph:
@@ -366,7 +366,7 @@ def _ejector_boost_graph(params: Mapping[str, float]) -> Graph:
     b.node("condenser", "condenser", "Condenser", 3, 0); b.node("heat_sink", "heat_sink", "Heat sink", 4, 0)
     b.node("generator", "generator", "Generator", 5, 3, editable=("T_gen_K", "motive_superheat_K")); b.node("pump", "pump", "Pump", 5, 4, editable=("eta_pump",))
     b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_source", "heat_source", "Heat source", 6, 3)
-    b.node("power_source", "power_source", "Electric supply", 6, 4); b.refr("evaporator", "ejector", "evap_outlet", "suction")
+    b.node("power_source", "power_source", "Electric supply", 5, 2); b.refr("evaporator", "ejector", "evap_outlet", "suction")
     b.refr("generator", "ejector", "gen_outlet", "motive"); b.refr("ejector", "compressor_1", "ejector_outlet", "compressor")
     b.refr("compressor_1", "condenser", "comp_discharge", "compressor"); b.refr("condenser", "pump", "cond_outlet", "motive")
     b.refr("condenser", "expansion_valve", "cond_outlet", "suction"); b.refr("pump", "generator", "pump_outlet", "motive")
