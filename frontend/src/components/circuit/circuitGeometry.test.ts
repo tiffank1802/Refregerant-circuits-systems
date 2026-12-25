@@ -89,6 +89,9 @@ function svgPathEndpoints(svg: string, edgeId: string): { first: Pt; last: Pt } 
 function assertAcceptance(built: Built): void {
   const { input, geometry, svg } = built;
 
+  // Aucun repli silencieux : toute route en échec fait échouer le test.
+  expect(geometry.routeFallbacks).toEqual([]);
+
   // 1. Chaque extrémité d'arête égale la position de son port (géom. + SVG).
   const connectionById = new Map(input.connections.map((c) => [c.id, c]));
   for (const edge of geometry.edges) {

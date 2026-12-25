@@ -12,7 +12,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { GraphOut } from "../../api/client";
-import { circuitFromGraph } from "./adapters";
+import { circuitFromGraph, type CircuitInput } from "./adapters";
 import { layoutCircuit, type CircuitGeometry, type Pt } from "./circuitCore";
 import fixtures from "./graphFixtures.json";
 import { FOLD_GRAPH_TYPES, SYMBOLS, canonicalGraphPort } from "./symbols";
@@ -123,6 +123,8 @@ function segmentHitsSymbol(seg: Seg, geometry: CircuitGeometry): boolean {
 describe.each(Object.entries(GRAPHS))("topology %s", (topologyId, graph) => {
   it("lands every edge on the semantically named port", () => {
     const geometry = layoutCircuit(circuitFromGraph(graph));
+    // Aucun repli silencieux : toute route en échec fait échouer le test.
+    expect(geometry.routeFallbacks).toEqual([]);
     const typeById = new Map(graph.nodes.map((n) => [n.id, n.type]));
     const edgeById = new Map(geometry.edges.map((e) => [e.id, e]));
     const stubById = new Map(geometry.stubs.map((e) => [e.id, e]));
@@ -194,5 +196,46 @@ describe.each(Object.entries(GRAPHS))("topology %s", (topologyId, graph) => {
     const { segments } = segmentsOf(geometry);
     const throughSymbol = segments.filter((s) => segmentHitsSymbol(s, geometry)).map((s) => s.id);
     expect(throughSymbol).toEqual([]);
+  });
+});
+
+/**
+ * Option du spike : avec `crossingCost`, la seconde arête détourne au
+ * lieu de croiser la première (deux sources qui alimentent les cibles
+ * opposées — croisement inévitable en routage direct).
+ */
+describe("crossing penalty option", () => {
+  const syntheticInput = (): CircuitInput => ({
+    components: [
+      { id: "s1", symbolKey: "expansion_valve", label: "S1", kindLabel: "expansion_valve", cell: { x: 0, y: 0 } },
+      { id: "s2", symbolKey: "expansion_valve", label: "S2", kindLabel: "expansion_valve", cell: { x: 0, y: 2 } },
+      { id: "t1", symbolKey: "expansion_valve", label: "T1", kindLabel: "expansion_valve", cell: { x: 3, y: 2 } },
+      { id: "t2", symbolKey: "expansion_valve", label: "T2", kindLabel: "expansion_valve", cell: { x: 3, y: 0 } },
+    ],
+    connections: [
+      { id: "e1", from: { component: "s1", port: "out" }, to: { component: "t1", port: "in" }, kind: "refrigerant", title: "e1" },
+      { id: "e2", from: { component: "s2", port: "out" }, to: { component: "t2", port: "in" }, kind: "refrigerant", title: "e2" },
+    ],
+    stubs: [],
+  });
+
+  const countCrossings = (geometry: CircuitGeometry): number => {
+    const { segments } = segmentsOf(geometry);
+    let total = 0;
+    for (let i = 0; i < segments.length; i++) {
+      for (let j = i + 1; j < segments.length; j++) {
+        if (segments[i]!.id !== segments[j]!.id && crosses(segments[i]!, segments[j]!)) total += 1;
+      }
+    }
+    return total;
+  };
+
+  it("crosses without penalty and detours with it", () => {
+    const plain = layoutCircuit(syntheticInput());
+    const penalised = layoutCircuit(syntheticInput(), { crossingCost: 4000 });
+    expect(plain.routeFallbacks).toEqual([]);
+    expect(penalised.routeFallbacks).toEqual([]);
+    expect(countCrossings(plain)).toBeGreaterThan(0);
+    expect(countCrossings(penalised)).toBeLessThan(countCrossings(plain));
   });
 });

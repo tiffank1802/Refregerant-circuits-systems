@@ -4,7 +4,9 @@
  * Dijkstra sur (intersection, direction d'arrivée) : longueur + coudes
  * + superposition avec les tracés déjà posés. Aucun segment ne pénètre
  * l'intérieur d'un symbole ; premier pas selon la normale du port
- * source, arrivée face à la normale du port cible.
+ * source, arrivée face à la normale du port cible. Le repli en L de
+ * dernier recours est signalé (`fellBack`) — jamais silencieux : les
+ * tests d'acceptation exigent qu'aucune route ne l'emprunte.
  */
 
 import type { PlacedPort, PlacedSymbol, Pt } from "./circuitCore";
@@ -91,6 +93,47 @@ function overlapLength(points: Pt[], previous: Pt[][]): number {
   return total;
 }
 
+export interface RouteOptions {
+  /** Coût par crossing avec un tracé déjà posé (absent/0 = ignorés). */
+  crossingCost?: number;
+}
+
+export interface RouteResult {
+  points: Pt[];
+  /** Vrai si le repli en L a été utilisé (Dijkstra sans chemin). */
+  fellBack: boolean;
+}
+
+/**
+ * Croisements avec les tracés déjà routés, comptés une fois : le pas
+ * candidat compte l'intersection avec un segment précédent s'il arrive
+ * exactement sur ce segment en un point intérieur à celui-ci (les pas
+ * de grille sont adjacents — un croisement tombe toujours sur un nœud
+ * de grille partagé, jamais à l'intérieur d'un pas).
+ */
+function crossingCount(ax: number, ay: number, bx: number, by: number, previous: Pt[][]): number {
+  let total = 0;
+  const vertical = ax === bx;
+  for (const other of previous) {
+    for (let j = 0; j + 1 < other.length; j += 1) {
+      const c = other[j]!;
+      const d = other[j + 1]!;
+      if (vertical && c.y === d.y) {
+        // Pas vertical (ax,ay)->(ax,by) : croise la ligne horizontale y=by.
+        if (c.y === by && ((c.x < ax && ax < d.x) || (d.x < ax && ax < c.x))) {
+          total += 1;
+        }
+      } else if (!vertical && c.x === d.x) {
+        // Pas horizontal (ax,ay)->(bx,ay) : croise la ligne verticale x=bx.
+        if (c.x === bx && ((c.y < ay && ay < d.y) || (d.y < ay && ay < c.y))) {
+          total += 1;
+        }
+      }
+    }
+  }
+  return total;
+}
+
 /**
  * Routage orthogonal sur grille de Hanan : lignes verticales/horizontales
  * issues des coordonnées de ports et des bords des boîtes d'encre
@@ -105,7 +148,8 @@ export function routeEdge(
   obstacles: Box[],
   symbols: PlacedSymbol[],
   previous: Pt[][],
-): Pt[] {
+  options: RouteOptions = {},
+): RouteResult {
   const xs = new Set<number>([p1.x, p2.x]);
   const ys = new Set<number>([p1.y, p2.y]);
   for (const symbol of symbols) {
@@ -202,7 +246,13 @@ export function routeEdge(
       if (!isClear(ax, ay, bx, by)) continue;
       const length = Math.abs(bx - ax) + Math.abs(by - ay);
       const bend = dir !== 0 && dir !== move.ndir ? BEND_COST : 0;
-      const cost = currentDist + length + bend + OVERLAP_COST * overlapOf(ax, ay, bx, by);
+      const crossings =
+        options.crossingCost !== undefined && options.crossingCost > 0
+          ? crossingCount(ax, ay, bx, by, previous)
+          : 0;
+      const cost =
+        currentDist + length + bend + OVERLAP_COST * overlapOf(ax, ay, bx, by) +
+        (options.crossingCost ?? 0) * crossings;
       const nextKey = stateKey(move.nxi, move.nyi, move.ndir);
       if (cost < (dist.get(nextKey) ?? Number.POSITIVE_INFINITY)) {
         dist.set(nextKey, cost);
@@ -213,9 +263,10 @@ export function routeEdge(
   }
 
   if (goalKey === null) {
-    // Repli : L orthogonal (les tests d'acceptation signaleront le cas).
+    // Repli : L orthogonal, signalé — les tests d'acceptation exigent
+    // son absence sur toutes les topologies couvertes.
     const mid = { x: p2.x, y: p1.y };
-    return simplify([{ x: p1.x, y: p1.y }, mid, { x: p2.x, y: p2.y }]);
+    return { points: simplify([{ x: p1.x, y: p1.y }, mid, { x: p2.x, y: p2.y }]), fellBack: true };
   }
   const points: Pt[] = [];
   let key: string | undefined = goalKey;
@@ -225,6 +276,6 @@ export function routeEdge(
     key = prev.get(key);
   }
   points.reverse();
-  return simplify(points);
+  return { points: simplify(points), fellBack: false };
 }
 

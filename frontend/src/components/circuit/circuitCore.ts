@@ -80,6 +80,8 @@ export interface CircuitGeometry {
   edges: RoutedEdge[];
   stubs: RoutedStub[];
   frames: CircuitFrame[];
+  /** Arêtes ayant emprunté le repli en L (doit rester vide en test). */
+  routeFallbacks: string[];
 }
 
 const PITCH_X = 168;
@@ -116,8 +118,13 @@ function offset(point: Pt, axis: PortAxis, distance: number): Pt {
   return { x: point.x + n.dx * distance, y: point.y + n.dy * distance };
 }
 
+export interface LayoutOptions {
+  /** Coût par crossing entre arêtes (absent/0 = ignorés, comportement historique). */
+  crossingCost?: number;
+}
+
 /** Pose les symboles, résout les ports et route toutes les arêtes. */
-export function layoutCircuit(input: CircuitInput): CircuitGeometry {
+export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}): CircuitGeometry {
   const symbols = input.components.map((component) => {
     const def = symbolOf(component.symbolKey);
     return {
@@ -175,11 +182,13 @@ export function layoutCircuit(input: CircuitInput): CircuitGeometry {
   }
 
   const edges: RoutedEdge[] = [];
+  const routeFallbacks: string[] = [];
   for (const connection of input.connections) {
     const p1 = portAt(connection.from.component, connection.from.port, connection.kind, "out");
     const p2 = portAt(connection.to.component, connection.to.port, connection.kind, "in");
     if (p1 === null || p2 === null) continue;
-    const points = routeEdge(p1, p2, obstacles, symbols, routed);
+    const { points, fellBack } = routeEdge(p1, p2, obstacles, symbols, routed, options);
+    if (fellBack) routeFallbacks.push(connection.id);
     routed.push(points);
     edges.push({
       id: connection.id,
@@ -208,5 +217,5 @@ export function layoutCircuit(input: CircuitInput): CircuitGeometry {
 
   const width = Math.max(PAD, ...symbols.map((s) => s.x + SYMBOL_W + PAD));
   const height = Math.max(PAD, ...symbols.map((s) => s.y + SYMBOL_H + PAD));
-  return { width, height, symbols, edges, stubs, frames };
+  return { width, height, symbols, edges, stubs, frames, routeFallbacks };
 }
