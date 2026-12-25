@@ -23,6 +23,7 @@ import { OpenFlumeCanvas } from "./components/openflume/OpenFlumeCanvas";
 import { ResultsDock } from "./components/openflume/ResultsDock";
 import { ResultsTabView } from "./components/openflume/ResultsTabView";
 import { SetupForm } from "./components/openflume/SetupForm";
+import { StudioPage } from "./components/StudioPage";
 import { StatusBar } from "./components/openflume/StatusBar";
 import { Toolbar } from "./components/openflume/Toolbar";
 import { activeEjectorLabel, defaultStartupTopologyId } from "./state/cyclesCatalog";
@@ -196,6 +197,8 @@ export function App(): React.JSX.Element {
               <ResultsTabView spec={spec} saturation={saturation} />
             ) : activeTab === "compare" ? (
               <ComparisonPage client={client} />
+            ) : activeTab === "studio" ? (
+              <StudioPage client={client} />
             ) : (
               <MapsPage client={client} />
             )}

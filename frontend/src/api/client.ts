@@ -12,6 +12,12 @@
  */
 
 import type { components } from "./generated";
+import type {
+  ModelCatalog,
+  ModelJson,
+  ModelSolveResponse,
+  ModelValidateResponse,
+} from "../state/modeler";
 
 export type TopologySpec = components["schemas"]["TopologySpecOut"];
 export type TopologyList = components["schemas"]["TopologyListOut"];
@@ -39,6 +45,11 @@ export interface CycleClient {
   getSaturation(T_min_K: number, T_max_K: number, n: number): Promise<SaturationOut>;
   getMaps(): Promise<MapIndexOut>;
   getMap(name: string): Promise<Record<string, unknown>>;
+  getModelCatalog(): Promise<ModelCatalog>;
+  getModelTemplates(): Promise<{ templates: string[] }>;
+  getModelTemplate(name: string): Promise<ModelJson>;
+  validateModel(model: ModelJson): Promise<ModelValidateResponse>;
+  solveModel(model: ModelJson): Promise<ModelSolveResponse>;
 }
 
 export class ApiError extends Error {
@@ -107,6 +118,29 @@ export class ApiClient implements CycleClient {
     return this.request("GET", `/maps/${encodeURIComponent(name)}`) as Promise<
       Record<string, unknown>
     >;
+  }
+
+  getModelCatalog(): Promise<ModelCatalog> {
+    return this.request("GET", "/model/catalog") as Promise<ModelCatalog>;
+  }
+
+  getModelTemplates(): Promise<{ templates: string[] }> {
+    return this.request("GET", "/model/templates") as Promise<{ templates: string[] }>;
+  }
+
+  getModelTemplate(name: string): Promise<ModelJson> {
+    return this.request(
+      "GET",
+      `/model/template/${encodeURIComponent(name)}`,
+    ) as Promise<ModelJson>;
+  }
+
+  validateModel(model: ModelJson): Promise<ModelValidateResponse> {
+    return this.request("POST", "/model/validate", model) as Promise<ModelValidateResponse>;
+  }
+
+  solveModel(model: ModelJson): Promise<ModelSolveResponse> {
+    return this.request("POST", "/model/solve", model) as Promise<ModelSolveResponse>;
   }
 
   private async request(

@@ -1,0 +1,951 @@
+/**
+ * Studio (M2a) : ouverture d'un modèle de référence sur canvas, formulaires
+ * générés depuis le catalogue (paramètres de composants et spécifications
+ * de connexions avec unités et bornes, rien d'écrit par composant),
+ * validation/résolution via /api/v1/model/*, sauvegarde/chargement JSON.
+ *
+ * Hors périmètre M2a : glisser-déposer (nœuds fixes, ``nodesDraggable``
+ * désactivé) et création de modèle (aucun ajout de composant/connexion).
+ * Valeurs affichées uniquement si le statut de résolution vaut ``ok`` ;
+ * les erreurs structurées du backend colorent les éléments fautifs.
+ */
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Background,
+  BackgroundVariant,
+  MarkerType,
+  Panel,
+  ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
+  type Edge,
+  type Node,
+  type NodeTypes,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+
+import type { CycleClient } from "../api/client";
+import {
+  countSetStateProperties,
+  errorIdSets,
+  findComponent,
+  findConnection,
+  fluidEntries,
+  formatBound,
+  glyphKeyForType,
+  setComponentLabel,
+  setComponentParameter,
+  setConnectionSpecification,
+  setFluidFraction,
+  unitLabel,
+  type CatalogComponentEntry,
+  type CatalogConnectionEntry,
+  type CatalogPropertyEntry,
+  type ModelError,
+  type ModelJson,
+  type ModelSelection,
+  type ModelSolveResponse,
+} from "../state/modeler";
+import { GRID_X, GRID_Y, pickEdgeSides, type PortMap } from "./openflume/CanvasLayout";
+import { CanvasControls } from "./openflume/CanvasControls";
+import { OpenFlumeNodeView, type OpenFlumeNode } from "./openflume/CanvasNodeGlyph";
+import { Icon } from "./openflume/Icons";
+import { TOKENS } from "../state/tokens";
+
+const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView };
+const STUDIO_ERROR_COLOR = "#e5534b";
+const DEFAULT_TEMPLATE = "simple_stage";
+
+function positionsOf(model: ModelJson): Map<string, { x: number; y: number }> {
+  const positions = new Map<string, { x: number; y: number }>();
+  model.components.forEach((component, index) => {
+    const cell = component.position ?? {
+      x: index % 4,
+      y: Math.floor(index / 4),
+    };
+    positions.set(component.id, { x: cell.x * GRID_X, y: cell.y * GRID_Y });
+  });
+  return positions;
+}
+
+function portsOf(model: ModelJson): Map<string, PortMap> {
+  const positions = positionsOf(model);
+  const ports = new Map<string, PortMap>();
+  for (const component of model.components) {
+    ports.set(component.id, { inPorts: {}, outPorts: {} });
+  }
+  for (const connection of model.connections) {
+    const kind = connection.kind === "power" ? "work" : "refrigerant";
+    const { sourceSide, targetSide } = pickEdgeSides(
+      positions.get(connection.from.component),
+      positions.get(connection.to.component),
+    );
+    const source = ports.get(connection.from.component);
+    const target = ports.get(connection.to.component);
+    if (source !== undefined) source.outPorts[sourceSide] = kind;
+    if (target !== undefined) target.inPorts[targetSide] = kind;
+  }
+  return ports;
+}
+
+interface StudioCanvasProps {
+  model: ModelJson;
+  selection: ModelSelection | null;
+  errorComponents: Set<string>;
+  errorConnections: Set<string>;
+  fitSignal: number;
+  onSelect(selection: ModelSelection | null): void;
+}
+
+function StudioCanvas({
+  model,
+  selection,
+  errorComponents,
+  errorConnections,
+  fitSignal,
+  onSelect,
+}: StudioCanvasProps): React.JSX.Element {
+  const { fitView } = useReactFlow();
+
+  useEffect(() => {
+    if (fitSignal === 0) return;
+    const id = window.setTimeout(() => void fitView({ padding: 0.22, duration: 180 }), 40);
+    return () => window.clearTimeout(id);
+  }, [fitSignal, fitView]);
+
+  const { nodes, edges } = useMemo(() => {
+    const positions = positionsOf(model);
+    const ports = portsOf(model);
+    const flowNodes: OpenFlumeNode[] = model.components.map((component) => {
+      const isSelected =
+        selection?.kind === "component" && selection.id === component.id;
+      const hasError = errorComponents.has(component.id);
+      return {
+        id: component.id,
+        type: "openflume",
+        position: positions.get(component.id) ?? { x: 0, y: 0 },
+        selected: isSelected,
+        data: {
+          label: component.label ?? component.id,
+          nodeType: glyphKeyForType(component.type),
+          stage: null,
+          fillColor: hasError ? STUDIO_ERROR_COLOR : TOKENS.accent60,
+          readout: "",
+          selected: isSelected,
+          showLabels: true,
+          ports: ports.get(component.id) ?? { inPorts: {}, outPorts: {} },
+        },
+      };
+    });
+    const flowEdges: Edge[] = model.connections.map((connection) => {
+      const { sourceSide, targetSide } = pickEdgeSides(
+        positions.get(connection.from.component),
+        positions.get(connection.to.component),
+      );
+      const isSelected =
+        selection?.kind === "connection" && selection.id === connection.id;
+      const hasError = errorConnections.has(connection.id);
+      const isPower = connection.kind === "power";
+      const stroke = hasError
+        ? STUDIO_ERROR_COLOR
+        : isSelected
+          ? TOKENS.accent40
+          : isPower
+            ? TOKENS.diagramBranch
+            : TOKENS.diagramFluid;
+      return {
+        id: connection.id,
+        source: connection.from.component,
+        target: connection.to.component,
+        sourceHandle: `${sourceSide}-out`,
+        targetHandle: `${targetSide}-in`,
+        type: "smoothstep",
+        label: connection.id,
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 12,
+          height: 12,
+          color: stroke,
+        },
+        style: {
+          stroke,
+          strokeWidth: isSelected || hasError ? 2.8 : 1.8,
+          strokeDasharray: isPower ? "2 3" : undefined,
+        },
+        labelStyle: { fontSize: 10, fill: "#ebebf5", fontVariantNumeric: "tabular-nums" },
+        labelBgStyle: {
+          fill: "#1c1c1e",
+          fillOpacity: 0.92,
+          stroke: "rgba(84,84,88,0.6)",
+          strokeWidth: 1,
+        },
+        labelBgPadding: [4, 2] as [number, number],
+        labelBgBorderRadius: 4,
+      };
+    });
+    return { nodes: flowNodes as Node[], edges: flowEdges };
+  }, [model, selection, errorComponents, errorConnections]);
+
+  return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      fitView
+      fitViewOptions={{ padding: 0.22 }}
+      minZoom={0.25}
+      maxZoom={2.2}
+      nodesDraggable={false}
+      nodesConnectable={false}
+      elementsSelectable
+      onNodeClick={(_event, node) => onSelect({ kind: "component", id: node.id })}
+      onEdgeClick={(_event, edge) => onSelect({ kind: "connection", id: edge.id })}
+      onPaneClick={() => onSelect(null)}
+      proOptions={{ hideAttribution: true }}
+    >
+      <Background
+        variant={BackgroundVariant.Lines}
+        gap={24}
+        size={1}
+        color={TOKENS.diagramGridMinor}
+      />
+      <Panel position="bottom-left">
+        <CanvasControls />
+      </Panel>
+    </ReactFlow>
+  );
+}
+
+/** Triplet -> nombre : ``undefined`` = ignorer la frappe, ``null`` = effacer. */
+function parseNumberInput(raw: string): number | null | undefined {
+  if (raw === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : undefined;
+}
+
+interface StudioNumberRowProps {
+  fieldId: string;
+  name: string;
+  prop: CatalogPropertyEntry;
+  value: number | undefined;
+  onSet(value: number | null): void;
+}
+
+function StudioNumberRow({
+  fieldId,
+  name,
+  prop,
+  value,
+  onSet,
+}: StudioNumberRowProps): React.JSX.Element {
+  return (
+    <div className="studio-field-row">
+      <label className="studio-field-name" htmlFor={fieldId}>
+        {name}
+      </label>
+      <div className="of-field">
+        <input
+          id={fieldId}
+          type="number"
+          step="any"
+          value={value ?? ""}
+          onChange={(event) => {
+            const parsed = parseNumberInput(event.target.value);
+            if (parsed !== undefined) onSet(parsed);
+          }}
+        />
+        {unitLabel(prop) !== "" ? (
+          <span className="of-field-unit">{unitLabel(prop)}</span>
+        ) : null}
+      </div>
+      <span className="studio-field-bounds">
+        {formatBound(prop.min)} … {formatBound(prop.max)}
+      </span>
+      <button
+        type="button"
+        className="of-ghost-btn-xs"
+        title={value === undefined ? "Not set" : "Clear constraint"}
+        disabled={value === undefined}
+        onClick={() => onSet(null)}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
+interface FluidEditorProps {
+  composition: [string, number][];
+  onSetFluid(fluid: string, fraction: number | null): void;
+}
+
+function FluidEditor({
+  composition,
+  onSetFluid,
+}: FluidEditorProps): React.JSX.Element {
+  const [newFluid, setNewFluid] = useState("");
+  const [newFraction, setNewFraction] = useState("");
+  const parsed = parseNumberInput(newFraction);
+  const canAdd = newFluid.trim() !== "" && typeof parsed === "number";
+  return (
+    <div className="studio-fluid">
+      <div className="studio-fluid-head">
+        <span className="studio-field-name">fluid</span>
+        <span className="studio-field-bounds">composition (fractions)</span>
+      </div>
+      {composition.map(([fluid, fraction]) => (
+        <div className="studio-fluid-row" key={fluid}>
+          <span className="studio-fluid-name">{fluid}</span>
+          <div className="of-field">
+            <input
+              aria-label={`fraction of ${fluid}`}
+              type="number"
+              step="any"
+              min={0}
+              value={fraction}
+              onChange={(event) => {
+                const next = parseNumberInput(event.target.value);
+                if (typeof next === "number") onSetFluid(fluid, next);
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className="of-ghost-btn-xs"
+            title={`Remove ${fluid}`}
+            onClick={() => onSetFluid(fluid, null)}
+          >
+            ×
+          </button>
+        </div>
+      ))}
+      <div className="studio-fluid-row">
+        <input
+          className="studio-fluid-name-input"
+          aria-label="new fluid name"
+          type="text"
+          placeholder="e.g. water"
+          value={newFluid}
+          onChange={(event) => setNewFluid(event.target.value)}
+        />
+        <div className="of-field">
+          <input
+            aria-label="new fluid fraction"
+            type="number"
+            step="any"
+            min={0}
+            value={newFraction}
+            onChange={(event) => setNewFraction(event.target.value)}
+          />
+        </div>
+        <button
+          type="button"
+          className="of-ghost-btn-xs"
+          disabled={!canAdd}
+          onClick={() => {
+            if (canAdd) {
+              onSetFluid(newFluid.trim(), parsed);
+              setNewFluid("");
+              setNewFraction("");
+            }
+          }}
+        >
+          {"Add"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+interface ComponentInspectorProps {
+  componentId: string;
+  entry: CatalogComponentEntry | undefined;
+  label: string;
+  parameters: Record<string, number>;
+  onLabel(label: string): void;
+  onParameter(name: string, value: number | null): void;
+}
+
+function ComponentInspector({
+  componentId,
+  entry,
+  label,
+  parameters,
+  onLabel,
+  onParameter,
+}: ComponentInspectorProps): React.JSX.Element {
+  const portsSummary =
+    entry === undefined
+      ? "type not in catalog"
+      : [
+          `in: ${entry.fluid_inlets.join(", ") || "—"}`,
+          `out: ${entry.fluid_outlets.join(", ") || "—"}`,
+          `power in: ${entry.power_inlets.join(", ") || "—"}`,
+          `power out: ${entry.power_outlets.join(", ") || "—"}`,
+        ].join(" · ");
+  return (
+    <div className="studio-inspector-form">
+      <div className="studio-inspector-title">
+        <span className="studio-mono">{componentId}</span>
+        {entry !== undefined ? <span className="studio-muted">{entry.module}</span> : null}
+      </div>
+      <div className="studio-field-row">
+        <label className="studio-field-name" htmlFor="studio-comp-label">
+          label
+        </label>
+        <div className="of-field">
+          <input
+            id="studio-comp-label"
+            type="text"
+            value={label}
+            placeholder={componentId}
+            onChange={(event) => onLabel(event.target.value)}
+          />
+        </div>
+        <span className="studio-field-bounds">text</span>
+        <span />
+      </div>
+      <p className="studio-ports">{portsSummary}</p>
+      <h4 className="studio-section-title">Parameters (catalog)</h4>
+      {entry === undefined ? (
+        <p className="studio-muted">No catalog entry — parameters cannot be edited safely.</p>
+      ) : (
+        Object.entries(entry.parameters)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([name, prop]) => (
+            <StudioNumberRow
+              key={name}
+              fieldId={`studio-param-${componentId}-${name}`}
+              name={name}
+              prop={prop}
+              value={parameters[name]}
+              onSet={(value) => onParameter(name, value)}
+            />
+          ))
+      )}
+    </div>
+  );
+}
+
+interface ConnectionInspectorProps {
+  connectionId: string;
+  kind: string;
+  fromText: string;
+  toText: string;
+  entry: CatalogConnectionEntry | undefined;
+  specifications: Record<string, number | Record<string, number>>;
+  onSpecification(name: string, value: number | null): void;
+  onFluid(fluid: string, fraction: number | null): void;
+}
+
+function ConnectionInspector({
+  connectionId,
+  kind,
+  fromText,
+  toText,
+  entry,
+  specifications,
+  onSpecification,
+  onFluid,
+}: ConnectionInspectorProps): React.JSX.Element {
+  const stateCount = countSetStateProperties(
+    { id: connectionId, from: { component: "", port: "" }, to: { component: "", port: "" }, specifications },
+    entry?.state_properties,
+  );
+  return (
+    <div className="studio-inspector-form">
+      <div className="studio-inspector-title">
+        <span className="studio-mono">{connectionId}</span>
+        <span className="of-pill">{kind}</span>
+      </div>
+      <p className="studio-ports">
+        {fromText} → {toText}
+      </p>
+      {entry === undefined ? (
+        <p className="studio-muted">No catalog entry for this connection kind.</p>
+      ) : (
+        <>
+          <h4 className="studio-section-title">Specifications (catalog)</h4>
+          {Object.entries(entry.specifiable_properties)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([name, prop]) =>
+              prop.value_kind === "composition" ? (
+                <FluidEditor
+                  key={name}
+                  composition={fluidEntries({
+                    id: connectionId,
+                    from: { component: "", port: "" },
+                    to: { component: "", port: "" },
+                    specifications,
+                  })}
+                  onSetFluid={onFluid}
+                />
+              ) : (
+                <StudioNumberRow
+                  key={name}
+                  fieldId={`studio-spec-${connectionId}-${name}`}
+                  name={name}
+                  prop={prop}
+                  value={typeof specifications[name] === "number" ? (specifications[name] as number) : undefined}
+                  onSet={(value) => onSpecification(name, value)}
+                />
+              ),
+            )}
+          {stateCount >= 2 ? (
+            <p className="studio-warn">
+              {stateCount} state properties are set — a fluid state is fixed by two of them
+              (plus composition); the solver will report over-specification.
+            </p>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+function formatValue(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  return String(Number(value.toPrecision(6)));
+}
+
+function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Element {
+  const fluidRows = Object.entries(result.connections).filter(
+    ([, values]) => !("E" in values),
+  );
+  const powerRows = Object.entries(result.connections).filter(
+    ([, values]) => "E" in values,
+  );
+  return (
+    <div className="studio-results">
+      <h4 className="studio-section-title">Results (status ok)</h4>
+      {fluidRows.length > 0 ? (
+        <table className="studio-table">
+          <thead>
+            <tr>
+              <th>connection</th>
+              <th>T [K]</th>
+              <th>p [Pa]</th>
+              <th>h [J/kg]</th>
+              <th>m [kg/s]</th>
+              <th>x [—]</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fluidRows.map(([id, values]) => (
+              <tr key={id}>
+                <td className="studio-mono">{id}</td>
+                <td>{formatValue(values["T"])}</td>
+                <td>{formatValue(values["p"])}</td>
+                <td>{formatValue(values["h"])}</td>
+                <td>{formatValue(values["m"])}</td>
+                <td>{formatValue(values["x"])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      {powerRows.length > 0 ? (
+        <table className="studio-table">
+          <thead>
+            <tr>
+              <th>power connection</th>
+              <th>E [W]</th>
+            </tr>
+          </thead>
+          <tbody>
+            {powerRows.map(([id, values]) => (
+              <tr key={id}>
+                <td className="studio-mono">{id}</td>
+                <td>{formatValue(values["E"])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      <table className="studio-table">
+        <thead>
+          <tr>
+            <th>component</th>
+            <th>parameters</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(result.components).map(([id, values]) => (
+            <tr key={id}>
+              <td className="studio-mono">{id}</td>
+              <td className="studio-mono studio-params-cell">
+                {Object.entries(values)
+                  .map(([name, value]) => `${name}=${formatValue(value)}`)
+                  .join(", ")}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export interface StudioPageProps {
+  client: CycleClient;
+}
+
+export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
+  const [catalog, setCatalog] = useState<Awaited<ReturnType<CycleClient["getModelCatalog"]>> | null>(null);
+  const [templateNames, setTemplateNames] = useState<string[]>([]);
+  const [templateName, setTemplateName] = useState(DEFAULT_TEMPLATE);
+  const [model, setModel] = useState<ModelJson | null>(null);
+  const [selection, setSelection] = useState<ModelSelection | null>(null);
+  const [errors, setErrors] = useState<ModelError[]>([]);
+  const [solveResult, setSolveResult] = useState<ModelSolveResponse | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
+  const [fitSignal, setFitSignal] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const applyModel = (next: ModelJson): void => {
+    setModel(next);
+    setSelection(null);
+    setErrors([]);
+    setSolveResult(null);
+    setBanner(null);
+    setFitSignal((signal) => signal + 1);
+  };
+
+  const editModel = (next: ModelJson): void => {
+    setModel(next);
+    setSolveResult(null);
+    setErrors([]);
+  };
+
+  const openTemplate = (name: string): void => {
+    setBusy("open");
+    client
+      .getModelTemplate(name)
+      .then((loaded) => applyModel(loaded))
+      .catch((error: unknown) =>
+        setBanner(error instanceof Error ? error.message : String(error)),
+      )
+      .finally(() => setBusy(null));
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    client
+      .getModelCatalog()
+      .then((data) => {
+        if (!cancelled) setCatalog(data);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setBanner(error instanceof Error ? error.message : String(error));
+        }
+      });
+    client
+      .getModelTemplates()
+      .then((data) => {
+        if (cancelled) return;
+        setTemplateNames(data.templates);
+        const initial = data.templates.includes(DEFAULT_TEMPLATE)
+          ? DEFAULT_TEMPLATE
+          : (data.templates[0] ?? null);
+        if (initial !== null) {
+          setTemplateName(initial);
+          openTemplate(initial);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // Ouverture initiale uniquement.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client]);
+
+  const runValidate = (): void => {
+    if (model === null) return;
+    setBusy("validate");
+    setBanner(null);
+    client
+      .validateModel(model)
+      .then((body) => setErrors(body.errors))
+      .catch((error: unknown) =>
+        setBanner(error instanceof Error ? error.message : String(error)),
+      )
+      .finally(() => setBusy(null));
+  };
+
+  const runSolve = (): void => {
+    if (model === null) return;
+    setBusy("solve");
+    setBanner(null);
+    client
+      .solveModel(model)
+      .then((body) => {
+        setSolveResult(body);
+        setErrors(body.errors ?? []);
+      })
+      .catch((error: unknown) =>
+        setBanner(error instanceof Error ? error.message : String(error)),
+      )
+      .finally(() => setBusy(null));
+  };
+
+  const saveModel = (): void => {
+    if (model === null) return;
+    const blob = new Blob([JSON.stringify(model, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${model.name ?? "model"}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const loadModelFile = (file: File): void => {
+    void file
+      .text()
+      .then((text) => {
+        const parsed: unknown = JSON.parse(text);
+        if (
+          typeof parsed !== "object" ||
+          parsed === null ||
+          !Array.isArray((parsed as ModelJson).components) ||
+          !Array.isArray((parsed as ModelJson).connections)
+        ) {
+          throw new Error("file is not a modeller JSON model (components/connections missing)");
+        }
+        applyModel(parsed as ModelJson);
+      })
+      .catch((error: unknown) =>
+        setBanner(error instanceof Error ? error.message : String(error)),
+      );
+  };
+
+  const { componentIds, connectionIds } = useMemo(
+    () => errorIdSets(errors),
+    [errors],
+  );
+
+  const selectedComponent =
+    selection?.kind === "component" && model !== null
+      ? findComponent(model, selection.id)
+      : undefined;
+  const selectedConnection =
+    selection?.kind === "connection" && model !== null
+      ? findConnection(model, selection.id)
+      : undefined;
+
+  const statusPill =
+    busy !== null ? (
+      <span className="of-pill tone-accent">Working…</span>
+    ) : solveResult !== null ? (
+      solveResult.status === "ok" ? (
+        <span className="of-pill tone-ok">Converged · ok</span>
+      ) : (
+        <span className="of-pill tone-error">{solveResult.status}</span>
+      )
+    ) : errors.length > 0 ? (
+      <span className="of-pill tone-error">Invalid model</span>
+    ) : (
+      <span className="of-pill">Ready</span>
+    );
+
+  return (
+    <div className="studio-shell">
+      <div className="studio-toolbar">
+        <label className="studio-toolbar-label" htmlFor="studio-template-select">
+          Template
+        </label>
+        <select
+          id="studio-template-select"
+          className="of-chip-select"
+          value={templateName}
+          onChange={(event) => setTemplateName(event.target.value)}
+        >
+          {templateNames.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="of-btn-secondary"
+          disabled={busy !== null}
+          onClick={() => openTemplate(templateName)}
+        >
+          Open
+        </button>
+        <span className="studio-toolbar-sep" />
+        <button
+          type="button"
+          className="of-btn-secondary"
+          disabled={model === null}
+          onClick={saveModel}
+        >
+          <Icon name="save" size={13} /> Save JSON
+        </button>
+        <button
+          type="button"
+          className="of-btn-secondary"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Icon name="load" size={13} /> Load JSON
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file !== undefined && file !== null) loadModelFile(file);
+            event.target.value = "";
+          }}
+        />
+        <span className="studio-toolbar-spacer" />
+        {statusPill}
+        <button
+          type="button"
+          className="of-btn-secondary"
+          disabled={model === null || busy !== null}
+          onClick={runValidate}
+        >
+          Validate
+        </button>
+        <button
+          type="button"
+          className="of-btn-primary"
+          disabled={model === null || busy !== null}
+          onClick={runSolve}
+        >
+          <Icon name="play" size={12} /> Solve
+        </button>
+      </div>
+
+      {banner !== null ? (
+        <div className="of-banner-error" role="alert">
+          {banner}
+          <button type="button" className="of-ghost-btn-xs" onClick={() => setBanner(null)}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+
+      <div className="studio-body">
+        <div className="studio-canvas">
+          {model !== null ? (
+            <ReactFlowProvider>
+              <StudioCanvas
+                model={model}
+                selection={selection}
+                errorComponents={componentIds}
+                errorConnections={connectionIds}
+                fitSignal={fitSignal}
+                onSelect={setSelection}
+              />
+            </ReactFlowProvider>
+          ) : (
+            <div className="of-canvas-empty">
+              <div className="of-floating-card">
+                <strong>{catalog === null ? "Loading catalog…" : "No model open"}</strong>
+                <p className="of-muted">Open a template to start editing.</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <aside className="studio-inspector">
+          {selectedComponent !== undefined ? (
+            <ComponentInspector
+              componentId={selectedComponent.id}
+              entry={catalog?.components[selectedComponent.type]}
+              label={selectedComponent.label ?? ""}
+              parameters={selectedComponent.parameters ?? {}}
+              onLabel={(label) => {
+                if (model !== null) editModel(setComponentLabel(model, selectedComponent.id, label));
+              }}
+              onParameter={(name, value) => {
+                if (model !== null) {
+                  editModel(setComponentParameter(model, selectedComponent.id, name, value));
+                }
+              }}
+            />
+          ) : selectedConnection !== undefined ? (
+            <ConnectionInspector
+              connectionId={selectedConnection.id}
+              kind={selectedConnection.kind ?? "fluid"}
+              fromText={`${selectedConnection.from.component}.${selectedConnection.from.port}`}
+              toText={`${selectedConnection.to.component}.${selectedConnection.to.port}`}
+              entry={
+                catalog?.connections[
+                  selectedConnection.kind === "power" ? "PowerConnection" : "Connection"
+                ]
+              }
+              specifications={selectedConnection.specifications ?? {}}
+              onSpecification={(name, value) => {
+                if (model !== null) {
+                  editModel(setConnectionSpecification(model, selectedConnection.id, name, value));
+                }
+              }}
+              onFluid={(fluid, fraction) => {
+                if (model !== null) {
+                  editModel(setFluidFraction(model, selectedConnection.id, fluid, fraction));
+                }
+              }}
+            />
+          ) : (
+            <div className="studio-inspector-empty">
+              <p>Click a component or a connection to edit its catalog-driven constraints.</p>
+              <p className="studio-muted">
+                Forms are generated from the introspected catalog — every parameter and every
+                connection specification, with units and bounds.
+              </p>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {errors.length > 0 || (solveResult !== null && solveResult.status !== "ok") ? (
+        <div className="studio-bottom" role="alert">
+          <h4 className="studio-section-title">
+            {solveResult !== null && solveResult.status !== "ok"
+              ? `Solve ${solveResult.status}`
+              : "Errors"}
+          </h4>
+          {solveResult !== null && solveResult.status !== "ok" && solveResult.reason !== null ? (
+            <p className="studio-reason">{solveResult.reason}</p>
+          ) : null}
+          <ul className="studio-error-list">
+            {errors.map((error, index) => (
+              <li key={`${error.kind}-${index}`}>
+                <button
+                  type="button"
+                  className="studio-error-row"
+                  onClick={() => {
+                    if (error.component_id !== null) {
+                      setSelection({ kind: "component", id: error.component_id });
+                    } else if (error.connection_id !== null) {
+                      setSelection({ kind: "connection", id: error.connection_id });
+                    }
+                  }}
+                >
+                  <span className="of-pill tone-error">{error.kind}</span>
+                  <span>{error.message}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {solveResult !== null && solveResult.status === "ok" ? (
+        <div className="studio-bottom">
+          <ResultsPanel result={solveResult} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

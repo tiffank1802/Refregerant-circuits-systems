@@ -103,6 +103,11 @@ def test_catalog_ports_parameters_units_bounds() -> None:
     assert fluid_props["T"]["si_unit"] == "kelvin"
     power_props = catalog["connections"]["PowerConnection"]["specifiable_properties"]
     assert "E" in power_props
+    assert fluid_props["fluid"]["value_kind"] == "composition"
+    assert fluid_props["T"]["value_kind"] == "number"
+    state_props = catalog["connections"]["Connection"]["state_properties"]
+    for name in ("T", "p", "x"):
+        assert name in state_props
     # Seule la classe abstraite Subsystem peut ne pas s'instancier.
     errors = {
         name for name, entry in catalog["components"].items()

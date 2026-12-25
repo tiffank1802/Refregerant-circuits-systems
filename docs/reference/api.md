@@ -18,6 +18,8 @@ Water (R718) refrigeration cycles: simulation, comparison criteria, circuit grap
 | GET | /api/v1/maps/{name} | Get Map |
 | GET | /api/v1/model/catalog | Get Model Catalog |
 | POST | /api/v1/model/solve | Post Model Solve |
+| GET | /api/v1/model/template/{name} | Get Model Template |
+| GET | /api/v1/model/templates | Get Model Templates |
 | POST | /api/v1/model/validate | Post Model Validate |
 | GET | /api/v1/presets | Get Presets |
 | POST | /api/v1/simulate | Post Simulate |
@@ -116,6 +118,34 @@ Post Model Solve
 Validate and solve a model JSON; result values only on status ok.
 
 Corps de requête : JSON libre (requis)
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
+### GET /api/v1/model/template/{name}
+
+Get Model Template
+
+One shipped reference model, by closed-list name only.
+
+- Paramètre `name` (path, requis) : string
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
+### GET /api/v1/model/templates
+
+Get Model Templates
+
+Names of the shipped reference models.
 
 | Code | Description | Schéma de réponse |
 |---|---|---|

@@ -7,7 +7,7 @@ import { create } from "zustand";
 
 import type { QuantityKey } from "./tokens";
 
-export type EditorTab = "model" | "setup" | "results" | "compare" | "maps";
+export type EditorTab = "model" | "setup" | "results" | "compare" | "maps" | "studio";
 export type LeftDockTab = "outline" | "cycles";
 export type ResultsDockView = "ph" | "ts" | "states" | "criteria";
 

@@ -61,6 +61,26 @@ class FakeClient implements CycleClient {
     return Promise.reject(new Error("not used in store tests"));
   }
 
+  getModelCatalog(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  getModelTemplates(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  getModelTemplate(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  validateModel(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
+  solveModel(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
   simulate(body: SimulateRequest, signal?: AbortSignal): Promise<SimulateResponse> {
     return new Promise<SimulateResponse>((resolve, reject) => {
       this.calls.push({ body, signal, resolve, reject });

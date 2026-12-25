@@ -205,7 +205,14 @@ def _component_entry(name: str, cls: type) -> dict[str, Any]:
 
 
 def _connection_entry(kind: str) -> dict[str, Any]:
-    """Décrit les propriétés spécifiables d'un type de connexion TESPy."""
+    """Décrit les propriétés spécifiables d'un type de connexion TESPy.
+
+    Chaque propriété porte son genre de valeur (``number`` scalaire,
+    ``composition`` pour le ``fluid`` en fractions) ; les propriétés
+    d'état TESPy (``_state_specifications`` de l'instance : deux
+    suffisent à fixer l'état fluide) sont rapportées quand elles
+    existent, pour guider la saisie des spécifications.
+    """
     if kind == "power":
         source = _tespy_components.PowerSource("catalog_power_source")
         target = _tespy_components.PowerSink("catalog_power_sink")
@@ -218,7 +225,15 @@ def _connection_entry(kind: str) -> dict[str, Any]:
         name: _parameter_entry(container)
         for name, container in sorted(conn.property_data.items())
     }
-    return {"kind": kind, "specifiable_properties": properties}
+    for prop_name, prop_entry in properties.items():
+        # 'fluid' est une composition (dict de fractions), le reste des scalaires.
+        prop_entry["value_kind"] = "composition" if prop_name == "fluid" else "number"
+    entry: dict[str, Any] = {"kind": kind, "specifiable_properties": properties}
+    state_specs = getattr(conn, "_state_specifications", None)
+    if isinstance(state_specs, (list, tuple)):
+        # Propriétés d'état TESPy : deux suffisent (+ composition) à fixer l'état.
+        entry["state_properties"] = [str(n) for n in state_specs if str(n) in properties]
+    return entry
 
 
 def generate_catalog() -> dict[str, Any]:

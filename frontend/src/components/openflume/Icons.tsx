@@ -10,6 +10,7 @@ export interface IconProps {
     | "results"
     | "compare"
     | "maps"
+    | "studio"
     | "save"
     | "load"
     | "reset"
@@ -85,6 +86,14 @@ export function Icon({ name, size = 15 }: IconProps): React.JSX.Element {
         <svg {...common}>
           <rect x="2.2" y="3" width="4.5" height="10" rx="1" />
           <rect x="9.3" y="3" width="4.5" height="10" rx="1" />
+        </svg>
+      );
+    case "studio":
+      return (
+        <svg {...common}>
+          <rect x="2.2" y="2.2" width="4.4" height="4.4" rx="1" />
+          <rect x="9.4" y="9.4" width="4.4" height="4.4" rx="1" />
+          <path d="M6.6 4.4h3.4v5" />
         </svg>
       );
     case "maps":

@@ -26,12 +26,17 @@ from fastapi import APIRouter, Body, Request
 
 from api.errors import ApiError
 from r718_cycles.modeler.catalog import generate_catalog
-from r718_cycles.modeler.json_model import solve_json_model
+from r718_cycles.modeler.json_model import case_model, solve_json_model
 from r718_cycles.modeler.validation import LIMITS, validate_model
 
 router = APIRouter(prefix="/model", tags=["modeler"])
 
 MAX_BODY_BYTES = 1_000_000
+
+# Modèles de référence livrés avec le dépôt (cases/*.json du moteur).
+# Liste fermée : aucun nom fourni par l'entrée n'atteint le système
+# de fichiers hors de cette liste.
+TEMPLATE_NAMES = ("simple_stage", "c1_ejector", "simple_stage_power")
 
 
 @lru_cache(maxsize=1)
@@ -93,6 +98,38 @@ def post_model_validate(request: Request, payload: Any = Body(...)) -> dict[str,
     return {"valid": not errors, "errors": errors, "limits": LIMITS}
 
 
+# Rôle : Lister les modèles de référence livrés (cases du moteur).
+# Entrées (unités) : Aucun paramètre.
+# Sorties (unités) : {"templates": [noms fermés]}.
+# Équations : Aucune.
+# Hypothèses : Les fichiers cases/ du paquet modeler sont présents.
+# Limites : Liste fermée TEMPLATE_NAMES, jamais dérivée d'une entrée.
+# Statuts : 200 toujours.
+# Références : r718_cycles.modeler.json_model.case_model
+@router.get("/templates")
+def get_model_templates() -> dict[str, Any]:
+    """Names of the shipped reference models."""
+    return {"templates": list(TEMPLATE_NAMES)}
+
+
+# Rôle : Servir un modèle de référence livré, prêt à ouvrir dans le Studio.
+# Entrées (unités) : name dans TEMPLATE_NAMES (liste fermée).
+# Sorties (unités) : Le modèle JSON complet du cas demandé.
+# Équations : Aucune : lecture d'un fichier livré.
+# Hypothèses : name ∈ TEMPLATE_NAMES.
+# Limites : Tout autre nom (chemins inclus) reçoit 404, sans lecture disque.
+# Statuts : 200 ou 404 unknown_template.
+# Références : r718_cycles.modeler.json_model.case_model
+@router.get("/template/{name}")
+def get_model_template(name: str) -> dict[str, Any]:
+    """One shipped reference model, by closed-list name only."""
+    if name not in TEMPLATE_NAMES:
+        raise ApiError(
+            404, "unknown_template", f"unknown template {name!r}", field="name"
+        )
+    return case_model(name)
+
+
 # Rôle : Valider puis résoudre un modèle JSON du modélisateur.
 # Entrées (unités) : Corps JSON du modèle ; borne de temps de
 #     résolution = settings.request_timeout_s (secondes).
@@ -112,4 +149,4 @@ def post_model_solve(request: Request, payload: Any = Body(...)) -> dict[str, An
     return solve_json_model(payload, _catalog(), timeout_s=timeout_s)
 
 
-__all__ = ["MAX_BODY_BYTES", "router"]
+__all__ = ["MAX_BODY_BYTES", "TEMPLATE_NAMES", "router"]

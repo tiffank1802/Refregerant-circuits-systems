@@ -1,0 +1,302 @@
+/**
+ * Types et helpers purs du modèle JSON du Studio (modélisateur TESPy générique).
+ *
+ * Le modèle manipulé ici est exactement le format de référence versionné
+ * servi par ``/api/v1/model/*`` : composants (type du catalogue, paramètres,
+ * position), connexions fluide/puissance avec spécifications, unités SI.
+ * Aucune logique par composant : les formulaires sont générés depuis le
+ * catalogue introspectif (paramètres bornés, propriétés de connexion,
+ * propriétés d'état), et les mutations sont des copies immuables du modèle.
+ */
+
+export interface CatalogPropertyEntry {
+  quantity: string | null;
+  si_unit: string | null;
+  unit: string | null;
+  min: number | null;
+  max: number | null;
+  value_kind?: string;
+}
+
+export interface CatalogConstructorArgument extends CatalogPropertyEntry {
+  name: string;
+}
+
+export interface CatalogComponentEntry {
+  name: string;
+  module: string;
+  fluid_inlets: string[];
+  fluid_outlets: string[];
+  power_inlets: string[];
+  power_outlets: string[];
+  parameters: Record<string, CatalogPropertyEntry>;
+  constructor_arguments: CatalogConstructorArgument[];
+  instantiation_error: string | null;
+}
+
+export interface CatalogConnectionEntry {
+  kind: string;
+  specifiable_properties: Record<string, CatalogPropertyEntry>;
+  state_properties?: string[];
+}
+
+export interface ModelCatalog {
+  tespy_version: string | null;
+  component_count: number;
+  components: Record<string, CatalogComponentEntry>;
+  connections: Record<string, CatalogConnectionEntry>;
+}
+
+// Le champ JSON `constructor` (arguments de construction) n'est pas déclaré
+// ici : il heurterait le `constructor` hérité de Object côté TS, et le Studio
+// le laisse passer tel quel (édition des arguments = jalon ultérieur).
+export interface ModelComponentJson {
+  id: string;
+  type: string;
+  label?: string;
+  parameters?: Record<string, number>;
+  position?: { x: number; y: number };
+}
+
+export type SpecificationValue = number | Record<string, number>;
+
+export interface ModelConnectionJson {
+  id: string;
+  kind?: string;
+  label?: string;
+  from: { component: string; port: string };
+  to: { component: string; port: string };
+  specifications?: Record<string, SpecificationValue>;
+}
+
+export interface ModelJson {
+  name?: string;
+  units?: Record<string, string>;
+  components: ModelComponentJson[];
+  connections: ModelConnectionJson[];
+  equations?: unknown;
+}
+
+export interface ModelError {
+  kind: string;
+  message: string;
+  component_id: string | null;
+  connection_id: string | null;
+  field: string | null;
+}
+
+export interface ModelValidateResponse {
+  valid: boolean;
+  errors: ModelError[];
+  limits: Record<string, number>;
+}
+
+export interface ModelSolveResponse {
+  status: string;
+  reason: string | null;
+  converged: boolean;
+  components: Record<string, Record<string, number | null>>;
+  connections: Record<string, Record<string, number | null>>;
+  positions: Record<string, { x: number; y: number }>;
+  diagnostics: unknown;
+  errors: ModelError[];
+}
+
+export type ModelSelection =
+  | { kind: "component"; id: string }
+  | { kind: "connection"; id: string };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Copie profonde JSON du modèle (les modèles sont de la donnée JSON pure). */
+export function cloneModel(model: ModelJson): ModelJson {
+  return JSON.parse(JSON.stringify(model)) as ModelJson;
+}
+
+export function findComponent(
+  model: ModelJson,
+  componentId: string,
+): ModelComponentJson | undefined {
+  return model.components.find((c) => c.id === componentId);
+}
+
+export function findConnection(
+  model: ModelJson,
+  connectionId: string,
+): ModelConnectionJson | undefined {
+  return model.connections.find((c) => c.id === connectionId);
+}
+
+function withNumber(
+  record: Record<string, number> | undefined,
+  key: string,
+  value: number | null,
+): Record<string, number> | undefined {
+  const next: Record<string, number> = { ...(record ?? {}) };
+  if (value === null) {
+    delete next[key];
+  } else {
+    next[key] = value;
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+/** Pose (ou retire si ``null``) un paramètre imposé d'un composant. */
+export function setComponentParameter(
+  model: ModelJson,
+  componentId: string,
+  name: string,
+  value: number | null,
+): ModelJson {
+  const next = cloneModel(model);
+  const component = findComponent(next, componentId);
+  if (component === undefined) return next;
+  const parameters = withNumber(component.parameters, name, value);
+  if (parameters === undefined) {
+    delete component.parameters;
+  } else {
+    component.parameters = parameters;
+  }
+  return next;
+}
+
+/** Pose le libellé d'un composant ; vide retire la clé (repli sur l'id). */
+export function setComponentLabel(
+  model: ModelJson,
+  componentId: string,
+  label: string,
+): ModelJson {
+  const next = cloneModel(model);
+  const component = findComponent(next, componentId);
+  if (component === undefined) return next;
+  if (label === "") {
+    delete component.label;
+  } else {
+    component.label = label;
+  }
+  return next;
+}
+
+/** Pose (ou retire si ``null``) une spécification scalaire de connexion. */
+export function setConnectionSpecification(
+  model: ModelJson,
+  connectionId: string,
+  name: string,
+  value: number | null,
+): ModelJson {
+  const next = cloneModel(model);
+  const connection = findConnection(next, connectionId);
+  if (connection === undefined) return next;
+  const specs: Record<string, SpecificationValue> = { ...(connection.specifications ?? {}) };
+  if (value === null) {
+    delete specs[name];
+  } else {
+    specs[name] = value;
+  }
+  if (Object.keys(specs).length > 0) {
+    connection.specifications = specs;
+  } else {
+    delete connection.specifications;
+  }
+  return next;
+}
+
+/** Entrées ``[fluide, fraction]`` de la composition d'une connexion, triées. */
+export function fluidEntries(
+  connection: ModelConnectionJson,
+): [string, number][] {
+  const fluid = connection.specifications?.["fluid"];
+  if (!isRecord(fluid)) return [];
+  const entries: [string, number][] = [];
+  for (const [name, fraction] of Object.entries(fluid)) {
+    if (typeof fraction === "number") entries.push([name, fraction]);
+  }
+  return entries.sort(([a], [b]) => a.localeCompare(b));
+}
+
+/** Pose (ou retire si ``null``) la fraction d'un fluide dans une composition. */
+export function setFluidFraction(
+  model: ModelJson,
+  connectionId: string,
+  fluid: string,
+  fraction: number | null,
+): ModelJson {
+  const next = cloneModel(model);
+  const connection = findConnection(next, connectionId);
+  if (connection === undefined) return next;
+  const current = fluidEntries(connection);
+  const composition: Record<string, number> = Object.fromEntries(current);
+  if (fraction === null) {
+    delete composition[fluid];
+  } else {
+    composition[fluid] = fraction;
+  }
+  const specs: Record<string, SpecificationValue> = { ...(connection.specifications ?? {}) };
+  if (Object.keys(composition).length > 0) {
+    specs["fluid"] = composition;
+  } else {
+    delete specs["fluid"];
+  }
+  if (Object.keys(specs).length > 0) {
+    connection.specifications = specs;
+  } else {
+    delete connection.specifications;
+  }
+  return next;
+}
+
+/** Nombre de propriétés d'état déjà fixées sur une connexion (catalogue). */
+export function countSetStateProperties(
+  connection: ModelConnectionJson,
+  stateProperties: string[] | undefined,
+): number {
+  if (stateProperties === undefined) return 0;
+  const specs = connection.specifications ?? {};
+  return stateProperties.filter((name) => typeof specs[name] === "number").length;
+}
+
+/** Identifiants fautifs déduits d'une liste d'erreurs structurées. */
+export function errorIdSets(errors: ModelError[]): {
+  componentIds: Set<string>;
+  connectionIds: Set<string>;
+} {
+  const componentIds = new Set<string>();
+  const connectionIds = new Set<string>();
+  for (const error of errors) {
+    if (error.component_id !== null) componentIds.add(error.component_id);
+    if (error.connection_id !== null) connectionIds.add(error.connection_id);
+  }
+  return { componentIds, connectionIds };
+}
+
+/** Unité affichée d'une propriété du catalogue (SI d'abord). */
+export function unitLabel(prop: CatalogPropertyEntry): string {
+  return prop.si_unit ?? prop.unit ?? "";
+}
+
+/** Borne affichée compacte (``—`` quand le catalogue n'en déclare pas). */
+export function formatBound(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  if (value === 0) return "0";
+  const magnitude = Math.abs(value);
+  if (magnitude >= 1e6 || magnitude < 1e-3) return value.toExponential(2);
+  return String(Number(value.toPrecision(4)));
+}
+
+/**
+ * Clé de glyphe canvas pour un type du catalogue (aperçu générique par
+ * défaut) : correspondance volontairement grossière par inclusion de nom,
+ * le glyphe exact n'est qu'un habillage — aucune forme n'en dépend.
+ */
+export function glyphKeyForType(type: string): string {
+  const lower = type.toLowerCase();
+  if (lower.includes("ejector")) return "ejector";
+  if (lower.includes("compressor")) return "compressor";
+  if (lower.includes("separator")) return "separator";
+  if (lower.includes("pump")) return "pump";
+  if (lower.includes("valve")) return "expansion_valve";
+  if (lower.includes("power")) return "power_source";
+  return lower;
+}

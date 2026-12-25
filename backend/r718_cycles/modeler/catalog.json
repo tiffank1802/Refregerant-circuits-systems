@@ -7970,142 +7970,172 @@
      "min": -1000000000000.0,
      "quantity": "power",
      "si_unit": "W",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "E_PH": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "power",
      "si_unit": "W",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "E_T": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "power",
      "si_unit": "W",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "T": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "temperature",
      "si_unit": "kelvin",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "T_bubble": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "temperature",
      "si_unit": "kelvin",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "T_dew": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "temperature",
      "si_unit": "kelvin",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "e_M": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "specific_energy",
      "si_unit": "J/kg",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "e_PH": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "specific_energy",
      "si_unit": "J/kg",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "e_T": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "specific_energy",
      "si_unit": "J/kg",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "fluid": {
      "max": null,
      "min": null,
      "quantity": null,
      "si_unit": null,
-     "unit": null
+     "unit": null,
+     "value_kind": "composition"
     },
     "fluid_balance": {
      "max": null,
      "min": null,
      "quantity": null,
      "si_unit": null,
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "h": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "enthalpy",
      "si_unit": "J/kg",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "m": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "mass_flow",
      "si_unit": "kg/s",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "p": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "pressure",
      "si_unit": "Pa",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "s": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "entropy",
      "si_unit": "J/kg/K",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "td_bubble": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "temperature_difference",
      "si_unit": "delta_degC",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "td_dew": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "temperature_difference",
      "si_unit": "delta_degC",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "v": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "volumetric_flow",
      "si_unit": "m3/s",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "vol": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "specific_volume",
      "si_unit": "m3/kg",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     },
     "x": {
      "max": 1000000000000.0,
      "min": -1000000000000.0,
      "quantity": "quality",
      "si_unit": "1",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     }
-   }
+   },
+   "state_properties": [
+    "p",
+    "h",
+    "T",
+    "x",
+    "td_bubble",
+    "td_dew",
+    "T_dew",
+    "T_bubble"
+   ]
   },
   "PowerConnection": {
    "kind": "power",
@@ -8115,9 +8145,11 @@
      "min": -1000000000000.0,
      "quantity": "power",
      "si_unit": "W",
-     "unit": null
+     "unit": null,
+     "value_kind": "number"
     }
-   }
+   },
+   "state_properties": []
   }
  },
  "tespy_version": "0.12.4"

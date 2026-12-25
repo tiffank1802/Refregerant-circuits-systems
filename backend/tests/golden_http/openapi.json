@@ -2302,6 +2302,125 @@
         ]
       }
     },
+    "/api/v1/model/template/{name}": {
+      "get": {
+        "description": "One shipped reference model, by closed-list name only.",
+        "operationId": "get_model_template_api_v1_model_template__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Model Template Api V1 Model Template  Name  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Model Template",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
+    "/api/v1/model/templates": {
+      "get": {
+        "description": "Names of the shipped reference models.",
+        "operationId": "get_model_templates_api_v1_model_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Model Templates Api V1 Model Templates Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Model Templates",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
     "/api/v1/model/validate": {
       "post": {
         "description": "Validate a model JSON against the catalog, without solving it.",

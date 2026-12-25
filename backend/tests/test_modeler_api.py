@@ -351,6 +351,23 @@ def test_solve_timeout_status(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result["errors"][0]["kind"] == "solve_timeout"
 
 
+def test_templates_endpoints(api_client: TestClient) -> None:
+    listed = api_client.get("/api/v1/model/templates")
+    assert listed.status_code == 200
+    names = listed.json()["templates"]
+    assert names == ["simple_stage", "c1_ejector", "simple_stage_power"]
+    for name in names:
+        got = api_client.get(f"/api/v1/model/template/{name}")
+        assert got.status_code == 200
+        assert got.json()["components"]
+    for bad in ("nope", "simple_stage.json"):
+        missing = api_client.get(f"/api/v1/model/template/{bad}")
+        assert missing.status_code == 404
+        assert missing.json()["error"]["code"] == "unknown_template"
+    traversal = api_client.get("/api/v1/model/template/..%2Fcatalog")
+    assert traversal.status_code == 404
+
+
 def test_existing_endpoints_unchanged(api_client: TestClient) -> None:
     health = api_client.get("/api/v1/health")
     assert health.status_code == 200

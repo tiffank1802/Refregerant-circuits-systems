@@ -237,3 +237,36 @@ connexion fautif ; hors statut ``ok``, ``components`` et
 sont en ``(label, **kwargs)`` : admis = noms de paramètres de
 l'instance, mesuré) et ``solve_json_model`` accepte un catalogue
 injecté et une borne de temps, sans changer les cas JSON fournis.
+
+## 7. Notes d'hébergement (modélisateur)
+
+Points d'exploitation relevés pendant M1/M2a, à garder en tête
+avant toute exposition plus large du Studio :
+
+- **Mono-processus** : le service est conçu pour un seul processus
+  uvicorn (comme le reste de l'API, usage local, sans
+  authentification). Le catalogue introspectif (~140 Ko de JSON)
+  est généré une fois au premier usage puis servi depuis la
+  mémoire du processus ; un redémarrage le régénère.
+- **Borne de temps de résolution — limite connue des fils** :
+  chaque résolution tourne dans un fil dédié d'un
+  ``ThreadPoolExecutor`` éphémère, borné par
+  ``request_timeout_s`` (10 s par défaut, ``R718_API_TIMEOUT_S``).
+  Si la borne est dépassée, la réponse ``timeout`` part
+  immédiatement mais **le fil de calcul n'est pas tué** : il
+  termine son solve TESPy en arrière-plan et son résultat est
+  abandonné. Conséquence : des timeouts répétés accumulent des
+  fils calculateurs qui consomment du CPU jusqu'à la fin de leur
+  solve. Avant une exposition large, prévoir au choix : bornes
+  plus courtes, file de solveurs unique, ou isolation par
+  processus (un worker tué à la borne).
+- **Limites d'entrée** : corps de requête ≤ 1 Mo (413), modèle
+  ≤ 100 composants / ≤ 300 connexions, erreurs rapportées ≤ 50.
+  Les modèles de référence sont une liste fermée servie depuis
+  les fichiers ``cases/`` livrés — aucun chemin fourni par
+  l'entrée n'est lu.
+- **Persistance** : aucune côté serveur. Sauvegarde/chargement du
+  Studio = fichiers JSON côté navigateur ; l'état du modèle vit
+  dans la page.
+- **CORS** : inchangé (origines localhost ; extension e2b
+  uniquement si l'exploitant l'active explicitement).

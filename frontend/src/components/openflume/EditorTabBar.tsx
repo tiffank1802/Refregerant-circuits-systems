@@ -8,12 +8,13 @@ import { useWorkspaceStore, type EditorTab } from "../../state/workspaceStore";
 import { useAppStore } from "../../state/store";
 import { Icon } from "./Icons";
 
-const TABS: { id: EditorTab; label: string; icon: "model" | "setup" | "results" | "compare" | "maps" }[] = [
+const TABS: { id: EditorTab; label: string; icon: "model" | "setup" | "results" | "compare" | "maps" | "studio" }[] = [
   { id: "model", label: "Model", icon: "model" },
   { id: "setup", label: "Setup", icon: "setup" },
   { id: "results", label: "Results", icon: "results" },
   { id: "compare", label: "Compare", icon: "compare" },
   { id: "maps", label: "Maps", icon: "maps" },
+  { id: "studio", label: "Studio", icon: "studio" },
 ];
 
 export function EditorTabBar(): React.JSX.Element {
