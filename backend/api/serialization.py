@@ -202,6 +202,10 @@ def _flows(result: Result, conditions: Conditions) -> FlowsOut:
             extras["W_pump_1_W"] = m_mp * (h_m_out.h_J_per_kg - h_m_in.h_J_per_kg)
         if m_rp is not None and h_r_in is not None and h_r_out is not None:
             extras["W_pump_2_W"] = m_rp * (h_r_out.h_J_per_kg - h_r_in.h_J_per_kg)
+    elif result.topology_id == "ejector_expansion":
+        # Réseau TESPy V1 : pompe primaire motrice comptée séparément.
+        w_comp = _clean(result.diagnostics.get("compressor_power_W"))
+        w_pump = _clean(result.diagnostics.get("motive_pump_power_W"))
     elif result.topology_id in (
         "open_base", "open_ejector_evap", "open_ejector_evap_cond",
         "open_ejector_evap_two_stage", "open_ejector_expansion",

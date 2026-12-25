@@ -1,7 +1,8 @@
 """Spécifications de paramètres pour les modèles d'éjecteur TESPy sélectionnables.
 
 Fournit les ``ParameterSpec`` du sélecteur d'éjecteur sur ``ejector_expansion``
-(HEM 1D maison par défaut + Elbel 0D TESPy ``Elbel0DEjector``) ainsi que la
+(HEM 1D TESPy à pression constante par défaut + Elbel 0D TESPy ``Elbel0DEjector``,
+tous deux résolus dans le réseau C1 V1) ainsi que la
 ``CycleSpec`` complète du cycle ``c1_return_pump_tespy`` (précompression C1
 TESPy V2 avec repompage liquide vers le condenseur).
 """
@@ -17,7 +18,7 @@ from r718_cycles.cycles.c1_return_pump_tespy import (
 from r718_cycles.types import ParameterSpec
 
 EJECTOR_EXPANSION_EJECTOR_LABELS: tuple[str, ...] = (
-    "HEM 1D (maison)",
+    "HEM 1D TESPy (pression constante)",
     "Elbel 0D TESPy (Elbel0DEjector)",
 )
 
@@ -27,7 +28,7 @@ def ejector_expansion_ejector_parameters() -> tuple[ParameterSpec, ...]:
 
     Rôle :
     À utiliser dans ``cycles/__init__.py`` pour exposer à la fois le modèle
-    HEM 1D maison par défaut (``ejector_model = 0``) et le composant TESPy
+    HEM 1D TESPy par défaut (``ejector_model = 0``) et le composant TESPy
     ``Elbel0DEjector`` (``ejector_model = 1``), avec marquage explicite des
     paramètres actifs/inactifs via ``depends_on`` et ``active_values``.
 
@@ -43,7 +44,7 @@ def ejector_expansion_ejector_parameters() -> tuple[ParameterSpec, ...]:
 
     Hypothèses :
     Le choix par défaut ``ejector_model = 0`` correspond au modèle HEM 1D
-    historique sans changement de comportement.
+    historique (mêmes équations, composant TESPy adossé au modèle maison).
 
     Limites :
     Aucune valeur numérique par défaut pour les rendements requis (``None``).
@@ -62,7 +63,7 @@ def ejector_expansion_ejector_parameters() -> tuple[ParameterSpec, ...]:
             maximum=float(len(EJECTOR_EXPANSION_EJECTOR_LABELS) - 1),
             description=(
                 "Selected ejector component index "
-                "(0 = HEM 1D maison, 1 = Elbel 0D TESPy Elbel0DEjector)."
+                "(0 = HEM 1D TESPy pression constante, 1 = Elbel 0D TESPy Elbel0DEjector)."
             ),
             default=0.0,
             choices=EJECTOR_EXPANSION_EJECTOR_LABELS,

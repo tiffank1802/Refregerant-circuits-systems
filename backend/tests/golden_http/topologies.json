@@ -570,7 +570,7 @@
           "Q_evap_W"
         ],
         "contract_version": "1.1",
-        "description": "Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. Selectable ejector: HEM 1D (maison) or Elbel 0D TESPy (Elbel0DEjector).",
+        "description": "Condenser liquid expands through an ejector nozzle, entrains evaporator vapour, and the two-phase mixture is separated at the lifted pressure P_d; vapour is compressed to the condenser. Selectable ejector solved in the C1 V1 TESPy network: HEM 1D constant-pressure or Elbel 0D (Elbel0DEjector); motive pump at fixed fixture values (see cycle docstring).",
         "dynamic_parameters": [],
         "family": "electric",
         "id": "ejector_expansion",
@@ -617,12 +617,12 @@
           {
             "active_values": null,
             "choices": [
-              "HEM 1D (maison)",
+              "HEM 1D TESPy (pression constante)",
               "Elbel 0D TESPy (Elbel0DEjector)"
             ],
             "default": 0.0,
             "depends_on": null,
-            "description": "Selected ejector component index (0 = HEM 1D maison, 1 = Elbel 0D TESPy Elbel0DEjector).",
+            "description": "Selected ejector component index (0 = HEM 1D TESPy pression constante, 1 = Elbel 0D TESPy Elbel0DEjector).",
             "group": "ejector",
             "illustrative": false,
             "kind": "int",

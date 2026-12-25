@@ -588,7 +588,7 @@ les racines plus proches que 1e-7 en ln(w) sont fusionnées.
 **Hypothèses**
 
 Le choix par défaut ``ejector_model = 0`` correspond au modèle HEM 1D
-historique sans changement de comportement.
+historique (mêmes équations, composant TESPy adossé au modèle maison).
 
 **Limites**
 
@@ -760,6 +760,36 @@ se détend (flashing), mélange à pression constante.
 
 Voir le module et docs/ejector_model.md §9 : HEM de flashing,
 col indicatif pour un liquide, pas de blocage du débit aspiré.
+
+## backend/r718_cycles/cycles/ejector_expansion_tespy.py
+
+### `run_ejector_expansion_tespy_cycle`
+
+**Hypothèses**
+
+Sorties évaporateur/condenseur saturées, séparation complète
+au séparateur, aucune perte de pression (``pr`` = 1 sur les
+échangeurs) ; pompe primaire à fixtures constantes
+(``pump_pr = 1,05``, ``pump_eta_s = 0,7``,
+``# TODO: verify source``) alors que le cycle maison n'a pas
+de pompe — l'écart induit est mesuré en parité ; états
+internes 4/5 issus du point éjecteur réévalué à la solution
+(HEM) ou reconstruits aux références isentropique/mélangée
+(Elbel) ; titres saturés restaurés sur les rôles saturés, la
+paire (P,H) étant ambiguë au bord du dôme.
+
+**Limites**
+
+Un seul point de fonctionnement par résolution, sans carte ni
+géométrie dimensionnée dans le réseau (les sections HEM sont
+dimensionnées après résolution, comme chez la maison) ; pas
+de balayage en w : lorsque la fermeture admet plusieurs
+racines, le réseau retourne celle que son solveur atteint
+depuis ses valeurs initiales génériques, sans sélection au
+COP maximal ; les diagnostics de balayage maison (``n_roots``,
+``w_solver_iterations``) n'ont pas d'équivalent réseau et sont
+absents ; le backend de propriétés personnalisé des branches
+maison n'est pas applicable (TESPy impose son fluide eau).
 
 ## backend/r718_cycles/cycles/n_stage_flash.py
 
@@ -941,6 +971,20 @@ l'échangeur est réduit à sa température de sortie imposée.
 
 ## backend/r718_cycles/cycles_tespy/c1_precompression.py
 
+### `build_c1_valve_network`
+
+**Hypothèses**
+
+Celles du module : sorties saturées aux échangeurs, ``pr`` = 1
+sur les échangeurs, débit de référence de 1 kg/s en ``ev_in``,
+pompe primaire à ``pr`` et ``eta_s`` imposés.
+
+**Limites**
+
+Construction seule : la convergence, la garde de seconde loi et
+la mise à l'échelle appartiennent aux fonctions de niveau cycle
+(``run_c1_valve_tespy`` et l'enveloppe ``ejector_expansion``).
+
 ### `run_c1_valve_tespy`
 
 **Hypothèses**
@@ -958,8 +1002,11 @@ n'a aucun composant dimensionné — même protocole que
 
 **Limites**
 
-Spike : non enregistré dans TOPOLOGIES, pas exposé par l'API.
-Variante V1 uniquement — ni la variante repompage (V2) ni la
+Construction interne du solveur TESPy : le cycle enregistré
+``ejector_expansion`` passe par l'enveloppe
+``cycles/ejector_expansion_tespy.py`` adossée au constructeur
+public ``build_c1_valve_network``. Variante V1 uniquement —
+ni la variante repompage (V2) ni la
 spécification directe de p_d ne sont couvertes ici. En V1, p_d
 est un résultat du réseau : le test de seuils « à rapport de
 pression 1,3 » ne s'applique qu'à V2 (arbitrage C1/D2). Pas de

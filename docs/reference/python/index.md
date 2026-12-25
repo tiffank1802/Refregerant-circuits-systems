@@ -41,6 +41,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles.common` | [r718_cycles.cycles.common](r718_cycles.cycles.common.md) |
 | `r718_cycles.cycles.ejector_boost` | [r718_cycles.cycles.ejector_boost](r718_cycles.cycles.ejector_boost.md) |
 | `r718_cycles.cycles.ejector_expansion` | [r718_cycles.cycles.ejector_expansion](r718_cycles.cycles.ejector_expansion.md) |
+| `r718_cycles.cycles.ejector_expansion_tespy` | [r718_cycles.cycles.ejector_expansion_tespy](r718_cycles.cycles.ejector_expansion_tespy.md) |
 | `r718_cycles.cycles.n_stage_flash` | [r718_cycles.cycles.n_stage_flash](r718_cycles.cycles.n_stage_flash.md) |
 | `r718_cycles.cycles.n_stage_intercooler` | [r718_cycles.cycles.n_stage_intercooler](r718_cycles.cycles.n_stage_intercooler.md) |
 | `r718_cycles.cycles.open_base` | [r718_cycles.cycles.open_base](r718_cycles.cycles.open_base.md) |

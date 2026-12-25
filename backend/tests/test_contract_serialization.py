@@ -82,7 +82,7 @@ def test_flows(topology_id: str, contract_conditions: Conditions, contract_param
     if result.cop_basis == "electric":
         assert flows["Q_gen_W"] is None
         if topology_id in (
-            "c1_return_pump_tespy",
+            "c1_return_pump_tespy", "ejector_expansion",
             "open_base", "open_ejector_evap", "open_ejector_evap_cond",
             "open_ejector_evap_two_stage", "open_ejector_expansion",
         ):

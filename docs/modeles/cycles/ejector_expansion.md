@@ -17,7 +17,7 @@ Le rendement isentropique `eta_is` doit appartenir à ]0, 1] : le cycle refuse 0
 |---|---|---|---|---|
 | compressor_model | count | 0 | [0, 0] | Selected compressor model index (0 = constant isentropic efficiency). |
 | eta_is | dimensionless | requis | [0, 1] | Compressor constant isentropic efficiency. Required. # TODO: verify source |
-| ejector_model | count | 0 | [0, 1] | Selected ejector component index (0 = HEM 1D maison, 1 = Elbel 0D TESPy Elbel0DEjector). |
+| ejector_model | count | 0 | [0, 1] | Selected ejector component index (0 = HEM 1D TESPy pression constante, 1 = Elbel 0D TESPy Elbel0DEjector). |
 | eta_nozzle | dimensionless | requis | [0, 1] | Nozzle isentropic efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source |
 | eta_mix | dimensionless | requis | [0, 1] | Mixing efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source |
 | eta_diffuser | dimensionless | requis | [0, 1] | Diffuser efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source |

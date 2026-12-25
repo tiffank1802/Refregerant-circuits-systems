@@ -304,7 +304,7 @@ TODO: à compléter après vérification des sources.
 Déclare le sélecteur ``ejector_model`` et ses paramètres pour ``ejector_expansion``.
 
 À utiliser dans ``cycles/__init__.py`` pour exposer à la fois le modèle
-HEM 1D maison par défaut (``ejector_model = 0``) et le composant TESPy
+HEM 1D TESPy par défaut (``ejector_model = 0``) et le composant TESPy
 ``Elbel0DEjector`` (``ejector_model = 1``), avec marquage explicite des
 paramètres actifs/inactifs via ``depends_on`` et ``active_values``.
 
@@ -330,7 +330,7 @@ Aucune : métadonnées déclaratives du contrat.
 **Hypothèses**
 
 Le choix par défaut ``ejector_model = 0`` correspond au modèle HEM 1D
-historique sans changement de comportement.
+historique (mêmes équations, composant TESPy adossé au modèle maison).
 
 **Limites**
 

@@ -27,7 +27,9 @@ Limites :
     avec retour par détente (V1) et le cycle C1 en pré-compression avec
     retour par repompage vers le condenseur (V2) sont présents. Le cycle
     simple est servi aux appelants par l'enveloppe
-    ``cycles/simple_stage_tespy.py`` enregistrée dans TOPOLOGIES ; les
+    ``cycles/simple_stage_tespy.py`` enregistrée dans TOPOLOGIES, et
+    ``ejector_expansion`` par l'enveloppe
+    ``cycles/ejector_expansion_tespy.py`` adossée au réseau V1 ; les
     fonctions de ce sous-paquet restent des constructions internes.
 
 Statuts :

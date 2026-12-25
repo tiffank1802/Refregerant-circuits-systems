@@ -29,7 +29,8 @@ from r718_cycles.cycles._specs_ejector_tespy import (
     run_c1_return_pump_tespy_cycle,
 )
 from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID, run_ejector_boost
-from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID, run_ejector_expansion
+from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
+from r718_cycles.cycles.ejector_expansion_tespy import run_ejector_expansion_tespy_cycle
 from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID, run_n_stage_flash
 from r718_cycles.cycles.n_stage_intercooler import TOPOLOGY_ID as _N_INTERCOOLER_ID, run_n_stage_intercooler
 from r718_cycles.cycles.open_base import TOPOLOGY_ID as _OPEN_BASE_ID, run_open_base
@@ -162,9 +163,11 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "Condenser liquid expands through an ejector nozzle, entrains "
             "evaporator vapour, and the two-phase mixture is separated at "
             "the lifted pressure P_d; vapour is compressed to the condenser. "
-            "Selectable ejector: HEM 1D (maison) or Elbel 0D TESPy (Elbel0DEjector)."
+            "Selectable ejector solved in the C1 V1 TESPy network: HEM 1D "
+            "constant-pressure or Elbel 0D (Elbel0DEjector); motive pump at "
+            "fixed fixture values (see cycle docstring)."
         ),
-        run=run_ejector_expansion,
+        run=run_ejector_expansion_tespy_cycle,
         parameters=(
             *compressor_model_parameters(),
             *ejector_expansion_ejector_parameters(),
