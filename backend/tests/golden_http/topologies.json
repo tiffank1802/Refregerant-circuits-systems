@@ -62,7 +62,7 @@
           "Q_evap_W"
         ],
         "contract_version": "1.1",
-        "description": "Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring).",
+        "description": "Two-stage compression; stage-1 discharge desuperheated by direct contact with throttled condenser liquid in a flash tank at P_int. State points 1..8 contiguous (see module docstring). Solved by a TESPy network.",
         "dynamic_parameters": [],
         "family": "electric",
         "id": "two_stage_flash_tank",

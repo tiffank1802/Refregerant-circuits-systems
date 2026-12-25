@@ -42,7 +42,8 @@ from r718_cycles.cycles.open_ejector_expansion import TOPOLOGY_ID as _OPEN_EJ_EX
 from r718_cycles.cycles.simple_stage import TOPOLOGY_ID as _SIMPLE_STAGE_ID
 from r718_cycles.cycles.simple_stage_tespy import run_simple_stage_tespy_cycle
 from r718_cycles.cycles.steam_jet import TOPOLOGY_ID as _STEAM_JET_ID, run_steam_jet
-from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID, run_two_stage_flash
+from r718_cycles.cycles.two_stage_flash import TOPOLOGY_ID as _FLASH_ID
+from r718_cycles.cycles.two_stage_flash_tespy import run_two_stage_flash_tespy_cycle
 from r718_cycles.cycles.two_stage_intercooler import TOPOLOGY_ID as _INTERCOOLER_ID
 from r718_cycles.cycles.two_stage_intercooler_tespy import run_two_stage_intercooler_tespy_cycle
 from r718_cycles.types import ParameterSpec
@@ -64,9 +65,10 @@ TOPOLOGIES: dict[str, CycleSpec] = {
         description=(
             "Two-stage compression; stage-1 discharge desuperheated by direct "
             "contact with throttled condenser liquid in a flash tank at P_int. "
-            "State points 1..8 contiguous (see module docstring)."
+            "State points 1..8 contiguous (see module docstring). "
+            "Solved by a TESPy network."
         ),
-        run=run_two_stage_flash,
+        run=run_two_stage_flash_tespy_cycle,
         parameters=(
             *compressor_model_parameters(),
             _p_int(

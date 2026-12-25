@@ -166,4 +166,68 @@ en statut ``not_converged`` sans nombre.
 
 Mesures consignées dans la docstring du module (branche
 liquide à ``Tsat - 5e-7 K`` sans bande, réseau deux-étages).
+
+## `def unexpected_flash_outlet(points: tuple[TespyStatePoint, ...], *, liquid_roles: frozenset[str], vapour_roles: frozenset[str]) -> TespyStatePoint | None`
+
+Repère une sortie de bouteille flash hors de sa phase attendue.
+
+Garde post-résolution des réseaux à bouteille flash : parmi
+les points d'état dont le rôle est une sortie de bouteille,
+signaler le premier dont le titre sort de la phase attendue —
+liquide saturé (``x`` ≈ 0) pour une sortie basse, vapeur
+saturée (``x`` ≈ 1) pour une sortie haute. Le solveur impose
+les états des sorties du séparateur, mais une convergence sur
+une branche à débit nul ou à phases inversées doit être
+rejetée sans nombre plutôt que convertie.
+
+**Entrées (unités)**
+
+```text
+``points`` (points d'état TESPy résolus) ; ``liquid_roles``
+(rôles des sorties liquides attendues) ; ``vapour_roles``
+(rôles des sorties vapeur attendues).
+```
+
+**Sorties (unités)**
+
+```text
+Le point fautif (``TespyStatePoint``) si une sortie liquide a
+``x`` indéterminé ou supérieur à ``LIQUID_X_TOLERANCE``, ou si
+une sortie vapeur a ``x`` indéterminé ou inférieur à
+``1 - VAPOUR_X_TOLERANCE`` ; ``None`` si toutes les sorties
+sont dans leur phase attendue.
+```
+
+**Équations**
+
+```text
+Tests directs sur ``x`` (sans dimension) de chaque sortie
+listée. Mesuré sur le réseau à bouteille du dépôt (TESPy
+0.12.4, balayage des bords de pression intermédiaire) :
+sortie liquide à ``x`` = 0 (±1e-17), sortie vapeur à ``x`` =
+1 (±1e-16).
+```
+
+**Hypothèses**
+
+Les rôles fournis par l'appelant décrivent bien les sorties
+de la bouteille modélisée ; le point d'entrée de la bouteille
+(mélange quelconque) n'est jamais testé ici.
+
+**Limites**
+
+La garde ne couvre que la phase des sorties listées, pas les
+autres modes de convergence fautive (débits nuls sur une
+branche : ils restent visibles dans les débits rapportés et
+traités par les contrôles d'enveloppe).
+
+**Statuts**
+
+Sans objet : le point fautif ou ``None`` ; l'appelant traduit
+en statut ``not_converged`` sans nombre.
+
+**Références**
+
+Mesures consignées dans la docstring du module (réseau à
+bouteille flash, ``Merge`` + ``EquilibriumSeparator`` TESPy).
 <!-- GENERATED:end -->
