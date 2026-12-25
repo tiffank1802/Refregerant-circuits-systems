@@ -40,6 +40,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles.c1_return_pump_tespy` | [r718_cycles.cycles.c1_return_pump_tespy](r718_cycles.cycles.c1_return_pump_tespy.md) |
 | `r718_cycles.cycles.common` | [r718_cycles.cycles.common](r718_cycles.cycles.common.md) |
 | `r718_cycles.cycles.ejector_boost` | [r718_cycles.cycles.ejector_boost](r718_cycles.cycles.ejector_boost.md) |
+| `r718_cycles.cycles.ejector_boost_tespy` | [r718_cycles.cycles.ejector_boost_tespy](r718_cycles.cycles.ejector_boost_tespy.md) |
 | `r718_cycles.cycles.ejector_expansion` | [r718_cycles.cycles.ejector_expansion](r718_cycles.cycles.ejector_expansion.md) |
 | `r718_cycles.cycles.ejector_expansion_tespy` | [r718_cycles.cycles.ejector_expansion_tespy](r718_cycles.cycles.ejector_expansion_tespy.md) |
 | `r718_cycles.cycles.n_stage_flash` | [r718_cycles.cycles.n_stage_flash](r718_cycles.cycles.n_stage_flash.md) |
@@ -62,6 +63,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles_tespy.c1_precompression` | [r718_cycles.cycles_tespy.c1_precompression](r718_cycles.cycles_tespy.c1_precompression.md) |
 | `r718_cycles.cycles_tespy.c1_return_pump` | [r718_cycles.cycles_tespy.c1_return_pump](r718_cycles.cycles_tespy.c1_return_pump.md) |
 | `r718_cycles.cycles_tespy.c1_states` | [r718_cycles.cycles_tespy.c1_states](r718_cycles.cycles_tespy.c1_states.md) |
+| `r718_cycles.cycles_tespy.ejector_boost_ref` | [r718_cycles.cycles_tespy.ejector_boost_ref](r718_cycles.cycles_tespy.ejector_boost_ref.md) |
 | `r718_cycles.cycles_tespy.fd_steps` | [r718_cycles.cycles_tespy.fd_steps](r718_cycles.cycles_tespy.fd_steps.md) |
 | `r718_cycles.cycles_tespy.intercooler_common` | [r718_cycles.cycles_tespy.intercooler_common](r718_cycles.cycles_tespy.intercooler_common.md) |
 | `r718_cycles.cycles_tespy.n_stage_flash_ref` | [r718_cycles.cycles_tespy.n_stage_flash_ref](r718_cycles.cycles_tespy.n_stage_flash_ref.md) |

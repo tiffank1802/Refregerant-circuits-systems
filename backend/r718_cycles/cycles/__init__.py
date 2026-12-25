@@ -14,6 +14,7 @@ from r718_cycles.cycles._cycle_spec import CycleFn, CycleSpec
 from r718_cycles.cycles._specs_ejector_tespy import run_c1_return_pump_tespy_cycle
 from r718_cycles.cycles._topologies import TOPOLOGIES
 from r718_cycles.cycles.ejector_boost import run_ejector_boost
+from r718_cycles.cycles.ejector_boost_tespy import run_ejector_boost_tespy_cycle
 from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
 from r718_cycles.cycles.ejector_expansion_tespy import run_ejector_expansion_tespy_cycle
 from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
@@ -40,6 +41,7 @@ __all__ = [
     "CycleSpec",
     "run_c1_return_pump_tespy_cycle",
     "run_ejector_boost",
+    "run_ejector_boost_tespy_cycle",
     "run_ejector_expansion",
     "run_ejector_expansion_tespy_cycle",
     "run_n_stage_flash",

@@ -28,7 +28,8 @@ from r718_cycles.cycles._specs_ejector_tespy import (
     ejector_expansion_ejector_parameters,
     run_c1_return_pump_tespy_cycle,
 )
-from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID, run_ejector_boost
+from r718_cycles.cycles.ejector_boost import TOPOLOGY_ID as _BOOST_ID
+from r718_cycles.cycles.ejector_boost_tespy import run_ejector_boost_tespy_cycle
 from r718_cycles.cycles.ejector_expansion import TOPOLOGY_ID as _EJECTOR_EXP_ID
 from r718_cycles.cycles.ejector_expansion_tespy import run_ejector_expansion_tespy_cycle
 from r718_cycles.cycles.n_stage_flash import TOPOLOGY_ID as _N_FLASH_ID
@@ -201,7 +202,7 @@ TOPOLOGIES: dict[str, CycleSpec] = {
             "power only (cop_basis='hybrid'). State points 1..9 with stable "
             "role ids (see module docstring)."
         ),
-        run=run_ejector_boost,
+        run=run_ejector_boost_tespy_cycle,
         parameters=(
             *compressor_model_parameters(),
             *ejector_model_parameters(),

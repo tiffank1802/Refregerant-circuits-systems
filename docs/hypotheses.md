@@ -749,6 +749,37 @@ Le COP affiché exclut la chaleur (voir les avertissements) ; HEM et
 absence de blocage hérités du composant ; entrée compresseur humide
 exclue du domaine modélisé.
 
+## backend/r718_cycles/cycles/ejector_boost_tespy.py
+
+### `run_ejector_boost_tespy_cycle`
+
+**Hypothèses**
+
+Celles du cycle maison (sorties saturées aux échangeurs,
+aucune perte de pression hors éjecteur et compresseur, pompe
+incompressible à rendement constant côté TESPy) ; conversion
+des états convergés par ``DEFAULT_BACKEND.state("P", p, "H", h)``
+avec titres saturés restaurés sur les rôles saturés
+(générateur si moteur saturé, évaporateur, condenseur) ; le
+solveur maison demeure l'implémentation de référence de
+parité et n'intervient jamais dans ce chemin.
+
+**Limites**
+
+Rendements constants sans carte ; l'échelle linéaire cesse
+d'être exacte dès qu'un composant dimensionné entre dans le
+réseau ; le backend de propriétés personnalisé du cycle
+maison n'est pas applicable (TESPy impose son fluide eau).
+Le réseau ne dénombre pas les racines de la fermeture et ne
+sélectionne pas par COP électrique maximal comme le
+balayage maison : il converge vers une racine de la même
+fermeture (E18) ; sur le domaine de parité mesuré par les
+tests, la recherche maison ne trouve qu'une racine, sèche.
+Gardes post-résolution (spike) : aspiration ou moteur non
+vapeur, entrée compresseur humide, ou modèle désavouant la
+solution convergée, rejettent la solution sans nombre ;
+aucun repli sur le solveur maison.
+
 ## backend/r718_cycles/cycles/ejector_expansion.py
 
 ### `run_ejector_expansion`
@@ -1216,6 +1247,40 @@ finies et cohérentes avec le modèle eau pure R718.
 
 Ne vérifie ni la convergence du réseau ni la seconde loi ; suppose
 ces contrôles effectués en amont par ``_extract_and_scale``.
+
+## backend/r718_cycles/cycles_tespy/ejector_boost_ref.py
+
+### `run_ejector_boost_tespy`
+
+**Hypothèses**
+
+Vapeur motrice saturée à ``T_gen`` (ou surchauffée à pression
+de saturation du générateur), vapeur aspirée saturée à
+``T_evap``, condensat saturé liquide à ``T_cond``, aucune
+perte de pression hors éjecteur et compresseur (``pr = 1`` sur
+les échangeurs, dont la pression de sortie moteur est celle du
+générateur) ; réseau TESPy en unités SI ; résolutions au débit
+de référence sur l'aspiration puis échelle linéaire (le réseau
+partage le pas de différences finies commun du paquet, imposé
+sur toutes les connexions avant la première résolution) ; la
+phase du port moteur de l'éjecteur suit l'état moteur réel
+imposé (composant de base), ce qui couvre les deux branches
+saturée et surchauffée.
+
+**Limites**
+
+Construction interne du solveur TESPy : le résultat est
+converti en ``Result`` uniforme par l'enveloppe
+``cycles/ejector_boost_tespy.py`` enregistrée dans TOPOLOGIES.
+Rendements constants sans carte ; validité de l'échelle
+linéaire limitée à l'absence de composant dimensionné dans le
+réseau (les sections éjecteur sont dimensionnées après
+résolution, côté enveloppe). Ce module ne décide jamais seul
+de l'infaisabilité physique : un échec de résolution y vaut
+``not_converged`` ; la preuve explicite d'infaisabilité
+(absence de racine aux bornes de recherche, entrée compresseur
+humide sur toute racine possible) relève de l'enveloppe, qui
+seule connaît la politique de statuts du contrat.
 
 ## backend/r718_cycles/cycles_tespy/fd_steps.py
 

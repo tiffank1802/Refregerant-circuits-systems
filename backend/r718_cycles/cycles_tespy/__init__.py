@@ -46,7 +46,12 @@ Limites :
     ``steam_jet_single`` par l'enveloppe
     ``cycles/steam_jet_tespy.py`` adossée au réseau
     ``steam_jet_ref`` (éjecteur HEM, infaisabilité prouvée aux bornes
-    par évaluations directes du modèle) ;
+    par évaluations directes du modèle) et ``ejector_boost`` par
+    l'enveloppe ``cycles/ejector_boost_tespy.py`` adossée au réseau
+    ``ejector_boost_ref`` (compresseur à eta_s, pression intermédiaire
+    imposée en sortie d'éjecteur, absence de racine et entrée
+    compresseur humide prouvées aux bornes, aucun comptage de racine
+    synthétisé) ;
     les fonctions de ce sous-paquet restent des constructions
     internes.
 
