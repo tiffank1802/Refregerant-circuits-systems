@@ -67,6 +67,8 @@ export interface ModelConnectionJson {
   from: { component: string; port: string };
   to: { component: string; port: string };
   specifications?: Record<string, SpecificationValue>;
+  /** Valeurs initiales du solveur (val0 TESPy) : jamais des contraintes. */
+  initial_guesses?: Record<string, number>;
 }
 
 export interface ModelJson {
@@ -100,6 +102,49 @@ export interface ModelSolveResponse {
   positions: Record<string, { x: number; y: number }>;
   diagnostics: unknown;
   errors: ModelError[];
+}
+
+/** Variable du solveur rapportée par l'analyse structurelle (objet JSON). */
+export interface AnalysisVariable {
+  id: string;
+  object_kind: string;
+  property: string;
+  label: string;
+}
+
+/** Équation rapportée par l'analyse structurelle (objet JSON). */
+export interface AnalysisEquation {
+  id: string;
+  object_kind: string;
+  name: string;
+  sub_index: number | null;
+}
+
+/** Partie défectueuse (sous- ou sur-déterminée) de l'analyse structurelle. */
+export interface AnalysisPart {
+  equations: AnalysisEquation[];
+  variables: AnalysisVariable[];
+}
+
+/** Spécification fantôme vérifiée : la poser réduit les degrés de liberté. */
+export interface AnalysisSuggestion {
+  connection_id: string;
+  property: string;
+  value: number;
+  dof_after: number;
+  closes_fully: boolean;
+}
+
+/** Réponse de ``POST /model/analysis`` : structure, jamais une convergence. */
+export interface ModelAnalysisResponse {
+  status: string;
+  dof: number;
+  free_variables: AnalysisVariable[];
+  underdetermined: AnalysisPart[];
+  conflicts: AnalysisPart[];
+  suggestions: AnalysisSuggestion[];
+  errors: ModelError[];
+  note: string;
 }
 
 export type ModelSelection =
@@ -201,6 +246,59 @@ export function setConnectionSpecification(
     delete connection.specifications;
   }
   return next;
+}
+
+/** Pose (ou retire si ``null``) une valeur initiale du solveur sur une connexion. */
+export function setConnectionGuess(
+  model: ModelJson,
+  connectionId: string,
+  name: string,
+  value: number | null,
+): ModelJson {
+  const next = cloneModel(model);
+  const connection = findConnection(next, connectionId);
+  if (connection === undefined) return next;
+  const guesses: Record<string, number> = { ...(connection.initial_guesses ?? {}) };
+  if (value === null) {
+    delete guesses[name];
+  } else {
+    guesses[name] = value;
+  }
+  if (Object.keys(guesses).length > 0) {
+    connection.initial_guesses = guesses;
+  } else {
+    delete connection.initial_guesses;
+  }
+  return next;
+}
+
+/** Ensembles d'identifiants sous/sur-contraints déduits d'une analyse structurelle. */
+export function analysisIdSets(analysis: ModelAnalysisResponse | null): {
+  underComponents: Set<string>;
+  overComponents: Set<string>;
+  underConnections: Set<string>;
+  overConnections: Set<string>;
+} {
+  const sets = {
+    underComponents: new Set<string>(),
+    overComponents: new Set<string>(),
+    underConnections: new Set<string>(),
+    overConnections: new Set<string>(),
+  };
+  if (analysis === null) return sets;
+  const add = (target: "under" | "over", id: string, kind: string): void => {
+    if (kind === "component") sets[`${target}Components`].add(id);
+    else if (kind === "connection") sets[`${target}Connections`].add(id);
+  };
+  for (const part of analysis.underdetermined) {
+    for (const variable of part.variables) add("under", variable.id, variable.object_kind);
+    for (const equation of part.equations) add("under", equation.id, equation.object_kind);
+  }
+  for (const part of analysis.conflicts) {
+    for (const variable of part.variables) add("over", variable.id, variable.object_kind);
+    for (const equation of part.equations) add("over", equation.id, equation.object_kind);
+  }
+  return sets;
 }
 
 /** Entrées ``[fluide, fraction]`` de la composition d'une connexion, triées. */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  analysisIdSets,
   countSetStateProperties,
   errorIdSets,
   findComponent,
@@ -10,9 +11,11 @@ import {
   glyphKeyForType,
   setComponentLabel,
   setComponentParameter,
+  setConnectionGuess,
   setConnectionSpecification,
   setFluidFraction,
   unitLabel,
+  type ModelAnalysisResponse,
   type ModelJson,
 } from "./modeler";
 
@@ -77,6 +80,66 @@ describe("setConnectionSpecification", () => {
     const cleared = setConnectionSpecification(next, "inlet", "T", null);
     expect(findConnection(cleared, "inlet")?.specifications?.["T"]).toBeUndefined();
     expect(fluidEntries(findConnection(cleared, "inlet")!)).toEqual([["water", 1]]);
+  });
+});
+
+describe("setConnectionGuess", () => {
+  it("writes initial_guesses without touching specifications", () => {
+    const model = sampleModel();
+    const next = setConnectionGuess(model, "inlet", "p", 120000);
+    expect(findConnection(next, "inlet")?.initial_guesses).toEqual({ p: 120000 });
+    expect(findConnection(next, "inlet")?.specifications).toEqual({
+      T: 350,
+      fluid: { water: 1 },
+    });
+    const cleared = setConnectionGuess(next, "inlet", "p", null);
+    expect(findConnection(cleared, "inlet")?.initial_guesses).toBeUndefined();
+  });
+
+  it("guesses do not count as set state properties", () => {
+    const next = setConnectionGuess(sampleModel(), "inlet", "x", 1);
+    const connection = findConnection(next, "inlet");
+    expect(connection).toBeDefined();
+    expect(countSetStateProperties(connection as never, ["T", "x"])).toBe(1);
+  });
+});
+
+describe("analysisIdSets", () => {
+  it("collects under/over ids from parts and free variables", () => {
+    const analysis: ModelAnalysisResponse = {
+      status: "under",
+      dof: 1,
+      free_variables: [
+        { id: "inlet", object_kind: "connection", property: "h", label: "h1" },
+      ],
+      underdetermined: [
+        {
+          equations: [
+            { id: "compressor", object_kind: "component", name: "eta_s", sub_index: 0 },
+          ],
+          variables: [
+            { id: "inlet", object_kind: "connection", property: "h", label: "h1" },
+          ],
+        },
+      ],
+      conflicts: [
+        {
+          equations: [
+            { id: "valve", object_kind: "connection", name: "x", sub_index: null },
+          ],
+          variables: [],
+        },
+      ],
+      suggestions: [],
+      errors: [],
+      note: "",
+    };
+    const sets = analysisIdSets(analysis);
+    expect([...sets.underConnections]).toEqual(["inlet"]);
+    expect([...sets.underComponents]).toEqual(["compressor"]);
+    expect([...sets.overConnections]).toEqual(["valve"]);
+    expect([...sets.overComponents]).toEqual([]);
+    expect([...analysisIdSets(null).underConnections]).toEqual([]);
   });
 });
 

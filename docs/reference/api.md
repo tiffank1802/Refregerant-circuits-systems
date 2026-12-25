@@ -16,6 +16,7 @@ Water (R718) refrigeration cycles: simulation, comparison criteria, circuit grap
 | GET | /api/v1/health | Get Health |
 | GET | /api/v1/maps | Get Maps |
 | GET | /api/v1/maps/{name} | Get Map |
+| POST | /api/v1/model/analysis | Post Model Analysis |
 | GET | /api/v1/model/catalog | Get Model Catalog |
 | GET | /api/v1/model/fluids | Get Model Fluids |
 | POST | /api/v1/model/solve | Post Model Solve |
@@ -91,6 +92,21 @@ Get Map
 Return one precomputed selection map by name.
 
 - Paramètre `name` (path, requis) : string
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
+### POST /api/v1/model/analysis
+
+Post Model Analysis
+
+Structural constraint analysis of a model JSON, without solving.
+
+Corps de requête : JSON libre (requis)
 
 | Code | Description | Schéma de réponse |
 |---|---|---|

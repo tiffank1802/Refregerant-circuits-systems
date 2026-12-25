@@ -27,6 +27,7 @@ import "@xyflow/react/dist/style.css";
 
 import type { CycleClient } from "../api/client";
 import {
+  analysisIdSets,
   countSetStateProperties,
   errorIdSets,
   findComponent,
@@ -36,12 +37,15 @@ import {
   glyphKeyForType,
   setComponentLabel,
   setComponentParameter,
+  setConnectionGuess,
   setConnectionSpecification,
   setFluidFraction,
   unitLabel,
+  type AnalysisSuggestion,
   type CatalogComponentEntry,
   type CatalogConnectionEntry,
   type CatalogPropertyEntry,
+  type ModelAnalysisResponse,
   type ModelError,
   type ModelJson,
   type ModelSelection,
@@ -55,6 +59,8 @@ import { TOKENS } from "../state/tokens";
 
 const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView };
 const STUDIO_ERROR_COLOR = "#e5534b";
+const STUDIO_UNDER_COLOR = "#3b82f6";
+const STUDIO_WELL_COLOR = "#2ea043";
 const DEFAULT_TEMPLATE = "simple_stage";
 
 function positionsOf(model: ModelJson): Map<string, { x: number; y: number }> {
@@ -94,6 +100,11 @@ interface StudioCanvasProps {
   selection: ModelSelection | null;
   errorComponents: Set<string>;
   errorConnections: Set<string>;
+  underComponents: Set<string>;
+  overComponents: Set<string>;
+  underConnections: Set<string>;
+  overConnections: Set<string>;
+  wellPosed: boolean;
   fitSignal: number;
   onSelect(selection: ModelSelection | null): void;
 }
@@ -103,6 +114,11 @@ function StudioCanvas({
   selection,
   errorComponents,
   errorConnections,
+  underComponents,
+  overComponents,
+  underConnections,
+  overConnections,
+  wellPosed,
   fitSignal,
   onSelect,
 }: StudioCanvasProps): React.JSX.Element {
@@ -121,6 +137,13 @@ function StudioCanvas({
       const isSelected =
         selection?.kind === "component" && selection.id === component.id;
       const hasError = errorComponents.has(component.id);
+      const constraintTone = overComponents.has(component.id)
+        ? "over"
+        : underComponents.has(component.id)
+          ? "under"
+          : wellPosed
+            ? "well"
+            : undefined;
       return {
         id: component.id,
         type: "openflume",
@@ -135,6 +158,7 @@ function StudioCanvas({
           selected: isSelected,
           showLabels: true,
           ports: ports.get(component.id) ?? { inPorts: {}, outPorts: {} },
+          constraintTone,
         },
       };
     });
@@ -147,13 +171,21 @@ function StudioCanvas({
         selection?.kind === "connection" && selection.id === connection.id;
       const hasError = errorConnections.has(connection.id);
       const isPower = connection.kind === "power";
+      const isOver = overConnections.has(connection.id);
+      const isUnder = underConnections.has(connection.id);
       const stroke = hasError
         ? STUDIO_ERROR_COLOR
-        : isSelected
-          ? TOKENS.accent40
-          : isPower
-            ? TOKENS.diagramBranch
-            : TOKENS.diagramFluid;
+        : isOver
+          ? STUDIO_ERROR_COLOR
+          : isUnder
+            ? STUDIO_UNDER_COLOR
+            : isSelected
+              ? TOKENS.accent40
+              : wellPosed
+                ? STUDIO_WELL_COLOR
+                : isPower
+                  ? TOKENS.diagramBranch
+                  : TOKENS.diagramFluid;
       return {
         id: connection.id,
         source: connection.from.component,
@@ -171,7 +203,7 @@ function StudioCanvas({
         },
         style: {
           stroke,
-          strokeWidth: isSelected || hasError ? 2.8 : 1.8,
+          strokeWidth: isSelected || hasError || isOver || isUnder ? 2.8 : 1.8,
           strokeDasharray: isPower ? "2 3" : undefined,
         },
         labelStyle: { fontSize: 10, fill: "#ebebf5", fontVariantNumeric: "tabular-nums" },
@@ -186,7 +218,17 @@ function StudioCanvas({
       };
     });
     return { nodes: flowNodes as Node[], edges: flowEdges };
-  }, [model, selection, errorComponents, errorConnections]);
+  }, [
+    model,
+    selection,
+    errorComponents,
+    errorConnections,
+    underComponents,
+    overComponents,
+    underConnections,
+    overConnections,
+    wellPosed,
+  ]);
 
   return (
     <ReactFlow
@@ -446,8 +488,10 @@ interface ConnectionInspectorProps {
   toText: string;
   entry: CatalogConnectionEntry | undefined;
   specifications: Record<string, number | Record<string, number>>;
+  guesses: Record<string, number>;
   fluidList: string[] | null;
   onSpecification(name: string, value: number | null): void;
+  onGuess(name: string, value: number | null): void;
   onFluid(fluid: string, fraction: number | null): void;
 }
 
@@ -458,10 +502,13 @@ function ConnectionInspector({
   toText,
   entry,
   specifications,
+  guesses,
   fluidList,
   onSpecification,
+  onGuess,
   onFluid,
 }: ConnectionInspectorProps): React.JSX.Element {
+  const [editMode, setEditMode] = useState<"constraints" | "guesses">("constraints");
   const stateCount = countSetStateProperties(
     { id: connectionId, from: { component: "", port: "" }, to: { component: "", port: "" }, specifications },
     entry?.state_properties,
@@ -479,34 +526,70 @@ function ConnectionInspector({
         <p className="studio-muted">No catalog entry for this connection kind.</p>
       ) : (
         <>
-          <h4 className="studio-section-title">Specifications (catalog)</h4>
+          <div className="studio-mode-row" role="group" aria-label="Constraint or initial guess editing">
+            <button
+              type="button"
+              className={editMode === "constraints" ? "of-chip-select studio-mode-btn is-active" : "of-chip-select studio-mode-btn"}
+              aria-pressed={editMode === "constraints"}
+              onClick={() => setEditMode("constraints")}
+            >
+              Constraints
+            </button>
+            <button
+              type="button"
+              className={editMode === "guesses" ? "of-chip-select studio-mode-btn is-active" : "of-chip-select studio-mode-btn"}
+              aria-pressed={editMode === "guesses"}
+              onClick={() => setEditMode("guesses")}
+            >
+              Initial guesses
+            </button>
+          </div>
+          <h4 className="studio-section-title">
+            {editMode === "constraints" ? "Specifications (catalog)" : "Initial guesses (not constraints)"}
+          </h4>
+          {editMode === "guesses" ? (
+            <p className="studio-muted">
+              Starting values for the solver only — they never count toward the degrees of freedom
+              and cannot replace a missing specification.
+            </p>
+          ) : null}
           {Object.entries(entry.specifiable_properties)
             .sort(([a], [b]) => a.localeCompare(b))
             .map(([name, prop]) =>
               prop.value_kind === "composition" ? (
-                <FluidEditor
-                  key={name}
-                  composition={fluidEntries({
-                    id: connectionId,
-                    from: { component: "", port: "" },
-                    to: { component: "", port: "" },
-                    specifications,
-                  })}
-                  fluidList={fluidList}
-                  onSetFluid={onFluid}
-                />
+                editMode === "constraints" ? (
+                  <FluidEditor
+                    key={name}
+                    composition={fluidEntries({
+                      id: connectionId,
+                      from: { component: "", port: "" },
+                      to: { component: "", port: "" },
+                      specifications,
+                    })}
+                    fluidList={fluidList}
+                    onSetFluid={onFluid}
+                  />
+                ) : null
               ) : (
                 <StudioNumberRow
                   key={name}
                   fieldId={`studio-spec-${connectionId}-${name}`}
                   name={name}
                   prop={prop}
-                  value={typeof specifications[name] === "number" ? (specifications[name] as number) : undefined}
-                  onSet={(value) => onSpecification(name, value)}
+                  value={
+                    editMode === "constraints"
+                      ? typeof specifications[name] === "number"
+                        ? (specifications[name] as number)
+                        : undefined
+                      : guesses[name]
+                  }
+                  onSet={(value) =>
+                    editMode === "constraints" ? onSpecification(name, value) : onGuess(name, value)
+                  }
                 />
               ),
             )}
-          {stateCount >= 2 ? (
+          {editMode === "constraints" && stateCount >= 2 ? (
             <p className="studio-warn">
               {stateCount} state properties are set — a fluid state is fixed by two of them
               (plus composition); the solver will report over-specification.
@@ -514,6 +597,169 @@ function ConnectionInspector({
           ) : null}
         </>
       )}
+    </div>
+  );
+}
+
+interface SuggestionGhostRowProps {
+  suggestion: AnalysisSuggestion;
+  onApply(suggestion: AnalysisSuggestion): void;
+  onDismiss(): void;
+}
+
+/** Contrainte fantôme : appliquée seulement sur acceptation explicite. */
+function SuggestionGhostRow({
+  suggestion,
+  onApply,
+  onDismiss,
+}: SuggestionGhostRowProps): React.JSX.Element {
+  const [rawValue, setRawValue] = useState(String(suggestion.value));
+  const parsed = parseNumberInput(rawValue);
+  const canApply = typeof parsed === "number";
+  return (
+    <div className="studio-ghost">
+      <span className="studio-ghost-text">
+        Set <span className="studio-mono">{suggestion.connection_id}.{suggestion.property}</span>
+        {suggestion.closes_fully
+          ? " — closes the system"
+          : ` — DOF → ${suggestion.dof_after}`}
+      </span>
+      <div className="of-field studio-ghost-value">
+        <input
+          aria-label={`suggested value for ${suggestion.connection_id}.${suggestion.property}`}
+          type="number"
+          step="any"
+          value={rawValue}
+          onChange={(event) => setRawValue(event.target.value)}
+        />
+      </div>
+      <button
+        type="button"
+        className="of-btn-secondary studio-ghost-apply"
+        disabled={!canApply}
+        onClick={() => {
+          if (canApply) onApply({ ...suggestion, value: parsed });
+        }}
+      >
+        Apply
+      </button>
+      <button
+        type="button"
+        className="of-ghost-btn-xs"
+        title="Dismiss suggestion"
+        onClick={onDismiss}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
+interface ConstraintPanelProps {
+  analysis: ModelAnalysisResponse | null;
+  dismissed: Set<string>;
+  onSelect(selection: ModelSelection): void;
+  onApplySuggestion(suggestion: AnalysisSuggestion): void;
+  onDismissSuggestion(key: string): void;
+}
+
+/** Panneau de contraintes (esquisse) : bleu sous-, vert bien posé, rouge sur-contraint. */
+function ConstraintPanel({
+  analysis,
+  dismissed,
+  onSelect,
+  onApplySuggestion,
+  onDismissSuggestion,
+}: ConstraintPanelProps): React.JSX.Element {
+  const selectObject = (id: string, objectKind: string): void => {
+    onSelect(
+      objectKind === "component"
+        ? { kind: "component", id }
+        : { kind: "connection", id },
+    );
+  };
+  const visibleSuggestions = (analysis?.suggestions ?? []).filter(
+    (suggestion) => !dismissed.has(`${suggestion.connection_id}.${suggestion.property}`),
+  );
+  return (
+    <div className="studio-constraints">
+      <h4 className="studio-section-title">Constraints</h4>
+      {analysis === null ? (
+        <p className="studio-muted">Structural analysis unavailable.</p>
+      ) : analysis.status === "well" ? (
+        <p className="studio-constraint-status is-well">
+          Fully constrained (structurally) — every variable is determined by the specifications.
+        </p>
+      ) : analysis.status === "under" ? (
+        <p className="studio-constraint-status is-under">
+          Under-constrained — {analysis.dof} degree(s) of freedom remain.
+        </p>
+      ) : analysis.status === "over" ? (
+        <p className="studio-constraint-status is-over">
+          Over-constrained — competing specifications must be removed.
+        </p>
+      ) : (
+        <p className="studio-constraint-status is-over">
+          Analysis {analysis.status}
+          {analysis.errors[0] ? `: ${analysis.errors[0].message}` : ""}
+        </p>
+      )}
+      {analysis !== null ? <p className="studio-muted">{analysis.note}</p> : null}
+      {analysis !== null && analysis.free_variables.length > 0 ? (
+        <>
+          <h5 className="studio-sub-title">Free variables</h5>
+          <ul className="studio-constraint-list">
+            {analysis.free_variables.map((variable) => (
+              <li key={`${variable.id}-${variable.property}-${variable.label}`}>
+                <button
+                  type="button"
+                  className="studio-constraint-row is-under"
+                  onClick={() => selectObject(variable.id, variable.object_kind)}
+                >
+                  <span className="studio-mono">{variable.id}.{variable.property}</span>
+                  <span className="studio-muted">not determined</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {analysis !== null && analysis.conflicts.length > 0 ? (
+        <>
+          <h5 className="studio-sub-title">Conflicting constraints</h5>
+          <ul className="studio-constraint-list">
+            {analysis.conflicts.map((part, partIndex) =>
+              part.equations.map((equation) => (
+                <li key={`${equation.id}-${equation.name}-${partIndex}`}>
+                  <button
+                    type="button"
+                    className="studio-constraint-row is-over"
+                    onClick={() => selectObject(equation.id, equation.object_kind)}
+                  >
+                    <span className="studio-mono">{equation.id}.{equation.name}</span>
+                    <span className="studio-muted">in conflict ({partIndex + 1})</span>
+                  </button>
+                </li>
+              )),
+            )}
+          </ul>
+        </>
+      ) : null}
+      {visibleSuggestions.length > 0 ? (
+        <>
+          <h5 className="studio-sub-title">Suggested specifications</h5>
+          {visibleSuggestions.map((suggestion) => (
+            <SuggestionGhostRow
+              key={`${suggestion.connection_id}.${suggestion.property}`}
+              suggestion={suggestion}
+              onApply={onApplySuggestion}
+              onDismiss={() =>
+                onDismissSuggestion(`${suggestion.connection_id}.${suggestion.property}`)
+              }
+            />
+          ))}
+        </>
+      ) : null}
     </div>
   );
 }
@@ -614,6 +860,9 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [selection, setSelection] = useState<ModelSelection | null>(null);
   const [errors, setErrors] = useState<ModelError[]>([]);
   const [solveResult, setSolveResult] = useState<ModelSolveResponse | null>(null);
+  const [analysis, setAnalysis] = useState<ModelAnalysisResponse | null>(null);
+  const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
+  const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [fitSignal, setFitSignal] = useState(0);
@@ -625,8 +874,29 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     setErrors([]);
     setSolveResult(null);
     setBanner(null);
+    setDismissedSuggestions(new Set());
     setFitSignal((signal) => signal + 1);
   };
+
+  // Analyse structurelle (sans résolution) relancée à chaque édition du modèle.
+  useEffect(() => {
+    if (model === null) {
+      setAnalysis(null);
+      return;
+    }
+    const token = ++analysisTokenRef.current;
+    const timer = window.setTimeout(() => {
+      client
+        .analyzeModel(model)
+        .then((body) => {
+          if (analysisTokenRef.current === token) setAnalysis(body);
+        })
+        .catch(() => {
+          if (analysisTokenRef.current === token) setAnalysis(null);
+        });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [client, model]);
 
   const editModel = (next: ModelJson): void => {
     setModel(next);
@@ -749,6 +1019,21 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     [errors],
   );
 
+  const constraintSets = useMemo(() => analysisIdSets(analysis), [analysis]);
+  const wellPosed = analysis?.status === "well";
+  const constraintPill =
+    analysis === null ? null : analysis.status === "under" ? (
+      <span className="of-pill studio-pill-under">
+        Under-constrained · DOF {analysis.dof}
+      </span>
+    ) : analysis.status === "well" ? (
+      <span className="of-pill tone-ok">Well-posed</span>
+    ) : analysis.status === "over" ? (
+      <span className="of-pill tone-error">Over-constrained</span>
+    ) : (
+      <span className="of-pill tone-error">Analysis: {analysis.status}</span>
+    );
+
   const selectedComponent =
     selection?.kind === "component" && model !== null
       ? findComponent(model, selection.id)
@@ -827,6 +1112,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
           }}
         />
         <span className="studio-toolbar-spacer" />
+        {constraintPill}
         {statusPill}
         <button
           type="button"
@@ -864,6 +1150,11 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 selection={selection}
                 errorComponents={componentIds}
                 errorConnections={connectionIds}
+                underComponents={constraintSets.underComponents}
+                overComponents={constraintSets.overComponents}
+                underConnections={constraintSets.underConnections}
+                overConnections={constraintSets.overConnections}
+                wellPosed={wellPosed}
                 fitSignal={fitSignal}
                 onSelect={setSelection}
               />
@@ -906,10 +1197,16 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 ]
               }
               specifications={selectedConnection.specifications ?? {}}
+              guesses={selectedConnection.initial_guesses ?? {}}
               fluidList={fluidList}
               onSpecification={(name, value) => {
                 if (model !== null) {
                   editModel(setConnectionSpecification(model, selectedConnection.id, name, value));
+                }
+              }}
+              onGuess={(name, value) => {
+                if (model !== null) {
+                  editModel(setConnectionGuess(model, selectedConnection.id, name, value));
                 }
               }}
               onFluid={(fluid, fraction) => {
@@ -927,6 +1224,28 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               </p>
             </div>
           )}
+          {model !== null ? (
+            <ConstraintPanel
+              analysis={analysis}
+              dismissed={dismissedSuggestions}
+              onSelect={setSelection}
+              onApplySuggestion={(suggestion) => {
+                if (model !== null) {
+                  editModel(
+                    setConnectionSpecification(
+                      model,
+                      suggestion.connection_id,
+                      suggestion.property,
+                      suggestion.value,
+                    ),
+                  );
+                }
+              }}
+              onDismissSuggestion={(key) =>
+                setDismissedSuggestions((previous) => new Set(previous).add(key))
+              }
+            />
+          ) : null}
         </aside>
       </div>
 

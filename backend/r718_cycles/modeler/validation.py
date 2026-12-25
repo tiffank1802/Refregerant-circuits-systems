@@ -305,9 +305,7 @@ def _validate_position(
         add(_error("invalid_position", "'position' must provide finite numeric 'x' and 'y'", component_id=comp_id, field=f"{field}.position"))
 
 
-def _validate_endpoint(
-    spec: Mapping[str, Any], side: str, conn_id: str | None, field: str, add: Any
-) -> tuple[str | None, str | None]:
+def _validate_endpoint(spec: Mapping[str, Any], side: str, conn_id: str | None, field: str, add: Any) -> tuple[str | None, str | None]:
     """Contrôle une extrémité ``{"component", "port"}`` ; rend ses textes."""
     endpoint = spec.get(side)
     if not isinstance(endpoint, Mapping):
@@ -323,12 +321,7 @@ def _validate_endpoint(
     return comp_id, port
 
 
-def _validate_connections(
-    connections: list[Any],
-    catalog: Mapping[str, Any],
-    known: Mapping[str, Mapping[str, Any]],
-    add: Any,
-) -> None:
+def _validate_connections(connections: list[Any], catalog: Mapping[str, Any], known: Mapping[str, Mapping[str, Any]], add: Any) -> None:
     """Contrôle les connexions : extrémités, ports, genre, spécifications."""
     catalog_connections = catalog.get("connections") or {}
     seen_ids: set[str] = set()
@@ -357,18 +350,10 @@ def _validate_connections(
         _validate_port(src_id, src_port, "out", kind, known, conn_id, f"{field}.from.port", add)
         _validate_port(dst_id, dst_port, "in", kind, known, conn_id, f"{field}.to.port", add)
         _validate_specifications(spec.get("specifications"), kind, catalog_connections, conn_id, field, add)
+        _validate_guesses(spec.get("initial_guesses"), spec.get("specifications"), kind, catalog_connections, conn_id, field, add)
 
 
-def _validate_port(
-    comp_id: str | None,
-    port: str | None,
-    direction: str,
-    kind: str,
-    known: Mapping[str, Mapping[str, Any]],
-    conn_id: str | None,
-    field: str,
-    add: Any,
-) -> None:
+def _validate_port(comp_id: str | None, port: str | None, direction: str, kind: str, known: Mapping[str, Mapping[str, Any]], conn_id: str | None, field: str, add: Any) -> None:
     """Contrôle qu'un port existe pour ce composant, ce genre et ce sens."""
     if comp_id is None:
         return
@@ -384,14 +369,7 @@ def _validate_port(
         add(_error("invalid_port", f"port {port!r} is not a {kind} {direction} port of {comp_id!r} ({entry.get('name')!r})", component_id=comp_id, connection_id=conn_id, field=field))
 
 
-def _validate_specifications(
-    specifications: Any,
-    kind: str,
-    catalog_connections: Mapping[str, Any],
-    conn_id: str | None,
-    field: str,
-    add: Any,
-) -> None:
+def _validate_specifications(specifications: Any, kind: str, catalog_connections: Mapping[str, Any], conn_id: str | None, field: str, add: Any) -> None:
     """Contrôle les spécifications contre les propriétés du catalogue."""
     if specifications is None:
         return
@@ -408,6 +386,26 @@ def _validate_specifications(
             _validate_fluid(value, conn_id, sub, add)
         elif not _is_number(value):
             add(_error("invalid_specification_value", f"specification {key!r} must be a finite number", connection_id=conn_id, field=sub))
+
+
+def _validate_guesses(guesses: Any, specifications: Any, kind: str, catalog_connections: Mapping[str, Any], conn_id: str | None, field: str, add: Any) -> None:
+    """Contrôle les valeurs initiales : numériques, distinctes des contraintes imposées."""
+    if guesses is None:
+        return
+    if not isinstance(guesses, Mapping):
+        add(_error("invalid_guesses", "'initial_guesses' must be an object", connection_id=conn_id, field=f"{field}.initial_guesses"))
+        return
+    entry_kind = "PowerConnection" if kind == "power" else "Connection"
+    allowed = {k for k, v in ((catalog_connections.get(entry_kind) or {}).get("specifiable_properties") or {}).items() if v.get("value_kind") == "number"}
+    specified = specifications.keys() if isinstance(specifications, Mapping) else ()
+    for key, value in guesses.items():
+        sub = f"{field}.initial_guesses.{key}"
+        if key not in allowed:
+            add(_error("unknown_guess", f"unknown {kind} guess {key!r}", connection_id=conn_id, field=sub))
+        elif not _is_number(value):
+            add(_error("invalid_guess_value", f"guess {key!r} must be a finite number", connection_id=conn_id, field=sub))
+        elif key in specified:
+            add(_error("guess_duplicates_constraint", f"{key!r} is already constrained; remove the constraint or the guess", connection_id=conn_id, field=sub))
 
 
 def _validate_fluid(value: Any, conn_id: str | None, field: str, add: Any) -> None:

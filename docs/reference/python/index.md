@@ -74,6 +74,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles_tespy.two_stage_flash_ref` | [r718_cycles.cycles_tespy.two_stage_flash_ref](r718_cycles.cycles_tespy.two_stage_flash_ref.md) |
 | `r718_cycles.cycles_tespy.two_stage_intercooler_ref` | [r718_cycles.cycles_tespy.two_stage_intercooler_ref](r718_cycles.cycles_tespy.two_stage_intercooler_ref.md) |
 | `r718_cycles.graphs` | [r718_cycles.graphs](r718_cycles.graphs.md) |
+| `r718_cycles.modeler.analysis` | [r718_cycles.modeler.analysis](r718_cycles.modeler.analysis.md) |
 | `r718_cycles.modeler.catalog` | [r718_cycles.modeler.catalog](r718_cycles.modeler.catalog.md) |
 | `r718_cycles.modeler.json_model` | [r718_cycles.modeler.json_model](r718_cycles.modeler.json_model.md) |
 | `r718_cycles.modeler.validation` | [r718_cycles.modeler.validation](r718_cycles.modeler.validation.md) |

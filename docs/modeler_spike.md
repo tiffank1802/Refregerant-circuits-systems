@@ -270,3 +270,21 @@ avant toute exposition plus large du Studio :
   dans la page.
 - **CORS** : inchangé (origines localhost ; extension e2b
   uniquement si l'exploitant l'active explicitement).
+
+## 8. Analyse structurelle des contraintes (Studio)
+
+- ``POST /api/v1/model/analysis`` prépare le problème TESPy
+  (``init_only``, aucune itération) et rapporte l'analyse
+  structurelle native (décomposition de Dulmage-Mendelsohn) :
+  statut sous/bien/sur-déterminé, degrés de liberté, variables
+  libres et conflits, traduits en identifiants du modèle. Une
+  structure bien posée ne garantit pas la convergence du solveur —
+  ce rappel accompagne chaque réponse.
+- Les suggestions de spécifications sont vérifiées par
+  reconstruction : une candidate n'est émise que si les degrés de
+  liberté diminuent effectivement ; budget borné (12 essais sur les
+  modèles ≤ 24 composants).
+- ``initial_guesses`` (``val0`` TESPy) est un champ de connexion
+  distinct de ``specifications`` : validé (propriétés numériques du
+  catalogue, jamais en double d'une contrainte), appliqué par le
+  constructeur, ignoré du comptage structurel.

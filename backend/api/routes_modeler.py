@@ -25,6 +25,7 @@ from typing import Any
 from fastapi import APIRouter, Body, Request
 
 from api.errors import ApiError
+from r718_cycles.modeler.analysis import analyze_model
 from r718_cycles.modeler.catalog import generate_catalog
 from r718_cycles.modeler.json_model import case_model, solve_json_model
 from r718_cycles.modeler.validation import LIMITS, validate_model
@@ -170,6 +171,26 @@ def post_model_solve(request: Request, payload: Any = Body(...)) -> dict[str, An
     _check_body_size(request)
     timeout_s = request.app.state.settings.request_timeout_s
     return solve_json_model(payload, _catalog(), timeout_s=timeout_s)
+
+
+# Rôle : Analyser structurellement un modèle JSON sans le résoudre
+#     (statut sous/bien/sur-déterminé, degrés de liberté, variables
+#     libres, conflits, suggestions vérifiées).
+# Entrées (unités) : Corps JSON du modèle.
+# Sorties (unités) : statut structurel, dof, free_variables,
+#     conflits et suggestions rattachés aux composants/connexions.
+# Équations : Aucune dans la route : analyse structurelle TESPy.
+# Hypothèses : Aucune équation utilisateur acceptée (validation).
+# Limites : Structurel seulement — ne garantit pas la convergence ;
+#     budget de vérification borné côté moteur.
+# Statuts : 200 pour tout statut d'analyse (invalid/build_error
+#     inclus, erreurs structurées) ; 413 si corps trop gros.
+# Références : r718_cycles.modeler.analysis.analyze_model
+@router.post("/analysis")
+def post_model_analysis(request: Request, payload: Any = Body(...)) -> dict[str, Any]:
+    """Structural constraint analysis of a model JSON, without solving."""
+    _check_body_size(request)
+    return analyze_model(payload, _catalog())
 
 
 __all__ = ["MAX_BODY_BYTES", "TEMPLATE_NAMES", "router"]

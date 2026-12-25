@@ -13,6 +13,7 @@
 
 import type { components } from "./generated";
 import type {
+  ModelAnalysisResponse,
   ModelCatalog,
   ModelJson,
   ModelSolveResponse,
@@ -51,6 +52,7 @@ export interface CycleClient {
   getModelFluids(): Promise<{ fluids: string[] }>;
   validateModel(model: ModelJson): Promise<ModelValidateResponse>;
   solveModel(model: ModelJson): Promise<ModelSolveResponse>;
+  analyzeModel(model: ModelJson): Promise<ModelAnalysisResponse>;
 }
 
 export class ApiError extends Error {
@@ -146,6 +148,10 @@ export class ApiClient implements CycleClient {
 
   solveModel(model: ModelJson): Promise<ModelSolveResponse> {
     return this.request("POST", "/model/solve", model) as Promise<ModelSolveResponse>;
+  }
+
+  analyzeModel(model: ModelJson): Promise<ModelAnalysisResponse> {
+    return this.request("POST", "/model/analysis", model) as Promise<ModelAnalysisResponse>;
   }
 
   private async request(

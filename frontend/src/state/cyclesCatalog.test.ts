@@ -158,6 +158,7 @@ describe("cyclesCatalog and C1 TESPy V2 support", () => {
       getModelFluids: () => Promise.reject(new Error("unused")),
       validateModel: () => Promise.reject(new Error("unused")),
       solveModel: () => Promise.reject(new Error("unused")),
+      analyzeModel: () => Promise.reject(new Error("unused")),
     };
     const store = createStore(fakeClient);
     await store.getState().loadMeta();

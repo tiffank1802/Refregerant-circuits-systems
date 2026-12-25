@@ -1592,6 +1592,24 @@ Sans résultat associé, les débits massiques des arêtes restent à résoudre
 (null côté API) ; les positions portent la disposition complète
 (voir la convention de la docstring du module).
 
+## backend/r718_cycles/modeler/analysis.py
+
+### `analyze_model`
+
+**Hypothèses**
+
+Le modèle respecte le schéma hors les défauts que la validation
+rapporte ; TESPy 0.12.4 fournit l'analyse structurelle.
+
+**Limites**
+
+L'analyse est structurelle : des équations structurellement
+indépendantes peuvent rester numériquement dégénérées, et un
+modèle bien posé peut ne pas converger. Les valeurs initiales
+(``initial_guesses``) ne sont jamais comptées comme contraintes.
+Le budget de vérification des candidates borne le coût sur les
+grands modèles.
+
 ## backend/r718_cycles/modeler/catalog.py
 
 ### `discover_component_classes`

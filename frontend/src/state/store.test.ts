@@ -81,6 +81,10 @@ class FakeClient implements CycleClient {
     return Promise.reject(new Error("not used in store tests"));
   }
 
+  analyzeModel(): Promise<never> {
+    return Promise.reject(new Error("not used in store tests"));
+  }
+
   solveModel(): Promise<never> {
     return Promise.reject(new Error("not used in store tests"));
   }

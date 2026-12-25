@@ -1879,3 +1879,115 @@ body,
 .studio-params-cell {
   word-break: break-word;
 }
+.of-pill.studio-pill-under {
+  background: rgba(59, 130, 246, 0.18);
+  color: #6aa6ff;
+}
+.of-cnode--under {
+  box-shadow: 0 0 0 2px #3b82f6;
+  border-radius: 6px;
+}
+.of-cnode--well {
+  box-shadow: 0 0 0 2px rgba(46, 160, 67, 0.55);
+  border-radius: 6px;
+}
+.of-cnode--over {
+  box-shadow: 0 0 0 2px #e5534b;
+  border-radius: 6px;
+}
+.studio-mode-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.studio-mode-btn {
+  border: 1px solid var(--separator);
+  background: var(--bg-layer-2);
+  color: var(--text-secondary, #a2a9b0);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.studio-mode-btn.is-active {
+  background: var(--accent-70);
+  color: var(--accent-10);
+  border-color: transparent;
+}
+.studio-constraints {
+  border-top: 1px solid var(--separator);
+  margin-top: 12px;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.studio-sub-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary, #a2a9b0);
+  margin: 6px 0 0;
+}
+.studio-constraint-status {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+.studio-constraint-status.is-under {
+  color: #6aa6ff;
+}
+.studio-constraint-status.is-well {
+  color: #4ad968;
+}
+.studio-constraint-status.is-over {
+  color: var(--text-error);
+}
+.studio-constraint-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.studio-constraint-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  color: inherit;
+}
+.studio-constraint-row:hover {
+  border-color: var(--separator);
+  background: var(--bg-layer-2);
+}
+.studio-constraint-row.is-under {
+  border-left: 3px solid #3b82f6;
+}
+.studio-constraint-row.is-over {
+  border-left: 3px solid #e5534b;
+}
+.studio-ghost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed rgba(59, 130, 246, 0.7);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+.studio-ghost-text {
+  flex: 1;
+}
+.studio-ghost-value {
+  width: 84px;
+  flex: none;
+}

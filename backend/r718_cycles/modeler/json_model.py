@@ -17,6 +17,10 @@ Schéma du modèle (unités SI par défaut, surchargeables par le champ
   "specifications"?}`` ; les spécifications sont les propriétés TESPy
   de la connexion (``T``, ``p``, ``h``, ``m``, ``x``…, ``E`` en
   puissance), y compris un ``fluid`` en objet imbriqué ;
+  ``initial_guesses`` (optionnel) pose des valeurs initiales du
+  solveur (``val0`` TESPy, jamais des contraintes : elles ne comptent
+  pas dans les degrés de liberté) sur les mêmes propriétés
+  numériques, distinctes des spécifications ;
 - ``equations`` : tout contenu non vide est rejeté par la
   validation (``modeler.validation``) — aucun analyseur à liste
   blanche n'existe encore, donc aucune expression fournie par
@@ -188,6 +192,9 @@ def build_network(model: Mapping[str, Any]) -> BuiltModel:
         (power_conns if conn_cls is PowerConnection else fluid_conns).append(conn)
         if "specifications" in spec:
             conn.set_attr(**spec["specifications"])
+        if spec.get("initial_guesses"):
+            # Valeurs initiales du solveur (val0 TESPy) : jamais des contraintes.
+            conn.set_attr(**{f"{k}0": v for k, v in spec["initial_guesses"].items()})
     network.add_conns(*fluid_conns)
     set_mass_flow_fd_step(network)  # connexions fluide uniquement (voir spike)
     if power_conns:

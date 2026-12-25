@@ -26,4 +26,8 @@ One shipped reference model, by closed-list name only.
 ## `def post_model_solve(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
 
 Validate and solve a model JSON; result values only on status ok.
+
+## `def post_model_analysis(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
+
+Structural constraint analysis of a model JSON, without solving.
 <!-- GENERATED:end -->

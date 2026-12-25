@@ -21,6 +21,8 @@ export interface OpenFlumeNodeData extends Record<string, unknown> {
   ports: PortMap;
   /** Couleurs de grandeur par port (``in-top``…) quand une grandeur est tracée. */
   portColors?: Partial<Record<string, string>> | undefined;
+  /** État structurel du Studio (``under``/``well``/``over``) : anneau coloré. */
+  constraintTone?: string | undefined;
 }
 
 export type OpenFlumeNode = Node<OpenFlumeNodeData, "openflume">;
@@ -218,7 +220,15 @@ export function OpenFlumeNodeView({ data }: NodeProps<OpenFlumeNode>): React.JSX
   const title = data.stage === null ? data.label : `${data.label}_${data.stage}`;
 
   return (
-    <div className={data.selected ? "of-cnode selected" : "of-cnode"}>
+    <div
+      className={[
+        "of-cnode",
+        data.selected ? "selected" : "",
+        data.constraintTone ? `of-cnode--${data.constraintTone}` : "",
+      ]
+        .filter((name) => name !== "")
+        .join(" ")}
+    >
       <Handle id="top-in" type="target" position={Position.Top} style={portStyle(ports.inPorts.top, "in", "top", portColors?.["in-top"])} />
       <Handle id="top-out" type="source" position={Position.Top} style={portStyle(ports.outPorts.top, "out", "top", portColors?.["out-top"])} />
       <Handle id="right-in" type="target" position={Position.Right} style={portStyle(ports.inPorts.right, "in", "right", portColors?.["in-right"])} />
