@@ -526,7 +526,7 @@ Les rôles et clés suivent la convention des cycles (contrat v1.0).
 Une topologie future sans entrée ici renvoie une raison explicite
 plutôt qu'un travail inventé.
 
-## backend/r718_cycles/cycles/__init__.py
+## backend/r718_cycles/cycles/_cycle_spec.py
 
 ### `CycleSpec`
 

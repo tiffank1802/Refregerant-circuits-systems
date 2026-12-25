@@ -66,4 +66,4 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.sweeps.sweep` | [r718_cycles.sweeps.sweep](r718_cycles.sweeps.sweep.md) |
 | `r718_cycles.sweeps.variants` | [r718_cycles.sweeps.variants](r718_cycles.sweeps.variants.md) |
 | `r718_cycles.types` | [r718_cycles.types](r718_cycles.types.md) |
-| modules privés (14) | [Internes](internes.md) |
+| modules privés (17) | [Internes](internes.md) |

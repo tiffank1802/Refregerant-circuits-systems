@@ -95,6 +95,8 @@ Retourne la table des builders de graphes des cycles ouverts.
 
 ## r718_cycles.cycles
 
+## r718_cycles.cycles._cycle_spec
+
 ## `class CycleSpec`
 
 Enregistrement d'une topologie dans le registre TOPOLOGIES.
@@ -196,6 +198,8 @@ triple ou erreur ``PropertyBackend``) ; ``TypeError`` pour mauvais type.
 
 ``components/ejector_tespy/elbel_0d.py`` ; Elbel & Hrnjak (2008),
 ``# TODO: verify source`` ; ``docs/ejector_model.md`` (E19).
+
+## r718_cycles.cycles._param_specs
 
 ## r718_cycles.cycles._roots
 
@@ -339,6 +343,8 @@ Aucun : construction déterministe.
 **Références**
 
 ``cycles/ejector_expansion.py`` ; ``cycles/_ejector_expansion_elbel.py``.
+
+## r718_cycles.cycles._topologies
 
 ## r718_cycles.cycles_tespy
 
