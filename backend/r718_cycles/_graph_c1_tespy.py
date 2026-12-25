@@ -46,7 +46,9 @@ def build_c1_return_pump_tespy_graph(builder_cls: type[Any], params: Mapping[str
     pompe reçoit une arête de travail depuis ``power_source``.
 
     Limites :
-    Les positions sont indicatives (le client peut réorganiser librement).
+        Les positions portent la disposition complète (convention de
+        ``graphs.py``) : boucle fermée condenseur en haut, évaporateur en
+        bas, compression à droite vers le haut, détente à gauche.
 
     Statuts :
     Aucune exception propre : construction déterministe.
@@ -55,18 +57,18 @@ def build_c1_return_pump_tespy_graph(builder_cls: type[Any], params: Mapping[str
     ``cycles_tespy/c1_return_pump.py`` ; ``cycles_tespy/c1_states.py``.
     """
     b = builder_cls("c1_return_pump_tespy", params)
-    b.node("load", "load", "Cooling load", 0, 1)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1)
-    b.node("evap_valve", "expansion_valve", "Evaporator expansion valve", 1, 2)
-    b.node("ejector", "ejector", "Ejector (TESPy)", 2, 1, editable=_C1_EJECTOR_PARAMS)
-    b.node("motive_pump", "pump", "Motive pump", 2, 2, editable=("pump_pr", "pump_eta_s"))
-    b.node("separator", "separator", "Separator", 3, 1)
-    b.node("compressor_1", "compressor", "Compressor", 4, 0, stage=1, editable=("eta_is",))
-    b.node("return_pump", "pump", "Return pump", 4, 2, editable=("return_pump_eta_s",))
+    b.node("load", "load", "Cooling load", 0, 4)
+    b.node("evaporator", "evaporator", "Evaporator", 2, 4)
+    b.node("evap_valve", "expansion_valve", "Evaporator expansion valve", 1, 3)
+    b.node("ejector", "ejector", "Ejector (TESPy)", 3, 3, editable=_C1_EJECTOR_PARAMS)
+    b.node("motive_pump", "pump", "Motive pump", 4, 5, editable=("pump_pr", "pump_eta_s"))
+    b.node("separator", "separator", "Separator", 4, 3)
+    b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=("eta_is",))
+    b.node("return_pump", "pump", "Return pump", 5, 3, editable=("return_pump_eta_s",))
     b.node("condenser_merge", "mixer", "Condenser inlet merge", 5, 1)
-    b.node("condenser", "condenser", "Condenser", 6, 1)
-    b.node("condenser_splitter", "mixer", "Condensate splitter", 6, 2)
-    b.node("heat_sink", "heat_sink", "Heat sink", 7, 1)
+    b.node("condenser", "condenser", "Condenser", 4, 0)
+    b.node("condenser_splitter", "mixer", "Condensate splitter", 2, 0)
+    b.node("heat_sink", "heat_sink", "Heat sink", 5, 0)
 
     # 12 arêtes réfrigérantes couvrant les 12 rôles contigus 1..12.
     b.refr("evap_valve", "evaporator", "evap_inlet", "suction")
@@ -91,7 +93,7 @@ def build_c1_return_pump_tespy_graph(builder_cls: type[Any], params: Mapping[str
             ("motive_pump", "W_pump_1_W"),
             ("return_pump", "W_pump_2_W"),
         ],
-        x=4,
+        at=(6, 5),
     )
     return b.build()
 

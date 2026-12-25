@@ -273,7 +273,9 @@ pompe reçoit une arête de travail depuis ``power_source``.
 
 **Limites**
 
-Les positions sont indicatives (le client peut réorganiser librement).
+Les positions portent la disposition complète (convention de
+``graphs.py``) : boucle fermée condenseur en haut, évaporateur en
+bas, compression à droite vers le haut, détente à gauche.
 
 ## backend/r718_cycles/components/compressor.py
 
@@ -1485,7 +1487,8 @@ l'enveloppe, qui applique la même politique que la maison.
 
 **Hypothèses**
 
-``position`` n'est qu'un indice pour le frontend, qui peut re-disposer.
+``position`` est la disposition autoritaire servie au frontend,
+qui la rend telle quelle (convention de la docstring du module).
 
 **Limites**
 
@@ -1521,7 +1524,8 @@ Aucune physique n'est recalculée : seules la structure et les références
 **Limites**
 
 Sans résultat associé, les débits massiques des arêtes restent à résoudre
-(null côté API) ; les positions sont des indices grossiers.
+(null côté API) ; les positions portent la disposition complète
+(voir la convention de la docstring du module).
 
 ## backend/r718_cycles/optimization/intermediate_pressure.py
 

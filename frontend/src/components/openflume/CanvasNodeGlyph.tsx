@@ -188,6 +188,27 @@ function GlyphSvg({
   );
 }
 
+export interface StageFrameData extends Record<string, unknown> {
+  stage: number;
+}
+
+export type StageFrameNode = Node<StageFrameData, "stageframe">;
+
+/**
+ * Cadre d'étage : parent ReactFlow générique créé par le canvas pour
+ * chaque valeur ``stage`` non nulle du graphe backend — rectangle
+ * pointillé et libellé « Stage k », jamais interactif. Aucune topologie
+ * n'est codée en dur : le regroupement est entièrement dérivé du champ
+ * ``stage`` servi par les builders.
+ */
+export function StageFrameView({ data }: NodeProps<StageFrameNode>): React.JSX.Element {
+  return (
+    <div className="of-stage-frame">
+      <span className="of-stage-frame-label">Stage {data.stage}</span>
+    </div>
+  );
+}
+
 export function OpenFlumeNodeView({ data }: NodeProps<OpenFlumeNode>): React.JSX.Element {
   const { ports } = data;
   const title = data.stage === null ? data.label : `${data.label}_${data.stage}`;

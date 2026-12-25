@@ -121,8 +121,8 @@
           "id": "evaporator",
           "label": "Evaporator",
           "position": {
-            "x": 1,
-            "y": 1
+            "x": 2,
+            "y": 4
           },
           "stage": null,
           "type": "evaporator"
@@ -135,8 +135,8 @@
           "id": "compressor_1",
           "label": "Compressor 1",
           "position": {
-            "x": 2,
-            "y": 1
+            "x": 4,
+            "y": 2
           },
           "stage": 1,
           "type": "compressor"
@@ -147,7 +147,7 @@
           "label": "Condenser",
           "position": {
             "x": 3,
-            "y": 1
+            "y": 0
           },
           "stage": null,
           "type": "condenser"
@@ -157,7 +157,7 @@
           "id": "expansion_valve",
           "label": "Expansion valve",
           "position": {
-            "x": 3,
+            "x": 1,
             "y": 2
           },
           "stage": null,
@@ -169,7 +169,7 @@
           "label": "Cooling load",
           "position": {
             "x": 0,
-            "y": 1
+            "y": 4
           },
           "stage": null,
           "type": "load"
@@ -180,7 +180,7 @@
           "label": "Heat sink",
           "position": {
             "x": 4,
-            "y": 1
+            "y": 0
           },
           "stage": null,
           "type": "heat_sink"
@@ -190,8 +190,8 @@
           "id": "power_source",
           "label": "Electric supply",
           "position": {
-            "x": 2,
-            "y": 3
+            "x": 5,
+            "y": 4
           },
           "stage": null,
           "type": "power_source"

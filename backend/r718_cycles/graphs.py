@@ -23,6 +23,19 @@ n_stage_intercooler (2N+5)/(4N+3) ; steam_jet_single 10/11 ;
 ejector_expansion 9/10 ; ejector_boost 11/13. À N=1, les deux cascades
 donnent la même structure que simple_stage (7/7).
 
+Disposition (positions entières x vers la droite, y vers le bas) : les
+builders sont l'unique source de mise en page — le frontend rend les
+positions telles quelles, sans réorganisation. Convention de lecture
+pour tous les circuits fermés : condenseur en haut, évaporateur en bas,
+compression à droite avec écoulement vers le haut, détente à gauche avec
+écoulement vers le bas ; les cycles multi-étages empilent une bande
+horizontale par étage (pression croissante vers le haut, étage 1 en bas),
+chaque ``stage`` formant un cadre côté frontend ; éjecteur et sa boucle
+motrice sont groupés à côté de la boucle principale. Les cycles ouverts
+referment visuellement leurs boucles d'eau autour des vaisseaux, ports
+externes séparés, sans arête ajoutée. Aucune boîte de nœud ne chevauche
+une autre (cellules distinctes, invariant testé).
+
 Invariants (testés) : identifiants uniques ; extrémités d'arêtes existantes ;
 tout rôle d'arête existe dans les points d'état du même cycle évalué aux
 mêmes paramètres ; tout rôle d'état apparaît sur une arête ou est interne ;
@@ -53,8 +66,9 @@ class GraphNode:
     Équations :
         Aucune : donnée de présentation construite par les builders.
 
-    Hypothèses :
-        ``position`` n'est qu'un indice pour le frontend, qui peut re-disposer.
+        Hypothèses :
+        ``position`` est la disposition autoritaire servie au frontend,
+        qui la rend telle quelle (convention de la docstring du module).
 
     Limites :
         Les noms de paramètres éditables doivent exister dans la spec de la topologie.
@@ -181,16 +195,17 @@ class _Builder:
         """Ajoute une arête réfrigérante (rôle d'état + clé de débit massique)."""
         self.edge(source, target, "refrigerant", role, state_role=role, mass_flow_key=mass_key)
 
-    def utilities(self, evap: str, cond: str, sink_x: int) -> None:
-        """Ajoute les nœuds utilitaires charge et puits de chaleur."""
-        self.node("load", "load", "Cooling load", 0, 1)
-        self.node("heat_sink", "heat_sink", "Heat sink", sink_x, 1)
+    def utilities(self, evap: str, cond: str, load_xy: tuple[int, int],
+                  sink_xy: tuple[int, int]) -> None:
+        """Ajoute les nœuds utilitaires charge et puits de chaleur, aux positions données."""
+        self.node("load", "load", "Cooling load", load_xy[0], load_xy[1])
+        self.node("heat_sink", "heat_sink", "Heat sink", sink_xy[0], sink_xy[1])
         self.edge("load", evap, "heat", "cooling load", flow_key="Q_evap_W")
         self.edge(cond, "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
 
-    def power(self, targets: list[tuple[str, str]], x: int = 2) -> None:
-        """Ajoute la source électrique et ses arêtes de travail."""
-        self.node("power_source", "power_source", "Electric supply", x, 3)
+    def power(self, targets: list[tuple[str, str]], at: tuple[int, int]) -> None:
+        """Ajoute la source électrique en ``at`` et ses arêtes de travail."""
+        self.node("power_source", "power_source", "Electric supply", at[0], at[1])
         for node_id, flow_key in targets:
             self.edge("power_source", node_id, "work", "electric work", flow_key=flow_key)
 
@@ -208,65 +223,65 @@ def _n_stages(params: Mapping[str, float]) -> int:
 def _simple_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du cycle simple : évaporateur, compresseur, condenseur, détendeur."""
     b = _Builder("simple_stage", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
-    b.node("condenser", "condenser", "Condenser", 3, 1); b.node("expansion_valve", "expansion_valve", "Expansion valve", 3, 2)
-    b.utilities("evaporator", "condenser", sink_x=4)
+    b.node("evaporator", "evaporator", "Evaporator", 2, 4); b.node("compressor_1", "compressor", "Compressor 1", 4, 2, stage=1, editable=_COMPRESSOR_PARAMS)
+    b.node("condenser", "condenser", "Condenser", 3, 0); b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2)
+    b.utilities("evaporator", "condenser", load_xy=(0, 4), sink_xy=(4, 0))
     b.refr("evaporator", "compressor_1", "evap_outlet", "evaporator"); b.refr("compressor_1", "condenser", "comp1_discharge", "evaporator")
     b.refr("condenser", "expansion_valve", "cond_outlet", "evaporator"); b.refr("expansion_valve", "evaporator", "evap_inlet", "evaporator")
-    b.power([("compressor_1", "W_comp_1_W")])
+    b.power([("compressor_1", "W_comp_1_W")], at=(5, 4))
     return b.build()
 
 def _two_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du deux-étages à ballon flash (deux détendeurs)."""
     b = _Builder("two_stage_flash_tank", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
-    b.node("flash_tank_1", "flash_tank", "Flash tank 1", 3, 1, stage=1, editable=("P_int_Pa",)); b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=_COMPRESSOR_PARAMS)
-    b.node("condenser", "condenser", "Condenser", 5, 1); b.node("expansion_valve_1", "expansion_valve", "Expansion valve (to tank)", 5, 2)
-    b.node("expansion_valve_2", "expansion_valve", "Expansion valve (to evaporator)", 2, 2)
-    b.utilities("evaporator", "condenser", sink_x=6)
+    b.node("evaporator", "evaporator", "Evaporator", 2, 4); b.node("compressor_1", "compressor", "Compressor 1", 4, 3, stage=1, editable=_COMPRESSOR_PARAMS)
+    b.node("flash_tank_1", "flash_tank", "Flash tank 1", 4, 2, stage=1, editable=("P_int_Pa",)); b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=_COMPRESSOR_PARAMS)
+    b.node("condenser", "condenser", "Condenser", 3, 0); b.node("expansion_valve_1", "expansion_valve", "Expansion valve (to tank)", 1, 1)
+    b.node("expansion_valve_2", "expansion_valve", "Expansion valve (to evaporator)", 1, 3)
+    b.utilities("evaporator", "condenser", load_xy=(0, 4), sink_xy=(4, 0))
     b.refr("evaporator", "compressor_1", "evap_outlet", "evaporator"); b.refr("compressor_1", "flash_tank_1", "comp1_discharge", "evaporator")
     b.refr("condenser", "expansion_valve_1", "cond_outlet", "condenser"); b.refr("expansion_valve_1", "flash_tank_1", "tank1_inlet", "condenser")
     b.refr("flash_tank_1", "compressor_2", "tank1_vapor_out", "condenser"); b.refr("flash_tank_1", "expansion_valve_2", "tank1_liquid_out", "evaporator")
     b.refr("expansion_valve_2", "evaporator", "evap_inlet", "evaporator"); b.refr("compressor_2", "condenser", "comp2_discharge", "condenser")
-    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], x=3)
+    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], at=(5, 4))
     return b.build()
 
 def _two_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du deux-étages à échangeur fermé."""
     b = _Builder("two_stage_intercooler", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1); b.node("compressor_1", "compressor", "Compressor 1", 2, 1, stage=1, editable=_COMPRESSOR_PARAMS)
-    b.node("intercooler_1", "intercooler", "Intercooler 1", 3, 1, stage=1,
+    b.node("evaporator", "evaporator", "Evaporator", 2, 4); b.node("compressor_1", "compressor", "Compressor 1", 4, 3, stage=1, editable=_COMPRESSOR_PARAMS)
+    b.node("intercooler_1", "intercooler", "Intercooler 1", 4, 2, stage=1,
            editable=("T_int_out_K", "T_sink_K"))
-    b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 5, 1)
-    b.node("expansion_valve", "expansion_valve", "Expansion valve", 5, 2)
-    b.utilities("evaporator", "condenser", sink_x=6)
+    b.node("compressor_2", "compressor", "Compressor 2", 4, 1, stage=2, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 3, 0)
+    b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2)
+    b.utilities("evaporator", "condenser", load_xy=(0, 4), sink_xy=(4, 0))
     b.refr("evaporator", "compressor_1", "evap_outlet", "evaporator"); b.refr("compressor_1", "intercooler_1", "comp1_discharge", "evaporator")
     b.refr("intercooler_1", "compressor_2", "intercooler1_outlet", "evaporator"); b.refr("compressor_2", "condenser", "comp2_discharge", "evaporator")
     b.refr("condenser", "expansion_valve", "cond_outlet", "evaporator"); b.refr("expansion_valve", "evaporator", "evap_inlet", "evaporator")
     b.edge("intercooler_1", "heat_sink", "heat", "intercooler heat", flow_key="Q_int_1_W")
-    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], x=3)
+    b.power([("compressor_1", "W_comp_1_W"), ("compressor_2", "W_comp_2_W")], at=(5, 4))
     return b.build()
 
 def _n_stage_flash_graph(params: Mapping[str, float]) -> Graph:
     """Graphe de la cascade flash pour N étages (boucle sur k)."""
     n = _n_stages(params)
     b = _Builder("n_stage_flash_cascade", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1)
+    b.node("evaporator", "evaporator", "Evaporator", 2, 2 * n + 1)
     for k in range(1, n + 1):
-        b.node(f"compressor_{k}", "compressor", f"Compressor {k}", k + 1, 1,
+        b.node(f"compressor_{k}", "compressor", f"Compressor {k}", 4, 2 * (n - k) + 1,
                stage=k, editable=_COMPRESSOR_PARAMS)
     for k in range(1, n):
-        b.node(f"flash_tank_{k}", "flash_tank", f"Flash tank {k}", k + 2, 1,
+        b.node(f"flash_tank_{k}", "flash_tank", f"Flash tank {k}", 4, 2 * (n - k),
                stage=k, editable=(f"P_int_{k}_Pa",))
-    b.node("condenser", "condenser", "Condenser", n + 2, 1); b.node("heat_sink", "heat_sink", "Heat sink", n + 3, 1)
-    b.node("load", "load", "Cooling load", 0, 1); b.node("expansion_valve_from_condenser", "expansion_valve", "Expansion valve (from condenser)", n + 2, 2)
+    b.node("condenser", "condenser", "Condenser", 3, 0); b.node("heat_sink", "heat_sink", "Heat sink", 4, 0)
+    b.node("load", "load", "Cooling load", 0, 2 * n + 1); b.node("expansion_valve_from_condenser", "expansion_valve", "Expansion valve (from condenser)", 1, 2)
     for k in range(2, n):
-        b.node(f"expansion_valve_from_tank{k}", "expansion_valve", f"Expansion valve (tank {k})", k + 1, 2)
+        b.node(f"expansion_valve_from_tank{k}", "expansion_valve", f"Expansion valve (tank {k})", 1, 2 * (n - k) + 2)
     if n > 1:
-        b.node("expansion_valve_from_tank1", "expansion_valve", "Expansion valve (to evaporator)", 2, 2)
+        b.node("expansion_valve_from_tank1", "expansion_valve", "Expansion valve (to evaporator)", 1, 2 * n)
     b.edge("load", "evaporator", "heat", "cooling load", flow_key="Q_evap_W")
     b.edge("condenser", "heat_sink", "heat", "condenser heat", flow_key="Q_cond_W")
-    b.power([(f"compressor_{k}", f"W_comp_{k}_W") for k in range(1, n + 1)], x=2)
+    b.power([(f"compressor_{k}", f"W_comp_{k}_W") for k in range(1, n + 1)], at=(5, 2 * n + 1))
     b.refr("evaporator", "compressor_1", "evap_outlet", "m1"); b.refr("compressor_1", "condenser" if n == 1 else "flash_tank_1", "comp1_discharge", "m1")
     b.refr("condenser", "expansion_valve_from_condenser", "cond_outlet", f"m{n}")
     if n == 1:
@@ -289,15 +304,15 @@ def _n_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
     """Graphe de la cascade intercooler pour N étages (boucle sur k)."""
     n = _n_stages(params)
     b = _Builder("n_stage_intercooler", params)
-    b.node("evaporator", "evaporator", "Evaporator", 1, 1)
+    b.node("evaporator", "evaporator", "Evaporator", 2, 2 * n + 1)
     for k in range(1, n + 1):
-        b.node(f"compressor_{k}", "compressor", f"Compressor {k}", 2 * k, 1,
+        b.node(f"compressor_{k}", "compressor", f"Compressor {k}", 4, 2 * (n - k) + 1,
                stage=k, editable=_COMPRESSOR_PARAMS)
         if k < n:
-            b.node(f"intercooler_{k}", "intercooler", f"Intercooler {k}", 2 * k + 1, 1,
+            b.node(f"intercooler_{k}", "intercooler", f"Intercooler {k}", 4, 2 * (n - k) + 2,
                    stage=k, editable=("T_int_out_K", "T_sink_K"))
-    b.node("condenser", "condenser", "Condenser", 2 * n + 1, 1); b.node("expansion_valve", "expansion_valve", "Expansion valve", 2 * n + 1, 2)
-    b.utilities("evaporator", "condenser", sink_x=2 * n + 2)
+    b.node("condenser", "condenser", "Condenser", 3, 0); b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, n + 1)
+    b.utilities("evaporator", "condenser", load_xy=(0, 2 * n + 1), sink_xy=(4, 0))
     b.refr("evaporator", "compressor_1", "evap_outlet", "m1")
     for k in range(1, n + 1):
         if k < n:
@@ -306,17 +321,17 @@ def _n_stage_intercooler_graph(params: Mapping[str, float]) -> Graph:
         else:
             b.refr(f"compressor_{k}", "condenser", f"comp{k}_discharge", f"m{k}"); b.refr("condenser", "expansion_valve", "cond_outlet", f"m{n}")
     b.refr("expansion_valve", "evaporator", "evap_inlet", "m1")
-    b.power([(f"compressor_{k}", f"W_comp_{k}_W") for k in range(1, n + 1)], x=2)
+    b.power([(f"compressor_{k}", f"W_comp_{k}_W") for k in range(1, n + 1)], at=(5, 2 * n + 1))
     return b.build()
 
 def _steam_jet_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du jet de vapeur : générateur, éjecteur, pompe, détendeur."""
     b = _Builder("steam_jet_single", params)
-    b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
-    b.node("ejector", "ejector", "Steam-jet ejector", 2, 1, editable=_EJECTOR_PARAMS); b.node("condenser", "condenser", "Condenser", 3, 1)
-    b.node("heat_sink", "heat_sink", "Heat sink", 4, 1); b.node("generator", "generator", "Generator", 2, 2, editable=("T_gen_K", "motive_superheat_K"))
-    b.node("pump", "pump", "Pump", 3, 2, editable=("eta_pump",)); b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2)
-    b.node("heat_source", "heat_source", "Heat source", 2, 3); b.node("power_source", "power_source", "Electric supply", 3, 3)
+    b.node("load", "load", "Cooling load", 0, 4); b.node("evaporator", "evaporator", "Evaporator", 2, 4)
+    b.node("ejector", "ejector", "Steam-jet ejector", 4, 2, editable=_EJECTOR_PARAMS); b.node("condenser", "condenser", "Condenser", 3, 0)
+    b.node("heat_sink", "heat_sink", "Heat sink", 4, 0); b.node("generator", "generator", "Generator", 5, 1, editable=("T_gen_K", "motive_superheat_K"))
+    b.node("pump", "pump", "Pump", 5, 3, editable=("eta_pump",)); b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2)
+    b.node("heat_source", "heat_source", "Heat source", 6, 1); b.node("power_source", "power_source", "Electric supply", 6, 4)
     b.refr("generator", "ejector", "generator_outlet", "motive"); b.refr("evaporator", "ejector", "evap_outlet", "suction")
     b.refr("ejector", "condenser", "ejector_outlet", "condenser"); b.refr("condenser", "pump", "cond_outlet", "motive")
     b.refr("condenser", "expansion_valve", "cond_outlet", "suction"); b.refr("pump", "generator", "pump_outlet", "motive")
@@ -330,11 +345,11 @@ def _steam_jet_graph(params: Mapping[str, float]) -> Graph:
 def _ejector_expansion_graph(params: Mapping[str, float]) -> Graph:
     """Graphe de l'expansion éjecteur : éjecteur, séparateur, compresseur."""
     b = _Builder("ejector_expansion", params)
-    b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
-    b.node("ejector", "ejector", "Ejector (expansion device)", 2, 1, editable=(*_EJECTOR_PARAMS, "eta_elbel")); b.node("separator", "separator", "Separator", 3, 1)
-    b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 5, 1)
-    b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_sink", "heat_sink", "Heat sink", 6, 1)
-    b.node("power_source", "power_source", "Electric supply", 4, 3); b.refr("evaporator", "ejector", "evap_outlet", "suction")
+    b.node("load", "load", "Cooling load", 0, 4); b.node("evaporator", "evaporator", "Evaporator", 2, 4)
+    b.node("ejector", "ejector", "Ejector (expansion device)", 3, 3, editable=(*_EJECTOR_PARAMS, "eta_elbel")); b.node("separator", "separator", "Separator", 4, 3)
+    b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=_COMPRESSOR_PARAMS); b.node("condenser", "condenser", "Condenser", 2, 0)
+    b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 4); b.node("heat_sink", "heat_sink", "Heat sink", 3, 0)
+    b.node("power_source", "power_source", "Electric supply", 5, 2); b.refr("evaporator", "ejector", "evap_outlet", "suction")
     b.refr("condenser", "ejector", "cond_outlet", "motive"); b.refr("ejector", "separator", "ejector_outlet", "total")
     b.refr("separator", "compressor_1", "sep_vapor_out", "motive"); b.refr("separator", "expansion_valve", "sep_liquid_out", "suction")
     b.refr("expansion_valve", "evaporator", "evap_inlet", "suction"); b.refr("compressor_1", "condenser", "comp_discharge", "motive")
@@ -346,12 +361,12 @@ def _ejector_expansion_graph(params: Mapping[str, float]) -> Graph:
 def _ejector_boost_graph(params: Mapping[str, float]) -> Graph:
     """Graphe du boost hybride : générateur, éjecteur, compresseur, pompe."""
     b = _Builder("ejector_boost", params)
-    b.node("load", "load", "Cooling load", 0, 1); b.node("evaporator", "evaporator", "Evaporator", 1, 1)
-    b.node("ejector", "ejector", "Ejector", 2, 1, editable=_EJECTOR_PARAMS); b.node("compressor_1", "compressor", "Compressor", 3, 1, stage=1, editable=_COMPRESSOR_PARAMS)
-    b.node("condenser", "condenser", "Condenser", 4, 1); b.node("heat_sink", "heat_sink", "Heat sink", 5, 1)
-    b.node("generator", "generator", "Generator", 2, 2, editable=("T_gen_K", "motive_superheat_K")); b.node("pump", "pump", "Pump", 4, 2, editable=("eta_pump",))
-    b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_source", "heat_source", "Heat source", 2, 3)
-    b.node("power_source", "power_source", "Electric supply", 3, 3); b.refr("evaporator", "ejector", "evap_outlet", "suction")
+    b.node("load", "load", "Cooling load", 0, 4); b.node("evaporator", "evaporator", "Evaporator", 2, 4)
+    b.node("ejector", "ejector", "Ejector", 4, 3, editable=_EJECTOR_PARAMS); b.node("compressor_1", "compressor", "Compressor", 4, 1, stage=1, editable=_COMPRESSOR_PARAMS)
+    b.node("condenser", "condenser", "Condenser", 3, 0); b.node("heat_sink", "heat_sink", "Heat sink", 4, 0)
+    b.node("generator", "generator", "Generator", 5, 3, editable=("T_gen_K", "motive_superheat_K")); b.node("pump", "pump", "Pump", 5, 4, editable=("eta_pump",))
+    b.node("expansion_valve", "expansion_valve", "Expansion valve", 1, 2); b.node("heat_source", "heat_source", "Heat source", 6, 3)
+    b.node("power_source", "power_source", "Electric supply", 6, 4); b.refr("evaporator", "ejector", "evap_outlet", "suction")
     b.refr("generator", "ejector", "gen_outlet", "motive"); b.refr("ejector", "compressor_1", "ejector_outlet", "compressor")
     b.refr("compressor_1", "condenser", "comp_discharge", "compressor"); b.refr("condenser", "pump", "cond_outlet", "motive")
     b.refr("condenser", "expansion_valve", "cond_outlet", "suction"); b.refr("pump", "generator", "pump_outlet", "motive")
@@ -405,9 +420,10 @@ Hypothèses :
     Aucune physique n'est recalculée : seules la structure et les références
     (state_role, flow_key, mass_flow_key) sont construites.
 
-Limites :
-    Sans résultat associé, les débits massiques des arêtes restent à résoudre
-    (null côté API) ; les positions sont des indices grossiers.
+    Limites :
+        Sans résultat associé, les débits massiques des arêtes restent à résoudre
+        (null côté API) ; les positions portent la disposition complète
+        (voir la convention de la docstring du module).
 
 Statuts :
     ``ValueError`` si la topologie est inconnue ou si n_stages est invalide

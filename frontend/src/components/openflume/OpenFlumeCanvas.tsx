@@ -16,6 +16,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
   type Edge,
+  type Node,
   type NodeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -26,13 +27,19 @@ import { shortEjectorBadge } from "../../state/cyclesCatalog";
 import { TOKENS } from "../../state/tokens";
 import type { Phase, UiError } from "../../state/store";
 import { useWorkspaceStore } from "../../state/workspaceStore";
-import { buildPortMaps, buildVisualsForGraph, computeCanvasPositions, pickEdgeSides } from "./CanvasLayout";
+import { GRID_X, GRID_Y, buildPortMaps, buildVisualsForGraph, computeCanvasPositions, pickEdgeSides } from "./CanvasLayout";
 import { CanvasControls } from "./CanvasControls";
-import { OpenFlumeNodeView, type OpenFlumeNode } from "./CanvasNodeGlyph";
+import { OpenFlumeNodeView, StageFrameView, type OpenFlumeNode, type StageFrameNode } from "./CanvasNodeGlyph";
 import { Icon } from "./Icons";
 import { QuantityLegend } from "./QuantityLegend";
 
-const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView };
+const nodeTypes: NodeTypes = { openflume: OpenFlumeNodeView, stageframe: StageFrameView };
+
+// Boîte estimée d'un nœud rendu (glyphe + légende), miroir des constantes
+// du test backend d'absence de chevauchement (test_graph_layout.py).
+const NODE_BOX_W = 215;
+const NODE_BOX_H = 100;
+const STAGE_FRAME_PAD = 16;
 
 export interface OpenFlumeCanvasProps {
   response: SimulateResponse | null;
@@ -114,7 +121,7 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
   }, [response, responseOk]);
 
   const { nodes, edges } = useMemo(() => {
-    if (graph === null) return { nodes: [] as OpenFlumeNode[], edges: [] as Edge[] };
+    if (graph === null) return { nodes: [] as Node[], edges: [] as Edge[] };
     const positions = computeCanvasPositions(graph);
     const portsByNode = buildPortMaps(graph, positions);
     const domain =
@@ -124,8 +131,8 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
 
     const { nodeVisuals, edgeVisuals } = buildVisualsForGraph(graph, responseOk, stateByRole, colorBy, domain);
 
-    const rfNodes: OpenFlumeNode[] = graph.nodes.map((node) => {
-      const pos = positions.get(node.id) ?? { x: node.position.x * 225, y: node.position.y * 155 };
+    const absoluteNodes: OpenFlumeNode[] = graph.nodes.map((node) => {
+      const pos = positions.get(node.id) ?? { x: node.position.x * GRID_X, y: node.position.y * GRID_Y };
       const vis = nodeVisuals.get(node.id);
       return {
         id: node.id,
@@ -144,6 +151,60 @@ function CanvasInner({ response, phase, error, ejectorLabel }: OpenFlumeCanvasPr
         },
       };
     });
+
+    // Cadres d'étages génériques : un parent ReactFlow par valeur
+    // ``stage`` non nulle du graphe backend, dimensionné sur les boîtes
+    // estimées de ses membres ; les enfants passent en coordonnées
+    // relatives au cadre. Bande horizontale par étage (les builders
+    // empilent les étages du bas vers le haut), cadre et libellé visibles
+    // dès N = 1 — aucune topologie n'est codée en dur ici.
+    const byStage = new Map<number, OpenFlumeNode[]>();
+    for (const n of absoluteNodes) {
+      if (n.data.stage !== null) {
+        const group = byStage.get(n.data.stage) ?? [];
+        group.push(n);
+        byStage.set(n.data.stage, group);
+      }
+    }
+    const stageOrigins = new Map<number, { id: string; ox: number; oy: number }>();
+    const frameNodes: StageFrameNode[] = [];
+    for (const [stage, members] of byStage) {
+      const minX = Math.min(...members.map((m) => m.position.x));
+      const minY = Math.min(...members.map((m) => m.position.y));
+      const maxX = Math.max(...members.map((m) => m.position.x));
+      const maxY = Math.max(...members.map((m) => m.position.y));
+      const ox = minX - STAGE_FRAME_PAD;
+      const oy = minY - STAGE_FRAME_PAD;
+      const id = `stage-frame-${stage}`;
+      stageOrigins.set(stage, { id, ox, oy });
+      frameNodes.push({
+        id,
+        type: "stageframe",
+        position: { x: ox, y: oy },
+        data: { stage },
+        selectable: false,
+        zIndex: -1,
+        style: {
+          width: maxX - minX + NODE_BOX_W + 2 * STAGE_FRAME_PAD,
+          height: maxY - minY + NODE_BOX_H + 2 * STAGE_FRAME_PAD,
+          pointerEvents: "none",
+        },
+      });
+    }
+    const rfNodes: Node[] = [
+      ...frameNodes,
+      ...absoluteNodes.map((n) => {
+        const stage = n.data.stage;
+        if (stage === null) return n;
+        const origin = stageOrigins.get(stage);
+        if (origin === undefined) return n;
+        return {
+          ...n,
+          parentId: origin.id,
+          position: { x: n.position.x - origin.ox, y: n.position.y - origin.oy },
+        } as OpenFlumeNode;
+      }),
+    ];
 
     const rfEdges: Edge[] = graph.edges.map((edge) => {
       const { sourceSide, targetSide } = pickEdgeSides(positions.get(edge.source), positions.get(edge.target));

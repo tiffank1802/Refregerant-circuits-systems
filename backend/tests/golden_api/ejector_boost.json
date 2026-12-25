@@ -141,7 +141,7 @@
         "label": "Cooling load",
         "position": {
           "x": 0,
-          "y": 1
+          "y": 4
         },
         "stage": null,
         "type": "load"
@@ -151,8 +151,8 @@
         "id": "evaporator",
         "label": "Evaporator",
         "position": {
-          "x": 1,
-          "y": 1
+          "x": 2,
+          "y": 4
         },
         "stage": null,
         "type": "evaporator"
@@ -167,8 +167,8 @@
         "id": "ejector",
         "label": "Ejector",
         "position": {
-          "x": 2,
-          "y": 1
+          "x": 4,
+          "y": 3
         },
         "stage": null,
         "type": "ejector"
@@ -181,7 +181,7 @@
         "id": "compressor_1",
         "label": "Compressor",
         "position": {
-          "x": 3,
+          "x": 4,
           "y": 1
         },
         "stage": 1,
@@ -192,8 +192,8 @@
         "id": "condenser",
         "label": "Condenser",
         "position": {
-          "x": 4,
-          "y": 1
+          "x": 3,
+          "y": 0
         },
         "stage": null,
         "type": "condenser"
@@ -203,8 +203,8 @@
         "id": "heat_sink",
         "label": "Heat sink",
         "position": {
-          "x": 5,
-          "y": 1
+          "x": 4,
+          "y": 0
         },
         "stage": null,
         "type": "heat_sink"
@@ -217,8 +217,8 @@
         "id": "generator",
         "label": "Generator",
         "position": {
-          "x": 2,
-          "y": 2
+          "x": 5,
+          "y": 3
         },
         "stage": null,
         "type": "generator"
@@ -230,8 +230,8 @@
         "id": "pump",
         "label": "Pump",
         "position": {
-          "x": 4,
-          "y": 2
+          "x": 5,
+          "y": 4
         },
         "stage": null,
         "type": "pump"
@@ -252,7 +252,7 @@
         "id": "heat_source",
         "label": "Heat source",
         "position": {
-          "x": 2,
+          "x": 6,
           "y": 3
         },
         "stage": null,
@@ -263,8 +263,8 @@
         "id": "power_source",
         "label": "Electric supply",
         "position": {
-          "x": 3,
-          "y": 3
+          "x": 6,
+          "y": 4
         },
         "stage": null,
         "type": "power_source"

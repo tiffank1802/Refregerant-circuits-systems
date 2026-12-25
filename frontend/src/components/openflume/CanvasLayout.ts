@@ -12,8 +12,8 @@ import {
 } from "../../state/canvasColor";
 import type { QuantityKey } from "../../state/tokens";
 
-export const GRID_X = 225;
-export const GRID_Y = 155;
+export const GRID_X = 250;
+export const GRID_Y = 175;
 
 export type PortKind = "refrigerant" | "heat" | "work";
 export type PortSide = "top" | "right" | "bottom" | "left";
@@ -26,40 +26,13 @@ export interface PortMap {
 export function computeCanvasPositions(
   graph: GraphOut,
 ): Map<string, { x: number; y: number }> {
-  const raw = new Map(graph.nodes.map((n) => [n.id, { x: n.position.x, y: n.position.y }]));
-  const hasRow2 = graph.nodes.some((n) => n.position.y === 2);
-  const hasRow3 = graph.nodes.some((n) => n.position.y >= 3);
-
+  // Mise en page autoritaire des builders backend (graphs.py) : aucun
+  // ajustement côté client, simple changement d'échelle de grille.
+  // Les cellules distinctes des builders garantissent l'absence de
+  // chevauchement des boîtes rendues (invariant testé côté backend).
   const pos = new Map<string, { x: number; y: number }>();
   for (const node of graph.nodes) {
-    let x = node.position.x;
-    let y = node.position.y;
-
-    // Légère aération verticale lorsqu'une ligne de pompes/séparateur existe.
-    if (
-      (hasRow2 || hasRow3) &&
-      y === 1 &&
-      (node.type === "evaporator" ||
-        node.type === "condenser" ||
-        node.type === "load" ||
-        node.type === "heat_sink")
-    ) {
-      y = 1.5;
-    }
-
-    if (node.type === "expansion_valve" && y >= 2) {
-      const inc = graph.edges.find((e) => e.kind === "refrigerant" && e.target === node.id);
-      const out = graph.edges.find((e) => e.kind === "refrigerant" && e.source === node.id);
-      if (inc !== undefined && out !== undefined) {
-        const src = raw.get(inc.source);
-        const dst = raw.get(out.target);
-        if (src !== undefined && dst !== undefined && src.x !== dst.x) {
-          x = (src.x + dst.x) / 2;
-        }
-      }
-    }
-
-    pos.set(node.id, { x: x * GRID_X, y: y * GRID_Y });
+    pos.set(node.id, { x: node.position.x * GRID_X, y: node.position.y * GRID_Y });
   }
   return pos;
 }

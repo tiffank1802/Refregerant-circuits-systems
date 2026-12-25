@@ -51,7 +51,9 @@ pompe reçoit une arête de travail depuis ``power_source``.
 
 **Limites**
 
-Les positions sont indicatives (le client peut réorganiser librement).
+Les positions portent la disposition complète (convention de
+``graphs.py``) : boucle fermée condenseur en haut, évaporateur en
+bas, compression à droite vers le haut, détente à gauche.
 
 **Statuts**
 

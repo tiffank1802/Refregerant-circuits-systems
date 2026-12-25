@@ -121,7 +121,7 @@
         "label": "Cooling load",
         "position": {
           "x": 0,
-          "y": 1
+          "y": 4
         },
         "stage": null,
         "type": "load"
@@ -131,8 +131,8 @@
         "id": "evaporator",
         "label": "Evaporator",
         "position": {
-          "x": 1,
-          "y": 1
+          "x": 2,
+          "y": 4
         },
         "stage": null,
         "type": "evaporator"
@@ -147,8 +147,8 @@
         "id": "ejector",
         "label": "Steam-jet ejector",
         "position": {
-          "x": 2,
-          "y": 1
+          "x": 4,
+          "y": 2
         },
         "stage": null,
         "type": "ejector"
@@ -159,7 +159,7 @@
         "label": "Condenser",
         "position": {
           "x": 3,
-          "y": 1
+          "y": 0
         },
         "stage": null,
         "type": "condenser"
@@ -170,7 +170,7 @@
         "label": "Heat sink",
         "position": {
           "x": 4,
-          "y": 1
+          "y": 0
         },
         "stage": null,
         "type": "heat_sink"
@@ -183,8 +183,8 @@
         "id": "generator",
         "label": "Generator",
         "position": {
-          "x": 2,
-          "y": 2
+          "x": 5,
+          "y": 1
         },
         "stage": null,
         "type": "generator"
@@ -196,8 +196,8 @@
         "id": "pump",
         "label": "Pump",
         "position": {
-          "x": 3,
-          "y": 2
+          "x": 5,
+          "y": 3
         },
         "stage": null,
         "type": "pump"
@@ -218,8 +218,8 @@
         "id": "heat_source",
         "label": "Heat source",
         "position": {
-          "x": 2,
-          "y": 3
+          "x": 6,
+          "y": 1
         },
         "stage": null,
         "type": "heat_source"
@@ -229,8 +229,8 @@
         "id": "power_source",
         "label": "Electric supply",
         "position": {
-          "x": 3,
-          "y": 3
+          "x": 6,
+          "y": 4
         },
         "stage": null,
         "type": "power_source"

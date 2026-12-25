@@ -180,8 +180,8 @@
         "id": "evaporator",
         "label": "Evaporator vessel",
         "position": {
-          "x": 1,
-          "y": 1
+          "x": 2,
+          "y": 5
         },
         "stage": null,
         "type": "evaporator"
@@ -196,8 +196,8 @@
         "id": "ejector",
         "label": "Expansion ejector",
         "position": {
-          "x": 2,
-          "y": 1
+          "x": 3,
+          "y": 4
         },
         "stage": null,
         "type": "ejector"
@@ -207,8 +207,8 @@
         "id": "separator",
         "label": "Separator",
         "position": {
-          "x": 3,
-          "y": 1
+          "x": 4,
+          "y": 4
         },
         "stage": null,
         "type": "separator"
@@ -222,7 +222,7 @@
         "label": "Compressor 1",
         "position": {
           "x": 4,
-          "y": 1
+          "y": 2
         },
         "stage": 1,
         "type": "compressor"
@@ -232,8 +232,8 @@
         "id": "condenser",
         "label": "Condenser vessel",
         "position": {
-          "x": 5,
-          "y": 1
+          "x": 3,
+          "y": 0
         },
         "stage": null,
         "type": "condenser"
@@ -246,8 +246,8 @@
         "id": "pump_cold",
         "label": "Cold loop pump",
         "position": {
-          "x": 0,
-          "y": 2
+          "x": 1,
+          "y": 6
         },
         "stage": null,
         "type": "pump"
@@ -259,8 +259,8 @@
         "id": "valve_cold",
         "label": "Cold loop valve",
         "position": {
-          "x": 1,
-          "y": 2
+          "x": 3,
+          "y": 6
         },
         "stage": null,
         "type": "expansion_valve"
@@ -273,8 +273,8 @@
         "id": "pump_hot",
         "label": "Hot loop pump",
         "position": {
-          "x": 6,
-          "y": 2
+          "x": 1,
+          "y": 0
         },
         "stage": null,
         "type": "pump"
@@ -286,8 +286,8 @@
         "id": "valve_hot",
         "label": "Hot loop valve",
         "position": {
-          "x": 5,
-          "y": 2
+          "x": 2,
+          "y": 1
         },
         "stage": null,
         "type": "expansion_valve"
@@ -298,7 +298,7 @@
         "label": "Cooling load",
         "position": {
           "x": 0,
-          "y": 1
+          "y": 5
         },
         "stage": null,
         "type": "load"
@@ -308,8 +308,8 @@
         "id": "heat_sink",
         "label": "Heat sink",
         "position": {
-          "x": 6,
-          "y": 1
+          "x": 4,
+          "y": 0
         },
         "stage": null,
         "type": "heat_sink"
@@ -319,8 +319,8 @@
         "id": "power_source",
         "label": "Electric supply",
         "position": {
-          "x": 4,
-          "y": 3
+          "x": 5,
+          "y": 6
         },
         "stage": null,
         "type": "power_source"

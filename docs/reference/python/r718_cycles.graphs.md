@@ -29,7 +29,8 @@ Aucune : donnée de présentation construite par les builders.
 
 **Hypothèses**
 
-``position`` n'est qu'un indice pour le frontend, qui peut re-disposer.
+``position`` est la disposition autoritaire servie au frontend,
+qui la rend telle quelle (convention de la docstring du module).
 
 **Limites**
 
@@ -135,13 +136,13 @@ Ajoute une arête entre deux nœuds déjà construits.
 
 Ajoute une arête réfrigérante (rôle d'état + clé de débit massique).
 
-### `def utilities(self, evap: str, cond: str, sink_x: int) -> None`
+### `def utilities(self, evap: str, cond: str, load_xy: tuple[int, int], sink_xy: tuple[int, int]) -> None`
 
-Ajoute les nœuds utilitaires charge et puits de chaleur.
+Ajoute les nœuds utilitaires charge et puits de chaleur, aux positions données.
 
-### `def power(self, targets: list[tuple[str, str]], x: int = 2) -> None`
+### `def power(self, targets: list[tuple[str, str]], at: tuple[int, int]) -> None`
 
-Ajoute la source électrique et ses arêtes de travail.
+Ajoute la source électrique en ``at`` et ses arêtes de travail.
 
 ### `def build(self) -> Graph`
 
@@ -186,7 +187,8 @@ Aucune physique n'est recalculée : seules la structure et les références
 **Limites**
 
 Sans résultat associé, les débits massiques des arêtes restent à résoudre
-(null côté API) ; les positions sont des indices grossiers.
+(null côté API) ; les positions portent la disposition complète
+(voir la convention de la docstring du module).
 
 **Statuts**
 

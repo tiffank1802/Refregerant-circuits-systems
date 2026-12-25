@@ -181,7 +181,7 @@
         "label": "Cooling load",
         "position": {
           "x": 0,
-          "y": 1
+          "y": 4
         },
         "stage": null,
         "type": "load"
@@ -191,8 +191,8 @@
         "id": "evaporator",
         "label": "Evaporator",
         "position": {
-          "x": 1,
-          "y": 1
+          "x": 2,
+          "y": 4
         },
         "stage": null,
         "type": "evaporator"
@@ -203,7 +203,7 @@
         "label": "Evaporator expansion valve",
         "position": {
           "x": 1,
-          "y": 2
+          "y": 3
         },
         "stage": null,
         "type": "expansion_valve"
@@ -220,8 +220,8 @@
         "id": "ejector",
         "label": "Ejector (TESPy)",
         "position": {
-          "x": 2,
-          "y": 1
+          "x": 3,
+          "y": 3
         },
         "stage": null,
         "type": "ejector"
@@ -234,8 +234,8 @@
         "id": "motive_pump",
         "label": "Motive pump",
         "position": {
-          "x": 2,
-          "y": 2
+          "x": 4,
+          "y": 5
         },
         "stage": null,
         "type": "pump"
@@ -245,8 +245,8 @@
         "id": "separator",
         "label": "Separator",
         "position": {
-          "x": 3,
-          "y": 1
+          "x": 4,
+          "y": 3
         },
         "stage": null,
         "type": "separator"
@@ -259,7 +259,7 @@
         "label": "Compressor",
         "position": {
           "x": 4,
-          "y": 0
+          "y": 1
         },
         "stage": 1,
         "type": "compressor"
@@ -271,8 +271,8 @@
         "id": "return_pump",
         "label": "Return pump",
         "position": {
-          "x": 4,
-          "y": 2
+          "x": 5,
+          "y": 3
         },
         "stage": null,
         "type": "pump"
@@ -293,8 +293,8 @@
         "id": "condenser",
         "label": "Condenser",
         "position": {
-          "x": 6,
-          "y": 1
+          "x": 4,
+          "y": 0
         },
         "stage": null,
         "type": "condenser"
@@ -304,8 +304,8 @@
         "id": "condenser_splitter",
         "label": "Condensate splitter",
         "position": {
-          "x": 6,
-          "y": 2
+          "x": 2,
+          "y": 0
         },
         "stage": null,
         "type": "mixer"
@@ -315,8 +315,8 @@
         "id": "heat_sink",
         "label": "Heat sink",
         "position": {
-          "x": 7,
-          "y": 1
+          "x": 5,
+          "y": 0
         },
         "stage": null,
         "type": "heat_sink"
@@ -326,8 +326,8 @@
         "id": "power_source",
         "label": "Electric supply",
         "position": {
-          "x": 4,
-          "y": 3
+          "x": 6,
+          "y": 5
         },
         "stage": null,
         "type": "power_source"

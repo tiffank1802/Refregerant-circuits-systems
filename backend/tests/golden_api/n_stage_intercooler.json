@@ -160,8 +160,8 @@
         "id": "evaporator",
         "label": "Evaporator",
         "position": {
-          "x": 1,
-          "y": 1
+          "x": 2,
+          "y": 7
         },
         "stage": null,
         "type": "evaporator"
@@ -174,8 +174,8 @@
         "id": "compressor_1",
         "label": "Compressor 1",
         "position": {
-          "x": 2,
-          "y": 1
+          "x": 4,
+          "y": 5
         },
         "stage": 1,
         "type": "compressor"
@@ -188,8 +188,8 @@
         "id": "intercooler_1",
         "label": "Intercooler 1",
         "position": {
-          "x": 3,
-          "y": 1
+          "x": 4,
+          "y": 6
         },
         "stage": 1,
         "type": "intercooler"
@@ -203,7 +203,7 @@
         "label": "Compressor 2",
         "position": {
           "x": 4,
-          "y": 1
+          "y": 3
         },
         "stage": 2,
         "type": "compressor"
@@ -216,8 +216,8 @@
         "id": "intercooler_2",
         "label": "Intercooler 2",
         "position": {
-          "x": 5,
-          "y": 1
+          "x": 4,
+          "y": 4
         },
         "stage": 2,
         "type": "intercooler"
@@ -230,7 +230,7 @@
         "id": "compressor_3",
         "label": "Compressor 3",
         "position": {
-          "x": 6,
+          "x": 4,
           "y": 1
         },
         "stage": 3,
@@ -241,8 +241,8 @@
         "id": "condenser",
         "label": "Condenser",
         "position": {
-          "x": 7,
-          "y": 1
+          "x": 3,
+          "y": 0
         },
         "stage": null,
         "type": "condenser"
@@ -252,8 +252,8 @@
         "id": "expansion_valve",
         "label": "Expansion valve",
         "position": {
-          "x": 7,
-          "y": 2
+          "x": 1,
+          "y": 4
         },
         "stage": null,
         "type": "expansion_valve"
@@ -264,7 +264,7 @@
         "label": "Cooling load",
         "position": {
           "x": 0,
-          "y": 1
+          "y": 7
         },
         "stage": null,
         "type": "load"
@@ -274,8 +274,8 @@
         "id": "heat_sink",
         "label": "Heat sink",
         "position": {
-          "x": 8,
-          "y": 1
+          "x": 4,
+          "y": 0
         },
         "stage": null,
         "type": "heat_sink"
@@ -285,8 +285,8 @@
         "id": "power_source",
         "label": "Electric supply",
         "position": {
-          "x": 2,
-          "y": 3
+          "x": 5,
+          "y": 7
         },
         "stage": null,
         "type": "power_source"
