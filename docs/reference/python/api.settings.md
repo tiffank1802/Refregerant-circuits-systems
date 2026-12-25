@@ -18,15 +18,17 @@ Limites et emplacements de l'API, surchargeables par l'environnement
 ```text
 ``request_timeout_s`` (s) ; ``cache_size`` (1, entrées) ;
 ``max_compare_items`` (1) ; ``max_n_stages`` (1, garde de ressource) ;
-``max_saturation_points`` (1) ; ``maps_dir`` (chemin des cartes JSON).
+``max_saturation_points`` (1) ; ``maps_dir`` (chemin des cartes JSON) ;
+``cors_allow_e2b_app`` (1, activation explicite des origines e2b.app,
+désactivée par défaut).
 ```
 
 **Sorties (unités)**
 
 ```text
 Même objet immuable (dataclass frozen) ; ``from_env`` lit
-R718_API_TIMEOUT_S, R718_API_CACHE_SIZE, R718_API_MAX_N_STAGES et
-R718_MAPS_DIR.
+R718_API_TIMEOUT_S, R718_API_CACHE_SIZE, R718_API_MAX_N_STAGES,
+R718_API_CORS_ALLOW_E2B_APP et R718_MAPS_DIR.
 ```
 
 **Équations**

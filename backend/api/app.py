@@ -27,7 +27,12 @@ from api.service import SimulationService
 from api.settings import Settings
 
 API_PREFIX = "/api/v1"
-LOCALHOST_ORIGIN_REGEX = r"^https?://((localhost|127\.0\.0\.1)(:\d+)?|([a-z0-9-]+\.)?e2b\.app)$"
+LOCALHOST_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+# Motif étendu aux origines e2b.app, uniquement si l'exploitant active
+# explicitement R718_API_CORS_ALLOW_E2B_APP (désactivé par défaut).
+_CORS_ORIGIN_REGEX_WITH_E2B = (
+    r"^https?://((localhost|127\.0\.0\.1)(:\d+)?|([a-z0-9-]+\.)?e2b\.app)$"
+)
 _ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
     404: {"model": ErrorResponse, "description": "Unknown topology, preset or map"},
     422: {"model": ErrorResponse, "description": "Invalid request"},
@@ -59,6 +64,9 @@ Hypothèses :
 Limites :
     Usage local mono-processus : cache en mémoire, pas d'authentification,
     aucun balayage à la demande (cartes précalculées servies telles quelles).
+    CORS : origines localhost seules, sauf si ``R718_API_CORS_ALLOW_E2B_APP``
+    est explicitement activée, auquel cas les origines e2b.app sont aussi
+    admises.
 
 Statuts :
     Les statuts physiques restent dans les réponses 200 ; les erreurs de
@@ -86,7 +94,11 @@ Références :
     install_logging(app)
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=LOCALHOST_ORIGIN_REGEX,
+        allow_origin_regex=(
+            _CORS_ORIGIN_REGEX_WITH_E2B
+            if resolved.cors_allow_e2b_app
+            else LOCALHOST_ORIGIN_REGEX
+        ),
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
         expose_headers=["X-Cache"],

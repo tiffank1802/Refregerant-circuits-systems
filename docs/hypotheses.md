@@ -16,6 +16,9 @@ Le processus sert le code du dépôt ; le commit git affiché par
 
 Usage local mono-processus : cache en mémoire, pas d'authentification,
 aucun balayage à la demande (cartes précalculées servies telles quelles).
+CORS : origines localhost seules, sauf si ``R718_API_CORS_ALLOW_E2B_APP``
+est explicitement activée, auquel cas les origines e2b.app sont aussi
+admises.
 
 ## backend/api/criteria_inputs.py
 

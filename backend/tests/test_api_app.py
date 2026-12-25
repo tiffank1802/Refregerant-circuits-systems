@@ -174,12 +174,39 @@ def test_cors_allows_localhost_only(api_client: TestClient) -> None:
     assert ok.headers["access-control-allow-origin"] == "http://127.0.0.1:3000"
     other = api_client.get(f"{V1}/health", headers={"Origin": "http://example.com"})
     assert "access-control-allow-origin" not in other.headers
+    e2b = api_client.get(
+        f"{V1}/health", headers={"Origin": "https://5173-abc123.e2b.app"}
+    )
+    assert "access-control-allow-origin" not in e2b.headers
     preflight = api_client.options(
         f"{V1}/simulate",
         headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"},
     )
     assert preflight.status_code == 200
     assert preflight.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_e2b_app_only_when_explicitly_enabled(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert Settings().cors_allow_e2b_app is False
+    monkeypatch.delenv("R718_API_CORS_ALLOW_E2B_APP", raising=False)
+    assert Settings.from_env().cors_allow_e2b_app is False
+    monkeypatch.setenv("R718_API_CORS_ALLOW_E2B_APP", "0")
+    assert Settings.from_env().cors_allow_e2b_app is False
+    monkeypatch.setenv("R718_API_CORS_ALLOW_E2B_APP", "1")
+    assert Settings.from_env().cors_allow_e2b_app is True
+
+    app = create_app(Settings(maps_dir=tmp_path, cors_allow_e2b_app=True))
+    client = TestClient(app)
+    ok = client.get(
+        f"{V1}/health", headers={"Origin": "https://5173-abc123.e2b.app"}
+    )
+    assert ok.headers["access-control-allow-origin"] == "https://5173-abc123.e2b.app"
+    local = client.get(f"{V1}/health", headers={"Origin": "http://localhost:5173"})
+    assert local.headers["access-control-allow-origin"] == "http://localhost:5173"
+    other = client.get(f"{V1}/health", headers={"Origin": "http://example.com"})
+    assert "access-control-allow-origin" not in other.headers
 
 
 def test_timeout_is_504(tmp_path) -> None:

@@ -388,7 +388,9 @@ Rules:
   code `timeout`.
 - Identical `/simulate` requests are answered from a process-local cache
   with the response header `X-Cache: hit|miss`.
-- CORS allows `localhost` and `127.0.0.1` origins only (any port).
+- CORS allows `localhost` and `127.0.0.1` origins only (any port) by default.
+  The `*.e2b.app` origins are admitted only when the operator explicitly sets
+  `R718_API_CORS_ALLOW_E2B_APP=1` (off by default).
 - Request numbers must be JSON numbers: strings, booleans, `NaN` and
   `Infinity` are rejected.
 - The server never runs a sweep; maps are precomputed offline and their

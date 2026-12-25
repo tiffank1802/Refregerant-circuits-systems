@@ -28,12 +28,14 @@ Rôle :
 Entrées (unités) :
     ``request_timeout_s`` (s) ; ``cache_size`` (1, entrées) ;
     ``max_compare_items`` (1) ; ``max_n_stages`` (1, garde de ressource) ;
-    ``max_saturation_points`` (1) ; ``maps_dir`` (chemin des cartes JSON).
+    ``max_saturation_points`` (1) ; ``maps_dir`` (chemin des cartes JSON) ;
+    ``cors_allow_e2b_app`` (1, activation explicite des origines e2b.app,
+    désactivée par défaut).
 
 Sorties (unités) :
     Même objet immuable (dataclass frozen) ; ``from_env`` lit
-    R718_API_TIMEOUT_S, R718_API_CACHE_SIZE, R718_API_MAX_N_STAGES et
-    R718_MAPS_DIR.
+    R718_API_TIMEOUT_S, R718_API_CACHE_SIZE, R718_API_MAX_N_STAGES,
+    R718_API_CORS_ALLOW_E2B_APP et R718_MAPS_DIR.
 
 Équations :
     Aucune : valeurs par défaut explicites, jamais de physique.
@@ -58,12 +60,19 @@ Références :
     max_n_stages: int = 20  # R718_API_MAX_N_STAGES (garde de ressource, pas de physique)
     max_saturation_points: int = 500
     maps_dir: Path = REPO_ROOT / "output" / "maps"  # R718_MAPS_DIR
+    # Origines *.e2b.app : interdites sauf activation explicite (défaut : non).
+    cors_allow_e2b_app: bool = False  # R718_API_CORS_ALLOW_E2B_APP
 
     @classmethod
     def from_env(cls) -> Settings:
         """Construit les réglages depuis l'environnement, avec repli sur les défauts."""
         defaults = cls()
+        raw_e2b_flag = os.environ.get("R718_API_CORS_ALLOW_E2B_APP")
+        cors_allow_e2b_app = defaults.cors_allow_e2b_app
+        if raw_e2b_flag is not None:
+            cors_allow_e2b_app = raw_e2b_flag.strip().lower() in ("1", "true", "yes", "on")
         return cls(
+            cors_allow_e2b_app=cors_allow_e2b_app,
             request_timeout_s=float(
                 os.environ.get("R718_API_TIMEOUT_S", defaults.request_timeout_s)
             ),
