@@ -30,7 +30,11 @@ réimplémentés dans `frontend/src/`.
 
 ## 2. Composant éjecteur branché dans l'interface OpenFLUME
 
-Deux intégrations backend et interface sont branchées dans cette version :
+Deux intégrations backend et interface sont branchées dans cette version.
+Convention unifiée, identique dans tous les cycles (y compris le défaut) :
+`ejector_model = 0` désigne `hem_constant_pressure` (HEM 1D à mélange à
+pression constante, défaut partout) et `ejector_model = 1` désigne `elbel_0d`
+(Elbel 0D TESPy) :
 
 1. **Cycle de détente à éjecteur (`ejector_expansion`) avec choix du composant éjecteur** :
    - `ejector_model = 0` : `HEM 1D à mélange à pression constante` (comportement historique inchangé, verrouillé par les goldens).
@@ -38,8 +42,8 @@ Deux intégrations backend et interface sont branchées dans cette version :
 2. **Cycle C1 précompression TESPy V2 (`c1_return_pump_tespy`)** :
    - Enregistré dans `TOPOLOGIES` et servi avec son graphe complet (éjecteur à deux entrées primaire/secondaire, séparateur, compresseur, pompe motrice, pompe de retour, condenseur, détendeur, évaporateur).
    - Sélecteur d'éjecteur TESPy branché sur `TESPY_EJECTOR_COMPONENTS` :
-     - `ejector_model = 0` : `Elbel 0D TESPy (Elbel0DEjector)` (rendement `eta_elbel`) ;
-     - `ejector_model = 1` : `HEM 1D à mélange à pression constante (TESPy)` (`eta_nozzle`, `eta_mix`, `eta_diffuser`).
+     - `ejector_model = 0` : `HEM 1D à mélange à pression constante (TESPy)` (`eta_nozzle`, `eta_mix`, `eta_diffuser`) ;
+     - `ejector_model = 1` : `Elbel 0D TESPy (Elbel0DEjector)` (rendement `eta_elbel`).
    - Les profils pression/température/enthalpie/entropie/titre/débit le long du circuit rendent immédiatement lisibles la détente dans l'éjecteur, la remontée de pression dans le diffuseur, la séparation et la compression.
 
 ## 3. Tokens visuels repris d'OpenFLUME (MIT)

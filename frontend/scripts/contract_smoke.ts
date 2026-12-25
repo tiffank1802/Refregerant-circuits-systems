@@ -91,12 +91,12 @@ const CASES: SmokeCase[] = [
   {
     topology_id: "c1_return_pump_tespy",
     suffix: "elbel_0d",
-    params: { ...C1_TESPY_BASE, ejector_model: 0, eta_elbel: 0.65 },
+    params: { ...C1_TESPY_BASE, ejector_model: 1, eta_elbel: 0.65 },
   },
   {
     topology_id: "c1_return_pump_tespy",
     suffix: "hem_tespy",
-    params: { ...C1_TESPY_BASE, ejector_model: 1, ...EJECTOR_FIXTURES },
+    params: { ...C1_TESPY_BASE, ejector_model: 0, ...EJECTOR_FIXTURES },
   },
   {
     topology_id: "ejector_boost",

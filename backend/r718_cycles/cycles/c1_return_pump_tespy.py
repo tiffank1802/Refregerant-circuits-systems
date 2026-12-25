@@ -3,7 +3,8 @@
 Enveloppe canonique ``run_c1_return_pump_tespy_cycle(conditions, params) -> Result``
 branchant le réseau TESPy V2 (``cycles_tespy/c1_return_pump.py``) dans le
 registre ``TOPOLOGIES`` (règle n°7), avec choix du composant éjecteur TESPy
-(``elbel_0d`` par défaut ou ``hem_constant_pressure``).
+(``hem_constant_pressure`` index 0, défaut unifié, ou ``elbel_0d``
+index 1).
 
 Boucle (points d'état contigus 1..12, règle n°11) :
     1 évap_outlet -> 2 ejector_motive_in -> 3 ejector_outlet ->
@@ -33,11 +34,13 @@ from r718_cycles.cycles_tespy.c1_return_pump import run_c1_return_pump_tespy
 from r718_cycles.types import Conditions, ParameterSpec, Result, Status
 
 TOPOLOGY_ID = "c1_return_pump_tespy"
+# Convention unifiée (tous cycles) : 0 = hem_constant_pressure (défaut),
+# 1 = elbel_0d.
 DEFAULT_EJECTOR_INDEX = 0
-TESPY_EJECTOR_IDS: tuple[str, ...] = (ELBEL_0D_MODEL_ID, "hem_constant_pressure")
+TESPY_EJECTOR_IDS: tuple[str, ...] = ("hem_constant_pressure", ELBEL_0D_MODEL_ID)
 TESPY_EJECTOR_LABELS: tuple[str, ...] = (
-    "Elbel 0D TESPy (Elbel0DEjector)",
     "HEM 1D à mélange à pression constante (TESPy)",
+    "Elbel 0D TESPy (Elbel0DEjector)",
 )
 C1_V2_TESPY_WARNING = (
     "C1 V2 TESPy cycle: simple initial values; unverified C1 threshold test "
@@ -66,8 +69,9 @@ def c1_return_pump_tespy_parameters() -> tuple[ParameterSpec, ...]:
     Aucune : métadonnées déclaratives du contrat.
 
     Hypothèses :
-    Le choix par défaut (``ejector_model = 0``) active ``elbel_0d``
-    (``Elbel0DEjector``) ; ``ejector_model = 1`` active ``hem_constant_pressure``.
+    Convention unifiée à tous les cycles : ``ejector_model = 0`` active
+    ``hem_constant_pressure`` et ``ejector_model = 1`` active ``elbel_0d``
+    (``Elbel0DEjector``). Le défaut unifié (index 0) est identique partout.
 
     Limites :
     Les valeurs par défaut numériques sont ``None`` (requises par l'appelant).
@@ -86,7 +90,7 @@ def c1_return_pump_tespy_parameters() -> tuple[ParameterSpec, ...]:
             maximum=float(len(TESPY_EJECTOR_LABELS) - 1),
             description=(
                 "Selected TESPy ejector component index "
-                "(0 = Elbel 0D TESPy Elbel0DEjector, 1 = HEM 1D constant-pressure TESPy)."
+                "(0 = HEM 1D constant-pressure TESPy, 1 = Elbel 0D TESPy Elbel0DEjector)."
             ),
             default=float(DEFAULT_EJECTOR_INDEX),
             choices=TESPY_EJECTOR_LABELS,
@@ -96,40 +100,40 @@ def c1_return_pump_tespy_parameters() -> tuple[ParameterSpec, ...]:
             unit="dimensionless",
             minimum=0.0,
             maximum=1.0,
-            description="Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
+            description="Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
             default=None,
             depends_on="ejector_model",
-            active_values=(0,),
+            active_values=(1,),
         ),
         ParameterSpec(
             name="eta_nozzle",
             unit="dimensionless",
             minimum=0.0,
             maximum=1.0,
-            description="HEM TESPy motive nozzle efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+            description="HEM TESPy motive nozzle efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
             default=None,
             depends_on="ejector_model",
-            active_values=(1,),
+            active_values=(0,),
         ),
         ParameterSpec(
             name="eta_mix",
             unit="dimensionless",
             minimum=0.0,
             maximum=1.0,
-            description="HEM TESPy mixing efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+            description="HEM TESPy mixing efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
             default=None,
             depends_on="ejector_model",
-            active_values=(1,),
+            active_values=(0,),
         ),
         ParameterSpec(
             name="eta_diffuser",
             unit="dimensionless",
             minimum=0.0,
             maximum=1.0,
-            description="HEM TESPy diffuser efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+            description="HEM TESPy diffuser efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
             default=None,
             depends_on="ejector_model",
-            active_values=(1,),
+            active_values=(0,),
         ),
         ParameterSpec(
             name="eta_is",
@@ -208,8 +212,9 @@ def run_c1_return_pump_tespy_cycle(
     Entrées (unités) :
     ``conditions`` (K, W) ; ``params`` : ``eta_is``, ``pump_pr``,
     ``pump_eta_s``, ``return_pump_eta_s``,
-    ``discharge_to_evap_pressure_ratio``, ``ejector_model`` (0=Elbel 0D,
-    1=HEM TESPy) et les paramètres actifs du modèle d'éjecteur choisi.
+    ``discharge_to_evap_pressure_ratio``, ``ejector_model`` (0=HEM TESPy
+    ``hem_constant_pressure``, défaut unifié ; 1=Elbel 0D ``elbel_0d``)
+    et les paramètres actifs du modèle d'éjecteur choisi.
 
     Sorties (unités) :
     ``Result`` (SI) : COP électrique (1), puissance totale (W), chaleur

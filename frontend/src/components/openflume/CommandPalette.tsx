@@ -59,7 +59,7 @@ export function CommandPalette(): React.JSX.Element | null {
       });
       items.push({
         id: "cmd-ej-0",
-        label: "Switch ejector model → Elbel 0D TESPy (Elbel0DEjector)",
+        label: "Switch ejector model → HEM 1D",
         category: "Ejector",
         hint: "ejector_model = 0",
         run: () => {
@@ -69,7 +69,7 @@ export function CommandPalette(): React.JSX.Element | null {
       });
       items.push({
         id: "cmd-ej-1",
-        label: "Switch ejector model → HEM 1D",
+        label: "Switch ejector model → Elbel 0D TESPy (Elbel0DEjector)",
         category: "Ejector",
         hint: "ejector_model = 1",
         run: () => {

@@ -597,8 +597,9 @@ Aucune valeur numérique par défaut pour les rendements requis (``None``).
 
 **Hypothèses**
 
-Le choix par défaut (``ejector_model = 0``) active ``elbel_0d``
-(``Elbel0DEjector``) ; ``ejector_model = 1`` active ``hem_constant_pressure``.
+Convention unifiée à tous les cycles : ``ejector_model = 0`` active
+``hem_constant_pressure`` et ``ejector_model = 1`` active ``elbel_0d``
+(``Elbel0DEjector``). Le défaut unifié (index 0) est identique partout.
 
 **Limites**
 

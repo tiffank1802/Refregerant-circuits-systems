@@ -6,7 +6,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.topology import build_topology_spec
+from r718_cycles.components.ejector_models import EJECTOR_MODEL_ORDER
+from r718_cycles.components.ejector_tespy import ELBEL_0D_MODEL_ID
 from r718_cycles.cycles import TOPOLOGIES
+from r718_cycles.cycles.c1_return_pump_tespy import (
+    DEFAULT_EJECTOR_INDEX,
+    TESPY_EJECTOR_IDS,
+)
 from r718_cycles.criteria import CriteriaParams, evaluate_criteria
 from r718_cycles.graphs import graph_for
 from r718_cycles.types import Conditions
@@ -17,7 +23,7 @@ CRITERIA_PARAMS = CriteriaParams(  # illustrative fixtures — TODO: verify sour
     tip_speed_m_per_s=350.0, work_coefficient=0.5,
 )
 C1_ELBEL_PARAMS: dict[str, float] = {  # fixtures — TODO: verify source
-    "ejector_model": 0.0,
+    "ejector_model": 1.0,  # index unifié 1 = elbel_0d
     "eta_elbel": 0.65,
     "eta_is": 0.75,
     "pump_pr": 1.05,
@@ -26,7 +32,7 @@ C1_ELBEL_PARAMS: dict[str, float] = {  # fixtures — TODO: verify source
     "discharge_to_evap_pressure_ratio": 1.30,
 }
 C1_HEM_PARAMS: dict[str, float] = {  # fixtures — TODO: verify source
-    "ejector_model": 1.0,
+    "ejector_model": 0.0,  # index unifié 0 = hem_constant_pressure
     "eta_nozzle": 0.90,
     "eta_mix": 0.95,
     "eta_diffuser": 0.90,
@@ -36,6 +42,22 @@ C1_HEM_PARAMS: dict[str, float] = {  # fixtures — TODO: verify source
     "return_pump_eta_s": 0.70,
     "discharge_to_evap_pressure_ratio": 1.30,
 }
+
+
+def test_ejector_indices_mean_same_model_in_both_cycles() -> None:
+    # Convention unifiée : 0 = hem_constant_pressure, 1 = elbel_0d partout.
+    assert EJECTOR_MODEL_ORDER[0] == "hem_constant_pressure"
+    assert TESPY_EJECTOR_IDS == ("hem_constant_pressure", ELBEL_0D_MODEL_ID)
+    assert DEFAULT_EJECTOR_INDEX == 0
+    assert TESPY_EJECTOR_IDS[DEFAULT_EJECTOR_INDEX] == "hem_constant_pressure"
+    for topology_id in ("c1_return_pump_tespy", "ejector_expansion"):
+        params = {p.name: p for p in TOPOLOGIES[topology_id].parameters}
+        selector = params["ejector_model"]
+        assert selector.choices is not None and len(selector.choices) == 2
+        assert "HEM" in selector.choices[0]
+        assert "Elbel" in selector.choices[1]
+        assert params["eta_nozzle"].active_values == (0,)
+        assert params["eta_elbel"].active_values == (1,)
 
 
 @pytest.mark.parametrize(

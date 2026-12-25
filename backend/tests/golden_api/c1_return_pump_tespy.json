@@ -335,7 +335,7 @@
     ],
     "params_echo": {
       "discharge_to_evap_pressure_ratio": 1.3,
-      "ejector_model": 0.0,
+      "ejector_model": 1.0,
       "eta_elbel": 0.65,
       "eta_is": 0.7,
       "pump_eta_s": 0.7,
@@ -384,7 +384,7 @@
       "T_evap_K": 278.15,
       "T_source_K": null,
       "discharge_to_evap_pressure_ratio": 1.3,
-      "ejector_model": 0.0,
+      "ejector_model": 1.0,
       "eta_elbel": 0.65,
       "eta_is": 0.7,
       "pump_eta_s": 0.7,
@@ -573,12 +573,12 @@
       {
         "active_values": null,
         "choices": [
-          "Elbel 0D TESPy (Elbel0DEjector)",
-          "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante (TESPy)"
+          "HEM 1D \u00e0 m\u00e9lange \u00e0 pression constante (TESPy)",
+          "Elbel 0D TESPy (Elbel0DEjector)"
         ],
         "default": 0.0,
         "depends_on": null,
-        "description": "Selected TESPy ejector component index (0 = Elbel 0D TESPy Elbel0DEjector, 1 = HEM 1D constant-pressure TESPy).",
+        "description": "Selected TESPy ejector component index (0 = HEM 1D constant-pressure TESPy, 1 = Elbel 0D TESPy Elbel0DEjector).",
         "group": "ejector",
         "illustrative": false,
         "kind": "int",
@@ -592,12 +592,12 @@
       },
       {
         "active_values": [
-          0
+          1
         ],
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
+        "description": "Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -611,12 +611,12 @@
       },
       {
         "active_values": [
-          1
+          0
         ],
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "HEM TESPy motive nozzle efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+        "description": "HEM TESPy motive nozzle efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -630,12 +630,12 @@
       },
       {
         "active_values": [
-          1
+          0
         ],
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "HEM TESPy mixing efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+        "description": "HEM TESPy mixing efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",
@@ -649,12 +649,12 @@
       },
       {
         "active_values": [
-          1
+          0
         ],
         "choices": null,
         "default": null,
         "depends_on": "ejector_model",
-        "description": "HEM TESPy diffuser efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source",
+        "description": "HEM TESPy diffuser efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source",
         "group": "ejector",
         "illustrative": true,
         "kind": "float",

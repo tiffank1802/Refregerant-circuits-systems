@@ -31,11 +31,11 @@ const SPEC_C1: TopologySpec = {
       default: 0,
       min: 0,
       max: 1,
-      description: "0 = Elbel 0D TESPy, 1 = HEM 1D",
+      description: "0 = HEM 1D, 1 = Elbel 0D TESPy",
       illustrative: false,
       source: null,
       group: "ejector",
-      choices: ["Elbel 0D TESPy (Elbel0DEjector)", "HEM 1D constant-pressure (TESPy)"],
+      choices: ["HEM 1D constant-pressure (TESPy)", "Elbel 0D TESPy (Elbel0DEjector)"],
     },
     {
       name: "eta_elbel",
@@ -51,7 +51,7 @@ const SPEC_C1: TopologySpec = {
       source: null,
       group: "ejector",
       depends_on: "ejector_model",
-      active_values: [0],
+      active_values: [1],
     },
     {
       name: "pump_pr",
@@ -137,9 +137,10 @@ describe("cyclesCatalog and C1 TESPy V2 support", () => {
     expect(isTespyEjectorCycle("ejector_expansion")).toBe(true);
   });
 
-  it("resolves Elbel 0D and HEM 1D labels from ejector_model selector", () => {
-    expect(activeEjectorLabel(SPEC_C1, { ejector_model: 0 })).toContain("Elbel 0D");
-    expect(activeEjectorLabel(SPEC_C1, { ejector_model: 1 })).toContain("HEM 1D");
+  it("resolves unified ejector_model indices (0 = HEM, 1 = Elbel) from selector", () => {
+    expect(activeEjectorLabel(SPEC_C1, { ejector_model: 0 })).toContain("HEM 1D");
+    expect(activeEjectorLabel(SPEC_C1, { ejector_model: 1 })).toContain("Elbel 0D");
+    expect(activeEjectorLabel(SPEC_C1, {})).toContain("HEM 1D");
   });
 
   it("prefills C1 TESPy V2 starting parameters and sends active ejector params only", async () => {

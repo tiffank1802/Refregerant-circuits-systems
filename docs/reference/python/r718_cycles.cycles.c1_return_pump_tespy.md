@@ -33,8 +33,9 @@ Aucune : métadonnées déclaratives du contrat.
 
 **Hypothèses**
 
-Le choix par défaut (``ejector_model = 0``) active ``elbel_0d``
-(``Elbel0DEjector``) ; ``ejector_model = 1`` active ``hem_constant_pressure``.
+Convention unifiée à tous les cycles : ``ejector_model = 0`` active
+``hem_constant_pressure`` et ``ejector_model = 1`` active ``elbel_0d``
+(``Elbel0DEjector``). Le défaut unifié (index 0) est identique partout.
 
 **Limites**
 
@@ -62,8 +63,9 @@ contigus 1..12, débits nommés et diagnostics conformes au contrat.
 ```text
 ``conditions`` (K, W) ; ``params`` : ``eta_is``, ``pump_pr``,
 ``pump_eta_s``, ``return_pump_eta_s``,
-``discharge_to_evap_pressure_ratio``, ``ejector_model`` (0=Elbel 0D,
-1=HEM TESPy) et les paramètres actifs du modèle d'éjecteur choisi.
+``discharge_to_evap_pressure_ratio``, ``ejector_model`` (0=HEM TESPy
+``hem_constant_pressure``, défaut unifié ; 1=Elbel 0D ``elbel_0d``)
+et les paramètres actifs du modèle d'éjecteur choisi.
 ```
 
 **Sorties (unités)**

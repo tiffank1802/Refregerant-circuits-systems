@@ -11,11 +11,11 @@ Le cycle complet est résolu en TESPy (`cycles_tespy/c1_return_pump.py`) puis mi
 
 | Nom | Unité | Défaut | Bornes | Description |
 |---|---|---|---|---|
-| ejector_model | count | 0 | [0, 1] | Selected TESPy ejector component index (0 = Elbel 0D TESPy Elbel0DEjector, 1 = HEM 1D constant-pressure TESPy). |
-| eta_elbel | dimensionless | requis | [0, 1] | Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 0). Required. # TODO: verify source |
-| eta_nozzle | dimensionless | requis | [0, 1] | HEM TESPy motive nozzle efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source |
-| eta_mix | dimensionless | requis | [0, 1] | HEM TESPy mixing efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source |
-| eta_diffuser | dimensionless | requis | [0, 1] | HEM TESPy diffuser efficiency in (0, 1] (active for ejector_model = 1). Required. # TODO: verify source |
+| ejector_model | count | 0 | [0, 1] | Selected TESPy ejector component index (0 = HEM 1D constant-pressure TESPy, 1 = Elbel 0D TESPy Elbel0DEjector). |
+| eta_elbel | dimensionless | requis | [0, 1] | Elbel 0D ejector efficiency in [0, 1] (active for ejector_model = 1). Required. # TODO: verify source |
+| eta_nozzle | dimensionless | requis | [0, 1] | HEM TESPy motive nozzle efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source |
+| eta_mix | dimensionless | requis | [0, 1] | HEM TESPy mixing efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source |
+| eta_diffuser | dimensionless | requis | [0, 1] | HEM TESPy diffuser efficiency in (0, 1] (active for ejector_model = 0). Required. # TODO: verify source |
 | eta_is | dimensionless | requis | [0, 1] | Compressor isentropic efficiency in (0, 1]. Required. # TODO: verify source |
 | pump_pr | dimensionless | requis | [1, 10] | Motive pump pressure ratio (> 1.0). Required. # TODO: verify source |
 | pump_eta_s | dimensionless | requis | [0, 1] | Motive pump isentropic efficiency in (0, 1]. Required. # TODO: verify source |
