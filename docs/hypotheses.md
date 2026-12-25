@@ -372,6 +372,28 @@ Le résidu du modèle héberge le modèle maison complet : si les
 itérés du solveur sortent de son domaine, le résidu lève
 ``EjectorModelDomainError`` au lieu d'inventer une valeur.
 
+## backend/r718_cycles/components/ejector_tespy/elbel_0d.py
+
+### `Elbel0DEjector`
+
+**Hypothèses**
+
+Rendement ``eta`` unique et constant (modèle 0D, aucune
+géométrie ni section du diffuseur) ; écoulement permanent
+adiabatique sans travail aux ports (bilans de la base) ;
+les états de sortie construits par le bilan ne sont validés
+qu'après coup par la garde de seconde loi.
+
+**Limites**
+
+Pas d'homologue dans ``components/ejector_models.py`` (registre
+des modèles maison) : enregistré dans ``TESPY_EJECTOR_COMPONENTS``
+sous ``elbel_0d`` et sélectionnable par
+``get_tespy_ejector_component("elbel_0d")`` ou par construction
+directe. ``eta`` est toujours requis (pas de mode « eta calculé »).
+La garde de seconde loi ne s'exerce qu'après convergence
+(``model_at_solution``), pas pendant les itérations.
+
 ## backend/r718_cycles/components/ejector_tespy/hem_constant_pressure.py
 
 ### `HemConstantPressureEjector`
@@ -394,14 +416,17 @@ sonique explicites) ; validation « non validé » inchangée.
 
 **Hypothèses**
 
-Les identifiants sont ceux de ``components/ejector_models.py`` ;
-un identifiant inconnu n'est jamais remplacé silencieusement.
+Les modèles adossés au registre maison partagent leur
+identifiant (``hem_constant_pressure``) ; un composant TESPy
+sans homologue maison porte son propre identifiant stable
+(``elbel_0d``). Un identifiant inconnu n'est jamais remplacé
+silencieusement.
 
 **Limites**
 
-Ne couvre que les modèles déjà portés en composant TESPy ;
-les autres modèles du registre maison restent utilisables
-uniquement par le solveur maison.
+Ne couvre que les modèles enregistrés dans
+``TESPY_EJECTOR_COMPONENTS`` ; les autres modèles du registre
+maison restent utilisables uniquement par le solveur maison.
 
 ## backend/r718_cycles/criteria/core.py
 
@@ -819,6 +844,85 @@ compresseur 2 est une vapeur saturée (évaluée par (P, x=1)).
 Le puits externe n'est pas modélisé (ni débit ni température variable) ;
 l'échangeur est réduit à sa température de sortie imposée.
 
+## backend/r718_cycles/cycles_tespy/c1_precompression.py
+
+### `run_c1_valve_tespy`
+
+**Hypothèses**
+
+Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
+condenseur en liquide saturé (T_cond, x=0) ; pr=1 sur les
+échangeurs ; fluide eau pur (R718) ; énergies cinétique et
+potentielle négligées (composants TESPy standards) ; primaire
+pompé depuis le condenseur avec pump_pr>1 (montée imposée par
+le paramètre, pas par une courbe de pompe) ; aucune perte entre
+éjecteur et séparateur ; réseau en unités SI ; résolution au
+débit de référence de 1 kg/s puis échelle linéaire (le réseau
+n'a aucun composant dimensionné — même protocole que
+``simple_stage_ref``).
+
+**Limites**
+
+Spike : non enregistré dans TOPOLOGIES, pas exposé par l'API.
+Variante V1 uniquement — ni la variante repompage (V2) ni la
+spécification directe de p_d ne sont couvertes ici. En V1, p_d
+est un résultat du réseau : le test de seuils « à rapport de
+pression 1,3 » ne s'applique qu'à V2 (arbitrage C1/D2). Pas de
+valeurs initiales dédiées (à venir) ; les points d'état ne sont
+pas exposés dans le résultat.
+
+## backend/r718_cycles/cycles_tespy/c1_return_pump.py
+
+### `build_c1_return_pump_network`
+
+**Hypothèses**
+
+Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
+condenseur en liquide saturé (T_cond, x=0) ; pr=1 sur les
+échangeurs ; fluide eau pur (R718) ; énergies cinétique et
+potentielle négligées (composants TESPy standards) ; résolution
+au débit secondaire de référence 1 kg/s puis échelle linéaire
+(réseau intensif, aucun composant dimensionné).
+
+**Limites**
+
+Variante V2 uniquement (V1 reste dans ``c1_precompression.py``
+comme référence de parité) ; valeurs initiales TESPy simples
+sans amorçage dédié ; en V2 ``p_d`` doit rester strictement
+compris entre ``p_evap`` et ``p_cond`` pour que le compresseur
+et la pompe de retour travaillent dans le sens physique.
+
+### `run_c1_return_pump_tespy`
+
+**Hypothèses**
+
+Mêmes hypothèses physiques que ``build_c1_return_pump_network`` ;
+valeurs initiales TESPy simples (sans stratégie d'amorçage
+dédiée) ; aucune comparaison du COP à des seuils externes.
+
+**Limites**
+
+Spike non enregistré dans TOPOLOGIES ni exposé par l'API. Les
+valeurs initiales simples peuvent échouer à converger près des
+limites de domaine ou à fort rapport ``p_d / p_evap`` (mesuré
+et retourné honnêtement en ``not_converged``, valeurs initiales
+dédiées à traiter ultérieurement).
+
+## backend/r718_cycles/cycles_tespy/fd_steps.py
+
+### `set_mass_flow_fd_step`
+
+**Hypothèses**
+
+Toutes les connexions du réseau exposent un conteneur ``m`` de
+type paramètre de connexion TESPy (cas de tout réseau ajouté
+avec ``add_conns``).
+
+**Limites**
+
+Ne s'applique pas aux pas de pression ni d'enthalpie ; ne
+change pas les valeurs initiales ni les tolérances du solveur.
+
 ## backend/r718_cycles/cycles_tespy/simple_stage_ref.py
 
 ### `run_simple_stage_tespy`
@@ -829,12 +933,23 @@ Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
 condenseur en liquide saturé (T_cond, x=0) ; rapports de
 pression des échangeurs pr=1 (aucune perte de pression) ;
 réseau TESPy en unités SI ; énergies cinétique/potentielle
-négligées (composants TESPy standards).
+négligées (composants TESPy standards) ; résolution au débit
+de référence de 1 kg/s puis mise à l'échelle linéaire des
+débits et puissances vers Q_evap_W (le réseau partage le pas
+de différences finies commun du paquet).
 
 **Limites**
 
 Spike P1 isolé : non enregistré dans TOPOLOGIES, pas exposé
 par l'API. Un seul étage, rendement constant, sans carte.
+Validité de l'échelle linéaire : elle repose sur l'absence de
+composant dépendant de la taille dans le réseau — aucune
+géométrie n'est dimensionnée (ni diamètre de perte de charge,
+ni surface d'échange imposée) et les équations TESPy sont
+intensives, donc COP et points d'état sont indépendants du
+débit absolu. Dès qu'un composant dimensionné serait ajouté,
+la mise à l'échelle linéaire des débits et puissances cesserait
+d'être exacte et devrait être revue.
 
 ## backend/r718_cycles/graphs.py
 

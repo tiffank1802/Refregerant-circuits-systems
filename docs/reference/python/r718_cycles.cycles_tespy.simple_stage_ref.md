@@ -17,9 +17,11 @@ Résout le cycle simple de référence avec un réseau TESPy.
 
 Construire le Network TESPy du cycle à un étage, imposer les
 spécifications (vapeur saturée en sortie d'évaporateur, liquide
-saturé en sortie de condenseur, chaleur évaporée imposée,
-rendement isentropique du compresseur) et résoudre par le
-solveur TESPy, sans aucun calcul de cycle maison.
+saturé en sortie de condenseur, débit de référence en entrée
+de cycle, rendement isentropique du compresseur), résoudre par
+le solveur TESPy sans aucun calcul de cycle maison, puis mettre
+débits et puissances à l'échelle linéaire de la capacité
+demandée.
 
 **Entrées (unités)**
 
@@ -32,7 +34,7 @@ params : eta_is (1, requis, dans (0, 1], sans défaut).
 
 | Nom | Unité | Description |
 |---|---|---|
-| TespyReferenceResult | SI | COP électrique, puissance du compresseur (W), chaleur rejetée au condenseur (W, négative côté composant TESPy, rendue positive ici), débit massique (kg/s), quatre points d'état (K, Pa, J/kg, J/kg/K, titre). |
+| TespyReferenceResult | SI | COP électrique, puissance du compresseur (W), chaleur rejetée au condenseur (W, négative côté composant TESPy, rendue positive ici), débit massique (kg/s), quatre points d'état (K, Pa, J/kg, J/kg/K, titre). Débits et puissances sont les valeurs de référence multipliées par le facteur ``Q_evap_W / Q_ref`` (linéaire en capacité) ; le COP, lui, est intensif. |
 
 **Équations**
 
@@ -49,12 +51,23 @@ Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
 condenseur en liquide saturé (T_cond, x=0) ; rapports de
 pression des échangeurs pr=1 (aucune perte de pression) ;
 réseau TESPy en unités SI ; énergies cinétique/potentielle
-négligées (composants TESPy standards).
+négligées (composants TESPy standards) ; résolution au débit
+de référence de 1 kg/s puis mise à l'échelle linéaire des
+débits et puissances vers Q_evap_W (le réseau partage le pas
+de différences finies commun du paquet).
 
 **Limites**
 
 Spike P1 isolé : non enregistré dans TOPOLOGIES, pas exposé
 par l'API. Un seul étage, rendement constant, sans carte.
+Validité de l'échelle linéaire : elle repose sur l'absence de
+composant dépendant de la taille dans le réseau — aucune
+géométrie n'est dimensionnée (ni diamètre de perte de charge,
+ni surface d'échange imposée) et les équations TESPy sont
+intensives, donc COP et points d'état sont indépendants du
+débit absolu. Dès qu'un composant dimensionné serait ajouté,
+la mise à l'échelle linéaire des débits et puissances cesserait
+d'être exacte et devrait être revue.
 
 **Statuts**
 

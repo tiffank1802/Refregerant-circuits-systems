@@ -20,6 +20,16 @@ Paramètres requis : eta_is (1, sans défaut), comme le cycle maison.
 Conditions : T_evap_K, T_cond_K (K), Q_evap_W (W), en unités SI ;
 le réseau TESPy est configuré dans les mêmes unités SI
 (Network.units.set_defaults en K, Pa, J/kg, W, kg/s).
+
+Résolution : le réseau est résolu à un débit de référence de 1 kg/s
+(imposé en entrée de cycle), puis les débits et les puissances sont
+mis à l'échelle linéaire vers la capacité demandée Q_evap_W. Cette
+linéarité n'est valable que parce qu'aucun composant du réseau n'est
+dépendant de la taille (aucune géométrie dimensionnée : ni diamètre
+de perte de charge, ni surface d'échange imposée) ; les équations
+TESPy étant intensives, COP et points d'état ne dépendent pas du débit
+absolu. Voir aussi ``r718_cycles.cycles_tespy.fd_steps`` (pas de
+différences finies commun).
 """
 
 from __future__ import annotations
@@ -33,12 +43,16 @@ from tespy.components import Compressor, CycleCloser, SimpleHeatExchanger, Valve
 from tespy.connections import Connection
 from tespy.networks import Network
 
+from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
 from r718_cycles.types import Conditions, Status
 
 TOPOLOGY_ID = "simple_stage_tespy_ref"
 
 # Température du point triple de l'eau [K] ; en dessous, pas de liquide.
 TRIPLE_POINT_K = 273.16
+
+# Débit de référence imposé en entrée de cycle avant mise à l'échelle [kg/s].
+DEBIT_REFERENCE_KG_PER_S = 1.0
 
 
 @dataclass(frozen=True)
@@ -88,9 +102,11 @@ def run_simple_stage_tespy(
     Rôle :
         Construire le Network TESPy du cycle à un étage, imposer les
         spécifications (vapeur saturée en sortie d'évaporateur, liquide
-        saturé en sortie de condenseur, chaleur évaporée imposée,
-        rendement isentropique du compresseur) et résoudre par le
-        solveur TESPy, sans aucun calcul de cycle maison.
+        saturé en sortie de condenseur, débit de référence en entrée
+        de cycle, rendement isentropique du compresseur), résoudre par
+        le solveur TESPy sans aucun calcul de cycle maison, puis mettre
+        débits et puissances à l'échelle linéaire de la capacité
+        demandée.
 
     Entrées (unités) :
         conditions (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
@@ -101,6 +117,9 @@ def run_simple_stage_tespy(
         compresseur (W), chaleur rejetée au condenseur (W, négative
         côté composant TESPy, rendue positive ici), débit massique
         (kg/s), quatre points d'état (K, Pa, J/kg, J/kg/K, titre).
+        Débits et puissances sont les valeurs de référence multipliées
+        par le facteur ``Q_evap_W / Q_ref`` (linéaire en capacité) ;
+        le COP, lui, est intensif.
 
     Équations :
         Celles des composants TESPy : bilans masse/énergie de chaque
@@ -113,11 +132,22 @@ def run_simple_stage_tespy(
         condenseur en liquide saturé (T_cond, x=0) ; rapports de
         pression des échangeurs pr=1 (aucune perte de pression) ;
         réseau TESPy en unités SI ; énergies cinétique/potentielle
-        négligées (composants TESPy standards).
+        négligées (composants TESPy standards) ; résolution au débit
+        de référence de 1 kg/s puis mise à l'échelle linéaire des
+        débits et puissances vers Q_evap_W (le réseau partage le pas
+        de différences finies commun du paquet).
 
     Limites :
         Spike P1 isolé : non enregistré dans TOPOLOGIES, pas exposé
         par l'API. Un seul étage, rendement constant, sans carte.
+        Validité de l'échelle linéaire : elle repose sur l'absence de
+        composant dépendant de la taille dans le réseau — aucune
+        géométrie n'est dimensionnée (ni diamètre de perte de charge,
+        ni surface d'échange imposée) et les équations TESPy sont
+        intensives, donc COP et points d'état sont indépendants du
+        débit absolu. Dès qu'un composant dimensionné serait ajouté,
+        la mise à l'échelle linéaire des débits et puissances cesserait
+        d'être exacte et devrait être revue.
 
     Statuts :
         infeasible si eta_is manque ou hors (0, 1], si Q_evap <= 0 ou
@@ -179,13 +209,18 @@ def run_simple_stage_tespy(
     cond_outlet = Connection(condenser, "out1", valve, "in1", label="3")
     after_valve = Connection(valve, "out1", closer, "in1", label="4b")
     network.add_conns(ev_inlet, ev_outlet, comp_outlet, cond_outlet, after_valve)
+    # Pas de différences finies commun à toutes les constructions du dépôt.
+    set_mass_flow_fd_step(network)
 
     ev_outlet.set_attr(T=conditions.T_evap_K, x=1.0, fluid={"water": 1.0})
     cond_outlet.set_attr(T=conditions.T_cond_K, x=0.0)
     compressor.set_attr(eta_s=eta_is)
+    # Résolution au débit de référence : la capacité demandée n'est
+    # atteinte qu'après coup, par échelle linéaire des débits/puissances.
+    ev_inlet.set_attr(m=DEBIT_REFERENCE_KG_PER_S)
     # pr=1 : aucune perte de pression (même hypothèse que le cycle maison) ;
     # sans ce réglage, un niveau de pression reste libre (sous-déterminé).
-    evaporator.set_attr(pr=1.0, Q=conditions.Q_evap_W)
+    evaporator.set_attr(pr=1.0)
     condenser.set_attr(pr=1.0)
 
     try:
@@ -206,15 +241,22 @@ def run_simple_stage_tespy(
             x=float(conn.x.val) if conn.x.val is not None else None,
         )
 
-    power = float(compressor.P.val)
-    q_evap = float(evaporator.Q.val)
+    # Échelle linéaire : le réseau a été résolu au débit de référence,
+    # débits et puissances sont proportionnels à la capacité demandée.
+    q_ref = float(evaporator.Q.val)
+    if not math.isfinite(q_ref) or q_ref <= 0.0:
+        return _failure(
+            "not_converged", "reference evaporator duty is not a positive finite number"
+        )
+    capacity_scale = conditions.Q_evap_W / q_ref
+    power = float(compressor.P.val) * capacity_scale
     return TespyReferenceResult(
         status="ok",
         reason=None,
-        cop=q_evap / power,
+        cop=conditions.Q_evap_W / power,
         electric_power_W=power,
-        condenser_duty_W=abs(float(condenser.Q.val)),
-        mass_flow_kg_per_s=float(ev_outlet.m.val),
+        condenser_duty_W=abs(float(condenser.Q.val)) * capacity_scale,
+        mass_flow_kg_per_s=float(ev_outlet.m.val) * capacity_scale,
         state_points=(
             _point(1, "evap_outlet", ev_outlet),
             _point(2, "comp1_discharge", comp_outlet),

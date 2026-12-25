@@ -23,8 +23,11 @@ Hypothèses :
     de CoolProp n'est fait dans ce paquet.
 
 Limites :
-    Spike P1 : seul le cycle de référence simple est présent ; aucun
-    enregistrement dans TOPOLOGIES tant que la phase du registre n'est pas validée.
+    Spike : le cycle de référence simple, le cycle C1 en pré-compression
+    avec retour par détente (V1) et le cycle C1 en pré-compression avec
+    retour par repompage vers le condenseur (V2) sont présents ; aucun
+    enregistrement dans TOPOLOGIES tant que la phase du registre n'est
+    pas validée.
 
 Statuts :
     Sans objet à ce niveau (voir chaque fonction de cycle).
