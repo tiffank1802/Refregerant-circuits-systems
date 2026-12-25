@@ -37,6 +37,9 @@ from r718_cycles.cycles.two_stage_intercooler import (
     SINK_WARNING,
     ZERO_DUTY_TOL_K,
 )
+from r718_cycles.cycles_tespy.intercooler_common import (
+    intercooler_outlet_saturated,
+)
 from r718_cycles.cycles_tespy.two_stage_intercooler_ref import (
     run_two_stage_intercooler_tespy,
 )
@@ -203,7 +206,7 @@ def run_two_stage_intercooler_tespy_cycle(
             "P_int_Pa": p_int,
             "T_int_out_K": t_int_out,
         },
-        intercooler_outlet_saturated=abs(t_int_out - t_sat_int) <= SATURATION_TOL_K,
+        saturation_tol_K=SATURATION_TOL_K,
     )
     if res.status != "ok":
         return fail(res.status, res.reason or "TESPy two_stage_intercooler failed")
@@ -216,7 +219,7 @@ def run_two_stage_intercooler_tespy_cycle(
     # sortie d'échangeur ne l'est que dans la bande de saturation
     # que la maison traite en vapeur saturée.
     x_restore: dict[int, float] = {1: 1.0, 5: 0.0}
-    if abs(t_int_out - t_sat_int) <= SATURATION_TOL_K:
+    if intercooler_outlet_saturated(t_int_out, p_int, SATURATION_TOL_K):
         x_restore[3] = 1.0
     points = []
     for sp in res.state_points:

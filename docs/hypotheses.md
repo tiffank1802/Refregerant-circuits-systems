@@ -823,6 +823,42 @@ aucun avertissement de puits, duty total None).
 Même température de sortie pour tous les échangeurs ; puits externe
 non modélisé ; pressions intermédiaires non optimisées.
 
+## backend/r718_cycles/cycles/n_stage_intercooler_tespy.py
+
+### `run_n_stage_intercooler_tespy_cycle`
+
+**Hypothèses**
+
+Celles du cycle maison (sorties saturées aux échangeurs,
+aucune perte de pression, température de sortie commune
+imposée) ; les contrôles de bornes dépendant d'états
+(températures de refoulement par étage pour les limites de
+saturation et de refroidissement nul) sont répliqués à
+l'identique de la maison avant la résolution réseau ;
+conversion des états convergés par
+``DEFAULT_BACKEND.state("P", p, "H", h)`` avec titres saturés
+restaurés sur les rôles saturés (évaporateur, condenseur, et
+toute sortie d'échangeur dans la bande de saturation de la
+maison, hors refroidissement nul) ; le solveur maison demeure
+l'implémentation de référence de parité.
+
+**Limites**
+
+Rendement constant sans carte ; l'échelle linéaire cesse
+d'être exacte dès qu'un composant dimensionné entre dans le
+réseau ; le backend de propriétés personnalisé du cycle
+maison n'est pas applicable (TESPy impose son fluide eau).
+Bande de saturation : dans la tolérance maison autour de
+chaque ``Tsat(P_k)``, la sortie d'échangeur correspondante est
+imposée au réseau en vapeur saturée (x=1) plutôt qu'en
+température — traitement commun du module
+``cycles_tespy/intercooler_common.py`` (la spécification en
+température y fait échouer le solveur TESPy, mesuré, et juste
+sous Tsat décrirait un liquide aspiré là où la maison construit
+une vapeur saturée) ; la garde d'aspiration du même module
+rejette en outre toute solution convergée à aspiration non
+vapeur, sans nombre ; aucun repli sur le solveur maison.
+
 ## backend/r718_cycles/cycles/open_base.py
 
 ### `run_open_base`
@@ -1114,6 +1150,84 @@ avec ``add_conns``).
 
 Ne s'applique pas aux pas de pression ni d'enthalpie ; ne
 change pas les valeurs initiales ni les tolérances du solveur.
+
+## backend/r718_cycles/cycles_tespy/intercooler_common.py
+
+### `intercooler_outlet_saturated`
+
+**Hypothèses**
+
+Même tolérance que la maison, fournie par l'appelant ; aucun
+état n'est construit ici.
+
+**Limites**
+
+Voir le module : la bande existe parce que la spécification
+TESPy en température y échoue ou y décrirait un liquide
+aspiré (mesuré).
+
+### `set_intercooler_outlet_spec`
+
+**Hypothèses**
+
+L'échangeur amont porte ``pr=1``, de sorte que la branche
+saturée hérite bien de ``p_int_Pa`` ; la pression de la
+connexion n'est pas réimposée ici.
+
+**Limites**
+
+Voir le module : hors bande, une consigne sous ``Tsat`` décrirait
+un liquide aspiré côté réseau comme côté maison rejette
+(infeasible) ; dans la bande, seule la branche ``x=1`` décrit
+l'état maison.
+
+### `liquid_compressor_inlet`
+
+**Hypothèses**
+
+Le titre TESPy d'une aspiration surchauffée vaut 1 (et non
+``> 1``) : le critère vapeur est donc ``x`` au voisinage de 1
+par le bas, jamais au-dessus.
+
+**Limites**
+
+La garde ne distingue pas les branches fautives à aspiration
+restée vapeur (autres erreurs de convergence) ; elle ne couvre
+que l'aspiration de liquide, seul mode fautif mesuré sur ces
+réseaux. Elle ne remplace ni la bande de saturation (qui
+évite la branche fautive en specifiant la vapeur saturée) ni
+les bornes de faisabilité des enveloppes.
+
+## backend/r718_cycles/cycles_tespy/n_stage_intercooler_ref.py
+
+### `run_n_stage_intercooler_tespy`
+
+**Hypothèses**
+
+Sortie évaporateur en vapeur saturée (T_evap, x=1) ; sortie
+condenseur en liquide saturé (T_cond, x=0) ; pressions
+intermédiaires imposées (aucune perte dans les échangeurs,
+pr=1) ; sortie de chaque échangeur imposée à la température
+commune T_int_out_K, chaleur rejetée hors boucle ; réseau
+TESPy en unités SI ; énergies cinétique/potentielle
+négligées ; résolution au débit de référence de 1 kg/s puis
+échelle linéaire (le réseau partage le pas de différences
+finies commun du paquet).
+
+**Limites**
+
+Construction interne du solveur TESPy : le résultat est
+converti en ``Result`` uniforme par l'enveloppe
+``cycles/n_stage_intercooler_tespy.py`` enregistrée dans
+TOPOLOGIES. Rendement constant sans carte ; validité de
+l'échelle linéaire limitée à l'absence de composant
+dimensionné dans le réseau (même remarque que les autres
+constructions du paquet). Aucune borne haute sur N ici (la
+maison n'en impose pas ; la couche API borne les ressources).
+Les bornes fines de faisabilité (pressions strictement entre
+les saturations, T_int_out entre chaque Tsat(P_k) et chaque
+température de refoulement) relèvent de l'enveloppe, qui
+applique la même politique que la maison.
 
 ## backend/r718_cycles/cycles_tespy/simple_stage_ref.py
 

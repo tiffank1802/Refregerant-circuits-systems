@@ -18,6 +18,7 @@ from r718_cycles.cycles.ejector_expansion import run_ejector_expansion
 from r718_cycles.cycles.ejector_expansion_tespy import run_ejector_expansion_tespy_cycle
 from r718_cycles.cycles.n_stage_flash import run_n_stage_flash
 from r718_cycles.cycles.n_stage_intercooler import run_n_stage_intercooler
+from r718_cycles.cycles.n_stage_intercooler_tespy import run_n_stage_intercooler_tespy_cycle
 from r718_cycles.cycles.open_base import run_open_base
 from r718_cycles.cycles.open_ejector_evap import run_open_ejector_evap
 from r718_cycles.cycles.open_ejector_evap_cond import run_open_ejector_evap_cond
@@ -40,6 +41,7 @@ __all__ = [
     "run_ejector_expansion_tespy_cycle",
     "run_n_stage_flash",
     "run_n_stage_intercooler",
+    "run_n_stage_intercooler_tespy_cycle",
     "run_open_base",
     "run_open_ejector_evap",
     "run_open_ejector_evap_cond",

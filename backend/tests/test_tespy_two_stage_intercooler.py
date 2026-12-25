@@ -93,11 +93,39 @@ def test_spike_saturated_outlet_branch() -> None:
     assert plain.status == "not_converged"  # mesuré sur TESPy 0.12.4
     assert plain.cop is None and plain.state_points == ()
     branched = run_two_stage_intercooler_tespy(
-        cond, params, intercooler_outlet_saturated=True
+        cond, params, saturation_tol_K=1e-6
     )
     assert branched.status == "ok", branched.reason
     assert branched.state_points[2].role == "intercooler1_outlet"
     assert branched.state_points[2].T_K == pytest.approx(t_sat, abs=1e-4)
+
+
+def test_spike_liquid_suction_guard() -> None:
+    """Garde post-résolution : une aspiration liquide n'est jamais rendue.
+
+    Sans bande de saturation (spécification pure en température),
+    TESPy converge vers une branche d'aspiration du second
+    compresseur en liquide (x≈0, COP mesuré 9,08 contre 4,40) pour une
+    consigne 5e-7 K sous Tsat(P_int) — à l'intérieur de la tolérance
+    maison. La garde du helper commun rejette la solution :
+    ``not_converged``, aucun nombre, points vides. Mesuré sur TESPy
+    0.12.4 ; avec la bande, la même consigne résout en vapeur saturée.
+    """
+    cond = Conditions.from_celsius(t_evap_c=5.0, t_cond_c=45.0, q_evap_w=1000.0)
+    p_int = _geom_pint(cond)
+    t_sat = DEFAULT_BACKEND.saturation_temperature(p_int)
+    params = {"eta_is": ETA, "P_int_Pa": p_int, "T_int_out_K": t_sat - 5e-7}
+    rejected = run_two_stage_intercooler_tespy(cond, params)
+    assert rejected.status == "not_converged"
+    assert rejected.reason is not None and "liquid suction" in rejected.reason
+    assert rejected.cop is None and rejected.state_points == ()
+    assert rejected.electric_power_W is None
+    assert rejected.condenser_duty_W is None
+    assert rejected.intercooler_duty_W is None
+    assert rejected.mass_flow_kg_per_s is None
+    accepted = run_two_stage_intercooler_tespy(cond, params, saturation_tol_K=1e-6)
+    assert accepted.status == "ok", accepted.reason
+    assert accepted.state_points[2].x == 1.0
 
 
 def test_registry_serves_tespy_wrapper() -> None:

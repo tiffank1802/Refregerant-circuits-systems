@@ -7,7 +7,7 @@ Module : `backend/r718_cycles/cycles_tespy/two_stage_intercooler_ref.py`
 
 Résultat du réseau TESPy deux-étages : nombres seulement si ok.
 
-## `def run_two_stage_intercooler_tespy(conditions: Conditions, params: Mapping[str, float], *, intercooler_outlet_saturated: bool = False) -> TespyTwoStageResult`
+## `def run_two_stage_intercooler_tespy(conditions: Conditions, params: Mapping[str, float], *, saturation_tol_K: float | None = None) -> TespyTwoStageResult`
 
 Résout le deux-étages à échangeur fermé avec un réseau TESPy.
 
@@ -27,10 +27,12 @@ linéaire de la capacité demandée.
 conditions (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
 params : eta_is (1, requis, dans (0, 1], sans défaut),
 P_int_Pa (Pa, requis, fini strictement positif),
-T_int_out_K (K, requis, fini) ; ``intercooler_outlet_saturated``
-(booléen, défaut False) : impose la sortie d'échangeur en
-vapeur saturée (x=1, pression venue de l'amont) plutôt qu'en
-température — branche limite de saturation du cycle maison.
+T_int_out_K (K, requis, fini) ; ``saturation_tol_K`` (K,
+défaut None) : demi-largeur de la bande de saturation
+autour de ``Tsat(P_int_Pa)`` traitée par le helper commun
+``intercooler_common`` (vapeur saturée imposée dans la
+bande) ; ``None`` impose la température telle quelle
+(spécification pure, branche limite mesurée du solveur).
 ```
 
 **Sorties (unités)**
@@ -81,7 +83,10 @@ infeasible si un paramètre requis manque, si eta_is est hors
 T_int_out_K est non finie, si Q_evap <= 0 ou si
 T_cond <= T_evap ; out_of_domain si T_evap est sous le point
 triple ; not_converged si le solveur TESPy échoue ou ne
-converge pas (raison = message TESPy, aucun nombre).
+converge pas, ou si une aspiration de compresseur n'est
+pas de la vapeur après résolution (garde commune du
+module ``intercooler_common`` ; raison explicite, aucun
+nombre).
 Les types faux des paramètres lèvent TypeError.
 
 **Références**

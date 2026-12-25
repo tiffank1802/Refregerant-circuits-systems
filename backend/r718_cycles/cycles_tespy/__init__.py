@@ -32,8 +32,11 @@ Limites :
     ``cycles/ejector_expansion_tespy.py`` adossée au réseau V1, et
     ``two_stage_intercooler`` par l'enveloppe
     ``cycles/two_stage_intercooler_tespy.py`` adossée au réseau
-    ``two_stage_intercooler_ref`` ; les fonctions de ce sous-paquet
-    restent des constructions internes.
+    ``two_stage_intercooler_ref`` et ``n_stage_intercooler`` par
+    l'enveloppe ``cycles/n_stage_intercooler_tespy.py`` adossée au
+    réseau ``n_stage_intercooler_ref`` (traitement commun des
+    échangeurs fermés : ``intercooler_common``) ; les fonctions de
+    ce sous-paquet restent des constructions internes.
 
 Statuts :
     Sans objet à ce niveau (voir chaque fonction de cycle).

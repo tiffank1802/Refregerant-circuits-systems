@@ -44,6 +44,7 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles.ejector_expansion_tespy` | [r718_cycles.cycles.ejector_expansion_tespy](r718_cycles.cycles.ejector_expansion_tespy.md) |
 | `r718_cycles.cycles.n_stage_flash` | [r718_cycles.cycles.n_stage_flash](r718_cycles.cycles.n_stage_flash.md) |
 | `r718_cycles.cycles.n_stage_intercooler` | [r718_cycles.cycles.n_stage_intercooler](r718_cycles.cycles.n_stage_intercooler.md) |
+| `r718_cycles.cycles.n_stage_intercooler_tespy` | [r718_cycles.cycles.n_stage_intercooler_tespy](r718_cycles.cycles.n_stage_intercooler_tespy.md) |
 | `r718_cycles.cycles.open_base` | [r718_cycles.cycles.open_base](r718_cycles.cycles.open_base.md) |
 | `r718_cycles.cycles.open_ejector_evap` | [r718_cycles.cycles.open_ejector_evap](r718_cycles.cycles.open_ejector_evap.md) |
 | `r718_cycles.cycles.open_ejector_evap_cond` | [r718_cycles.cycles.open_ejector_evap_cond](r718_cycles.cycles.open_ejector_evap_cond.md) |
@@ -59,6 +60,8 @@ Pages générées depuis le code par `scripts/gen_python_reference.py` : signatu
 | `r718_cycles.cycles_tespy.c1_return_pump` | [r718_cycles.cycles_tespy.c1_return_pump](r718_cycles.cycles_tespy.c1_return_pump.md) |
 | `r718_cycles.cycles_tespy.c1_states` | [r718_cycles.cycles_tespy.c1_states](r718_cycles.cycles_tespy.c1_states.md) |
 | `r718_cycles.cycles_tespy.fd_steps` | [r718_cycles.cycles_tespy.fd_steps](r718_cycles.cycles_tespy.fd_steps.md) |
+| `r718_cycles.cycles_tespy.intercooler_common` | [r718_cycles.cycles_tespy.intercooler_common](r718_cycles.cycles_tespy.intercooler_common.md) |
+| `r718_cycles.cycles_tespy.n_stage_intercooler_ref` | [r718_cycles.cycles_tespy.n_stage_intercooler_ref](r718_cycles.cycles_tespy.n_stage_intercooler_ref.md) |
 | `r718_cycles.cycles_tespy.simple_stage_ref` | [r718_cycles.cycles_tespy.simple_stage_ref](r718_cycles.cycles_tespy.simple_stage_ref.md) |
 | `r718_cycles.cycles_tespy.two_stage_intercooler_ref` | [r718_cycles.cycles_tespy.two_stage_intercooler_ref](r718_cycles.cycles_tespy.two_stage_intercooler_ref.md) |
 | `r718_cycles.graphs` | [r718_cycles.graphs](r718_cycles.graphs.md) |

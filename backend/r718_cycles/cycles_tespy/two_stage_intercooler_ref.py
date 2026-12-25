@@ -43,6 +43,10 @@ from tespy.connections import Connection
 from tespy.networks import Network
 
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
+from r718_cycles.cycles_tespy.intercooler_common import (
+    liquid_compressor_inlet,
+    set_intercooler_outlet_spec,
+)
 from r718_cycles.cycles_tespy.simple_stage_ref import TespyStatePoint
 from r718_cycles.types import Conditions, Status
 
@@ -87,7 +91,7 @@ def run_two_stage_intercooler_tespy(
     conditions: Conditions,
     params: Mapping[str, float],
     *,
-    intercooler_outlet_saturated: bool = False,
+    saturation_tol_K: float | None = None,
 ) -> TespyTwoStageResult:
     """Résout le deux-étages à échangeur fermé avec un réseau TESPy.
 
@@ -106,10 +110,12 @@ def run_two_stage_intercooler_tespy(
         conditions (T_evap_K, T_cond_K en K ; Q_evap_W en W) ;
         params : eta_is (1, requis, dans (0, 1], sans défaut),
         P_int_Pa (Pa, requis, fini strictement positif),
-        T_int_out_K (K, requis, fini) ; ``intercooler_outlet_saturated``
-        (booléen, défaut False) : impose la sortie d'échangeur en
-        vapeur saturée (x=1, pression venue de l'amont) plutôt qu'en
-        température — branche limite de saturation du cycle maison.
+        T_int_out_K (K, requis, fini) ; ``saturation_tol_K`` (K,
+        défaut None) : demi-largeur de la bande de saturation
+        autour de ``Tsat(P_int_Pa)`` traitée par le helper commun
+        ``intercooler_common`` (vapeur saturée imposée dans la
+        bande) ; ``None`` impose la température telle quelle
+        (spécification pure, branche limite mesurée du solveur).
 
     Sorties (unités) :
         TespyTwoStageResult (SI) : COP électrique, puissance totale
@@ -156,7 +162,10 @@ def run_two_stage_intercooler_tespy(
         T_int_out_K est non finie, si Q_evap <= 0 ou si
         T_cond <= T_evap ; out_of_domain si T_evap est sous le point
         triple ; not_converged si le solveur TESPy échoue ou ne
-        converge pas (raison = message TESPy, aucun nombre).
+        converge pas, ou si une aspiration de compresseur n'est
+        pas de la vapeur après résolution (garde commune du
+        module ``intercooler_common`` ; raison explicite, aucun
+        nombre).
         Les types faux des paramètres lèvent TypeError.
 
     Références :
@@ -237,16 +246,19 @@ def run_two_stage_intercooler_tespy(
     ev_outlet.set_attr(T=conditions.T_evap_K, x=1.0, fluid={"water": 1.0})
     cond_outlet.set_attr(T=conditions.T_cond_K, x=0.0)
     # Pression intermédiaire imposée en sortie du compresseur 1 et
-    # température de sortie d'échangeur imposée (paramètres maison).
-    # Branche limite : en saturation exacte, la spécification en
+    # sortie d'échangeur imposée (paramètres maison). La bande de
+    # saturation est traitée par le helper commun des échangeurs
+    # fermés : en saturation exacte, la spécification en
     # température fait échouer le solveur TESPy (mesuré, « bad input
-    # for other ») ; on impose alors x=1, la pression venant de
-    # l'amont par pr=1 — l'état que la maison construit en (P, x=1).
+    # for other ») ; le helper impose alors x=1, la pression venant
+    # de l'amont par pr=1 — l'état que la maison construit en (P, x=1).
     comp1_outlet.set_attr(p=p_int)
-    if intercooler_outlet_saturated:
-        int_outlet.set_attr(x=1.0)
-    else:
+    if saturation_tol_K is None:
         int_outlet.set_attr(T=t_int_out)
+    else:
+        set_intercooler_outlet_spec(
+            int_outlet, t_out_K=t_int_out, p_int_Pa=p_int, tol_K=saturation_tol_K
+        )
     comp1.set_attr(eta_s=eta_is)
     comp2.set_attr(eta_s=eta_is)
     # Résolution au débit de référence : la capacité demandée n'est
@@ -294,6 +306,29 @@ def run_two_stage_intercooler_tespy(
     power = (powers[0] + powers[1]) * capacity_scale
     if power <= 0.0:
         return _failure("not_converged", "non-positive compressor power in solution")
+    points = (
+        _point(1, "evap_outlet", ev_outlet),
+        _point(2, "comp1_discharge", comp1_outlet),
+        _point(3, "intercooler1_outlet", int_outlet),
+        _point(4, "comp2_discharge", comp2_outlet),
+        _point(5, "cond_outlet", cond_outlet),
+        _point(6, "evap_inlet", after_valve),
+    )
+    # Garde post-résolution (helper commun) : une aspiration de
+    # compresseur liquide — branche fautive mesurée quand la sortie
+    # d'échangeur est spécifiée en température juste sous Tsat —
+    # rejette la solution entière, sans nombre.
+    bad_inlet = liquid_compressor_inlet(
+        points, frozenset({"evap_outlet", "intercooler1_outlet"})
+    )
+    if bad_inlet is not None:
+        comp_no = 1 if bad_inlet.role == "evap_outlet" else 2
+        return _failure(
+            "not_converged",
+            f"TESPy solution rejected: compressor-{comp_no} inlet at point "
+            f"{bad_inlet.id} is not vapour (x={bad_inlet.x!r}); "
+            "liquid suction after solve",
+        )
     return TespyTwoStageResult(
         status="ok",
         reason=None,
@@ -302,12 +337,5 @@ def run_two_stage_intercooler_tespy(
         condenser_duty_W=abs(powers[2]) * capacity_scale,
         intercooler_duty_W=-powers[3] * capacity_scale,
         mass_flow_kg_per_s=float(ev_outlet.m.val) * capacity_scale,
-        state_points=(
-            _point(1, "evap_outlet", ev_outlet),
-            _point(2, "comp1_discharge", comp1_outlet),
-            _point(3, "intercooler1_outlet", int_outlet),
-            _point(4, "comp2_discharge", comp2_outlet),
-            _point(5, "cond_outlet", cond_outlet),
-            _point(6, "evap_inlet", after_valve),
-        ),
+        state_points=points,
     )
