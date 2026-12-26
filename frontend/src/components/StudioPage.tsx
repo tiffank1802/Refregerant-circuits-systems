@@ -28,14 +28,17 @@ import {
   setConnectionSpecification,
   setFluidFraction,
   unitLabel,
+  CONDITION_TEMPLATES,
   type AnalysisSuggestion,
   type CatalogComponentEntry,
   type CatalogConnectionEntry,
   type CatalogPropertyEntry,
   type ModelAnalysisResponse,
   type ModelError,
+  type ModelConditions,
   type ModelJson,
   type ModelSelection,
+  type OwnedSpec,
   type ModelSolveResponse,
 } from "../state/modeler";
 import { circuitFromStudioModel } from "./circuit/adapters";
@@ -68,6 +71,8 @@ interface StudioNumberRowProps {
   prop: CatalogPropertyEntry;
   value: number | undefined;
   onSet(value: number | null): void;
+  /** Marqueur explicite (« conditions ») quand l'adaptateur backend possède la spec. */
+  badge?: string | undefined;
 }
 
 function StudioNumberRow({
@@ -76,11 +81,20 @@ function StudioNumberRow({
   prop,
   value,
   onSet,
+  badge,
 }: StudioNumberRowProps): React.JSX.Element {
   return (
     <div className="studio-field-row">
       <label className="studio-field-name" htmlFor={fieldId}>
         {name}
+        {badge !== undefined ? (
+          <span
+            className="studio-owned-badge"
+            title="Written by the Conditions block — the next Apply overwrites manual edits"
+          >
+            {badge}
+          </span>
+        ) : null}
       </label>
       <div className="of-field">
         <input
@@ -117,12 +131,14 @@ interface FluidEditorProps {
   composition: [string, number][];
   fluidList: string[] | null;
   onSetFluid(fluid: string, fraction: number | null): void;
+  badge?: string | undefined;
 }
 
 function FluidEditor({
   composition,
   fluidList,
   onSetFluid,
+  badge,
 }: FluidEditorProps): React.JSX.Element {
   const [newFluid, setNewFluid] = useState("");
   const [newFraction, setNewFraction] = useState("");
@@ -138,7 +154,17 @@ function FluidEditor({
         </datalist>
       ) : null}
       <div className="studio-fluid-head">
-        <span className="studio-field-name">fluid</span>
+        <span className="studio-field-name">
+          fluid
+          {badge !== undefined ? (
+            <span
+              className="studio-owned-badge"
+              title="Written by the Conditions block — the next Apply overwrites manual edits"
+            >
+              {badge}
+            </span>
+          ) : null}
+        </span>
         <span className="studio-field-bounds">composition (fractions)</span>
       </div>
       {composition.map(([fluid, fraction]) => (
@@ -294,6 +320,7 @@ interface ConnectionInspectorProps {
   errorCount: number;
   missingCount: number;
   fluidList: string[] | null;
+  owned: OwnedSpec[];
   onSpecification(name: string, value: number | null): void;
   onGuess(name: string, value: number | null): void;
   onFluid(fluid: string, fraction: number | null): void;
@@ -310,10 +337,14 @@ function ConnectionInspector({
   errorCount,
   missingCount,
   fluidList,
+  owned,
   onSpecification,
   onGuess,
   onFluid,
 }: ConnectionInspectorProps): React.JSX.Element {
+  const isOwned = (property: string): boolean =>
+    owned.some((entry) => entry.connection === connectionId && entry.property === property);
+  const anyOwnedHere = owned.some((entry) => entry.connection === connectionId);
   const stateCount = countSetStateProperties(
     { id: connectionId, from: { component: "", port: "" }, to: { component: "", port: "" }, specifications },
     entry?.state_properties,
@@ -346,6 +377,7 @@ function ConnectionInspector({
               prop.value_kind === "composition" ? (
                 <FluidEditor
                   key={name}
+                  badge={isOwned(name) ? "conditions" : undefined}
                   composition={fluidEntries({
                     id: connectionId,
                     from: { component: "", port: "" },
@@ -358,6 +390,7 @@ function ConnectionInspector({
               ) : (
                 <StudioNumberRow
                   key={name}
+                  badge={isOwned(name) ? "conditions" : undefined}
                   fieldId={`studio-spec-${connectionId}-${name}`}
                   name={name}
                   prop={prop}
@@ -370,6 +403,12 @@ function ConnectionInspector({
                 />
               ),
             )}
+            {anyOwnedHere ? (
+              <p className="studio-muted">
+                Specs badged <span className="studio-owned-badge">conditions</span> were written by
+                the Conditions block. Editing them is allowed — the next Apply overwrites them.
+              </p>
+            ) : null}
             {stateCount >= 2 ? (
               <p className="studio-warn">
                 {stateCount} state properties are set — a fluid state is fixed by two of them
@@ -452,6 +491,75 @@ function SuggestionGhostRow({
         ×
       </button>
     </div>
+  );
+}
+
+
+interface ConditionsPanelProps {
+  busy: boolean;
+  onApply(conditions: ModelConditions): void;
+}
+
+/** Bloc Conditions : T_evap/T_cond/Q_evap -> specs via l'adaptateur backend unique. */
+function ConditionsPanel({ busy, onApply }: ConditionsPanelProps): React.JSX.Element {
+  const [tEvapC, setTEvapC] = useState("10");
+  const [tCondC, setTCondC] = useState("45");
+  const [qKw, setQKw] = useState("1000");
+  const tEvap = parseNumberInput(tEvapC);
+  const tCond = parseNumberInput(tCondC);
+  const q = parseNumberInput(qKw);
+  const valid =
+    typeof tEvap === "number" && typeof tCond === "number" && typeof q === "number" && q > 0;
+  const field = (
+    id: string,
+    label: string,
+    unit: string,
+    raw: string,
+    set: (value: string) => void,
+  ): React.JSX.Element => (
+    <div className="studio-field-row">
+      <label className="studio-field-name" htmlFor={id}>
+        {label}
+      </label>
+      <div className="of-field">
+        <input
+          id={id}
+          type="number"
+          step="any"
+          value={raw}
+          onChange={(event) => set(event.target.value)}
+        />
+        <span className="of-field-unit">{unit}</span>
+      </div>
+    </div>
+  );
+  return (
+    <SetupBlock id="conditions" title="Conditions">
+      <p className="studio-muted">
+        Operating conditions mapped by the backend onto the model: saturated vapour out of the
+        evaporator, saturated liquid out of the condenser, mass flow for the requested duty.
+        Badged specs in the inspector belong to this block — Apply overwrites manual edits there.
+      </p>
+      {field("studio-cond-tevap", "T_evap", "°C", tEvapC, setTEvapC)}
+      {field("studio-cond-tcond", "T_cond", "°C", tCondC, setTCondC)}
+      {field("studio-cond-q", "Q_evap", "kW", qKw, setQKw)}
+      <button
+        type="button"
+        className="of-btn-primary studio-conditions-apply"
+        disabled={!valid || busy}
+        onClick={() => {
+          if (valid) {
+            onApply({
+              T_evap_K: (tEvap as number) + 273.15,
+              T_cond_K: (tCond as number) + 273.15,
+              Q_evap_W: (q as number) * 1000,
+            });
+          }
+        }}
+      >
+        Apply conditions
+      </button>
+    </SetupBlock>
   );
 }
 
@@ -665,6 +773,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [solveResult, setSolveResult] = useState<ModelSolveResponse | null>(null);
   const [analysis, setAnalysis] = useState<ModelAnalysisResponse | null>(null);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
+  const [conditionsOwned, setConditionsOwned] = useState<OwnedSpec[]>([]);
   const [bottomTab, setBottomTab] = useState<"results" | "profiles" | "sweep" | "ph" | "ts">("results");
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -678,6 +787,23 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     setSolveResult(null);
     setBanner(null);
     setDismissedSuggestions(new Set());
+    setConditionsOwned([]);
+  };
+
+  const runApplyConditions = (conditions: ModelConditions): void => {
+    if (model === null) return;
+    setBusy("conditions");
+    setBanner(null);
+    client
+      .applyConditions(model, conditions)
+      .then((applied) => {
+        editModel(applied.model);
+        setConditionsOwned(applied.owned);
+      })
+      .catch((error: unknown) =>
+        setBanner(error instanceof Error ? error.message : String(error)),
+      )
+      .finally(() => setBusy(null));
   };
 
   // Analyse structurelle (sans résolution) relancée à chaque édition du modèle.
@@ -1110,6 +1236,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                     ).length
               }
               fluidList={fluidList}
+              owned={conditionsOwned}
               onSpecification={(name, value) => {
                 if (model !== null) {
                   editModel(setConnectionSpecification(model, selectedConnection.id, name, value));
@@ -1136,6 +1263,10 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             </div>
           )}
           {model !== null ? (
+            <>
+            {model.name !== undefined && CONDITION_TEMPLATES.includes(model.name) ? (
+              <ConditionsPanel busy={busy === "conditions"} onApply={runApplyConditions} />
+            ) : null}
             <SetupBlock id="constraints" title="Constraints" badge={constraintBadge}>
               <ConstraintPanel
                 analysis={analysis}
@@ -1158,6 +1289,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 }
               />
             </SetupBlock>
+            </>
           ) : null}
           {model !== null ? (
             <SetupBlock id="performance" title="Performance">

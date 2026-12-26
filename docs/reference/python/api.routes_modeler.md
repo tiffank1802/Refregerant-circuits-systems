@@ -46,4 +46,8 @@ Poll one parametric sweep job (progress and per-point results).
 ## `def post_model_sweep_cancel(sweep_id: str) -> dict[str, Any]`
 
 Cancel a running parametric sweep job (cooperative, between points).
+
+## `def post_model_apply_conditions(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
+
+Map operating conditions onto model specifications (single adapter).
 <!-- GENERATED:end -->

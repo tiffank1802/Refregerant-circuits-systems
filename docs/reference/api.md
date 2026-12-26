@@ -17,10 +17,14 @@ Water (R718) refrigeration cycles: simulation, comparison criteria, circuit grap
 | GET | /api/v1/maps | Get Maps |
 | GET | /api/v1/maps/{name} | Get Map |
 | POST | /api/v1/model/analysis | Post Model Analysis |
+| POST | /api/v1/model/apply-conditions | Post Model Apply Conditions |
 | GET | /api/v1/model/catalog | Get Model Catalog |
 | POST | /api/v1/model/diagram | Post Model Diagram |
 | GET | /api/v1/model/fluids | Get Model Fluids |
 | POST | /api/v1/model/solve | Post Model Solve |
+| POST | /api/v1/model/sweep | Post Model Sweep |
+| GET | /api/v1/model/sweep/{sweep_id} | Get Model Sweep |
+| POST | /api/v1/model/sweep/{sweep_id}/cancel | Post Model Sweep Cancel |
 | GET | /api/v1/model/template/{name} | Get Model Template |
 | GET | /api/v1/model/templates | Get Model Templates |
 | POST | /api/v1/model/validate | Post Model Validate |
@@ -116,6 +120,21 @@ Corps de requête : JSON libre (requis)
 | 422 | Invalid request | ErrorResponse |
 | 504 | Computation exceeded the request timeout | ErrorResponse |
 
+### POST /api/v1/model/apply-conditions
+
+Post Model Apply Conditions
+
+Map operating conditions onto model specifications (single adapter).
+
+Corps de requête : JSON libre (requis)
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
 ### GET /api/v1/model/catalog
 
 Get Model Catalog
@@ -164,6 +183,51 @@ Post Model Solve
 Validate and solve a model JSON; result values only on status ok.
 
 Corps de requête : JSON libre (requis)
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
+### POST /api/v1/model/sweep
+
+Post Model Sweep
+
+Start a parametric sweep of one model input as a cancellable job.
+
+Corps de requête : JSON libre (requis)
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
+### GET /api/v1/model/sweep/{sweep_id}
+
+Get Model Sweep
+
+Poll one parametric sweep job (progress and per-point results).
+
+- Paramètre `sweep_id` (path, requis) : string
+
+| Code | Description | Schéma de réponse |
+|---|---|---|
+| 200 | Successful Response | object |
+| 404 | Unknown topology, preset or map | ErrorResponse |
+| 422 | Invalid request | ErrorResponse |
+| 504 | Computation exceeded the request timeout | ErrorResponse |
+
+### POST /api/v1/model/sweep/{sweep_id}/cancel
+
+Post Model Sweep Cancel
+
+Cancel a running parametric sweep job (cooperative, between points).
+
+- Paramètre `sweep_id` (path, requis) : string
 
 | Code | Description | Schéma de réponse |
 |---|---|---|

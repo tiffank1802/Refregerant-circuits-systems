@@ -98,6 +98,31 @@ export interface ModelJson {
   equations?: unknown;
 }
 
+
+/** Spécification écrite par l'adaptateur de conditions du backend. */
+export interface OwnedSpec {
+  connection: string;
+  property: string;
+}
+
+/** Conditions opératoires (unités SI : K, K, W) envoyées au backend. */
+export interface ModelConditions {
+  T_evap_K: number;
+  T_cond_K: number;
+  Q_evap_W: number;
+}
+
+export interface ApplyConditionsResponse {
+  model: ModelJson;
+  owned: OwnedSpec[];
+}
+
+/** Modèles livrés dotés d'un adaptateur de conditions backend. */
+export const CONDITION_TEMPLATES: readonly string[] = [
+  "simple_stage",
+  "simple_stage_power_connection",
+];
+
 export interface ModelError {
   kind: string;
   message: string;

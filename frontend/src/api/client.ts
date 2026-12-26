@@ -13,10 +13,12 @@
 
 import type { components } from "./generated";
 import type {
+  ApplyConditionsResponse,
   DiagramRequest,
   DiagramResponse,
   ModelAnalysisResponse,
   ModelCatalog,
+  ModelConditions,
   ModelJson,
   ModelSolveResponse,
   ModelValidateResponse,
@@ -53,6 +55,7 @@ export interface CycleClient {
   getModelTemplates(): Promise<{ templates: string[] }>;
   getModelTemplate(name: string): Promise<ModelJson>;
   getModelFluids(): Promise<{ fluids: string[] }>;
+  applyConditions(model: ModelJson, conditions: ModelConditions): Promise<ApplyConditionsResponse>;
   validateModel(model: ModelJson): Promise<ModelValidateResponse>;
   solveModel(model: ModelJson): Promise<ModelSolveResponse>;
   analyzeModel(model: ModelJson): Promise<ModelAnalysisResponse>;
@@ -147,6 +150,16 @@ export class ApiClient implements CycleClient {
 
   getModelFluids(): Promise<{ fluids: string[] }> {
     return this.request("GET", "/model/fluids") as Promise<{ fluids: string[] }>;
+  }
+
+  applyConditions(
+    model: ModelJson,
+    conditions: ModelConditions,
+  ): Promise<ApplyConditionsResponse> {
+    return this.request("POST", "/model/apply-conditions", {
+      model,
+      conditions,
+    }) as Promise<ApplyConditionsResponse>;
   }
 
   validateModel(model: ModelJson): Promise<ModelValidateResponse> {

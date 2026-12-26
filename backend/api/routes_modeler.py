@@ -37,6 +37,7 @@ from api.errors import ApiError
 from r718_cycles.modeler.analysis import analyze_model
 from r718_cycles.modeler.diagrams import diagram_data
 from r718_cycles.modeler.catalog import generate_catalog
+from r718_cycles.modeler.conditions import ConditionsError, apply_conditions
 from r718_cycles.modeler.json_model import case_model, solve_json_model
 from r718_cycles.modeler.sweep import (
     DEFAULT_TIME_BUDGET_S,
@@ -401,5 +402,37 @@ def post_model_sweep_cancel(sweep_id: str) -> dict[str, Any]:
     job = _find_sweep_job(sweep_id)
     job.cancel_event.set()
     return _sweep_snapshot(job)
+
+
+# Rôle : Traduire des conditions opératoires en spécifications du
+#     modèle (adaptateur unique backend) ; le modèle adapté ressort
+#     comme seule source de vérité pour l'UI.
+# Entrées (unités) : Corps {model, conditions {T_evap_K, T_cond_K,
+#     Q_evap_W}} en unités SI.
+# Sorties (unités) : {model adapté, owned [{connection, property}]} ;
+#     le modèle d'entrée n'est jamais muté.
+# Équations : Enthalpies de saturation (props) ; aucune résolution ici.
+# Hypothèses : Adaptateur enregistré pour model["name"].
+# Limites : Validation catalogue du modèle adapté avant retour.
+# Statuts : 200 ; 422 invalid_conditions ; 413 corps trop gros.
+# Références : r718_cycles.modeler.conditions.apply_conditions
+@router.post("/apply-conditions")
+def post_model_apply_conditions(request: Request, payload: Any = Body(...)) -> dict[str, Any]:
+    """Map operating conditions onto model specifications (single adapter)."""
+    _check_body_size(request)
+    body = payload if isinstance(payload, dict) else {}
+    try:
+        applied = apply_conditions(body.get("model"), body.get("conditions"))
+    except ConditionsError as exc:
+        raise ApiError(422, "invalid_conditions", str(exc), field="conditions") from exc
+    errors = validate_model(applied["model"], _catalog())
+    if errors:
+        raise ApiError(
+            422,
+            "invalid_conditions",
+            f"adapted model is invalid: {errors[0]['message']}",
+            field="conditions",
+        )
+    return applied
 
 __all__ = ["MAX_BODY_BYTES", "TEMPLATE_NAMES", "router"]

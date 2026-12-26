@@ -2410,3 +2410,20 @@ body,
   border-radius: 12px;
   background: #ffffff;
 }
+
+.studio-owned-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid var(--of-accent, #7cc4ff);
+  color: var(--of-accent, #7cc4ff);
+  font-size: 10px;
+  line-height: 16px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.studio-conditions-apply {
+  margin-top: 6px;
+}
