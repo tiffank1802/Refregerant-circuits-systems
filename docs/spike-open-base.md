@@ -240,3 +240,11 @@ PYTHONPATH=backend python scripts/spike_open_base.py
 # VERDICT: PASS corrected/hspec within 1e-6 ; naive pump and
 # separator-condenser variants fail
 ```
+
+## Décision pour la templating ultérieure (2026-12-24)
+
+Quand `open_base` sera templaté : utiliser le `eta_s` **natif**
+TESPy, sans traduction d'adaptateur ; documenter l'écart COP
+(max mesuré 3,2e-05 relatif) et régler la parité du template à
+**5e-05**. La traduction `eta_s_eff` du §3 reste la voie si une
+parité plus serrée est exigée plus tard.
