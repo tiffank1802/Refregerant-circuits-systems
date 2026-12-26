@@ -1,0 +1,257 @@
+{
+ "name": "two_stage_flash_tank",
+ "units": {
+  "temperature": "K",
+  "pressure": "Pa",
+  "enthalpy": "J/kg",
+  "power": "W",
+  "heat": "W",
+  "mass_flow": "kg/s"
+ },
+ "components": [
+  {
+   "id": "closer",
+   "type": "CycleCloser",
+   "label": "cycle closer",
+   "position": {
+    "x": 0,
+    "y": 3
+   }
+  },
+  {
+   "id": "evaporator",
+   "type": "SimpleHeatExchanger",
+   "label": "evaporator",
+   "position": {
+    "x": 1,
+    "y": 3
+   },
+   "parameters": {
+    "pr": 1.0
+   }
+  },
+  {
+   "id": "compressor_1",
+   "type": "Compressor",
+   "label": "compressor 1",
+   "position": {
+    "x": 2,
+    "y": 3
+   },
+   "parameters": {
+    "eta_s": 0.7
+   }
+  },
+  {
+   "id": "tank_mixer",
+   "type": "Merge",
+   "label": "tank mixer",
+   "position": {
+    "x": 3,
+    "y": 3
+   },
+   "constructor": {
+    "num_in": 2
+   }
+  },
+  {
+   "id": "flash_tank",
+   "type": "EquilibriumSeparator",
+   "label": "flash tank",
+   "position": {
+    "x": 3,
+    "y": 4
+   }
+  },
+  {
+   "id": "valve_evap",
+   "type": "Valve",
+   "label": "evaporator inlet valve",
+   "position": {
+    "x": 2,
+    "y": 4
+   }
+  },
+  {
+   "id": "compressor_2",
+   "type": "Compressor",
+   "label": "compressor 2",
+   "position": {
+    "x": 4,
+    "y": 3
+   },
+   "parameters": {
+    "eta_s": 0.7
+   }
+  },
+  {
+   "id": "condenser",
+   "type": "SimpleHeatExchanger",
+   "label": "condenser",
+   "position": {
+    "x": 5,
+    "y": 3
+   },
+   "parameters": {
+    "pr": 1.0
+   }
+  },
+  {
+   "id": "valve_tank",
+   "type": "Valve",
+   "label": "tank inlet valve",
+   "position": {
+    "x": 5,
+    "y": 4
+   }
+  }
+ ],
+ "connections": [
+  {
+   "id": "ev_inlet",
+   "from": {
+    "component": "closer",
+    "port": "out1"
+   },
+   "to": {
+    "component": "evaporator",
+    "port": "in1"
+   },
+   "specifications": {
+    "m": 0.41515117460203926
+   }
+  },
+  {
+   "id": "evap_outlet",
+   "from": {
+    "component": "evaporator",
+    "port": "out1"
+   },
+   "to": {
+    "component": "compressor_1",
+    "port": "in1"
+   },
+   "specifications": {
+    "T": 283.15,
+    "x": 1.0,
+    "fluid": {
+     "Water": 1.0
+    }
+   }
+  },
+  {
+   "id": "comp1_discharge",
+   "from": {
+    "component": "compressor_1",
+    "port": "out1"
+   },
+   "to": {
+    "component": "tank_mixer",
+    "port": "in1"
+   },
+   "specifications": {
+    "p": 3432.8657591577285
+   }
+  },
+  {
+   "id": "tank1_mixed",
+   "from": {
+    "component": "tank_mixer",
+    "port": "out1"
+   },
+   "to": {
+    "component": "flash_tank",
+    "port": "in1"
+   }
+  },
+  {
+   "id": "tank1_liquid_out",
+   "from": {
+    "component": "flash_tank",
+    "port": "out1"
+   },
+   "to": {
+    "component": "valve_evap",
+    "port": "in1"
+   }
+  },
+  {
+   "id": "tank1_vapor_out",
+   "from": {
+    "component": "flash_tank",
+    "port": "out2"
+   },
+   "to": {
+    "component": "compressor_2",
+    "port": "in1"
+   }
+  },
+  {
+   "id": "comp2_discharge",
+   "from": {
+    "component": "compressor_2",
+    "port": "out1"
+   },
+   "to": {
+    "component": "condenser",
+    "port": "in1"
+   }
+  },
+  {
+   "id": "cond_outlet",
+   "from": {
+    "component": "condenser",
+    "port": "out1"
+   },
+   "to": {
+    "component": "valve_tank",
+    "port": "in1"
+   },
+   "specifications": {
+    "T": 318.15,
+    "x": 0.0
+   }
+  },
+  {
+   "id": "tank1_inlet",
+   "from": {
+    "component": "valve_tank",
+    "port": "out1"
+   },
+   "to": {
+    "component": "tank_mixer",
+    "port": "in2"
+   }
+  },
+  {
+   "id": "evap_inlet",
+   "from": {
+    "component": "valve_evap",
+    "port": "out1"
+   },
+   "to": {
+    "component": "closer",
+    "port": "in1"
+   }
+  }
+ ],
+ "performance": [
+  {
+   "id": "COP",
+   "numerator": {
+    "component": "evaporator",
+    "quantity": "Q"
+   },
+   "denominator": [
+    {
+     "component": "compressor_1",
+     "quantity": "P"
+    },
+    {
+     "component": "compressor_2",
+     "quantity": "P"
+    }
+   ]
+  }
+ ]
+}

@@ -63,6 +63,64 @@ _ADAPTERS: dict[str, dict[str, Any]] = {
         "guards": [{"kind": "increasing", "fields": ["T_evap_K", "T_cond_K"]}],
         "parameters": [{"name": "eta_is", "default": 0.7}],
     },
+    "two_stage_flash_tank": {
+        # Défauts mesurés (eau, CoolProp) : P_int géométrique entre les
+        # saturations de 10 °C et 45 °C.
+        "fields": [
+            _field("T_evap_K", "T_evap", "°C", 1.0, 273.15, 283.15, "temperature"),
+            _field("T_cond_K", "T_cond", "°C", 1.0, 273.15, 318.15, "temperature"),
+            _field("P_int_Pa", "P_int", "kPa", 1000.0, 0.0, 3432.8657591577285, "pressure"),
+            _field("Q_evap_W", "Q_evap", "kW", 1000.0, 0.0, 1e6, "duty"),
+        ],
+        "rules": [
+            {"connection": "evap_outlet", "property": "T", "from": "T_evap_K"},
+            {"connection": "evap_outlet", "property": "x", "value": 1.0},
+            {"connection": "evap_outlet", "property": "fluid", "fluid": True},
+            {"connection": "cond_outlet", "property": "T", "from": "T_cond_K"},
+            {"connection": "cond_outlet", "property": "x", "value": 0.0},
+            {"connection": "comp1_discharge", "property": "p", "from": "P_int_Pa"},
+            {"connection": "ev_inlet", "property": "m", "duty": "Q_evap_W",
+             "hot": {"sat": "vapour", "T": "T_evap_K"},
+             "cold": {"sat": "liquid", "P": "P_int_Pa"}},
+        ],
+        "guards": [
+            {"kind": "increasing", "fields": ["T_evap_K", "T_cond_K"]},
+            {"kind": "pressure_between", "value": "P_int_Pa",
+             "low_T": "T_evap_K", "high_T": "T_cond_K"},
+        ],
+        "parameters": [{"name": "eta_is", "default": 0.7}],
+    },
+    "two_stage_intercooler": {
+        # Tolérance maison SATURATION_TOL_K = 1e-6 (cycles/two_stage_intercooler.py) ;
+        # défaut T_int_out = Tsat(P_int géométrique), dans la bande (x=1).
+        "fields": [
+            _field("T_evap_K", "T_evap", "°C", 1.0, 273.15, 283.15, "temperature"),
+            _field("T_cond_K", "T_cond", "°C", 1.0, 273.15, 318.15, "temperature"),
+            _field("P_int_Pa", "P_int", "kPa", 1000.0, 0.0, 3432.8657591577285, "pressure"),
+            _field("T_int_out_K", "T_int_out", "°C", 1.0, 273.15, 299.49353111160417, "temperature"),
+            _field("Q_evap_W", "Q_evap", "kW", 1000.0, 0.0, 1e6, "duty"),
+        ],
+        "rules": [
+            {"connection": "evap_outlet", "property": "T", "from": "T_evap_K"},
+            {"connection": "evap_outlet", "property": "x", "value": 1.0},
+            {"connection": "evap_outlet", "property": "fluid", "fluid": True},
+            {"connection": "cond_outlet", "property": "T", "from": "T_cond_K"},
+            {"connection": "cond_outlet", "property": "x", "value": 0.0},
+            {"connection": "comp1_discharge", "property": "p", "from": "P_int_Pa"},
+            {"connection": "intercooler_outlet", "kind": "band",
+             "T": "T_int_out_K", "P": "P_int_Pa", "tol_K": 1e-6},
+            {"connection": "ev_inlet", "property": "m", "duty": "Q_evap_W",
+             "hot": {"sat": "vapour", "T": "T_evap_K"},
+             "cold": {"sat": "liquid", "T": "T_cond_K"}},
+        ],
+        "guards": [
+            {"kind": "increasing", "fields": ["T_evap_K", "T_cond_K"]},
+            {"kind": "pressure_between", "value": "P_int_Pa",
+             "low_T": "T_evap_K", "high_T": "T_cond_K"},
+            {"kind": "at_least_saturation", "T": "T_int_out_K", "P": "P_int_Pa", "tol_K": 1e-6},
+        ],
+        "parameters": [{"name": "eta_is", "default": 0.7}],
+    },
 }
 _ADAPTERS["simple_stage_power_connection"] = _ADAPTERS["simple_stage"]
 

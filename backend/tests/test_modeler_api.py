@@ -91,7 +91,10 @@ def test_catalog_endpoint(api_client: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", ["simple_stage", "c1_ejector", "simple_stage_power"]
+    "name", [
+        "simple_stage", "c1_ejector", "simple_stage_power",
+        "two_stage_flash_tank", "two_stage_intercooler",
+    ]
 )
 def test_validate_accepts_shipped_cases(api_client: TestClient, name: str) -> None:
     body = _validate(api_client, case_model(name))
@@ -101,7 +104,10 @@ def test_validate_accepts_shipped_cases(api_client: TestClient, name: str) -> No
 
 
 @pytest.mark.parametrize(
-    "name", ["simple_stage", "c1_ejector", "simple_stage_power"]
+    "name", [
+        "simple_stage", "c1_ejector", "simple_stage_power",
+        "two_stage_flash_tank", "two_stage_intercooler",
+    ]
 )
 def test_solve_matches_engine(api_client: TestClient, name: str) -> None:
     model = case_model(name)
