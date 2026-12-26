@@ -25,6 +25,7 @@ import {
   fluidEntries,
   formatBound,
   modelFluidName,
+  canonicalFluidName,
   setComponentLabel,
   setComponentParameter,
   setConnectionGuess,
@@ -787,6 +788,7 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
     <div className="studio-results">
       <h4 className="studio-section-title">Results (status ok)</h4>
       {fluidRows.length > 0 ? (
+        <SetupBlock id="results-connections" title="Connections" defaultOpen>
         <StudioTable
           caption="Connections"
           firstColumnHeader="connection"
@@ -800,8 +802,10 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
           ]}
           rows={fluidRows}
         />
+        </SetupBlock>
       ) : null}
       {derivedRows.length > 0 ? (
+        <SetupBlock id="results-derived" title="Derived properties">
         <StudioTable
           caption="Derived connection properties"
           firstColumnHeader="connection"
@@ -818,16 +822,20 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
           ]}
           rows={derivedRows}
         />
+        </SetupBlock>
       ) : null}
       {powerRows.length > 0 ? (
+        <SetupBlock id="results-power" title="Power connections">
         <StudioTable
           caption="Power connections"
           firstColumnHeader="power connection"
           columns={[{ key: "E", header: "E", unit: "W", numeric: true }]}
           rows={powerRows}
         />
+        </SetupBlock>
       ) : null}
       {componentRows.length > 0 ? (
+        <SetupBlock id="results-components" title="Components">
         <StudioTable
           caption="Components"
           firstColumnHeader="component"
@@ -839,8 +847,10 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
           ]}
           rows={componentRows}
         />
+        </SetupBlock>
       ) : null}
       {Object.keys(result.performance).length > 0 ? (
+        <SetupBlock id="results-performance" title="Performance">
         <StudioTable
           caption="Performance"
           firstColumnHeader="indicator"
@@ -851,6 +861,7 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
             values: { value },
           }))}
         />
+        </SetupBlock>
       ) : null}
     </div>
   );
@@ -858,9 +869,11 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
 
 export interface StudioPageProps {
   client: CycleClient;
+  /** Entrée « Legacy… » (coque historique) ; absent = déjà en legacy. */
+  onOpenLegacy?: (() => void) | undefined;
 }
 
-export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
+export function StudioPage({ client, onOpenLegacy }: StudioPageProps): React.JSX.Element {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<CycleClient["getModelCatalog"]>> | null>(null);
   const [fluidList, setFluidList] = useState<string[] | null>(null);
   const [templateNames, setTemplateNames] = useState<string[]>([]);
@@ -1499,41 +1512,6 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
         >
           New
         </button>
-        <span className="studio-toolbar-sep" />
-        <button
-          type="button"
-          className="of-btn-secondary"
-          disabled={model === null}
-          onClick={saveModel}
-        >
-          <Icon name="save" size={13} /> Save JSON
-        </button>
-        <button
-          type="button"
-          className="of-btn-secondary"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Icon name="load" size={13} /> Load JSON
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file !== undefined && file !== null) loadModelFile(file);
-            event.target.value = "";
-          }}
-        />
-        <button
-          type="button"
-          className={editMode ? "of-btn-primary" : "of-btn-secondary"}
-          aria-pressed={editMode}
-          onClick={() => setEditMode((value) => !value)}
-        >
-          Edit
-        </button>
         <label className="studio-fluid-select">
           Fluid
           <input
@@ -1544,8 +1522,11 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             onChange={(e) => {
               const next = e.target.value;
               setFluidDraft(next);
-              if (fluidList !== null && fluidList.includes(next) && model !== null) {
-                setModelFluidOnAll(next);
+              const canonical =
+                fluidList !== null ? canonicalFluidName(fluidList, next) : null;
+              if (canonical !== null && model !== null) {
+                setModelFluidOnAll(canonical);
+                setFluidDraft(null);
               }
             }}
             onBlur={() => setFluidDraft(null)}
@@ -1559,16 +1540,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
           ) : null}
         </label>
         <span className="studio-toolbar-spacer" />
-        {constraintPill}
         {statusPill}
-        <button
-          type="button"
-          className="of-btn-secondary"
-          disabled={model === null || busy !== null}
-          onClick={runValidate}
-        >
-          Validate
-        </button>
         <button
           type="button"
           className="of-btn-primary"
@@ -1620,38 +1592,94 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
 
       <div className="studio-body">
         <div className="studio-canvas">
-          {editMode ? (
-            <div className="studio-editbar">
+          <div className="studio-canvas-actions">
+            <button
+              type="button"
+              className={editMode ? "of-btn-primary" : "of-btn-secondary"}
+              aria-pressed={editMode}
+              onClick={() => setEditMode((value) => !value)}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              className="of-btn-secondary"
+              disabled={model === null || busy !== null}
+              onClick={runValidate}
+            >
+              Validate
+            </button>
+            <button
+              type="button"
+              className="of-btn-secondary"
+              disabled={model === null}
+              onClick={saveModel}
+            >
+              <Icon name="save" size={13} /> Save JSON
+            </button>
+            <button
+              type="button"
+              className="of-btn-secondary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Icon name="load" size={13} /> Load JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file !== undefined && file !== null) loadModelFile(file);
+                event.target.value = "";
+              }}
+            />
+            {constraintPill}
+            {onOpenLegacy !== undefined ? (
               <button
                 type="button"
                 className="of-btn-secondary"
-                disabled={past.length === 0}
-                onClick={undoEditor}
+                title="Legacy interface: Compare page and cycles without a Studio template"
+                onClick={onOpenLegacy}
               >
-                Undo
+                Legacy…
               </button>
-              <button
-                type="button"
-                className="of-btn-secondary"
-                disabled={future.length === 0}
-                onClick={redoEditor}
-              >
-                Redo
-              </button>
-              <button
-                type="button"
-                className="of-btn-secondary"
-                disabled={selection === null || model === null}
-                onClick={deleteSelection}
-              >
-                Delete
-              </button>
-              <span className="studio-editbar-hint">
-                Drag palette items onto the canvas · drag ports to connect · drag bodies to move ·
-                Del removes the selection
-              </span>
-            </div>
-          ) : null}
+            ) : null}
+            {editMode ? (
+              <>
+                <span className="studio-toolbar-sep" />
+                <button
+                  type="button"
+                  className="of-btn-secondary"
+                  disabled={past.length === 0}
+                  onClick={undoEditor}
+                >
+                  Undo
+                </button>
+                <button
+                  type="button"
+                  className="of-btn-secondary"
+                  disabled={future.length === 0}
+                  onClick={redoEditor}
+                >
+                  Redo
+                </button>
+                <button
+                  type="button"
+                  className="of-btn-secondary"
+                  disabled={selection === null || model === null}
+                  onClick={deleteSelection}
+                >
+                  Delete
+                </button>
+                <span className="studio-editbar-hint">
+                  Drag palette items onto the canvas · drag ports to connect · drag bodies to move ·
+                  Del removes the selection
+                </span>
+              </>
+            ) : null}
+          </div>
           {model !== null && studioCircuitInput !== null ? (
             <CircuitCanvas
               className="fill"
@@ -1871,11 +1899,15 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             <>
               {errors.length > 0 || (solveResult !== null && solveResult.status !== "ok") ? (
                 <div role="alert">
-                  <h4 className="studio-section-title">
-                    {solveResult !== null && solveResult.status !== "ok"
-                      ? `Solve ${solveResult.status}`
-                      : "Errors"}
-                  </h4>
+                  <SetupBlock
+                    id="results-errors"
+                    title={
+                      solveResult !== null && solveResult.status !== "ok"
+                        ? `Solve ${solveResult.status}`
+                        : "Errors"
+                    }
+                    defaultOpen
+                  >
                   {solveResult !== null && solveResult.status !== "ok" && solveResult.reason !== null ? (
                     <p className="studio-reason">{solveResult.reason}</p>
                   ) : null}
@@ -1899,6 +1931,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                       </li>
                     ))}
                   </ul>
+                  </SetupBlock>
                 </div>
               ) : null}
               {solveResult !== null && solveResult.status === "ok" ? (

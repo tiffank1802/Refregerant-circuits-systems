@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   analysisIdSets,
+  canonicalFluidName,
   countSetStateProperties,
   errorIdSets,
   findComponent,
@@ -180,6 +181,17 @@ describe("setModelFluid", () => {
     });
     expect(findConnection(next, "shaft")?.specifications).toBeUndefined();
     expect(findConnection(withPower, "inlet")?.specifications?.["fluid"]).toEqual({ water: 1 });
+  });
+});
+
+describe("canonicalFluidName", () => {
+  it("matches exactly, then case-insensitively, else null", () => {
+    const fluids = ["R134a", "Water", "CO2"];
+    expect(canonicalFluidName(fluids, "R134a")).toBe("R134a");
+    expect(canonicalFluidName(fluids, "r134a")).toBe("R134a");
+    expect(canonicalFluidName(fluids, "  water ")).toBe("Water");
+    expect(canonicalFluidName(fluids, "unobtainium")).toBeNull();
+    expect(canonicalFluidName(fluids, "")).toBeNull();
   });
 });
 

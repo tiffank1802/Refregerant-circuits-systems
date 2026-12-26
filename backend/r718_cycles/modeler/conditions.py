@@ -180,13 +180,17 @@ def _check_values(spec: Mapping[str, Any], conditions: Any) -> dict[str, float]:
 def _backend_for(model: Mapping[str, Any], spec: Mapping[str, Any]) -> Any:
     """Backend du fluide du modèle (spec fluid existante, défaut water) + point triple."""
     fluid: Any = "water"
+    connections = [c for c in model["connections"] if isinstance(c, Mapping)]
     for rule in spec["rules"]:
         if rule.get("fluid"):
-            for connection in model["connections"]:
-                if isinstance(connection, Mapping) and connection.get("id") == rule["connection"]:
-                    existing = (connection.get("specifications") or {}).get("fluid")
-                    if isinstance(existing, Mapping) and existing:
-                        fluid = next(iter(existing))
+            # Connexion-règle d'abord, puis les autres : une seule spec
+            # fluide du modèle suffit à primer sur le défaut.
+            connections.sort(key=lambda c: c.get("id") != rule["connection"])
+            break
+    for connection in connections:
+        existing = (connection.get("specifications") or {}).get("fluid")
+        if isinstance(existing, Mapping) and existing:
+            fluid = next(iter(existing))
             break
     try:
         return backend_for_fluid(str(fluid))

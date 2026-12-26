@@ -60,6 +60,29 @@ class TestConditionsAdapter:
             {"connection": "ev_inlet", "property": "m"},
         ]
 
+    def test_fluid_change_survives_apply_conditions_r134a(self) -> None:
+        """Un fluide changé (R134a) survit à « Apply conditions »."""
+        conditions = {"T_evap_K": 283.15, "T_cond_K": 318.15, "Q_evap_W": 1e6}
+        model = case_model("simple_stage")
+        for conn in model["connections"]:
+            if conn.get("kind") != "power":
+                conn.setdefault("specifications", {})["fluid"] = {"R134a": 1.0}
+        applied = apply_conditions(model, conditions)["model"]
+        assert _spec(applied, "evap_outlet")["fluid"] == {"R134a": 1.0}
+        for conn in applied["connections"]:
+            if conn.get("kind") != "power":
+                assert conn["specifications"]["fluid"] == {"R134a": 1.0}
+        # Sans spec fluide sur la connexion-règle, l'adaptateur lit le
+        # fluide du modèle sur les autres connexions (pas le défaut).
+        model2 = case_model("simple_stage")
+        for conn in model2["connections"]:
+            if conn.get("kind") != "power" and conn["id"] != "evap_outlet":
+                conn.setdefault("specifications", {})["fluid"] = {"R134a": 1.0}
+            elif conn["id"] == "evap_outlet":
+                conn["specifications"].pop("fluid", None)
+        applied2 = apply_conditions(model2, conditions)["model"]
+        assert _spec(applied2, "evap_outlet")["fluid"] == {"R134a": 1.0}
+
     def test_input_model_never_mutated(self) -> None:
         base = case_model("simple_stage")
         snapshot = copy.deepcopy(base)

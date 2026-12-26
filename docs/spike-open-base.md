@@ -11,7 +11,7 @@ cachée hors réseau ? Prototype : `scripts/spike_open_base.py`
 
 **Oui, faisable** — à deux conditions déclarées, toutes deux du
 même statut que la règle de débit de l'adaptateur de conditions
-(étape 1 de la fusion) : (1) le rendement de pompe TESPy est
+(fusion adaptateur/template) : (1) le rendement de pompe TESPy est
 traduit par l'adaptateur (`eta_s` effectif calculé par `props.py`
 pour reproduire exactement le travail incompressible maison) ;
 (2) l'enceinte condenseur est fermée par une spécification
@@ -84,7 +84,7 @@ les débits.
 
 - **Évaporateur = `Merge` (spray froid + appoint) → `EquilibriumSeparator`**
   (sortie liquide → pompe froide, sortie vapeur → compresseur).
-  C'est le motif bouteille flash de l'étape 2 : le séparateur
+  C'est le motif bouteille flash déjà éprouvé : le séparateur
   impose les deux phases saturées à la pression d'enceinte ;
   `T = T_evap` sur la jambe vapeur épingle la pression. Les deux
   bilans (masse, énergie) du mélangeur+séparateur déterminent le
@@ -96,7 +96,7 @@ les débits.
   de fond saturé » est portée par une **spécification d'enthalpie
   `h = h_f(P_cond)` sur la connexion mélangée**, calculée par
   l'adaptateur depuis `props.py` (même statut déclaratif que la
-  règle de débit massique de l'étape 1 : donnée du template, pas
+  règle de débit massique de l'adaptateur : donnée du template, pas
   de calcul caché — le réseau résout tout le reste). Cette
   équation ferme `m_hot`. La variante `EquilibriumSeparator` sur
   le condenseur est mesurée au §4 : elle ne ferme pas.
@@ -220,7 +220,7 @@ avec les risques propres notés :
 | cycle | report | ajout propre / risque |
 |---|---|---|
 | `open_ejector_evap` | Oui | Éjecteur évaporateur (catalogue, précédent template `c1_ejector`) entre pompe froide et les deux ballons `sep2`/`sep1` (même motif Merge+Separator) ; pression de décharge `P_d` à épingler comme les autres pressions intermédiaires. |
-| `open_ejector_evap_two_stage` | Oui | Idem + compression bi-étagée à refroidisseur fermé : règle de bande de saturation déjà éprouvée à l'étape 2. |
+| `open_ejector_evap_two_stage` | Oui | Idem + compression bi-étagée à refroidisseur fermé : règle de bande de saturation déjà éprouvée (motif bouteille flash). |
 | `open_ejector_evap_cond` | Oui | Second éjecteur côté condenseur (motif pompe chaude) ; l'enceinte condenseur reste Merge+Splitter+`h`, l'éjecteur décharge à `P_cond` épinglée. |
 | `open_ejector_expansion` | Oui | Éjecteur en détente (motif = branche appoint du Splitter) + ballon `sep` intermédiaire (Merge+Separator), retour liquide par détendeur : toutes les primitives sont déjà éprouvées ci-dessus. |
 

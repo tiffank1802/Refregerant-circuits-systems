@@ -258,6 +258,16 @@ export function modelFluidName(model: ModelJson): string {
   return "water";
 }
 
+/** Nom de fluide canonique d'une liste CoolProp : correspondance exacte
+ * puis insensible à la casse (saisie libre « r134a »), sinon null. */
+export function canonicalFluidName(fluids: readonly string[], name: string): string | null {
+  const trimmed = name.trim();
+  if (trimmed === "") return null;
+  if (fluids.includes(trimmed)) return trimmed;
+  const lower = trimmed.toLowerCase();
+  return fluids.find((fluid) => fluid.toLowerCase() === lower) ?? null;
+}
+
 export type ModelSelection =
   | { kind: "component"; id: string }
   | { kind: "connection"; id: string };
