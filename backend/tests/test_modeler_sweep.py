@@ -51,6 +51,9 @@ def _assert_close_nested(actual: Any, expected: Any, rel: float = 1e-6) -> None:
             _assert_close_nested(actual[key], expected[key], rel)
     elif expected is None:
         assert actual is None
+    elif isinstance(expected, str):
+        # Feuilles texte (propriété dérivée « phase » de CoolProp).
+        assert actual == expected
     else:
         assert actual == pytest.approx(expected, rel=rel, abs=1e-9)
 

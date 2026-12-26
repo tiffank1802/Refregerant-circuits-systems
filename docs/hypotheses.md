@@ -1951,6 +1951,20 @@ Celles du protocole, plus les domaines de validité de CoolProp.
 Extrapolation silencieuse sous le point triple pour les saturations
 (les cycles protègent ce point) ; vitesse du son refusée en diphasique.
 
+### `connection_properties`
+
+**Hypothèses**
+
+Le point provient d'une résolution convergée ; pour un fluide
+pur, ``(p, h)`` suffit à fixer l'état, y compris en diphasique.
+
+**Limites**
+
+Les mélanges (plusieurs constituants) ne sont pas évalués :
+toutes les clés valent ``None`` plutôt qu'une valeur approchée.
+La vitesse du son peut être indéfinie en diphasique selon le
+backend ; chaque clé dégradée indépendamment.
+
 ## backend/r718_cycles/sweeps/maps.py
 
 ### `to_map`

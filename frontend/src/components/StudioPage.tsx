@@ -30,6 +30,7 @@ import {
   setConnectionGuess,
   setConnectionSpecification,
   setFluidFraction,
+  setModelFluid,
   unitLabel,
   type AnalysisSuggestion,
   type CatalogComponentEntry,
@@ -64,6 +65,7 @@ import {
 } from "../state/editorActions";
 import { circuitFromStudioModel } from "./circuit/adapters";
 import { CircuitCanvas } from "./circuit/CircuitCanvas";
+import { layoutCircuit } from "./circuit/circuitCore";
 import { SYMBOLS, symbolKeyForTespyType, tespyPortForCanonical, type FlowKind } from "./circuit/symbols";
 import { SetupBlock } from "./SetupBlock";
 import { setPerformanceIndicators } from "../state/modeler";
@@ -742,8 +744,26 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
         T: values["T"] ?? null,
         p: values["p"] ?? null,
         h: values["h"] ?? null,
+        s: values["s"] ?? null,
         m: values["m"] ?? null,
         x: values["x"] ?? null,
+      },
+    }));
+  const derivedRows: StudioRow[] = Object.entries(result.connections)
+    .filter(([, values]) => !("E" in values))
+    .map(([id, values]) => ({
+      id,
+      label: id,
+      values: {
+        rho: values["rho"] ?? null,
+        u: values["u"] ?? null,
+        cp: values["cp"] ?? null,
+        cv: values["cv"] ?? null,
+        mu: values["mu"] ?? null,
+        k: values["k"] ?? null,
+        a: values["a"] ?? null,
+        Pr: values["Pr"] ?? null,
+        phase: values["phase"] ?? null,
       },
     }));
   const powerRows: StudioRow[] = Object.entries(result.connections)
@@ -774,10 +794,29 @@ function ResultsPanel({ result }: { result: ModelSolveResponse }): React.JSX.Ele
             { key: "T", header: "T", unit: "K", numeric: true },
             { key: "p", header: "p", unit: "Pa", numeric: true },
             { key: "h", header: "h", unit: "J/kg", numeric: true },
+            { key: "s", header: "s", unit: "J/(kg·K)", numeric: true },
             { key: "m", header: "ṁ", unit: "kg/s", numeric: true },
             { key: "x", header: "x", unit: "—", numeric: true },
           ]}
           rows={fluidRows}
+        />
+      ) : null}
+      {derivedRows.length > 0 ? (
+        <StudioTable
+          caption="Derived connection properties"
+          firstColumnHeader="connection"
+          columns={[
+            { key: "rho", header: "ρ", unit: "kg/m³", numeric: true },
+            { key: "u", header: "u", unit: "J/kg", numeric: true },
+            { key: "cp", header: "cp", unit: "J/(kg·K)", numeric: true },
+            { key: "cv", header: "cv", unit: "J/(kg·K)", numeric: true },
+            { key: "mu", header: "μ", unit: "Pa·s", numeric: true },
+            { key: "k", header: "λ", unit: "W/(m·K)", numeric: true },
+            { key: "a", header: "a", unit: "m/s", numeric: true },
+            { key: "Pr", header: "Pr", unit: "—", numeric: true },
+            { key: "phase", header: "phase", unit: "—", numeric: false },
+          ]}
+          rows={derivedRows}
         />
       ) : null}
       {powerRows.length > 0 ? (
@@ -837,6 +876,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [conditionValues, setConditionValues] = useState<Record<string, string>>({});
   const conditionValuesFor = useRef<string | null>(null);
   const [bottomTab, setBottomTab] = useState<"results" | "profiles" | "sweep" | "ph" | "ts">("results");
+  const [fluidDraft, setFluidDraft] = useState<string | null>(null);
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
@@ -1135,6 +1175,10 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     })).filter((group) => group.names.length > 0);
   }, [catalog, paletteQuery]);
 
+  const setModelFluidOnAll = (fluid: string): void => {
+    setModel((current) => (current === null ? current : setModelFluid(current, fluid)));
+  };
+
   const openTemplate = (name: string): void => {
     setBusy("open");
     client
@@ -1310,6 +1354,23 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     return input;
   }, [model, componentIds, connectionIds, constraintSets, wellPosed, editMode]);
 
+  // Longueurs dessinées du routage (abscisse curviligne des profils).
+  const drawnLengths = useMemo(() => {
+    if (studioCircuitInput === null) return null;
+    const layout = layoutCircuit(studioCircuitInput);
+    const lengths: Record<string, { total: number; mid: number }> = {};
+    for (const edge of layout.edges) {
+      let total = 0;
+      for (let i = 1; i < edge.points.length; i += 1) {
+        const a = edge.points[i - 1]!;
+        const b = edge.points[i]!;
+        total += Math.hypot(b.x - a.x, b.y - a.y);
+      }
+      lengths[edge.id] = { total, mid: total / 2 };
+    }
+    return lengths;
+  }, [studioCircuitInput]);
+
   // Branches du circuit (ordre graphe, départ déterministe : aspiration
   // compresseur/pompe des boucles libres) pour les profils de grandeurs.
   const modelBranches = useMemo(
@@ -1473,6 +1534,30 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
         >
           Edit
         </button>
+        <label className="studio-fluid-select">
+          Fluid
+          <input
+            aria-label="Model fluid"
+            list="studio-fluid-list-global"
+            disabled={model === null}
+            value={fluidDraft ?? modelFluid}
+            onChange={(e) => {
+              const next = e.target.value;
+              setFluidDraft(next);
+              if (fluidList !== null && fluidList.includes(next) && model !== null) {
+                setModelFluidOnAll(next);
+              }
+            }}
+            onBlur={() => setFluidDraft(null)}
+          />
+          {fluidList !== null ? (
+            <datalist id="studio-fluid-list-global">
+              {fluidList.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
+          ) : null}
+        </label>
         <span className="studio-toolbar-spacer" />
         {constraintPill}
         {statusPill}
@@ -1825,6 +1910,12 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
           ) : bottomTab === "profiles" ? (
             <StudioProfiles
               branches={modelBranches}
+              lengths={
+                drawnLengths !== null &&
+                modelBranches.every((b) => b.connectionIds.every((id) => id in drawnLengths))
+                  ? drawnLengths
+                  : undefined
+              }
               values={
                 solveResult !== null && solveResult.status === "ok" ? solveResult.connections : {}
               }

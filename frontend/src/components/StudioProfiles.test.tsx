@@ -52,7 +52,7 @@ describe("StudioProfiles", () => {
     expect(onSelect).toHaveBeenLastCalledWith(null);
   });
 
-  it("restores the previous selection after hover", () => {
+  it("focuses the clicked branch and restores the previous selection after hover", () => {
     const onSelect = vi.fn();
     render(
       <StudioProfiles
@@ -62,9 +62,30 @@ describe("StudioProfiles", () => {
         onSelectConnection={onSelect}
       />,
     );
-    const point = screen.getByRole("button", { name: /c2:/ });
+    // Branche de c1 focalisée : les autres branches sont masquées.
+    expect(screen.queryByRole("button", { name: /c2:/ })).toBeNull();
+    const point = screen.getByRole("button", { name: /c1:/ });
     fireEvent.mouseEnter(point);
     fireEvent.mouseLeave(point);
     expect(onSelect).toHaveBeenLastCalledWith("c1");
+  });
+
+  it("offers derived CoolProp quantities and omits undefined points", () => {
+    render(
+      <StudioProfiles
+        branches={BRANCHES}
+        values={{
+          c1: { p: 300_000, rho: 995.7 },
+          c2: { p: 1_200_000, rho: null },
+        }}
+        selectedConnectionId={null}
+        onSelectConnection={() => undefined}
+      />,
+    );
+    const select = screen.getByRole("combobox", { name: /Quantity/ });
+    expect(screen.getByRole("option", { name: /Density/ })).toBeTruthy();
+    fireEvent.change(select, { target: { value: "rho" } });
+    expect(screen.getByRole("button", { name: /c1:/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /c2:/ })).toBeNull();
   });
 });

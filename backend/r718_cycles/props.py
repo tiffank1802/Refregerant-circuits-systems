@@ -852,3 +852,133 @@ Références :
 
 # Instance partagée par défaut (sans état hormis son cache).
 DEFAULT_BACKEND: PropertyBackend = CoolPropBackend()
+
+#: Clés des propriétés d'état dérivées rapportées par connexion fluide.
+CONNECTION_PROPERTY_KEYS = ("rho", "u", "cp", "cv", "mu", "k", "a", "Pr", "phase")
+
+#: Noms de phase lisibles associés aux indices CoolProp (``Phase``).
+_PHASE_NAMES = {
+    0: "liquid",
+    1: "supercritical",
+    2: "supercritical gas",
+    3: "supercritical liquid",
+    4: "critical point",
+    5: "gas",
+    6: "two-phase",
+}
+
+#: Sorties CoolProp numériques couvrant les clés de ``CONNECTION_PROPERTY_KEYS``.
+_CONNECTION_OUTPUTS = {
+    "rho": "D",
+    "u": "U",
+    "cp": "C",
+    "cv": "CVMASS",
+    "mu": "V",
+    "k": "L",
+    "a": "A",
+    "Pr": "PRANDTL",
+}
+
+
+def _finite_number(value: object) -> float | None:
+    """Valeur numérique finie, ou ``None`` (jamais d'invention)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) else None
+
+
+def connection_properties(
+    fluid: object, T_K: object, p_Pa: object, h_J_per_kg: object = None
+) -> dict[str, float | str | None]:
+    """Propriétés dérivées d'un point d'état de connexion fluide.
+
+Rôle :
+    Pour l'affichage Studio, calculer depuis ``(T, p)`` — qui fixent
+    l'état d'un fluide pur — les propriétés que TESPy ne rapporte pas
+    directement : masse volumique, énergie interne, chaleurs
+    spécifiques, viscosité, conductivité, vitesse du son, nombre de
+    Prandtl et phase. Chaque propriété est isolée : un échec CoolProp
+    ou un résultat non fini donne ``None`` pour cette clé seule.
+
+Entrées (unités) :
+    ``fluid`` : nom d'un fluide pur CoolProp (ou alias), ou
+    composition à un seul constituant ``{nom: fraction}`` ;
+    ``T_K`` (K) et ``p_Pa`` (Pa) : température et pression du point ;
+    ``h_J_per_kg`` (J/kg, optionnel) : enthalpie du point, qui fixe
+    l'état diphasique quand ``(T, p)`` seul est indéterminé.
+
+Sorties (unités) :
+    Dictionnaire des clés ``CONNECTION_PROPERTY_KEYS`` : ``rho``
+    (kg/m3), ``u`` (J/kg), ``cp`` et ``cv`` (J/(kg K)), ``mu``
+    (Pa s), ``k`` (W/(m K)), ``a`` (m/s), ``Pr`` (sans unité),
+    ``phase`` (chaîne lisible) ; ``None`` quand la propriété n'est
+    pas définie en ce point.
+
+Équations :
+    Aucune en propre : chaque valeur est la sortie CoolProp
+    correspondante évaluée sur le fluide, mise en cache par
+    ``_props_si_cached`` ; la paire essayée est ``(P, H)`` quand
+    l'enthalpie est fournie (elle fixe aussi le diphasique), sinon
+    ``(T, P)`` — repli sur l'autre paire en cas d'échec ; la phase
+    traduit l'indice CoolProp ``Phase`` via ``_PHASE_NAMES``
+    (indices inconnus : ``None``).
+
+Hypothèses :
+    Le point provient d'une résolution convergée ; pour un fluide
+    pur, ``(p, h)`` suffit à fixer l'état, y compris en diphasique.
+
+Limites :
+    Les mélanges (plusieurs constituants) ne sont pas évalués :
+    toutes les clés valent ``None`` plutôt qu'une valeur approchée.
+    La vitesse du son peut être indéfinie en diphasique selon le
+    backend ; chaque clé dégradée indépendamment.
+
+Statuts :
+    Aucun statut physique : la fonction retourne toujours le
+    dictionnaire complet, jamais de valeur inventée ; les composantes
+    non définies valent ``None``.
+
+Références :
+    Documentation CoolProp, sorties ``D``, ``U``, ``C``, ``CVMASS``,
+    ``V``, ``L``, ``A``, ``PRANDTL`` et indice ``Phase``.
+    """
+    result: dict[str, float | str | None] = {
+        key: None for key in CONNECTION_PROPERTY_KEYS
+    }
+    name: str | None = None
+    if isinstance(fluid, str) and fluid.strip():
+        name = fluid.strip()
+    elif isinstance(fluid, dict) and len(fluid) == 1:
+        only = next(iter(fluid))
+        if isinstance(only, str) and only.strip():
+            name = only.strip()
+    if name is None:
+        return result
+    temperature = _finite_number(T_K)
+    pressure = _finite_number(p_Pa)
+    enthalpy = _finite_number(h_J_per_kg)
+    pairs: list[tuple[str, float, str, float]] = []
+    if pressure is not None and enthalpy is not None:
+        pairs.append(("P", pressure, "H", enthalpy))
+    if temperature is not None and pressure is not None:
+        pairs.append(("T", temperature, "P", pressure))
+    if not pairs:
+        return result
+
+    def evaluate(output: str) -> float | None:
+        for key1, value1, key2, value2 in pairs:
+            try:
+                value = _props_si_cached(output, key1, value1, key2, value2, name)
+            except Exception:
+                continue
+            if math.isfinite(value):
+                return float(value)
+        return None
+
+    for key, output in _CONNECTION_OUTPUTS.items():
+        result[key] = evaluate(output)
+    phase_raw = evaluate("Phase")
+    if phase_raw is not None:
+        result["phase"] = _PHASE_NAMES.get(int(round(phase_raw)))
+    return result

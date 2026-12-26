@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   celsiusToKelvin,
+  CONNECTION_QUANTITIES,
   jPerKgToKjPerKg,
   kelvinToCelsius,
   kilopascalToPascal,
@@ -50,5 +51,20 @@ describe("specific enthalpy", () => {
   it("converts J/kg to kJ/kg and back", () => {
     expect(jPerKgToKjPerKg(2510062)).toBeCloseTo(2510.062, 10);
     expect(kjPerKgToJPerKg(2510.062)).toBeCloseTo(2510062, 3);
+  });
+});
+
+describe("connection quantities (Lot 2 derived properties)", () => {
+  it("exposes entropy and the CoolProp-derived properties in display units", () => {
+    expect(CONNECTION_QUANTITIES.map((q) => q.key)).toEqual([
+      "p", "T", "h", "s", "x", "m", "E",
+      "rho", "u", "cp", "cv", "mu", "k", "a", "Pr",
+    ]);
+    const byKey = Object.fromEntries(CONNECTION_QUANTITIES.map((q) => [q.key, q]));
+    expect(byKey["u"]!.toDisplay(2_500_000)).toBeCloseTo(2500, 10);
+    expect(byKey["u"]!.fromDisplay(2500)).toBeCloseTo(2_500_000, 3);
+    expect(byKey["rho"]!.toDisplay(995.7)).toBeCloseTo(995.7, 10);
+    expect(byKey["s"]!.toDisplay(1000)).toBeCloseTo(1, 10);
+    expect(byKey["cp"]!.format(4179.9)).toContain("4180");
   });
 });

@@ -13,6 +13,7 @@ import {
   setConnectionGuess,
   setConnectionSpecification,
   setFluidFraction,
+  setModelFluid,
   unitLabel,
   type ModelAnalysisResponse,
   type ModelJson,
@@ -154,6 +155,31 @@ describe("setFluidFraction", () => {
     expect(fluidEntries(findConnection(removed, "inlet")!)).toEqual([["steam", 0.25]]);
     const emptied = setFluidFraction(removed, "inlet", "steam", null);
     expect(findConnection(emptied, "inlet")?.specifications?.["fluid"]).toBeUndefined();
+  });
+});
+
+describe("setModelFluid", () => {
+  it("replaces the fluid on fluid connections, preserves other specs, skips power", () => {
+    const model = sampleModel();
+    const withPower: ModelJson = {
+      ...model,
+      connections: [
+        ...model.connections,
+        {
+          id: "shaft",
+          kind: "power",
+          from: { component: "compressor", port: "power" },
+          to: { component: "compressor", port: "power" },
+        },
+      ],
+    };
+    const next = setModelFluid(withPower, "R134a");
+    expect(findConnection(next, "inlet")?.specifications).toEqual({
+      T: 350,
+      fluid: { R134a: 1 },
+    });
+    expect(findConnection(next, "shaft")?.specifications).toBeUndefined();
+    expect(findConnection(withPower, "inlet")?.specifications?.["fluid"]).toEqual({ water: 1 });
   });
 });
 

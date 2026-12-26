@@ -57,7 +57,7 @@ export interface SweepPointResult {
   value: number;
   status: string;
   reason: string | null;
-  connections: Record<string, Record<string, number | null>>;
+  connections: Record<string, Record<string, number | string | null>>;
   components: Record<string, Record<string, number | null>>;
   performance: Record<string, number | null>;
 }

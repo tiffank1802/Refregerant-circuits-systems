@@ -157,7 +157,12 @@ export interface ModelSolveResponse {
   reason: string | null;
   converged: boolean;
   components: Record<string, Record<string, number | null>>;
-  connections: Record<string, Record<string, number | null>>;
+  /**
+   * Valeurs par connexion : nombres SI (T, p, h, … et propriétés
+   * CoolProp dérivées rho/u/cp/cv/mu/k/a/Pr), chaîne pour ``phase``,
+   * ``null`` quand indéfini (rendu « — »).
+   */
+  connections: Record<string, Record<string, number | string | null>>;
   /** Valeurs des indicateurs du modèle (``null`` si terme absent/nul). */
   performance: Record<string, number | null>;
   positions: Record<string, { x: number; y: number }>;
@@ -447,6 +452,27 @@ export function setFluidFraction(
     connection.specifications = specs;
   } else {
     delete connection.specifications;
+  }
+  return next;
+}
+
+/**
+ * Fluide pur du modèle entier : pose ``{fluid: 1}`` comme composition
+ * de chaque connexion fluide (les connexions de puissance ne sont
+ * pas touchées ; les autres spécifications sont conservées). C'est
+ * le geste du sélecteur de fluide de la barre supérieure — les
+ * mélanges restent possibles connexion par connexion dans
+ * l'inspecteur.
+ */
+export function setModelFluid(model: ModelJson, fluid: string): ModelJson {
+  const next = cloneModel(model);
+  for (const connection of next.connections) {
+    if (connection.kind === "power") continue;
+    const specs: Record<string, SpecificationValue> = {
+      ...(connection.specifications ?? {}),
+      fluid: { [fluid]: 1 },
+    };
+    connection.specifications = specs;
   }
   return next;
 }

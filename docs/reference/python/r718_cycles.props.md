@@ -881,4 +881,70 @@ Température du point triple lue dans CoolProp (Ttriple).
 ### `def critical_temperature(self) -> float`
 
 Température critique lue dans CoolProp (Tcrit).
+
+## `def connection_properties(fluid: object, T_K: object, p_Pa: object, h_J_per_kg: object = None) -> dict[str, float | str | None]`
+
+Propriétés dérivées d'un point d'état de connexion fluide.
+
+Pour l'affichage Studio, calculer depuis ``(T, p)`` — qui fixent
+l'état d'un fluide pur — les propriétés que TESPy ne rapporte pas
+directement : masse volumique, énergie interne, chaleurs
+spécifiques, viscosité, conductivité, vitesse du son, nombre de
+Prandtl et phase. Chaque propriété est isolée : un échec CoolProp
+ou un résultat non fini donne ``None`` pour cette clé seule.
+
+**Entrées (unités)**
+
+```text
+``fluid`` : nom d'un fluide pur CoolProp (ou alias), ou
+composition à un seul constituant ``{nom: fraction}`` ;
+``T_K`` (K) et ``p_Pa`` (Pa) : température et pression du point ;
+``h_J_per_kg`` (J/kg, optionnel) : enthalpie du point, qui fixe
+l'état diphasique quand ``(T, p)`` seul est indéterminé.
+```
+
+**Sorties (unités)**
+
+```text
+Dictionnaire des clés ``CONNECTION_PROPERTY_KEYS`` : ``rho``
+(kg/m3), ``u`` (J/kg), ``cp`` et ``cv`` (J/(kg K)), ``mu``
+(Pa s), ``k`` (W/(m K)), ``a`` (m/s), ``Pr`` (sans unité),
+``phase`` (chaîne lisible) ; ``None`` quand la propriété n'est
+pas définie en ce point.
+```
+
+**Équations**
+
+```text
+Aucune en propre : chaque valeur est la sortie CoolProp
+correspondante évaluée sur le fluide, mise en cache par
+``_props_si_cached`` ; la paire essayée est ``(P, H)`` quand
+l'enthalpie est fournie (elle fixe aussi le diphasique), sinon
+``(T, P)`` — repli sur l'autre paire en cas d'échec ; la phase
+traduit l'indice CoolProp ``Phase`` via ``_PHASE_NAMES``
+(indices inconnus : ``None``).
+```
+
+**Hypothèses**
+
+Le point provient d'une résolution convergée ; pour un fluide
+pur, ``(p, h)`` suffit à fixer l'état, y compris en diphasique.
+
+**Limites**
+
+Les mélanges (plusieurs constituants) ne sont pas évalués :
+toutes les clés valent ``None`` plutôt qu'une valeur approchée.
+La vitesse du son peut être indéfinie en diphasique selon le
+backend ; chaque clé dégradée indépendamment.
+
+**Statuts**
+
+Aucun statut physique : la fonction retourne toujours le
+dictionnaire complet, jamais de valeur inventée ; les composantes
+non définies valent ``None``.
+
+**Références**
+
+Documentation CoolProp, sorties ``D``, ``U``, ``C``, ``CVMASS``,
+``V``, ``L``, ``A``, ``PRANDTL`` et indice ``Phase``.
 <!-- GENERATED:end -->

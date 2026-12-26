@@ -105,6 +105,31 @@ export function fmtDimensionless(value: number | null | undefined, digits = 3): 
   return Number(value.toPrecision(digits)).toString();
 }
 
+export function fmtInternalEnergyKjPerKg(jPerKg: number | null | undefined, digits = 1): string {
+  if (jPerKg === null || jPerKg === undefined || !Number.isFinite(jPerKg)) return "–";
+  return `${jPerKgToKjPerKg(jPerKg).toFixed(digits)} kJ/kg`;
+}
+
+export function fmtSpecificHeat(jPerKgK: number | null | undefined, digits = 3): string {
+  if (jPerKgK === null || jPerKgK === undefined || !Number.isFinite(jPerKgK)) return "–";
+  return `${Number(jPerKgK.toPrecision(digits))} J/(kg·K)`;
+}
+
+export function fmtViscosity(paS: number | null | undefined, digits = 3): string {
+  if (paS === null || paS === undefined || !Number.isFinite(paS)) return "–";
+  return `${Number(paS.toPrecision(digits))} Pa·s`;
+}
+
+export function fmtConductivity(wPerMk: number | null | undefined, digits = 3): string {
+  if (wPerMk === null || wPerMk === undefined || !Number.isFinite(wPerMk)) return "–";
+  return `${Number(wPerMk.toPrecision(digits))} W/(m·K)`;
+}
+
+export function fmtSoundSpeed(mPerS: number | null | undefined, digits = 3): string {
+  if (mPerS === null || mPerS === undefined || !Number.isFinite(mPerS)) return "–";
+  return `${Number(mPerS.toPrecision(digits))} m/s`;
+}
+
 /** Descripteur d'une grandeur lue sur une connexion (résultats Studio). */
 export interface ConnectionQuantity {
   /** Clé dans les valeurs de connexion renvoyées par le solveur. */
@@ -122,7 +147,9 @@ export interface ConnectionQuantity {
 
 /**
  * Grandeurs de connexion traçables dans les profils du Studio, dans
- * l'ordre p, T, h, s, x, m (+ E pour les connexions de puissance).
+ * l'ordre p, T, h, s, x, m (+ E pour les connexions de puissance, et
+ * les propriétés CoolProp dérivées rho, u, cp, cv, mu, k, a, Pr —
+ * ``null`` côté backend quand indéfinies, jamais tracées alors).
  */
 export const CONNECTION_QUANTITIES: ConnectionQuantity[] = [
   { key: "p", label: "Pressure p", unit: "kPa", toDisplay: pascalToKilopascal, fromDisplay: kilopascalToPascal, format: fmtPressureKPa },
@@ -132,4 +159,12 @@ export const CONNECTION_QUANTITIES: ConnectionQuantity[] = [
   { key: "x", label: "Vapour quality x", unit: "—", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtDimensionless },
   { key: "m", label: "Mass flow m", unit: "kg/s", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtMassFlowKgPerS },
   { key: "E", label: "Power E", unit: "kW", toDisplay: wattsToKilowatts, fromDisplay: kilowattsToWatts, format: fmtPowerKW },
+  { key: "rho", label: "Density ρ", unit: "kg/m³", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtDensity },
+  { key: "u", label: "Internal energy u", unit: "kJ/kg", toDisplay: jPerKgToKjPerKg, fromDisplay: kjPerKgToJPerKg, format: fmtInternalEnergyKjPerKg },
+  { key: "cp", label: "Specific heat cp", unit: "J/(kg·K)", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtSpecificHeat },
+  { key: "cv", label: "Specific heat cv", unit: "J/(kg·K)", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtSpecificHeat },
+  { key: "mu", label: "Dynamic viscosity μ", unit: "Pa·s", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtViscosity },
+  { key: "k", label: "Thermal conductivity λ", unit: "W/(m·K)", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtConductivity },
+  { key: "a", label: "Sound speed a", unit: "m/s", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtSoundSpeed },
+  { key: "Pr", label: "Prandtl number", unit: "—", toDisplay: (v) => v, fromDisplay: (v) => v, format: fmtDimensionless },
 ];

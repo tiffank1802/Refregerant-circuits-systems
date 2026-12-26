@@ -10,7 +10,13 @@ import math
 
 import pytest
 
-from r718_cycles.props import DEFAULT_BACKEND, CoolPropBackend, PropertyDomainError
+from r718_cycles.props import (
+    CONNECTION_PROPERTY_KEYS,
+    DEFAULT_BACKEND,
+    CoolPropBackend,
+    PropertyDomainError,
+    connection_properties,
+)
 
 
 @pytest.fixture(scope="module")
@@ -111,3 +117,38 @@ def test_triple_and_critical_temperature(backend: CoolPropBackend) -> None:
     assert t_triple == pytest.approx(273.16, abs=1e-6)
     assert t_crit == pytest.approx(647.096, abs=1e-3)
     assert t_triple < t_crit
+
+
+def test_connection_properties_liquid_water() -> None:
+    props = connection_properties({"Water": 1.0}, 300.0, 101325.0, 125_000.0)
+    assert set(props) == set(CONNECTION_PROPERTY_KEYS)
+    assert props["phase"] == "liquid"
+    assert props["rho"] == pytest.approx(995.7, rel=0.01)
+    assert props["cp"] == pytest.approx(4179.0, rel=0.01)
+    assert props["cv"] is not None and props["cv"] < props["cp"]  # type: ignore[operator]
+    assert props["mu"] is not None and props["mu"] > 0
+    assert props["k"] == pytest.approx(0.61, rel=0.05)
+    assert props["a"] == pytest.approx(1500.0, rel=0.05)
+    assert props["Pr"] is not None and props["Pr"] > 1.0
+
+
+def test_connection_properties_two_phase_via_enthalpy() -> None:
+    # (T, p) saturated: only (p, h) fixes the two-phase state.
+    backend = CoolPropBackend()
+    p_sat = backend.saturation_pressure(318.15)
+    h_mix = backend.h("T", 318.15, "Q", 0.5)
+    props = connection_properties("Water", 318.15, p_sat, h_mix)
+    assert props["phase"] == "two-phase"
+    assert props["rho"] is not None and 0.0 < props["rho"] < 100.0  # type: ignore[operator]
+    # Transport properties are undefined inside the dome.
+    assert props["mu"] is None
+    assert props["k"] is None
+
+
+def test_connection_properties_gaps_are_none() -> None:
+    props = connection_properties({"Water": 0.5, "Air": 0.5}, 300.0, 101325.0, 1.0e5)
+    assert all(value is None for value in props.values())
+    props = connection_properties({"Water": 1.0}, None, 101325.0, None)
+    assert all(value is None for value in props.values())
+    props = connection_properties({"NotAFluid": 1.0}, 300.0, 101325.0, 1.0e5)
+    assert all(value is None for value in props.values())

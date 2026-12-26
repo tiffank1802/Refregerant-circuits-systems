@@ -1622,6 +1622,30 @@ body,
   height: 18px;
   background: var(--separator);
 }
+.lot2-entry {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.studio-fluid-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary, #a2a9b0);
+}
+.studio-fluid-select input {
+  width: 132px;
+  height: 24px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  background: var(--bg-layer-2);
+  color: inherit;
+  border: 1px solid var(--separator);
+  border-radius: 4px;
+}
 .studio-toolbar-spacer {
   flex: 1;
 }

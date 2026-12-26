@@ -60,6 +60,8 @@ def _assert_close_nested(actual: dict[str, Any], expected: dict[str, Any]) -> No
                 got = actual[group][item][key]
                 if value is None:
                     assert got is None
+                elif isinstance(value, str):
+                    assert got == value
                 else:
                     assert got == pytest.approx(value, rel=1e-12)
 

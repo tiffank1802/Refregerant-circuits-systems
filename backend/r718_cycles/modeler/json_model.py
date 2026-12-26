@@ -58,6 +58,7 @@ from tespy.networks import Network
 from r718_cycles.cycles_tespy.fd_steps import set_mass_flow_fd_step
 from r718_cycles.modeler.catalog import discover_component_classes, generate_catalog
 from r718_cycles.modeler.performance import compute_performance
+from r718_cycles.props import connection_properties
 from r718_cycles.modeler.validation import validate_model
 
 _DEFAULT_UNITS: dict[str, str] = {
@@ -215,6 +216,12 @@ def build_network(model: Mapping[str, Any]) -> BuiltModel:
     )
 
 
+def _fluid_composition(conn: Connection) -> dict[str, Any]:
+    """Composition résolue d'une connexion fluide ({} si illisible)."""
+    fluid = getattr(getattr(conn, "fluid", None), "val", None)
+    return dict(fluid) if isinstance(fluid, dict) else {}
+
+
 def _extract(built: BuiltModel) -> dict[str, Any]:
     """Extrait connexions (états/puissance) et paramètres numériques résolus."""
     conn_values: dict[str, Any] = {}
@@ -226,6 +233,10 @@ def _extract(built: BuiltModel) -> dict[str, Any]:
                 var: _finite_or_none(getattr(conn, var).val)
                 for var in ("T", "p", "h", "m", "x", "s")
             }
+            # Propriétés CoolProp dérivées du point d'état — None si
+            # indéfinies (la paire (p, h) fixe aussi le diphasique).
+            entry.update(connection_properties(
+                _fluid_composition(conn), entry["T"], entry["p"], entry["h"]))
             conn_values[conn_id] = entry
     comp_values: dict[str, Any] = {}
     for comp_id, comp in built.components.items():
