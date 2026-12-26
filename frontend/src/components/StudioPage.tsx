@@ -56,6 +56,9 @@ import {
   insertCloser,
   moveComponent,
   removeComponent,
+  constructorArgRefusal,
+  constructorArgsOf,
+  setConstructorArg,
   type EditorCell,
   type EditorPortRef,
 } from "../state/editorActions";
@@ -65,6 +68,12 @@ import { SYMBOLS, symbolKeyForTespyType, tespyPortForCanonical, type FlowKind } 
 import { SetupBlock } from "./SetupBlock";
 import { setPerformanceIndicators } from "../state/modeler";
 import { StudioPerformanceEditor } from "./StudioPerformanceEditor";
+import {
+  ConstructorArgsEditor,
+  constructorArgSpecs,
+  type ConstructorArgName,
+  type ConstructorArgSpec,
+} from "./StudioConstructorArgs";
 import { StudioSweep } from "./StudioSweep";
 import { StudioDiagram, type DiagramStatePoint } from "./StudioDiagram";
 import { StudioProfiles } from "./StudioProfiles";
@@ -279,6 +288,9 @@ interface ComponentInspectorProps {
   errorCount: number;
   onLabel(label: string): void;
   onParameter(name: string, value: number | null): void;
+  /** Contrôles compteur de ports (Merge/Splitter/PowerBus), si le catalogue en déclare. */
+  ctorArgs?: ConstructorArgSpec[] | undefined;
+  onConstructorArg?: ((name: ConstructorArgName, value: number) => string | null) | undefined;
 }
 
 function ComponentInspector({
@@ -289,6 +301,8 @@ function ComponentInspector({
   errorCount,
   onLabel,
   onParameter,
+  ctorArgs,
+  onConstructorArg,
 }: ComponentInspectorProps): React.JSX.Element {
   const errorBadge =
     errorCount > 0 ? { tone: "error" as const, label: String(errorCount) } : null;
@@ -326,6 +340,15 @@ function ComponentInspector({
       </div>
       <p className="studio-ports">{portsSummary}</p>
       </SetupBlock>
+      {ctorArgs !== undefined && ctorArgs.length > 0 && onConstructorArg !== undefined ? (
+        <SetupBlock id="construction" title="Construction (ports)">
+          <ConstructorArgsEditor
+            componentId={componentId}
+            args={ctorArgs}
+            onCommit={onConstructorArg}
+          />
+        </SetupBlock>
+      ) : null}
       <SetupBlock id="parameters" title="Parameters" badge={errorBadge}>
       {entry === undefined ? (
         <p className="studio-muted">No catalog entry — parameters cannot be edited safely.</p>
@@ -1079,6 +1102,22 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     if (added !== undefined) setSelection({ kind: "component", id: added.id });
   };
 
+  /** Réglage num_in/num_out via l'inspecteur : refus motivé en bannière + inline, sinon édition annulable. */
+  const handleConstructorArg = (
+    componentId: string,
+    name: ConstructorArgName,
+    value: number,
+  ): string | null => {
+    if (model === null) return "No model open.";
+    const reason = constructorArgRefusal(model, componentId, name, value);
+    if (reason !== null) {
+      setBanner(reason);
+      return reason;
+    }
+    editModel(setConstructorArg(model, componentId, name, value));
+    return null;
+  };
+
   const paletteGroups = useMemo(() => {
     if (catalog === null) return [];
     const query = paletteQuery.trim().toLowerCase();
@@ -1305,6 +1344,15 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const selectedComponent =
     selection?.kind === "component" && model !== null
       ? findComponent(model, selection.id)
+      : undefined;
+  const selectedCtorArgs =
+    selectedComponent !== undefined &&
+    catalog !== null &&
+    catalog.components[selectedComponent.type] !== undefined
+      ? constructorArgSpecs(
+          catalog.components[selectedComponent.type]!,
+          constructorArgsOf(selectedComponent),
+        )
       : undefined;
   const selectedConnection =
     selection?.kind === "connection" && model !== null
@@ -1603,6 +1651,10 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                   editModel(setComponentParameter(model, selectedComponent.id, name, value));
                 }
               }}
+              ctorArgs={selectedCtorArgs}
+              onConstructorArg={(name, value) =>
+                handleConstructorArg(selectedComponent.id, name, value)
+              }
             />
           ) : selectedConnection !== undefined ? (
             <ConnectionInspector

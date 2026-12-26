@@ -151,11 +151,63 @@ export function addComponent(
   return next;
 }
 
+/** Arguments de construction actuels d'un composant (copie défensive). */
+export function constructorArgsOf(component: ModelComponentJson): Record<string, number> {
+  return { ...(ctorOf(component) ?? {}) };
+}
+
+/** Préfixe des ports comptés gouvernés par chaque argument, par type. */
+const CONSTRUCTOR_PORT_PREFIX: Record<string, Partial<Record<"num_in" | "num_out", string>>> = {
+  Merge: { num_in: "in" },
+  Splitter: { num_out: "out" },
+  PowerBus: { num_in: "power_in", num_out: "power_out" },
+};
+
+/**
+ * Raison de refus d'un réglage num_in/num_out, ou null s'il est permis.
+ * Refuse notamment de retirer un port encore connecté — et nomme la
+ * connexion bloquante (id et extrémités) pour que l'utilisateur puisse
+ * la déconnecter d'abord.
+ */
+export function constructorArgRefusal(
+  model: ModelJson,
+  componentId: string,
+  name: "num_in" | "num_out",
+  value: number,
+): string | null {
+  const target = findComponent(model, componentId);
+  if (target === undefined) return `No component named "${componentId}".`;
+  const prefix = CONSTRUCTOR_PORT_PREFIX[target.type]?.[name];
+  if (prefix === undefined) {
+    return `${target.type} ${componentId} has no constructor argument "${name}".`;
+  }
+  if (!Number.isInteger(value) || value < 0) {
+    return `${name} must be a whole number ≥ 0 (got ${value}).`;
+  }
+  if (value === 0 && target.type !== "PowerBus") {
+    return `${target.type} needs at least one port: ${name} ≥ 1.`;
+  }
+  const pattern = new RegExp(`^${prefix}(\\d+)$`);
+  for (const connection of model.connections) {
+    for (const end of [connection.from, connection.to]) {
+      if (end.component !== componentId) continue;
+      const match = pattern.exec(end.port);
+      if (match !== null && Number(match[1]) > value) {
+        return (
+          `Cannot set ${name}=${value} on ${componentId}: connection "${connection.id}" ` +
+          `(${connection.from.component}.${connection.from.port} → ${connection.to.component}.${connection.to.port}) ` +
+          `uses port ${end.port} — disconnect it first.`
+        );
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Règle un argument de construction compteur de ports (num_in/num_out)
  * d'un Merge/Splitter/PowerBus — c'est lui qui déclare les ports.
- * Valeur invalide (non entière, négative, ou 0 pour Merge/Splitter) ou
- * composant inconnu : modèle inchangé (même référence).
+ * Refus motivé (voir constructorArgRefusal) : modèle inchangé (même référence).
  */
 export function setConstructorArg(
   model: ModelJson,
@@ -163,9 +215,7 @@ export function setConstructorArg(
   name: "num_in" | "num_out",
   value: number,
 ): ModelJson {
-  const target = findComponent(model, componentId);
-  if (target === undefined || !Number.isInteger(value) || value < 0) return model;
-  if (value === 0 && (target.type === "Merge" || target.type === "Splitter")) return model;
+  if (constructorArgRefusal(model, componentId, name, value) !== null) return model;
   const next = cloneModel(model);
   const component = findComponent(next, componentId)!;
   setCtor(component, { ...(ctorOf(component) ?? {}), [name]: value });

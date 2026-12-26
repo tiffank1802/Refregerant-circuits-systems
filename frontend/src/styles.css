@@ -1743,6 +1743,11 @@ body,
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.studio-field-refusal {
+  color: var(--text-error);
+  font-size: 11px;
+  margin: 2px 0 4px 98px;
+}
 .studio-field-bounds {
   font-size: 10px;
   color: var(--text-secondary, #a2a9b0);
