@@ -1,16 +1,18 @@
-"""Conditions opératoires (T_evap, T_cond, Q_evap) -> spécifications du modèle.
+"""Conditions opératoires -> spécifications du modèle, déclarées par template.
 
-Une seule fonction backend, ``apply_conditions``, traduit les
-conditions en spécifications du modèle JSON (copie profonde : le
-modèle d'entrée n'est jamais muté) et retourne le modèle adapté plus
-la liste des spécifications « owned » qu'elle écrit. Le modèle adapté
-est ensuite la seule source de vérité (canvas, balayage, inspecteur
-lisent le même modèle) ; l'UI signale explicitement les specs owned
-pour que toute édition manuelle soit vue comme écrasable au prochain
-Apply. Aucune valeur n'est calculée hors du backend de propriétés et
-de TESPy : le débit imposé dérive des enthalpies de saturation
-CoolProp des deux températures, exactement les états que le réseau
-résout, donc la chaleur évaporateur résolue égale ``Q_evap_W``.
+Chaque template livré déclare ses conditions comme des données
+(champs SI + unité d'affichage + conversion affine, règles
+d'écriture des spécifications, gardes de domaine, paramètres du
+cycle) et un unique interpréteur, ``apply_conditions``, les applique :
+copie profonde du modèle (entrée jamais mutée), retour du modèle
+adapté et des spécifications « owned » écrites. Le modèle adapté est
+ensuite la seule source de vérité (canvas, balayage, inspecteur
+lisent le même modèle). Règles : copie d'une condition, constante,
+composition du fluide, débit imposé ``Q / (h_chaud - h_froid)`` sur
+enthalpies de saturation du backend de propriétés, et sortie
+d'échangeur à bande de saturation (vapeur saturée dans la tolérance
+maison autour de ``Tsat(P_int)``, température sinon — même traitement
+que ``cycles_tespy/intercooler_common``). Aucun cycle n'est résolu ici.
 """
 
 from __future__ import annotations
@@ -27,24 +29,148 @@ class ConditionsError(ValueError):
     """Conditions invalides ou modèle sans adaptateur (jamais un statut de solveur)."""
 
 
-def _conditions_triplet(conditions: Any) -> tuple[float, float, float]:
-    """Lit/valide (T_evap_K, T_cond_K, Q_evap_W) ; ``ConditionsError`` sinon."""
+def _field(key: str, label: str, unit: str, factor: float, offset: float,
+           default_si: float, kind: str) -> dict[str, Any]:
+    """Champ de condition déclaré (conversion affichage : SI = affichage*facteur + offset)."""
+    return {"key": key, "label": label, "unit": unit, "factor": factor,
+            "offset": offset, "default_si": default_si, "kind": kind}
+
+
+# Déclarations par template (``model["name"]``). Règles : ``from`` copie
+# une condition, ``value`` pose une constante, ``fluid`` pose la
+# composition, ``duty``/``hot``/``cold`` imposent un débit
+# Q/(h_hot - h_cold) sur saturations, ``kind="band"`` la sortie
+# d'échangeur à bande de saturation. Gardes : ``increasing`` (a < b),
+# ``pressure_between`` (strictement entre les saturations des deux
+# températures), ``at_least_saturation`` (T >= Tsat(P) - tol).
+_ADAPTERS: dict[str, dict[str, Any]] = {
+    "simple_stage": {
+        "fields": [
+            _field("T_evap_K", "T_evap", "°C", 1.0, 273.15, 283.15, "temperature"),
+            _field("T_cond_K", "T_cond", "°C", 1.0, 273.15, 318.15, "temperature"),
+            _field("Q_evap_W", "Q_evap", "kW", 1000.0, 0.0, 1e6, "duty"),
+        ],
+        "rules": [
+            {"connection": "evap_outlet", "property": "T", "from": "T_evap_K"},
+            {"connection": "evap_outlet", "property": "x", "value": 1.0},
+            {"connection": "evap_outlet", "property": "fluid", "fluid": True},
+            {"connection": "cond_outlet", "property": "T", "from": "T_cond_K"},
+            {"connection": "cond_outlet", "property": "x", "value": 0.0},
+            {"connection": "ev_inlet", "property": "m", "duty": "Q_evap_W",
+             "hot": {"sat": "vapour", "T": "T_evap_K"},
+             "cold": {"sat": "liquid", "T": "T_cond_K"}},
+        ],
+        "guards": [{"kind": "increasing", "fields": ["T_evap_K", "T_cond_K"]}],
+        "parameters": [{"name": "eta_is", "default": 0.7}],
+    },
+}
+_ADAPTERS["simple_stage_power_connection"] = _ADAPTERS["simple_stage"]
+
+
+def supported_templates() -> list[str]:
+    """Noms de templates dotés d'une déclaration de conditions."""
+    return sorted(_ADAPTERS)
+
+
+def template_declaration(name: Any) -> dict[str, Any] | None:
+    """Déclaration sérialisable d'un template (champs, owned, paramètres), ou None."""
+    spec = _ADAPTERS.get(name) if isinstance(name, str) else None
+    if spec is None:
+        return None
+    return {
+        "fields": [dict(field) for field in spec["fields"]],
+        "owned": owned_specs(name),
+        "parameters": [dict(param) for param in spec["parameters"]],
+    }
+
+
+def declarations() -> dict[str, Any]:
+    """Toutes les déclarations de conditions (endpoint ``GET /model/conditions``)."""
+    return {name: template_declaration(name) for name in supported_templates()}
+
+
+def owned_specs(name: Any) -> list[dict[str, str]]:
+    """Spécifications owned d'un template, dérivées de ses règles (ordre des règles)."""
+    spec = _ADAPTERS.get(name) if isinstance(name, str) else None
+    if spec is None:
+        return []
+    owned: list[dict[str, str]] = []
+    for rule in spec["rules"]:
+        if rule.get("kind") == "band":
+            owned.append({"connection": rule["connection"], "property": "T"})
+            owned.append({"connection": rule["connection"], "property": "x"})
+        else:
+            owned.append({"connection": rule["connection"], "property": rule["property"]})
+    return owned
+
+
+def _check_values(spec: Mapping[str, Any], conditions: Any) -> dict[str, float]:
+    """Valide les valeurs brutes des champs déclarés (finitude, duty > 0)."""
     if not isinstance(conditions, Mapping):
-        raise ConditionsError("conditions must be an object {T_evap_K, T_cond_K, Q_evap_W}")
-    values: list[float] = []
-    for key in ("T_evap_K", "T_cond_K", "Q_evap_W"):
-        value = conditions.get(key)
+        raise ConditionsError("conditions must be an object of declared condition fields")
+    values: dict[str, float] = {}
+    for field in spec["fields"]:
+        value = conditions.get(field["key"])
         if not _is_number(value):
-            raise ConditionsError(f"condition {key!r} must be a finite number")
-        values.append(float(value))
-    t_evap, t_cond, q_evap = values
-    if q_evap <= 0.0:
-        raise ConditionsError(f"Q_evap_W must be positive, got {q_evap!r}")
-    if t_cond <= t_evap:
-        raise ConditionsError(
-            f"T_cond_K must exceed T_evap_K (got T_cond_K={t_cond!r}, T_evap_K={t_evap!r})"
-        )
-    return t_evap, t_cond, q_evap
+            raise ConditionsError(f"condition {field['key']!r} must be a finite number")
+        values[field["key"]] = float(value)
+        if field["kind"] == "duty" and not values[field["key"]] > 0.0:
+            raise ConditionsError(f"{field['key']} must be positive, got {value!r}")
+    return values
+
+
+def _backend_for(model: Mapping[str, Any], spec: Mapping[str, Any]) -> Any:
+    """Backend du fluide du modèle (spec fluid existante, défaut water) + point triple."""
+    fluid: Any = "water"
+    for rule in spec["rules"]:
+        if rule.get("fluid"):
+            for connection in model["connections"]:
+                if isinstance(connection, Mapping) and connection.get("id") == rule["connection"]:
+                    existing = (connection.get("specifications") or {}).get("fluid")
+                    if isinstance(existing, Mapping) and existing:
+                        fluid = next(iter(existing))
+            break
+    try:
+        return backend_for_fluid(str(fluid))
+    except PropertyDomainError as exc:
+        raise ConditionsError(f"unknown fluid {fluid!r}: {exc}") from exc
+
+
+def _check_guards(spec: Mapping[str, Any], values: Mapping[str, float], backend: Any) -> None:
+    """Gardes de domaine déclarées : ordres, pressions entre saturations, bandes."""
+    triple_k = backend.triple_point_temperature()
+    for field in spec["fields"]:
+        if field["kind"] == "temperature" and values[field["key"]] < triple_k:
+            raise ConditionsError(
+                f"{field['key']}={values[field['key']]!r} is below the {backend.fluid} "
+                f"triple point ({triple_k} K); liquid-vapour properties are undefined there"
+            )
+    for guard in spec["guards"]:
+        kind = guard["kind"]
+        if kind == "increasing":
+            low, high = guard["fields"]
+            if not values[high] > values[low]:
+                raise ConditionsError(
+                    f"{high} must exceed {low} (got {high}={values[high]!r}, {low}={values[low]!r})"
+                )
+        elif kind == "pressure_between":
+            p_low = backend.saturation_pressure(values[guard["low_T"]])
+            p_high = backend.saturation_pressure(values[guard["high_T"]])
+            value = values[guard["value"]]
+            if not p_low < value < p_high:
+                raise ConditionsError(
+                    f"{guard['value']} must lie strictly between the saturation pressures "
+                    f"of {guard['low_T']} ({p_low!r} Pa) and {guard['high_T']} ({p_high!r} Pa), "
+                    f"got {value!r}"
+                )
+        elif kind == "at_least_saturation":
+            t_sat = backend.saturation_temperature(values[guard["P"]])
+            if values[guard["T"]] < t_sat - float(guard["tol_K"]):
+                raise ConditionsError(
+                    f"{guard['T']} must be >= Tsat({guard['P']}) (compressor suction would "
+                    f"be liquid otherwise; got {guard['T']}={values[guard['T']]!r}, "
+                    f"Tsat={t_sat!r} K)"
+                )
 
 
 def _connection(model: Mapping[str, Any], connection_id: str) -> dict[str, Any]:
@@ -56,7 +182,7 @@ def _connection(model: Mapping[str, Any], connection_id: str) -> dict[str, Any]:
 
 
 def _set_spec(connection: dict[str, Any], prop: str, value: Any) -> None:
-    """Pose une spécification scalaire/composition sur la copie du modèle."""
+    """Pose une spécification sur la copie du modèle."""
     specs = connection.get("specifications")
     if not isinstance(specs, dict):
         specs = {}
@@ -64,107 +190,91 @@ def _set_spec(connection: dict[str, Any], prop: str, value: Any) -> None:
     specs[prop] = value
 
 
-def _owned(*pairs: tuple[str, str]) -> list[dict[str, str]]:
-    """Liste owned sérialisable [{connection, property}]."""
-    return [{"connection": conn, "property": prop} for conn, prop in pairs]
+def _saturation_h(backend: Any, endpoint: Mapping[str, Any], values: Mapping[str, float]) -> float:
+    """Enthalpie de saturation (vapour/liquid) d'un bout de règle débit."""
+    quality = {"vapour": 1.0, "liquid": 0.0}[str(endpoint["sat"])]
+    if "P" in endpoint:
+        pressure = values[str(endpoint["P"])]
+    else:
+        pressure = backend.saturation_pressure(values[str(endpoint["T"])])
+    return float(backend.h("P", pressure, "Q", quality))
 
 
-def _simple_stage(model: dict[str, Any], t_evap: float, t_cond: float, q_evap: float) -> list[dict[str, str]]:
-    """Adapte un modèle simple-stage (mêmes ids que ``cases/simple_stage.json``).
-
-    Spécifications miroir du réseau de référence
-    (``cycles_tespy/simple_stage_ref``) : sortie évaporateur en vapeur
-    saturée à ``T_evap``, sortie condenseur en liquide saturé à
-    ``T_cond``, et débit imposé ``Q_evap / (h_g(T_evap) - h_f(T_cond))``
-    (le détendeur est isenthalpique, donc ``h`` en entrée évaporateur
-    égale ``h_f(T_cond)``). Les paramètres de composants (``eta_s``…)
-    ne sont pas owned : l'inspecteur les édite librement.
-    """
-    evap_outlet = _connection(model, "evap_outlet")
-    cond_outlet = _connection(model, "cond_outlet")
-    ev_inlet = _connection(model, "ev_inlet")
-    fluid_spec = (evap_outlet.get("specifications") or {}).get("fluid")
-    fluid = next(iter(fluid_spec), "water") if isinstance(fluid_spec, Mapping) and fluid_spec else "water"
-    try:
-        backend = backend_for_fluid(str(fluid))
-    except PropertyDomainError as exc:
-        raise ConditionsError(f"unknown fluid {fluid!r}: {exc}") from exc
-    triple_k = backend.triple_point_temperature()
-    if t_evap < triple_k:
-        raise ConditionsError(
-            f"T_evap_K={t_evap!r} is below the {backend.fluid} triple point "
-            f"({triple_k} K); liquid-vapour properties are undefined there"
-        )
-    try:
-        h_evap = backend.h("P", backend.saturation_pressure(t_evap), "Q", 1.0)
-        h_cond = backend.h("P", backend.saturation_pressure(t_cond), "Q", 0.0)
-    except PropertyDomainError as exc:
-        raise ConditionsError(f"property evaluation failed: {exc}") from exc
-    dh = h_evap - h_cond
-    if not dh > 0.0:  # couvre aussi NaN
-        raise ConditionsError(f"evaporator enthalpy rise must be positive, got {dh!r}")
-    _set_spec(evap_outlet, "T", t_evap)
-    _set_spec(evap_outlet, "x", 1.0)
-    _set_spec(evap_outlet, "fluid", {backend.fluid: 1.0})
-    _set_spec(cond_outlet, "T", t_cond)
-    _set_spec(cond_outlet, "x", 0.0)
-    _set_spec(ev_inlet, "m", q_evap / dh)
-    return _owned(
-        ("evap_outlet", "T"),
-        ("evap_outlet", "x"),
-        ("evap_outlet", "fluid"),
-        ("cond_outlet", "T"),
-        ("cond_outlet", "x"),
-        ("ev_inlet", "m"),
-    )
-
-
-# Adaptateurs par nom de modèle livré (``model["name"]``) ; simple_stage et
-# sa variante à connexion de puissance partagent la même structure fluide.
-_CONDITION_ADAPTERS = {
-    "simple_stage": _simple_stage,
-    "simple_stage_power_connection": _simple_stage,
-}
+def _apply_rule(
+    model: dict[str, Any], rule: Mapping[str, Any], values: Mapping[str, float], backend: Any
+) -> None:
+    """Exécute une règle déclarée sur la copie du modèle."""
+    connection = _connection(model, str(rule["connection"]))
+    if rule.get("kind") == "band":
+        t_sat = backend.saturation_temperature(values[str(rule["P"])])
+        if abs(values[str(rule["T"])] - t_sat) <= float(rule["tol_K"]):
+            _set_spec(connection, "x", 1.0)
+            (connection.get("specifications") or {}).pop("T", None)
+        else:
+            _set_spec(connection, "T", values[str(rule["T"])])
+            (connection.get("specifications") or {}).pop("x", None)
+        return
+    if rule.get("fluid"):
+        _set_spec(connection, "fluid", {backend.fluid: 1.0})
+    elif "value" in rule:
+        _set_spec(connection, str(rule["property"]), rule["value"])
+    elif "from" in rule:
+        _set_spec(connection, str(rule["property"]), values[str(rule["from"])])
+    elif "duty" in rule:
+        try:
+            dh = _saturation_h(backend, rule["hot"], values) - _saturation_h(
+                backend, rule["cold"], values
+            )
+        except PropertyDomainError as exc:
+            raise ConditionsError(f"property evaluation failed: {exc}") from exc
+        if not dh > 0.0:  # couvre aussi NaN
+            raise ConditionsError(f"evaporator enthalpy rise must be positive, got {dh!r}")
+        _set_spec(connection, str(rule["property"]), values[str(rule["duty"])] / dh)
 
 
 def apply_conditions(model: Any, conditions: Any) -> dict[str, Any]:
     """Traduit les conditions opératoires en spécifications du modèle.
 
-    Rôle : unique point de traduction conditions -> specs ; retourne
-    le modèle adapté (copie profonde, entrée jamais mutée) et la liste
-    des spécifications owned écrites par l'adaptateur.
+    Rôle : unique point de traduction conditions -> specs ; interprète
+    la déclaration du template (règles + gardes) sur une copie
+    profonde — l'entrée n'est jamais mutée — et retourne le modèle
+    adapté plus les spécifications owned écrites.
 
     Entrées (unités) : ``model`` JSON (mapping, ``name`` désignant un
-    adaptateur enregistré) ; ``conditions`` = ``{T_evap_K (K),
-    T_cond_K (K), Q_evap_W (W)}``, tous finis, ``Q_evap_W > 0`` et
-    ``T_cond_K > T_evap_K`` (au-dessus du point triple du fluide).
+    template déclaré) ; ``conditions`` = champs déclarés du template
+    en unités SI (``{T_evap_K, T_cond_K, Q_evap_W}`` pour
+    simple_stage), finis, gardes du template satisfaites.
 
     Sorties (unités) : ``{"model": modèle adapté, "owned": [{connection,
     property}]}`` ; ``ConditionsError`` (422 côté API) sinon, sans
     modèle partiellement adapté.
 
     Équations : enthalpies de saturation du backend de propriétés
-    (CoolProp via ``props.py``) ; le reste est imposé tel quel au
-    solveur TESPy — aucun cycle n'est résolu ici.
+    (CoolProp via ``props.py``) pour les débits imposés ; le reste est
+    imposé tel quel au solveur TESPy — aucun cycle n'est résolu ici.
 
-    Hypothèses : la structure du modèle correspond à l'adaptateur de
-    son ``name`` (ids de connexions vérifiés, sinon erreur explicite).
+    Hypothèses : la structure du modèle correspond à la déclaration
+    de son ``name`` (ids de connexions vérifiés, sinon erreur explicite).
 
-    Limites : un adaptateur par famille de modèles livrés ; les
-    paramètres de composants ne sont jamais écrits ici.
+    Limites : un interpréteur partagé, des déclarations par template ;
+    les paramètres de composants ne sont jamais écrits ici.
 
     Statuts : ``ConditionsError`` pour toute entrée invalide ; la
     convergence physique reste l'affaire du solveur sur le modèle adapté.
 
-    Références : ``cycles_tespy.simple_stage_ref`` (réseau miroir) ;
+    Références : ``cycles_tespy/*_ref.py`` (réseaux miroirs) ;
     ``r718_cycles.props.backend_for_fluid``.
     """
     if not isinstance(model, Mapping) or not isinstance(model.get("connections"), list):
         raise ConditionsError("model must be an object with a 'connections' list")
-    t_evap, t_cond, q_evap = _conditions_triplet(conditions)
-    adapter = _CONDITION_ADAPTERS.get(model.get("name"))
-    if adapter is None:
-        raise ConditionsError(f"no conditions adapter for template {model.get('name')!r}")
+    name = model.get("name")
+    spec = _ADAPTERS.get(name) if isinstance(name, str) else None
+    if spec is None:
+        raise ConditionsError(f"no conditions adapter for template {name!r}")
+    values = _check_values(spec, conditions)
+    backend = _backend_for(model, spec)
+    _check_guards(spec, values, backend)
     adapted: dict[str, Any] = copy.deepcopy(dict(model))
-    owned = adapter(adapted, t_evap, t_cond, q_evap)
-    return {"model": adapted, "owned": owned}
+    for rule in spec["rules"]:
+        _apply_rule(adapted, rule, values, backend)
+    return {"model": adapted, "owned": owned_specs(name)}

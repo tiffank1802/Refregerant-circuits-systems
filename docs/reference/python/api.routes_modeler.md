@@ -50,4 +50,8 @@ Cancel a running parametric sweep job (cooperative, between points).
 ## `def post_model_apply_conditions(request: Request, payload: Any = Body(...)) -> dict[str, Any]`
 
 Map operating conditions onto model specifications (single adapter).
+
+## `def get_model_conditions() -> dict[str, Any]`
+
+Condition declarations per template (fields, owned specs, parameters).
 <!-- GENERATED:end -->

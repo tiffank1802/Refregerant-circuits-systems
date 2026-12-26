@@ -14,7 +14,12 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import type { CycleClient } from "../api/client";
-import type { ModelCatalog, ModelJson } from "../state/modeler";
+import type {
+  ModelCatalog,
+  ModelConditions,
+  ModelJson,
+  TemplateConditionsDecl,
+} from "../state/modeler";
 import {
   listSweepOutputs,
   listSweepVariables,
@@ -208,9 +213,17 @@ export interface StudioSweepProps {
   client: CycleClient;
   model: ModelJson;
   catalog: ModelCatalog | null;
+  conditionDecl?: TemplateConditionsDecl | null;
+  baseConditionsSi?: ModelConditions | null;
 }
 
-export function StudioSweep({ client, model, catalog }: StudioSweepProps): React.JSX.Element {
+export function StudioSweep({
+  client,
+  model,
+  catalog,
+  conditionDecl,
+  baseConditionsSi,
+}: StudioSweepProps): React.JSX.Element {
   const [variableKey, setVariableKey] = useState<string | null>(null);
   const [minText, setMinText] = useState("");
   const [maxText, setMaxText] = useState("");
@@ -225,7 +238,10 @@ export function StudioSweep({ client, model, catalog }: StudioSweepProps): React
   const prefilledFor = useRef<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  const variableOptions = useMemo(() => listSweepVariables(model, catalog), [model, catalog]);
+  const variableOptions = useMemo(
+    () => listSweepVariables(model, catalog, conditionDecl ?? null, baseConditionsSi ?? null),
+    [model, catalog, conditionDecl, baseConditionsSi],
+  );
   const outputOptions = useMemo(() => listSweepOutputs(model, catalog), [model, catalog]);
   const variable: SweepVariableOption | undefined =
     variableOptions.find((o) => o.key === variableKey) ?? variableOptions[0];
@@ -281,6 +297,14 @@ export function StudioSweep({ client, model, catalog }: StudioSweepProps): React
 
   const run = async (): Promise<void> => {
     if (variable === undefined) return;
+    if (variable.blockedByCondition !== null) {
+      setErrorMessage(variable.blockedByCondition);
+      return;
+    }
+    if (variable.vary.kind === "condition" && (baseConditionsSi === null || baseConditionsSi === undefined)) {
+      setErrorMessage("Set the operating conditions in the Conditions block before sweeping a condition.");
+      return;
+    }
     const minDisplay = Number(minText);
     const maxDisplay = Number(maxText);
     const n = Number(nText);
@@ -302,6 +326,7 @@ export function StudioSweep({ client, model, catalog }: StudioSweepProps): React
         model,
         vary: variable.vary,
         values: sweepValues(variable.fromDisplay(minDisplay), variable.fromDisplay(maxDisplay), n),
+        ...(variable.vary.kind === "condition" ? { conditions: baseConditionsSi ?? undefined } : {}),
       });
       setSnapshot(snap);
       setJobId(snap.sweep_id);
@@ -416,6 +441,7 @@ export function StudioSweep({ client, model, catalog }: StudioSweepProps): React
             {variableOptions.map((o) => (
               <option key={o.key} value={o.key}>
                 {o.label} ({o.detail})
+                {o.blockedByCondition !== null ? " — owned by conditions" : ""}
               </option>
             ))}
           </select>
@@ -433,7 +459,12 @@ export function StudioSweep({ client, model, catalog }: StudioSweepProps): React
           <input type="text" inputMode="numeric" value={nText} onChange={(e) => setNText(e.target.value)} />
         </label>
         <div className="studio-sweep-actions">
-          <button type="button" className="of-btn-primary" disabled={running || variable === undefined} onClick={() => void run()}>
+          <button
+            type="button"
+            className="of-btn-primary"
+            disabled={running || variable === undefined || variable?.blockedByCondition != null}
+            onClick={() => void run()}
+          >
             Run sweep
           </button>
           {running ? (

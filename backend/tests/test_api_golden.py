@@ -59,6 +59,7 @@ def test_openapi_documents_units_and_error_envelope(api_client: TestClient) -> N
         "/api/v1/compare", "/api/v1/graph", "/api/v1/health", "/api/v1/maps",
         "/api/v1/maps/{name}", "/api/v1/model/analysis",
         "/api/v1/model/apply-conditions", "/api/v1/model/catalog",
+        "/api/v1/model/conditions",
         "/api/v1/model/diagram",
         "/api/v1/model/fluids", "/api/v1/model/solve",
         "/api/v1/model/sweep", "/api/v1/model/sweep/{sweep_id}",

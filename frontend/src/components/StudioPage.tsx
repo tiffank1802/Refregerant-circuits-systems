@@ -28,7 +28,6 @@ import {
   setConnectionSpecification,
   setFluidFraction,
   unitLabel,
-  CONDITION_TEMPLATES,
   type AnalysisSuggestion,
   type CatalogComponentEntry,
   type CatalogConnectionEntry,
@@ -36,6 +35,7 @@ import {
   type ModelAnalysisResponse,
   type ModelError,
   type ModelConditions,
+  type TemplateConditionsDecl,
   type ModelJson,
   type ModelSelection,
   type OwnedSpec,
@@ -496,65 +496,62 @@ function SuggestionGhostRow({
 
 
 interface ConditionsPanelProps {
+  decl: TemplateConditionsDecl;
+  values: Record<string, string>;
   busy: boolean;
+  onChange(key: string, raw: string): void;
   onApply(conditions: ModelConditions): void;
 }
 
-/** Bloc Conditions : T_evap/T_cond/Q_evap -> specs via l'adaptateur backend unique. */
-function ConditionsPanel({ busy, onApply }: ConditionsPanelProps): React.JSX.Element {
-  const [tEvapC, setTEvapC] = useState("10");
-  const [tCondC, setTCondC] = useState("45");
-  const [qKw, setQKw] = useState("1000");
-  const tEvap = parseNumberInput(tEvapC);
-  const tCond = parseNumberInput(tCondC);
-  const q = parseNumberInput(qKw);
-  const valid =
-    typeof tEvap === "number" && typeof tCond === "number" && typeof q === "number" && q > 0;
-  const field = (
-    id: string,
-    label: string,
-    unit: string,
-    raw: string,
-    set: (value: string) => void,
-  ): React.JSX.Element => (
-    <div className="studio-field-row">
-      <label className="studio-field-name" htmlFor={id}>
-        {label}
-      </label>
-      <div className="of-field">
-        <input
-          id={id}
-          type="number"
-          step="any"
-          value={raw}
-          onChange={(event) => set(event.target.value)}
-        />
-        <span className="of-field-unit">{unit}</span>
-      </div>
-    </div>
-  );
+/** Bloc Conditions générique : champs déclarés par le backend, aucun branchement par template. */
+function ConditionsPanel({
+  decl,
+  values,
+  busy,
+  onChange,
+  onApply,
+}: ConditionsPanelProps): React.JSX.Element {
+  const siValues: ModelConditions = {};
+  let valid = true;
+  for (const field of decl.fields) {
+    const raw = values[field.key] ?? "";
+    const parsed = parseNumberInput(raw);
+    if (typeof parsed !== "number") {
+      valid = false;
+    } else {
+      siValues[field.key] = parsed * field.factor + field.offset;
+    }
+  }
   return (
     <SetupBlock id="conditions" title="Conditions">
       <p className="studio-muted">
-        Operating conditions mapped by the backend onto the model: saturated vapour out of the
-        evaporator, saturated liquid out of the condenser, mass flow for the requested duty.
-        Badged specs in the inspector belong to this block — Apply overwrites manual edits there.
+        Operating conditions mapped by the backend onto the model. Specs badged{" "}
+        <span className="studio-owned-badge">conditions</span> in the inspector belong to this
+        block — Apply overwrites manual edits there.
       </p>
-      {field("studio-cond-tevap", "T_evap", "°C", tEvapC, setTEvapC)}
-      {field("studio-cond-tcond", "T_cond", "°C", tCondC, setTCondC)}
-      {field("studio-cond-q", "Q_evap", "kW", qKw, setQKw)}
+      {decl.fields.map((field) => (
+        <div className="studio-field-row" key={field.key}>
+          <label className="studio-field-name" htmlFor={`studio-cond-${field.key}`}>
+            {field.label}
+          </label>
+          <div className="of-field">
+            <input
+              id={`studio-cond-${field.key}`}
+              type="number"
+              step="any"
+              value={values[field.key] ?? ""}
+              onChange={(event) => onChange(field.key, event.target.value)}
+            />
+            <span className="of-field-unit">{field.unit}</span>
+          </div>
+        </div>
+      ))}
       <button
         type="button"
         className="of-btn-primary studio-conditions-apply"
         disabled={!valid || busy}
         onClick={() => {
-          if (valid) {
-            onApply({
-              T_evap_K: (tEvap as number) + 273.15,
-              T_cond_K: (tCond as number) + 273.15,
-              Q_evap_W: (q as number) * 1000,
-            });
-          }
+          if (valid) onApply(siValues);
         }}
       >
         Apply conditions
@@ -774,6 +771,9 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [analysis, setAnalysis] = useState<ModelAnalysisResponse | null>(null);
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
   const [conditionsOwned, setConditionsOwned] = useState<OwnedSpec[]>([]);
+  const [conditionDecls, setConditionDecls] = useState<Record<string, TemplateConditionsDecl>>({});
+  const [conditionValues, setConditionValues] = useState<Record<string, string>>({});
+  const conditionValuesFor = useRef<string | null>(null);
   const [bottomTab, setBottomTab] = useState<"results" | "profiles" | "sweep" | "ph" | "ts">("results");
   const analysisTokenRef = useRef(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -789,6 +789,30 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     setDismissedSuggestions(new Set());
     setConditionsOwned([]);
   };
+
+  const modelDecl: TemplateConditionsDecl | null =
+    model?.name !== undefined ? (conditionDecls[model.name] ?? null) : null;
+  useEffect(() => {
+    if (modelDecl === null || model === null || conditionValuesFor.current === model.name) return;
+    conditionValuesFor.current = model.name ?? null;
+    const defaults: Record<string, string> = {};
+    for (const field of modelDecl.fields) {
+      defaults[field.key] = String(
+        Math.round(((field.default_si - field.offset) / field.factor) * 1e6) / 1e6,
+      );
+    }
+    setConditionValues(defaults);
+  }, [modelDecl, model]);
+  const baseConditionsSi: ModelConditions | null = ((): ModelConditions | null => {
+    if (modelDecl === null) return null;
+    const si: ModelConditions = {};
+    for (const field of modelDecl.fields) {
+      const parsed = parseNumberInput(conditionValues[field.key] ?? "");
+      if (typeof parsed !== "number") return null;
+      si[field.key] = parsed * field.factor + field.offset;
+    }
+    return si;
+  })();
 
   const runApplyConditions = (conditions: ModelConditions): void => {
     if (model === null) return;
@@ -845,6 +869,12 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
 
   useEffect(() => {
     let cancelled = false;
+    client
+      .getModelConditions()
+      .then((data) => {
+        if (!cancelled) setConditionDecls(data.templates);
+      })
+      .catch(() => undefined);
     client
       .getModelCatalog()
       .then((data) => {
@@ -1264,8 +1294,16 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
           )}
           {model !== null ? (
             <>
-            {model.name !== undefined && CONDITION_TEMPLATES.includes(model.name) ? (
-              <ConditionsPanel busy={busy === "conditions"} onApply={runApplyConditions} />
+            {modelDecl !== null ? (
+              <ConditionsPanel
+                decl={modelDecl}
+                values={conditionValues}
+                busy={busy === "conditions"}
+                onChange={(key, raw) =>
+                  setConditionValues((previous) => ({ ...previous, [key]: raw }))
+                }
+                onApply={runApplyConditions}
+              />
             ) : null}
             <SetupBlock id="constraints" title="Constraints" badge={constraintBadge}>
               <ConstraintPanel
@@ -1381,7 +1419,13 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
               }
             />
           ) : bottomTab === "sweep" ? (
-            <StudioSweep client={client} model={model} catalog={catalog} />
+            <StudioSweep
+              client={client}
+              model={model}
+              catalog={catalog}
+              conditionDecl={modelDecl}
+              baseConditionsSi={baseConditionsSi}
+            />
           ) : (
             <StudioDiagram client={client} fluid={modelFluid} diagram={bottomTab} points={okPoints} />
           )}

@@ -7,7 +7,7 @@ Module : `backend/r718_cycles/modeler/sweep.py`
 
 Spécification de balayage invalide (jamais une erreur de solveur).
 
-## `def validate_sweep_spec(model: Any, vary: Any, values: Any) -> None`
+## `def validate_sweep_spec(model: Any, vary: Any, values: Any, conditions: Any = None) -> None`
 
 Valide (modèle, entrée variée, valeurs) avant tout balayage.
 
@@ -21,7 +21,7 @@ type accepté, les écarts deviennent ``SweepSpecError``).
 
 Sorties (unités) : aucune ; ``SweepSpecError`` sinon.
 
-## `def run_sweep(model: Mapping[str, Any], vary: Mapping[str, Any], values: Sequence[float], *, catalog: Mapping[str, Any] | None = None, point_timeout_s: float | None = None, time_budget_s: float = DEFAULT_TIME_BUDGET_S, should_cancel: Callable[[], bool] | None = None, on_point: Callable[[dict[str, Any]], None] | None = None) -> dict[str, Any]`
+## `def run_sweep(model: Mapping[str, Any], vary: Mapping[str, Any], values: Sequence[float], *, catalog: Mapping[str, Any] | None = None, point_timeout_s: float | None = None, time_budget_s: float = DEFAULT_TIME_BUDGET_S, should_cancel: Callable[[], bool] | None = None, on_point: Callable[[dict[str, Any]], None] | None = None, conditions: Mapping[str, Any] | None = None) -> dict[str, Any]`
 
 Balaye une entrée du modèle, point par point, sans jamais le muter.
 
@@ -35,6 +35,7 @@ pour les tâches asynchrones de la couche API).
 
 Entrées (unités) : ``model`` JSON (jamais muté) ; ``vary`` validé
 par ``validate_sweep_spec`` ; ``values`` en unités SI de l'entrée ;
+``conditions`` (SI) requis si ``vary`` est une condition ;
 ``point_timeout_s`` borne par point ; ``time_budget_s`` budget
 total du balayage (secondes).
 

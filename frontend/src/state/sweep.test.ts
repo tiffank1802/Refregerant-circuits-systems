@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ModelCatalog, ModelJson } from "./modeler";
+import type { ModelCatalog, ModelJson, TemplateConditionsDecl } from "./modeler";
 import {
   displayPairFor,
   listSweepOutputs,
@@ -117,6 +117,58 @@ describe("listSweepVariables", () => {
     const eVar = options.find((o) => o.label === "elec.E")!;
     expect(eVar.unit).toBe("kW");
     expect(eVar.fromDisplay(600)).toBe(600_000);
+  });
+});
+
+describe("listSweepVariables with a conditions declaration", () => {
+  const DECL: TemplateConditionsDecl = {
+    fields: [
+      { key: "T_evap_K", label: "T_evap", unit: "°C", factor: 1, offset: 273.15, default_si: 283.15, kind: "temperature" },
+      { key: "Q_evap_W", label: "Q_evap", unit: "kW", factor: 1000, offset: 0, default_si: 1e6, kind: "duty" },
+    ],
+    owned: [{ connection: "evap_outlet", property: "T" }],
+    parameters: [{ name: "eta_is", default: 0.7 }],
+  };
+
+  it("lists condition variables first, with affine display conversion", () => {
+    const options = listSweepVariables(MODEL, CATALOG, DECL, { T_evap_K: 283.15, Q_evap_W: 2e6 });
+    const conditions = options.filter((o) => o.vary.kind === "condition");
+    expect(conditions.map((o) => o.vary)).toEqual([
+      { kind: "condition", name: "T_evap_K" },
+      { kind: "condition", name: "Q_evap_W" },
+    ]);
+    const tEvap = conditions[0]!;
+    expect(tEvap.siValue).toBe(283.15);
+    expect(tEvap.toDisplay(283.15)).toBeCloseTo(10, 9);
+    expect(tEvap.fromDisplay(10)).toBeCloseTo(283.15, 9);
+    expect(tEvap.unit).toBe("°C");
+    const q = conditions[1]!;
+    expect(q.siValue).toBe(2e6); // valeur de base courante, pas le défaut déclaré
+    expect(q.fromDisplay(1500)).toBe(1.5e6);
+    expect(q.blockedByCondition).toBeNull();
+  });
+
+  it("falls back to declared defaults without base conditions", () => {
+    const options = listSweepVariables(MODEL, CATALOG, DECL, null);
+    const q = options.find((o) => o.vary.kind === "condition" && o.vary.name === "Q_evap_W")!;
+    expect(q.siValue).toBe(1e6);
+  });
+
+  it("marks owned connection specs as blocked with a redirect message", () => {
+    const options = listSweepVariables(MODEL, CATALOG, DECL, null);
+    const tSpec = options.find(
+      (o) => o.vary.kind === "connection_specification" && o.vary.property === "T",
+    )!;
+    expect(tSpec.blockedByCondition).toContain("sweep a condition instead");
+    expect(tSpec.blockedByCondition).toContain("T_evap_K");
+    const eta = options.find((o) => o.vary.kind === "component_parameter")!;
+    expect(eta.blockedByCondition).toBeNull();
+  });
+
+  it("never blocks without a declaration (plain models)", () => {
+    const options = listSweepVariables(MODEL, CATALOG);
+    expect(options.some((o) => o.vary.kind === "condition")).toBe(false);
+    expect(options.every((o) => o.blockedByCondition === null)).toBe(true);
   });
 });
 

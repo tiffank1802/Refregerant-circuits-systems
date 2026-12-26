@@ -37,7 +37,11 @@ from api.errors import ApiError
 from r718_cycles.modeler.analysis import analyze_model
 from r718_cycles.modeler.diagrams import diagram_data
 from r718_cycles.modeler.catalog import generate_catalog
-from r718_cycles.modeler.conditions import ConditionsError, apply_conditions
+from r718_cycles.modeler.conditions import (
+    ConditionsError,
+    apply_conditions,
+    declarations as conditions_declarations,
+)
 from r718_cycles.modeler.json_model import case_model, solve_json_model
 from r718_cycles.modeler.sweep import (
     DEFAULT_TIME_BUDGET_S,
@@ -293,6 +297,7 @@ def _run_sweep_job(
     catalog: dict[str, Any],
     point_timeout_s: float | None,
     time_budget_s: float,
+    conditions: Any = None,
 ) -> None:
     """Exécute le balayage en fil dédié et clôt le statut de la tâche."""
     try:
@@ -305,6 +310,7 @@ def _run_sweep_job(
             time_budget_s=time_budget_s,
             should_cancel=job.cancel_event.is_set,
             on_point=lambda point: _append_sweep_point(job, point),
+            conditions=conditions,
         )
         with _SWEEP_JOBS_LOCK:
             job.status = "completed" if result["status"] == "ok" else result["status"]
@@ -326,7 +332,8 @@ def _sweep_budget(body: Mapping[str, Any]) -> float:
 
 # Rôle : Lancer une étude paramétrique (une entrée variée) en tâche
 #     asynchrone annulable ; jamais de mutation du modèle de base.
-# Entrées (unités) : Corps {model, vary, values (SI), time_budget_s?} ;
+# Entrées (unités) : Corps {model, vary, values (SI), conditions (SI,
+#     requis si vary est une condition), time_budget_s?} ;
 #     borne par point = settings.request_timeout_s (secondes).
 # Sorties (unités) : {sweep_id, status, n_points, points, error} ;
 #     progression par GET /sweep/{id}, annulation par POST cancel.
@@ -341,8 +348,9 @@ def post_model_sweep(request: Request, payload: Any = Body(...)) -> dict[str, An
     _check_body_size(request)
     body = payload if isinstance(payload, dict) else {}
     model, vary, values = body.get("model"), body.get("vary"), body.get("values")
+    conditions = body.get("conditions")
     try:
-        validate_sweep_spec(model, vary, values)
+        validate_sweep_spec(model, vary, values, conditions)
         time_budget_s = _sweep_budget(body)
     except SweepSpecError as exc:
         raise ApiError(422, "invalid_sweep", str(exc), field="sweep") from exc
@@ -364,6 +372,7 @@ def post_model_sweep(request: Request, payload: Any = Body(...)) -> dict[str, An
             _catalog(),
             request.app.state.settings.request_timeout_s,
             time_budget_s,
+            copy.deepcopy(conditions),
         ),
         daemon=True,
         name=f"model-sweep-{job.sweep_id[:8]}",
@@ -434,5 +443,22 @@ def post_model_apply_conditions(request: Request, payload: Any = Body(...)) -> d
             field="conditions",
         )
     return applied
+
+
+# Rôle : Déclarations de conditions opératoires par template (champs,
+#     specs owned, paramètres) pour piloter le bloc Conditions et le
+#     balayage de conditions côté UI, sans branchement par template.
+# Entrées (unités) : aucune.
+# Sorties (unités) : {templates: {nom: {fields, owned, parameters}}} ;
+#     champs en SI avec conversion d'affichage affine déclarée.
+# Équations : Aucune : données déclarées (modeler.conditions).
+# Hypothèses : Registre backend des adaptateurs déclaratifs.
+# Limites : Lecture seule ; aucune validation de modèle ici.
+# Statuts : 200.
+# Références : r718_cycles.modeler.conditions.declarations
+@router.get("/conditions")
+def get_model_conditions() -> dict[str, Any]:
+    """Condition declarations per template (fields, owned specs, parameters)."""
+    return {"templates": conditions_declarations()}
 
 __all__ = ["MAX_BODY_BYTES", "TEMPLATE_NAMES", "router"]

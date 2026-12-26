@@ -27,18 +27,26 @@ import {
   wattsToKilowatts,
 } from "../units";
 
-import type { ModelCatalog, ModelJson } from "./modeler";
+import type {
+  ModelCatalog,
+  ModelConditions,
+  ModelJson,
+  TemplateConditionsDecl,
+} from "./modeler";
 
-/** Entrée variée du modèle (une seule, bornée côté backend). */
+/** Entrée variée (une seule, bornée côté backend) ; une condition est adaptée par point. */
 export type SweepVary =
   | { kind: "component_parameter"; component: string; parameter: string }
-  | { kind: "connection_specification"; connection: string; property: string };
+  | { kind: "connection_specification"; connection: string; property: string }
+  | { kind: "condition"; name: string };
 
 /** Corps de ``POST /model/sweep`` (valeurs en unités SI de l'entrée). */
 export interface SweepStartRequest {
   model: ModelJson;
   vary: SweepVary;
   values: number[];
+  /** Conditions de base (SI) requises quand ``vary`` est une condition. */
+  conditions?: ModelConditions | undefined;
   time_budget_s?: number;
 }
 
@@ -113,9 +121,13 @@ export function displayPairFor(
 }
 
 export function sweepVariableKey(vary: SweepVary): string {
-  return vary.kind === "component_parameter"
-    ? `component:${vary.component}:${vary.parameter}`
-    : `connection:${vary.connection}:${vary.property}`;
+  if (vary.kind === "component_parameter") {
+    return `component:${vary.component}:${vary.parameter}`;
+  }
+  if (vary.kind === "condition") {
+    return `condition:${vary.name}`;
+  }
+  return `connection:${vary.connection}:${vary.property}`;
 }
 
 export function sweepOutputKey(output: SweepOutput): string {
@@ -142,6 +154,8 @@ export interface SweepVariableOption {
   fromDisplay: (displayValue: number) => number;
   /** Texte d'une valeur SI dans l'unité d'affichage. */
   formatSi: (siValue: number) => string;
+  /** Message de redirection si la spec est owned par les conditions (balayage direct bloqué). */
+  blockedByCondition: string | null;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -155,8 +169,37 @@ const isFiniteNumber = (value: unknown): value is number =>
 export function listSweepVariables(
   model: ModelJson,
   catalog: ModelCatalog | null,
+  declaration?: TemplateConditionsDecl | null,
+  baseConditionsSi?: ModelConditions | null,
 ): SweepVariableOption[] {
   const options: SweepVariableOption[] = [];
+  const decl = declaration ?? null;
+  if (decl !== null) {
+    for (const field of decl.fields) {
+      const vary: SweepVary = { kind: "condition", name: field.key };
+      const toDisplay = (si: number): number => (si - field.offset) / field.factor;
+      const fromDisplay = (display: number): number => display * field.factor + field.offset;
+      options.push({
+        key: sweepVariableKey(vary),
+        vary,
+        label: `${field.label} (condition)`,
+        detail: "operating condition",
+        unit: field.unit,
+        siValue: baseConditionsSi?.[field.key] ?? field.default_si,
+        toDisplay,
+        fromDisplay,
+        formatSi: (si) => formatSig(toDisplay(si), 6),
+        blockedByCondition: null,
+      });
+    }
+  }
+  const ownedKeys = new Set((decl?.owned ?? []).map((o) => `${o.connection}.${o.property}`));
+  const ownedMessage =
+    decl === null
+      ? null
+      : "Owned by the conditions adapter — sweep a condition instead (" +
+        decl.fields.map((f) => f.key).join(", ") +
+        ").";
   for (const component of model.components) {
     const entry = catalog?.components[component.type] ?? null;
     for (const [parameter, siValue] of Object.entries(component.parameters ?? {})) {
@@ -174,6 +217,7 @@ export function listSweepVariables(
         toDisplay: pair.toDisplay,
         fromDisplay: pair.fromDisplay,
         formatSi: (si) => formatSig(pair.toDisplay(si), 6),
+        blockedByCondition: null,
       });
     }
   }
@@ -196,6 +240,7 @@ export function listSweepVariables(
         toDisplay: descriptor?.toDisplay ?? pair.toDisplay,
         fromDisplay: descriptor?.fromDisplay ?? pair.fromDisplay,
         formatSi: descriptor !== undefined ? descriptor.format : (si) => formatSig(pair.toDisplay(si), 6),
+        blockedByCondition: ownedKeys.has(`${connection.id}.${property}`) ? ownedMessage : null,
       });
     }
   }

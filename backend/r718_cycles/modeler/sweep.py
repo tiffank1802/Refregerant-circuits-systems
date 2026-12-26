@@ -1,8 +1,11 @@
 """Étude paramétrique d'un modèle JSON du Studio : une entrée variée.
 
-Une seule entrée du modèle existant est variée — un paramètre de
-composant déjà imposé ou une spécification scalaire de connexion déjà
-présente (le fluide, objet imbriqué, est exclu) — sur une liste de
+Une seule entrée est variée — un paramètre de composant déjà imposé,
+une spécification scalaire de connexion déjà présente (le fluide,
+objet imbriqué, est exclu), ou une condition opératoire déclarée du
+template (l'adaptateur de conditions unique réécrit alors les specs
+owned à chaque point ; varier directement une spec owned est rejeté
+au profit de la condition) — sur une liste de
 valeurs bornée. Chaque point résout une copie profonde du modèle
 (``solve_json_model``) : le modèle de base n'est jamais muté et les
 degrés de liberté ne changent pas d'un point à l'autre. Le point
@@ -23,6 +26,12 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+from r718_cycles.modeler.conditions import (
+    ConditionsError,
+    apply_conditions,
+    owned_specs,
+    template_declaration,
+)
 from r718_cycles.modeler.json_model import solve_json_model
 from r718_cycles.modeler.validation import _is_number
 
@@ -40,7 +49,9 @@ class SweepSpecError(ValueError):
     """Spécification de balayage invalide (jamais une erreur de solveur)."""
 
 
-def validate_sweep_spec(model: Any, vary: Any, values: Any) -> None:
+def validate_sweep_spec(
+    model: Any, vary: Any, values: Any, conditions: Any = None
+) -> None:
     """Valide (modèle, entrée variée, valeurs) avant tout balayage.
 
     Rôle : rejeter tôt (API 422) ce qui rendrait le balayage invalide :
@@ -76,8 +87,59 @@ def validate_sweep_spec(model: Any, vary: Any, values: Any) -> None:
         specifications = connection.get("specifications") if isinstance(connection, Mapping) else None
         if not isinstance(prop, str) or not isinstance(specifications, Mapping) or not _is_number(specifications.get(prop)):
             raise SweepSpecError(f"specification {prop!r} is not set (numerically) on connection {vary.get('connection')!r}: vary an existing input")
+        owned = {(entry["connection"], entry["property"]) for entry in owned_specs(model.get("name"))}
+        if (vary.get("connection"), prop) in owned:
+            fields = ", ".join(
+                field["key"] for field in (template_declaration(model.get("name")) or {}).get("fields", [])
+            )
+            raise SweepSpecError(
+                f"specification {vary.get('connection')!r}.{prop!r} is owned by the "
+                f"conditions adapter of template {model.get('name')!r}: sweep a condition "
+                f"instead (kind='condition', one of {fields})"
+            )
+    elif kind == "condition":
+        _validate_condition_vary(model, vary, values, conditions)
     else:
-        raise SweepSpecError(f"unknown vary kind {kind!r}: expected 'component_parameter' or 'connection_specification'")
+        raise SweepSpecError(f"unknown vary kind {kind!r}: expected 'component_parameter', 'connection_specification' or 'condition'")
+
+
+def _validate_condition_vary(
+    model: Mapping[str, Any], vary: Mapping[str, Any], values: list[Any], conditions: Any
+) -> None:
+    """Valide une variation de condition : base complète, champ déclaré, grille adaptable.
+
+    Chaque valeur de la grille est essayée par l'adaptateur unique
+    (``apply_conditions`` sur la base fournie) : toute valeur qui
+    rendrait les conditions invalides rejette le balayage entier avec
+    la valeur fautive nommée, plutôt qu'un point en échec muet.
+    """
+    name = vary.get("name")
+    declaration = template_declaration(model.get("name"))
+    if declaration is None:
+        raise SweepSpecError(
+            f"template {model.get('name')!r} declares no operating conditions: "
+            "condition sweeps need a conditions-supported template"
+        )
+    field_keys = [field["key"] for field in declaration["fields"]]
+    if name not in field_keys:
+        raise SweepSpecError(
+            f"unknown condition {name!r} for template {model.get('name')!r}: "
+            f"expected one of {', '.join(field_keys)}"
+        )
+    if not isinstance(conditions, Mapping):
+        raise SweepSpecError(
+            "sweeping a condition requires the base 'conditions' object "
+            f"(fields: {', '.join(field_keys)})"
+        )
+    for value in values:
+        trial = dict(conditions)
+        trial[name] = float(value)
+        try:
+            apply_conditions(model, trial)
+        except ConditionsError as exc:
+            raise SweepSpecError(
+                f"sweep value {name}={float(value)!r} makes the conditions invalid: {exc}"
+            ) from exc
 
 
 def _find(entries: list[Any], entry_id: Any, role: str) -> Mapping[str, Any]:
@@ -100,6 +162,27 @@ def _apply_variation(point_model: dict[str, Any], vary: Mapping[str, Any], value
             if connection["id"] == vary["connection"]:
                 connection.setdefault("specifications", {})[vary["property"]] = value
                 return
+
+
+def _point_model(
+    model: Mapping[str, Any],
+    vary: Mapping[str, Any],
+    value: float,
+    conditions: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Modèle d'un point : copie profonde variée, ou conditions adaptées par l'adaptateur unique.
+
+    ``apply_conditions`` copie déjà le modèle : la base n'est jamais
+    mutée et chaque point repart des mêmes specs de base, seules les
+    conditions (et donc les specs owned) changent.
+    """
+    if vary["kind"] == "condition":
+        trial = dict(conditions or {})
+        trial[str(vary["name"])] = value
+        return apply_conditions(model, trial)["model"]
+    point_model = copy.deepcopy(model)
+    _apply_variation(point_model, vary, value)
+    return point_model
 
 
 def _warm_start(point_model: dict[str, Any], solved_connections: Mapping[str, Any]) -> None:
@@ -141,6 +224,7 @@ def run_sweep(
     time_budget_s: float = DEFAULT_TIME_BUDGET_S,
     should_cancel: Callable[[], bool] | None = None,
     on_point: Callable[[dict[str, Any]], None] | None = None,
+    conditions: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Balaye une entrée du modèle, point par point, sans jamais le muter.
 
@@ -154,6 +238,7 @@ def run_sweep(
 
     Entrées (unités) : ``model`` JSON (jamais muté) ; ``vary`` validé
     par ``validate_sweep_spec`` ; ``values`` en unités SI de l'entrée ;
+    ``conditions`` (SI) requis si ``vary`` est une condition ;
     ``point_timeout_s`` borne par point ; ``time_budget_s`` budget
     total du balayage (secondes).
 
@@ -177,7 +262,7 @@ def run_sweep(
 
     Références : ``r718_cycles.modeler.json_model.solve_json_model``.
     """
-    validate_sweep_spec(model, vary, values)
+    validate_sweep_spec(model, vary, values, conditions)
     points: list[dict[str, Any]] = []
     last_ok_connections: dict[str, Any] | None = None
     started = time.monotonic()
@@ -193,8 +278,7 @@ def run_sweep(
             status = stop[0]
             point = _skipped_point(index, value, stop[1])
         else:
-            point_model = copy.deepcopy(model)
-            _apply_variation(point_model, vary, value)
+            point_model = _point_model(model, vary, value, conditions)
             if last_ok_connections is not None:
                 _warm_start(point_model, last_ok_connections)
             result = solve_json_model(point_model, catalog, timeout_s=point_timeout_s)

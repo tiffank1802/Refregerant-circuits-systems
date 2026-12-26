@@ -105,23 +105,36 @@ export interface OwnedSpec {
   property: string;
 }
 
-/** Conditions opératoires (unités SI : K, K, W) envoyées au backend. */
-export interface ModelConditions {
-  T_evap_K: number;
-  T_cond_K: number;
-  Q_evap_W: number;
-}
+/** Conditions opératoires en unités SI, clés = champs déclarés du template. */
+export type ModelConditions = Record<string, number>;
 
 export interface ApplyConditionsResponse {
   model: ModelJson;
   owned: OwnedSpec[];
 }
 
-/** Modèles livrés dotés d'un adaptateur de conditions backend. */
-export const CONDITION_TEMPLATES: readonly string[] = [
-  "simple_stage",
-  "simple_stage_power_connection",
-];
+/** Champ de condition déclaré par le backend (SI = affichage * factor + offset). */
+export interface ConditionFieldDecl {
+  key: string;
+  label: string;
+  unit: string;
+  factor: number;
+  offset: number;
+  default_si: number;
+  kind: string;
+}
+
+/** Déclaration de conditions d'un template (champs, specs owned, paramètres). */
+export interface TemplateConditionsDecl {
+  fields: ConditionFieldDecl[];
+  owned: OwnedSpec[];
+  parameters: { name: string; default: number }[];
+}
+
+/** Corps de ``GET /model/conditions`` : déclarations par nom de template. */
+export interface ConditionsResponse {
+  templates: Record<string, TemplateConditionsDecl>;
+}
 
 export interface ModelError {
   kind: string;

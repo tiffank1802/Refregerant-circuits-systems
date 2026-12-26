@@ -2379,6 +2379,60 @@
         ]
       }
     },
+    "/api/v1/model/conditions": {
+      "get": {
+        "description": "Condition declarations per template (fields, owned specs, parameters).",
+        "operationId": "get_model_conditions_api_v1_model_conditions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Model Conditions Api V1 Model Conditions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown topology, preset or map"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Computation exceeded the request timeout"
+          }
+        },
+        "summary": "Get Model Conditions",
+        "tags": [
+          "modeler"
+        ]
+      }
+    },
     "/api/v1/model/diagram": {
       "post": {
         "description": "Thermodynamic diagram curves (p-h / T-s families) for a pure fluid.",

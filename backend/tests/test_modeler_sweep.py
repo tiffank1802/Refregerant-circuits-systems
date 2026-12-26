@@ -83,20 +83,31 @@ def test_sweep_never_mutates_the_base_model() -> None:
     before = copy.deepcopy(base)
     run_sweep(base, ETA_VARY, [0.7, 0.6])
     assert base == before
-    vary_t = {"kind": "connection_specification", "connection": "evap_outlet", "property": "T"}
-    run_sweep(base, vary_t, [278.15, 283.15])
+    # evap_outlet.T est owned par l'adaptateur de conditions : la variation
+    # passe par la condition T_evap_K (adaptateur appliqué par point).
+    run_sweep(
+        base,
+        {"kind": "condition", "name": "T_evap_K"},
+        [278.15, 283.15],
+        conditions={"T_evap_K": 283.15, "T_cond_K": 318.15, "Q_evap_W": 1e6},
+    )
     assert base == before
 
 
 def test_sweep_connection_specification_variation() -> None:
-    """Varier une spécification de connexion scalaire existante."""
-    base = case_model("simple_stage")
-    vary_t = {"kind": "connection_specification", "connection": "evap_outlet", "property": "T"}
+    """Varier une spécification de connexion scalaire existante (non owned).
+
+    ``c1_ejector`` n'a pas d'adaptateur de conditions : ses specs restent
+    variées directement (sur simple_stage, evap_outlet.T est owned —
+    voir test_modeler_sweep_conditions).
+    """
+    base = case_model("c1_ejector")
+    vary_t = {"kind": "connection_specification", "connection": "ev_out", "property": "T"}
     result = run_sweep(base, vary_t, [278.15, 283.15])
     assert result["status"] == "ok"
     for point, expected_t in zip(result["points"], [278.15, 283.15], strict=True):
         assert point["status"] == "ok"
-        assert point["connections"]["evap_outlet"]["T"] == pytest.approx(expected_t)
+        assert point["connections"]["ev_out"]["T"] == pytest.approx(expected_t)
         assert point["performance"]["COP"] > 0
 
 
