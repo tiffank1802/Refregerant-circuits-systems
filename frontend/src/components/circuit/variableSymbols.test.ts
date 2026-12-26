@@ -193,11 +193,11 @@ describe("variable port symbols", () => {
     expect(tespyPortForCanonical("powerbus", "out_3")).toBe("power_out3");
   });
 
-  it("default-count Merge keeps the static drawing (no growth, no regression)", () => {
+  it("default-count Merge keeps the static drawing (nominal height, no growth)", () => {
     let model = createEmptyModel("merge2");
     model = addComponent(model, CATALOG.components["Merge"]!, { x: 1, y: 1 });
     const symbol = symbolOf(model, lastAdded(model).id);
-    expect(symbol.def.boxH).toBeUndefined();
+    expect(symbol.def.boxH).toBe(112);
     expect(symbol.def.ports.map((p) => p.id)).toEqual(["in_1", "in_2", "out"]);
   });
 });

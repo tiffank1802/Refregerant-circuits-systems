@@ -35,6 +35,11 @@
   --text-tertiary: rgba(235, 235, 245, 0.3);
   --text-error: #ff6165;
 
+  /* Encre du renderer de circuit (dessin posé sur le fond de page). */
+  --circuit-ink: #e8ecf3;
+  --circuit-accent: #5b9dff;
+  --circuit-frame: rgba(160, 170, 185, 0.55);
+
   --accent-10: #eaf6ff;
   --accent-20: #c3e5ff;
   --accent-40: #59b1ed;
@@ -2142,9 +2147,7 @@ body,
   position: relative;
   overflow: hidden;
   height: 520px;
-  background: #ffffff;
-  border: 1px solid var(--separator);
-  border-radius: 10px;
+  background: transparent;
   touch-action: none;
   cursor: grab;
   user-select: none;
@@ -2154,8 +2157,6 @@ body,
 }
 .circuit-host.fill {
   height: 100%;
-  border: none;
-  border-radius: 0;
 }
 .circuit-transform {
   transform-origin: 0 0;

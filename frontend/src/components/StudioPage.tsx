@@ -1569,6 +1569,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
           ) : null}
           {model !== null && studioCircuitInput !== null ? (
             <CircuitCanvas
+              className="fill"
               input={studioCircuitInput}
               selectedNodeId={selection?.kind === "component" ? selection.id : null}
               selectedEdgeId={selection?.kind === "connection" ? selection.id : null}

@@ -10,17 +10,15 @@
 import type { CircuitInput } from "./adapters";
 import { routeEdge, type Box } from "./circuitRoute";
 import {
+  SYMBOLS,
   SYMBOL_H,
   SYMBOL_W,
-  BOLD_VARIABLE_METRICS,
   axisNormal,
   emptyDeclaredPorts,
-  symbolDefFor,
   variableSymbolDef,
   type DeclaredPorts,
   type FlowKind,
   type PortAxis,
-  type RenderStyle,
   type SymbolDef,
 } from "./symbols";
 
@@ -89,16 +87,34 @@ export interface CircuitGeometry {
   routeFallbacks: string[];
 }
 
-export const PITCH_X = 168;
-export const PITCH_Y = 132;
+export const PITCH_X = 300;
+export const PITCH_Y = 200;
 export const PAD = 28;
 
-/** Origine px du symbole posé en cellule (grille source du modèle). */
-export function cellOrigin(cell: { x: number; y: number }): Pt {
+/**
+ * Origine px d'un symbole de boîte donnée posé en cellule (grille
+ * source du modèle) : la boîte est centrée dans le pas, avec la
+ * hauteur nominale SYMBOL_H comme plancher (les petites boîtes restent
+ * sur la ligne médiane de la cellule).
+ */
+export function placedOrigin(
+  cell: { x: number; y: number },
+  boxW: number,
+  boxH: number,
+): Pt {
   return {
-    x: PAD + cell.x * PITCH_X + (PITCH_X - SYMBOL_W) / 2,
-    y: PAD + cell.y * PITCH_Y + (PITCH_Y - SYMBOL_H) / 2,
+    x: PAD + cell.x * PITCH_X + (PITCH_X - boxW) / 2,
+    y: PAD + cell.y * PITCH_Y + (PITCH_Y - Math.max(SYMBOL_H, boxH)) / 2,
   };
+}
+
+/** Origine px en cellule pour la boîte nominale (éditeur : fantôme, snap). */
+export function cellOrigin(
+  cell: { x: number; y: number },
+  boxW: number = SYMBOL_W,
+  boxH: number = SYMBOL_H,
+): Pt {
+  return placedOrigin(cell, boxW, boxH);
 }
 
 /** Cellule grille sous un point px (snap entier, cellule la plus proche). */
@@ -109,15 +125,12 @@ export function cellAtPoint(point: Pt): { x: number; y: number } {
   };
 }
 
-function symbolOf(key: string, style: RenderStyle = "classic"): SymbolDef {
-  return symbolDefFor(key, style);
+function symbolOf(key: string): SymbolDef {
+  return SYMBOLS[key] ?? SYMBOLS["fallback"]!;
 }
 
-/** Pas de grille et boîte nominale par style (le layout classique est inchangé). */
-const BOLD_PITCH_X = 300;
-const BOLD_PITCH_Y = 200;
-const BOLD_SLOT_W = 144;
-const BOLD_SLOT_H = 112;
+/** Longueur des tronçons terminaux (ports non connectés). */
+const STUB_LENGTH = 54;
 
 function resolvePort(
   symbol: PlacedSymbol,
@@ -151,11 +164,6 @@ export interface LayoutOptions {
    * (`DEFAULT_CROSSING_COST`) ; 0 explicite = ignorés.
    */
   crossingCost?: number;
-  /**
-   * Style de dessin (symboles, échelle de grille). Absent = « classic » :
-   * géométrie inchangée. « bold » = symboles ~2×, pas de grille 300×200.
-   */
-  style?: RenderStyle | undefined;
 }
 
 /** Pénalité de crossing par défaut : les arêtes contournent au lieu de se croiser. */
@@ -206,16 +214,7 @@ function mergeDeclaredPorts(
 }
 
 /** Pose les symboles, résout les ports et route toutes les arêtes (sans cache). */
-function computeGeometry(
-  input: CircuitInput,
-  crossingCost: number,
-  style: RenderStyle,
-): CircuitGeometry {
-  const pitchX = style === "bold" ? BOLD_PITCH_X : PITCH_X;
-  const pitchY = style === "bold" ? BOLD_PITCH_Y : PITCH_Y;
-  const slotW = style === "bold" ? BOLD_SLOT_W : SYMBOL_W;
-  const slotH = style === "bold" ? BOLD_SLOT_H : SYMBOL_H;
-  const stubLength = style === "bold" ? 54 : 34;
+function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeometry {
   const referenced = referencedPorts(input);
   const symbols = input.components.map((component) => {
     const effective = mergeDeclaredPorts(
@@ -224,22 +223,18 @@ function computeGeometry(
     );
     const def =
       component.declaredPorts !== undefined || referenced.has(component.id)
-        ? (variableSymbolDef(
-            component.symbolKey,
-            effective,
-            style === "bold" ? BOLD_VARIABLE_METRICS : undefined,
-            style,
-          ) ?? symbolOf(component.symbolKey, style))
-        : symbolOf(component.symbolKey, style);
-    const boxH = def.boxH ?? slotH;
-    const boxW = def.boxW ?? slotW;
+        ? (variableSymbolDef(component.symbolKey, effective) ?? symbolOf(component.symbolKey))
+        : symbolOf(component.symbolKey);
+    const boxH = def.boxH ?? SYMBOL_H;
+    const boxW = def.boxW ?? SYMBOL_W;
+    const origin = placedOrigin(component.cell, boxW, boxH);
     return {
       id: component.id,
       symbolKey: def.key,
       label: component.label,
       kindLabel: component.kindLabel,
-      x: PAD + component.cell.x * pitchX + (pitchX - boxW) / 2,
-      y: PAD + component.cell.y * pitchY + (pitchY - Math.max(slotH, boxH)) / 2,
+      x: origin.x,
+      y: origin.y,
       def,
       // Ports déclarés : tous dessinés (point + trait), connectés ou non.
       usedPortIds:
@@ -277,7 +272,7 @@ function computeGeometry(
   for (const stub of input.stubs) {
     const port = portAt(stub.at.component, stub.at.port, stub.kind, stub.dir);
     if (port === null) continue;
-    const far = offset(port, port.axis, stubLength);
+    const far = offset(port, port.axis, STUB_LENGTH);
     const origin = { x: port.x, y: port.y };
     const points = stub.dir === "in" ? [far, origin] : [origin, far];
     routed.push(points);
@@ -325,10 +320,10 @@ function computeGeometry(
     frames.push({ stage, x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
   }
 
-  const width = Math.max(PAD, ...symbols.map((s) => s.x + (s.def.boxW ?? slotW) + PAD));
+  const width = Math.max(PAD, ...symbols.map((s) => s.x + (s.def.boxW ?? SYMBOL_W) + PAD));
   const height = Math.max(
     PAD,
-    ...symbols.map((s) => s.y + (s.def.boxH ?? slotH) + PAD),
+    ...symbols.map((s) => s.y + (s.def.boxH ?? SYMBOL_H) + PAD),
   );
   return { width, height, symbols, edges, stubs, frames, routeFallbacks };
 }
@@ -365,10 +360,9 @@ interface LayoutTemplate {
 const layoutCache = new Map<string, LayoutTemplate>();
 const LAYOUT_CACHE_LIMIT = 64;
 
-function structureKey(input: CircuitInput, crossingCost: number, style: RenderStyle): string {
+function structureKey(input: CircuitInput, crossingCost: number): string {
   return JSON.stringify([
     crossingCost,
-    style,
     input.components.map((c) => [
       c.id,
       c.symbolKey,
@@ -463,11 +457,10 @@ function materialise(template: LayoutTemplate, input: CircuitInput): CircuitGeom
  */
 export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}): CircuitGeometry {
   const crossingCost = options.crossingCost ?? DEFAULT_CROSSING_COST;
-  const style = options.style ?? "classic";
-  const key = structureKey(input, crossingCost, style);
+  const key = structureKey(input, crossingCost);
   let template = layoutCache.get(key);
   if (template === undefined) {
-    template = toTemplate(computeGeometry(input, crossingCost, style));
+    template = toTemplate(computeGeometry(input, crossingCost));
     layoutCache.set(key, template);
     if (layoutCache.size > LAYOUT_CACHE_LIMIT) {
       const oldest = layoutCache.keys().next().value;

@@ -17,7 +17,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { EditorCell, EditorPortRef } from "../../state/editorActions";
 import type { CircuitInput } from "./adapters";
-import { cellAtPoint, cellOrigin, layoutCircuit, type Pt } from "./circuitCore";
+import { PITCH_X, PITCH_Y, cellAtPoint, cellOrigin, layoutCircuit, type Pt } from "./circuitCore";
 import { circuitToSvg } from "./circuitSvg";
 import { SYMBOL_H, SYMBOL_W, type FlowKind } from "./symbols";
 
@@ -222,9 +222,15 @@ export function CircuitCanvas({
     onSelect(null);
   };
 
-  const ghostOrigin = moveDrag?.cell != null ? cellOrigin(moveDrag.cell) : null;
+  const ghostSymbol =
+    moveDrag !== null ? geometry.symbols.find((s) => s.id === moveDrag.id) : undefined;
+  const ghostBoxW = ghostSymbol?.def.boxW ?? SYMBOL_W;
+  const ghostBoxH = ghostSymbol?.def.boxH ?? SYMBOL_H;
+  const ghostOrigin =
+    moveDrag?.cell != null ? cellOrigin(moveDrag.cell, ghostBoxW, ghostBoxH) : null;
+  const dragging = portDrag !== null || moveDrag !== null;
   const showOverlay =
-    portDrag !== null || ghostOrigin !== null || highlightPoints.length > 0;
+    dragging || ghostOrigin !== null || highlightPoints.length > 0;
 
   return (
     <div
@@ -360,6 +366,32 @@ export function CircuitCanvas({
             height={geometry.height}
             aria-hidden="true"
           >
+            {dragging ? (
+              <>
+                <defs>
+                  <pattern
+                    id="circuit-drag-grid"
+                    width={PITCH_X}
+                    height={PITCH_Y}
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d={`M${PITCH_X} 0H0V${PITCH_Y}`}
+                      fill="none"
+                      stroke="rgba(130,145,165,0.16)"
+                      strokeWidth="1"
+                    />
+                  </pattern>
+                </defs>
+                <rect
+                  x={0}
+                  y={0}
+                  width={geometry.width}
+                  height={geometry.height}
+                  fill="url(#circuit-drag-grid)"
+                />
+              </>
+            ) : null}
             {highlightPoints.map((point, index) => (
               <circle
                 key={index}
@@ -383,8 +415,8 @@ export function CircuitCanvas({
                 className="component-ghost"
                 x={ghostOrigin.x}
                 y={ghostOrigin.y}
-                width={SYMBOL_W}
-                height={SYMBOL_H}
+                width={ghostBoxW}
+                height={ghostBoxH}
               />
             ) : null}
           </svg>

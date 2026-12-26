@@ -1,8 +1,8 @@
 /**
- * Planche de style « bold » du renderer de circuit : tous les symboles,
- * plus simple_stage et un circuit éjecteur, rendus par le vrai chemin
- * (layoutCircuit + circuitToSvg, style "bold"). Aucun fond peint : le
- * SVG est transparent et se pose sur le fond de la page.
+ * Planche du renderer de circuit : tous les symboles, plus simple_stage
+ * et un circuit éjecteur, rendus par le vrai chemin (layoutCircuit +
+ * circuitToSvg). Aucun fond peint : le SVG est transparent et se pose
+ * sur le fond de la page.
  *
  * Usage : npx tsx scripts/make-style-sheet.ts
  * Sortie : docs/circuit-style-sheet.svg
@@ -16,7 +16,7 @@ import { circuitFromStudioModel, type CircuitInput } from "../src/components/cir
 import { layoutCircuit } from "../src/components/circuit/circuitCore";
 import { circuitToSvg } from "../src/components/circuit/circuitSvg";
 import {
-  BOLD_SYMBOLS,
+  SYMBOLS,
   emptyDeclaredPorts,
   type DeclaredPorts,
 } from "../src/components/circuit/symbols";
@@ -32,7 +32,7 @@ function loadCase(name: string): ModelJson {
 
 function declaredFromDef(key: string): DeclaredPorts {
   const declared = emptyDeclaredPorts();
-  for (const port of BOLD_SYMBOLS[key]!.ports) {
+  for (const port of SYMBOLS[key]!.ports) {
     const list =
       port.kind === "work"
         ? port.dir === "in"
@@ -54,10 +54,10 @@ interface Tile {
 }
 
 function renderBold(input: CircuitInput, label: string): Tile {
-  const geometry = layoutCircuit(input, { style: "bold" });
+  const geometry = layoutCircuit(input);
   return {
     label,
-    svg: circuitToSvg(geometry, { style: "bold" }),
+    svg: circuitToSvg(geometry),
     width: geometry.width,
     height: geometry.height,
   };
@@ -149,7 +149,7 @@ let cursorY = HEADER_H;
 const sheetWidth = contentWidth;
 parts.push(
   text(0, 34, "Circuit renderer — bold style sheet", "start"),
-  text(0, 60, "Symbols ~2× · stroke 4 · pipes 6 · transparent background (classic views unchanged pending approval)", "start"),
+  text(0, 60, "Symbols ~2× · stroke 4 · pipes 6 · transparent background", "start"),
 );
 for (const r of rows) {
   const rowHeight = Math.max(...r.map((t) => t.height));

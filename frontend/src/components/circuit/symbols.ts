@@ -1,8 +1,8 @@
 /**
  * Bibliothèque de symboles schématique partagée par les deux canvas
- * (Studio et OpenFLUME). Un nœud EST son symbole : boîte locale unique
- * 72×56, traits normalisés, ports nommés sémantiquement définis en
- * coordonnées du symbole, sur le trait même du dessin.
+ * (Studio et OpenFLUME). Un nœud EST son symbole : boîte locale propre
+ * à chaque symbole (200×72 pour l'échangeur…), traits 4 px, ports nommés
+ * sémantiquement définis en coordonnées du symbole, sur le trait même.
  *
  * Les identifiants de ports canoniques sont la langue commune des deux
  * sources : le backend émet des rôles (``hot_in``, ``cold_out``…), TESPy
@@ -34,19 +34,13 @@ export interface SymbolDef {
    * ports déclarés). Absent = SYMBOL_H.
    */
   boxH?: number;
-  /** Largeur de boîte propre (style « bold » : échangeur 200, vanne 56…). Absent = SYMBOL_W. */
+  /** Largeur de boîte propre (échangeur 200, vanne 56…). Absent = SYMBOL_W. */
   boxW?: number;
 }
 
-/**
- * Style de dessin du renderer : « classic » (existant, partout) ou
- * « bold » (symboles ~2×, traits 4 px, tuyaux 6 px — planche de
- * validation d'abord, bascule globale après approbation).
- */
-export type RenderStyle = "classic" | "bold";
-
-export const SYMBOL_W = 72;
-export const SYMBOL_H = 56;
+/** Boîte nominale d'un symbole dans sa cellule (les définitions portent leur propre boxW/boxH). */
+export const SYMBOL_W = 144;
+export const SYMBOL_H = 112;
 
 const P = (
   id: string,
@@ -59,168 +53,39 @@ const P = (
 
 const RI: FlowKind = "refrigerant";
 
-const COMPRESSOR_BODY = `<circle cx="36" cy="28" r="17"/><line x1="36" y1="11" x2="36" y2="19"/>`;
-const PUMP_BODY =
-  `<circle cx="36" cy="28" r="15"/>` +
-  `<polygon class="fill" points="31,20 31,36 45,28"/>`;
-const VALVE_BODY =
-  `<polygon points="8,16 30,28 8,40"/><polygon points="64,16 42,28 64,40"/>` +
-  `<line x1="30" y1="28" x2="42" y2="28"/><circle class="fill" cx="36" cy="28" r="2"/>`;
-const HX_BODY =
-  `<rect x="10" y="8" width="52" height="40"/>` +
-  `<line x1="10" y1="18" x2="62" y2="18"/><line x1="10" y1="38" x2="62" y2="38"/>` +
-  `<line x1="24" y1="22" x2="24" y2="34"/><line x1="36" y1="22" x2="36" y2="34"/>` +
-  `<line x1="48" y1="22" x2="48" y2="34"/>`;
-const EJECTOR_BODY =
-  `<path d="M6,14 L30,22 L38,22 L58,12"/><path d="M6,42 L30,34 L38,34 L58,44"/>` +
-  `<line x1="6" y1="14" x2="6" y2="23"/><line x1="6" y1="33" x2="6" y2="42"/>` +
-  `<line x1="58" y1="12" x2="58" y2="23"/><line x1="58" y1="33" x2="58" y2="44"/>` +
-  `<path d="M20,8 L28,8 L25,18 Z"/>`;
-const SEPARATOR_BODY =
-  `<path d="M20,10 H52 V34 A16,10 0 0 1 20,34 Z"/>` +
-  `<path d="M21,32 q6,-4 12,0 t12,0 t6,0"/>`;
-const JUNCTION_BODY = `<circle class="fill" cx="36" cy="28" r="4"/>`;
-const FALLBACK_BODY =
-  `<rect x="12" y="12" width="48" height="32"/><circle cx="36" cy="28" r="6"/>`;
-const POWERBUS_BODY =
-  `<rect x="10" y="8" width="52" height="40"/>` +
-  `<polygon class="fill" points="39,16 32,31 37,31 34,42 45,25 39,25"/>`;
-
-const MACHINE_PORTS = (key: string, body: string): SymbolDef => ({
-  key,
-  bodyBox: { x0: 19, y0: 11, x1: 53, y1: 45 },
-  ports: [
-    P("suction", RI, "in", 19, 28, "left"),
-    P("discharge", RI, "out", 53, 28, "right"),
-    P("power", "work", "in", 36, 0, "top"),
-  ],
-  body,
-});
-
-export const SYMBOLS: Record<string, SymbolDef> = {
-  compressor: MACHINE_PORTS("compressor", COMPRESSOR_BODY),
-  pump: {
-    ...MACHINE_PORTS("pump", PUMP_BODY),
-    bodyBox: { x0: 21, y0: 13, x1: 51, y1: 43 },
-    ports: [
-      P("suction", RI, "in", 21, 28, "left"),
-      P("discharge", RI, "out", 51, 28, "right"),
-      P("power", "work", "in", 36, 0, "top"),
-    ],
-  },
-  expansion_valve: {
-    key: "expansion_valve",
-    bodyBox: { x0: 8, y0: 16, x1: 64, y1: 40 },
-    ports: [P("in", RI, "in", 0, 28, "left"), P("out", RI, "out", 72, 28, "right")],
-    body: VALVE_BODY,
-  },
-  heat_exchanger: {
-    key: "heat_exchanger",
-    bodyBox: { x0: 10, y0: 8, x1: 62, y1: 48 },
-    ports: [
-      P("refrigerant_in", RI, "in", 0, 38, "left"),
-      P("refrigerant_out", RI, "out", 72, 38, "right"),
-      P("secondary_in", "heat", "in", 72, 18, "right"),
-      P("secondary_out", "heat", "out", 0, 18, "left"),
-    ],
-    body: HX_BODY,
-  },
-  ejector: {
-    key: "ejector",
-    bodyBox: { x0: 6, y0: 12, x1: 58, y1: 44 },
-    ports: [
-      P("motive", RI, "in", 24, 0, "top"),
-      P("suction", RI, "in", 0, 28, "left"),
-      P("outlet", RI, "out", 72, 28, "right"),
-    ],
-    body: EJECTOR_BODY,
-  },
-  separator: {
-    key: "separator",
-    bodyBox: { x0: 20, y0: 10, x1: 52, y1: 44 },
-    ports: [
-      P("inlet", RI, "in", 0, 16, "left"),
-      P("inlet_2", RI, "in", 0, 40, "left"),
-      P("vapour_out", RI, "out", 36, 0, "top"),
-      P("liquid_out", RI, "out", 36, 56, "bottom"),
-    ],
-    body: SEPARATOR_BODY,
-  },
-  mixer: {
-    key: "mixer",
-    bodyBox: { x0: 32, y0: 24, x1: 40, y1: 32 },
-    ports: [
-      P("in_1", RI, "in", 0, 28, "left"),
-      P("in_2", RI, "in", 36, 56, "bottom"),
-      P("out", RI, "out", 72, 28, "right"),
-    ],
-    body: JUNCTION_BODY,
-  },
-  splitter: {
-    key: "splitter",
-    bodyBox: { x0: 32, y0: 24, x1: 40, y1: 32 },
-    ports: [
-      P("in", RI, "in", 0, 28, "left"),
-      P("out_1", RI, "out", 36, 56, "bottom"),
-      P("out_2", RI, "out", 72, 28, "right"),
-    ],
-    body: JUNCTION_BODY,
-  },
-  powerbus: {
-    key: "powerbus",
-    bodyBox: { x0: 10, y0: 8, x1: 62, y1: 48 },
-    ports: [
-      P("in_1", "work", "in", 0, 28, "left"),
-      P("out_1", "work", "out", 72, 28, "right"),
-    ],
-    body: POWERBUS_BODY,
-  },
-  fallback: {
-    key: "fallback",
-    bodyBox: { x0: 12, y0: 12, x1: 60, y1: 44 },
-    ports: [
-      P("in", RI, "in", 0, 28, "left"),
-      P("out", RI, "out", 72, 28, "right"),
-      P("power", "work", "out", 36, 0, "top"),
-    ],
-    body: FALLBACK_BODY,
-  },
-};
-
 /**
- * Symboles du style « bold » : mêmes rôles et ports que la table
- * classique, dessin ~2× — échangeur 200×72 au zigzag épais, cercle
+ * Symboles du renderer : échangeur 200×72 au zigzag épais, cercle
  * compresseur r=48 aux deux lignes convergentes, vanne en papillon
  * 56×80 ; traits à 4 px (voir circuitSvg). Coordonnées locales propres
  * à chaque symbole (boxW/boxH portent sa taille).
  */
-const BOLD_HX_BODY =
+const HX_BODY =
   `<rect x="8" y="6" width="184" height="60"/>` +
   `<polyline stroke-width="7" points="24,52 43,20 62,52 81,20 100,52 119,20 138,52 157,20 176,52"/>`;
-const BOLD_COMPRESSOR_BODY =
+const COMPRESSOR_BODY =
   `<circle cx="48" cy="48" r="48"/>` +
   `<path d="M14,20 L48,48 L14,76"/>`;
-const BOLD_PUMP_BODY =
+const PUMP_BODY =
   `<circle cx="48" cy="48" r="48"/>` +
   `<polygon class="fill" points="32,26 32,70 68,48"/>`;
-const BOLD_VALVE_BODY =
+const VALVE_BODY =
   `<polygon points="4,6 52,6 28,40"/><polygon points="4,74 52,74 28,40"/>` +
   `<circle class="fill" cx="28" cy="40" r="4"/>`;
-const BOLD_EJECTOR_BODY =
+const EJECTOR_BODY =
   `<path d="M12,28 L60,44 L76,44 L116,24"/><path d="M12,68 L60,52 L76,52 L116,72"/>` +
   `<line x1="12" y1="28" x2="12" y2="68"/><line x1="116" y1="24" x2="116" y2="72"/>` +
   `<path d="M40,14 L58,14 L49,36 Z"/>`;
-const BOLD_SEPARATOR_BODY =
+const SEPARATOR_BODY =
   `<path d="M14,20 H70 V62 A28,16 0 0 1 14,62 Z"/>` +
   `<path d="M17,58 q8,-6 16,0 t16,0 t16,0"/>`;
-const BOLD_JUNCTION_BODY = `<circle class="fill" cx="72" cy="56" r="9"/>`;
-const BOLD_POWERBUS_BODY =
+const JUNCTION_BODY = `<circle class="fill" cx="72" cy="56" r="9"/>`;
+const POWERBUS_BODY =
   `<rect x="16" y="20" width="112" height="72"/>` +
   `<polygon class="fill" points="78,36 64,60 71,60 66,80 88,52 80,52"/>`;
-const BOLD_FALLBACK_BODY =
+const FALLBACK_BODY =
   `<rect x="28" y="24" width="88" height="48"/><circle cx="72" cy="48" r="11"/>`;
 
-const BOLD_MACHINE_PORTS = (key: string, body: string): SymbolDef => ({
+const MACHINE_PORTS = (key: string, body: string): SymbolDef => ({
   key,
   boxW: 96,
   boxH: 96,
@@ -233,16 +98,16 @@ const BOLD_MACHINE_PORTS = (key: string, body: string): SymbolDef => ({
   body,
 });
 
-export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
-  compressor: BOLD_MACHINE_PORTS("compressor", BOLD_COMPRESSOR_BODY),
-  pump: BOLD_MACHINE_PORTS("pump", BOLD_PUMP_BODY),
+export const SYMBOLS: Record<string, SymbolDef> = {
+  compressor: MACHINE_PORTS("compressor", COMPRESSOR_BODY),
+  pump: MACHINE_PORTS("pump", PUMP_BODY),
   expansion_valve: {
     key: "expansion_valve",
     boxW: 56,
     boxH: 80,
     bodyBox: { x0: 0, y0: 0, x1: 56, y1: 80 },
     ports: [P("in", RI, "in", 0, 40, "left"), P("out", RI, "out", 56, 40, "right")],
-    body: BOLD_VALVE_BODY,
+    body: VALVE_BODY,
   },
   heat_exchanger: {
     key: "heat_exchanger",
@@ -255,7 +120,7 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("secondary_in", "heat", "in", 200, 22, "right"),
       P("secondary_out", "heat", "out", 0, 22, "left"),
     ],
-    body: BOLD_HX_BODY,
+    body: HX_BODY,
   },
   ejector: {
     key: "ejector",
@@ -267,7 +132,7 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("suction", RI, "in", 0, 48, "left"),
       P("outlet", RI, "out", 144, 48, "right"),
     ],
-    body: BOLD_EJECTOR_BODY,
+    body: EJECTOR_BODY,
   },
   separator: {
     key: "separator",
@@ -280,7 +145,7 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("vapour_out", RI, "out", 42, 0, "top"),
       P("liquid_out", RI, "out", 42, 96, "bottom"),
     ],
-    body: BOLD_SEPARATOR_BODY,
+    body: SEPARATOR_BODY,
   },
   mixer: {
     key: "mixer",
@@ -292,7 +157,7 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("in_2", RI, "in", 72, 112, "bottom"),
       P("out", RI, "out", 144, 56, "right"),
     ],
-    body: BOLD_JUNCTION_BODY,
+    body: JUNCTION_BODY,
   },
   splitter: {
     key: "splitter",
@@ -304,7 +169,7 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("out_1", RI, "out", 72, 112, "bottom"),
       P("out_2", RI, "out", 144, 56, "right"),
     ],
-    body: BOLD_JUNCTION_BODY,
+    body: JUNCTION_BODY,
   },
   powerbus: {
     key: "powerbus",
@@ -315,7 +180,7 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("in_1", "work", "in", 0, 56, "left"),
       P("out_1", "work", "out", 144, 56, "right"),
     ],
-    body: BOLD_POWERBUS_BODY,
+    body: POWERBUS_BODY,
   },
   fallback: {
     key: "fallback",
@@ -327,15 +192,9 @@ export const BOLD_SYMBOLS: Record<string, SymbolDef> = {
       P("out", RI, "out", 144, 48, "right"),
       P("power", "work", "out", 72, 0, "top"),
     ],
-    body: BOLD_FALLBACK_BODY,
+    body: FALLBACK_BODY,
   },
 };
-
-/** Définition de symbole pour une clé et un style (repli : fallback du style). */
-export function symbolDefFor(symbolKey: string, style: RenderStyle): SymbolDef {
-  if (style === "bold") return BOLD_SYMBOLS[symbolKey] ?? BOLD_SYMBOLS["fallback"]!;
-  return SYMBOLS[symbolKey] ?? SYMBOLS["fallback"]!;
-}
 
 /** Composants auxiliaires repliés : aucun nœud propre dans le rendu. */
 export const FOLD_SYMBOL_KEYS = new Set(["cyclecloser", "powersource"]);
@@ -466,7 +325,7 @@ export const emptyDeclaredPorts = (): DeclaredPorts => ({
 
 const VARIABLE_SYMBOL_KEYS = new Set(["mixer", "splitter", "powerbus"]);
 
-/** Métriques d'un symbole variable (le classique par défaut ; « bold » ≈ 2×). */
+/** Métriques d'un symbole variable. */
 export interface VariableMetrics {
   width: number;
   baseH: number;
@@ -474,17 +333,10 @@ export interface VariableMetrics {
   maxH: number;
 }
 
-export const CLASSIC_VARIABLE_METRICS: VariableMetrics = {
+export const VARIABLE_METRICS: VariableMetrics = {
   width: SYMBOL_W,
   baseH: SYMBOL_H,
-  spacing: 24,
-  maxH: 168,
-};
-
-export const BOLD_VARIABLE_METRICS: VariableMetrics = {
-  width: 144,
-  baseH: 112,
-  spacing: 42,
+  spacing: 48,
   maxH: 300,
 };
 
@@ -499,18 +351,17 @@ function portSpread(count: number, boxH: number, spacingCap: number): number[] {
 
 /**
  * Définition dynamique d'un symbole à ports variables : la boîte
- * grandit avec le plus grand groupe de ports (plafond 168, au-delà
+ * grandit avec le plus grand groupe de ports (plafond 300, au-delà
  * l'espacement se resserre). Retourne null si la clé n'est pas variable
  * ou si les comptes égalent le dessin statique (rendu inchangé).
  */
 export function variableSymbolDef(
   symbolKey: string,
   declared: DeclaredPorts,
-  metrics: VariableMetrics = CLASSIC_VARIABLE_METRICS,
-  style: RenderStyle = "classic",
 ): SymbolDef | null {
+  const metrics = VARIABLE_METRICS;
   if (!VARIABLE_SYMBOL_KEYS.has(symbolKey)) return null;
-  const base = symbolDefFor(symbolKey, style);
+  const base = SYMBOLS[symbolKey]!;
   const isPower = symbolKey === "powerbus";
   const ins = isPower ? declared.powerIn : declared.fluidIn;
   const outs = isPower ? declared.powerOut : declared.fluidOut;
@@ -552,7 +403,7 @@ export function variableSymbolDef(
       : outs.length > 0
         ? [outY[0]!, outY[outY.length - 1]!]
         : [boxH / 2, boxH / 2];
-  const dotR = metrics.width >= 144 ? 9 : 4;
+  const dotR = 9;
   return {
     key: symbolKey,
     boxH,

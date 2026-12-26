@@ -128,10 +128,13 @@ describe("CircuitCanvas edit gestures", () => {
     const start = s.toScreen({ x: symbol.x + 36, y: symbol.y + 28 });
     const targetOrigin = cellOrigin({ x: 1, y: 1 });
     const target = s.toScreen({ x: targetOrigin.x + 36, y: targetOrigin.y + 28 });
+    expect(s.host.querySelector("#circuit-drag-grid")).toBeNull();
     fireEvent.pointerDown(node, { ...start, button: 0, pointerId: 3 });
     fireEvent.pointerMove(s.host, { ...target, pointerId: 3 });
     expect(s.onMoveComponent).not.toHaveBeenCalled();
     expect(s.host.querySelector(".component-ghost")).not.toBeNull();
+    // Grille visible seulement pendant le glissement.
+    expect(s.host.querySelector("#circuit-drag-grid")).not.toBeNull();
     fireEvent.pointerUp(s.host, { ...target, pointerId: 3 });
     expect(s.onMoveComponent).toHaveBeenCalledWith("compressor", { x: 1, y: 1 });
   });
