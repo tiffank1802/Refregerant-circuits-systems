@@ -40,10 +40,13 @@ describe("symbol proportions", () => {
     expect(def.body).toContain('stroke-width="7"');
   });
 
-  it("compressor is a r=48 circle with two converging lines", () => {
+  it("compressor is the standard trapezoid (suction on the small side)", () => {
     const def = SYMBOLS["compressor"]!;
-    expect(def.body).toContain('r="48"');
-    expect(def.body).toContain("M14,20 L48,48 L14,76");
+    expect(def.body).toContain('<polygon points="16,26 84,8 84,88 16,70"/>');
+    const suction = def.ports.find((p) => p.id === "suction")!;
+    const discharge = def.ports.find((p) => p.id === "discharge")!;
+    expect(suction.x).toBe(16);
+    expect(discharge.x).toBe(84);
   });
 
   it("valve bowtie is 56x80", () => {

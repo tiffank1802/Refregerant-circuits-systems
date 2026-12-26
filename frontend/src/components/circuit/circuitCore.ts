@@ -8,13 +8,14 @@
  */
 
 import type { CircuitInput } from "./adapters";
-import { routeEdge, type Box } from "./circuitRoute";
+import { routeEdge, type Obstacle } from "./circuitRoute";
 import {
   SYMBOLS,
   SYMBOL_H,
   SYMBOL_W,
   axisNormal,
   emptyDeclaredPorts,
+  rotateSymbolDef,
   variableSymbolDef,
   type DeclaredPorts,
   type FlowKind,
@@ -45,6 +46,12 @@ export interface PlacedSymbol {
   y: number;
   def: SymbolDef;
   usedPortIds: Set<string>;
+  /**
+   * Rotation horaire appliquée au symbole canonique (0/90/180/270) pour
+   * suivre le flux qui le traverse ; absent = 0. `def` porte déjà la
+   * géométrie tournée (ports, boîte d'encre, dimensions).
+   */
+  rotation?: number;
   stage: number | null;
   fill?: string;
   tone?: string;
@@ -213,6 +220,70 @@ function mergeDeclaredPorts(
   return merged;
 }
 
+/**
+ * Symboles orientés selon le flux frigorifique qui les traverse :
+ * leur axe canonique entrée→sortie est tourné pour suivre la
+ * direction dominante (en cellules) du flux — compression vers le
+ * haut : trapézoïde tourné de 270°, détente vers le bas : 90°. Les
+ * autres symboles gardent leur pose canonique.
+ */
+const FLOW_ORIENTED_KEYS = new Set([
+  "compressor",
+  "pump",
+  "expansion_valve",
+  "heat_exchanger",
+]);
+
+function flowRotation(
+  input: CircuitInput,
+  componentId: string,
+  cell: { x: number; y: number },
+): number {
+  const cellById = new Map(input.components.map((c) => [c.id, c.cell]));
+  const ins: { x: number; y: number }[] = [];
+  const outs: { x: number; y: number }[] = [];
+  for (const connection of input.connections) {
+    if (connection.kind !== "refrigerant") continue;
+    if (
+      connection.to.component === componentId &&
+      connection.from.component !== componentId
+    ) {
+      const from = cellById.get(connection.from.component);
+      if (from !== undefined) ins.push(from);
+    }
+    if (
+      connection.from.component === componentId &&
+      connection.to.component !== componentId
+    ) {
+      const to = cellById.get(connection.to.component);
+      if (to !== undefined) outs.push(to);
+    }
+  }
+  const average = (points: { x: number; y: number }[]): { x: number; y: number } => ({
+    x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+    y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
+  });
+  let vx = 0;
+  let vy = 0;
+  if (ins.length > 0 && outs.length > 0) {
+    const a = average(ins);
+    const b = average(outs);
+    vx = b.x - a.x;
+    vy = b.y - a.y;
+  } else if (ins.length > 0) {
+    const a = average(ins);
+    vx = cell.x - a.x;
+    vy = cell.y - a.y;
+  } else if (outs.length > 0) {
+    const b = average(outs);
+    vx = b.x - cell.x;
+    vy = b.y - cell.y;
+  }
+  if (vx === 0 && vy === 0) return 0;
+  if (Math.abs(vx) >= Math.abs(vy)) return vx >= 0 ? 0 : 180;
+  return vy >= 0 ? 90 : 270;
+}
+
 /** Pose les symboles, résout les ports et route toutes les arêtes (sans cache). */
 function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeometry {
   const referenced = referencedPorts(input);
@@ -221,10 +292,14 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
       component.declaredPorts,
       referenced.get(component.id),
     );
-    const def =
+    const baseDef =
       component.declaredPorts !== undefined || referenced.has(component.id)
         ? (variableSymbolDef(component.symbolKey, effective) ?? symbolOf(component.symbolKey))
         : symbolOf(component.symbolKey);
+    const rotation = FLOW_ORIENTED_KEYS.has(component.symbolKey)
+      ? flowRotation(input, component.id, component.cell)
+      : 0;
+    const def = rotation === 0 ? baseDef : rotateSymbolDef(baseDef, rotation);
     const boxH = def.boxH ?? SYMBOL_H;
     const boxW = def.boxW ?? SYMBOL_W;
     const origin = placedOrigin(component.cell, boxW, boxH);
@@ -236,6 +311,7 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
       x: origin.x,
       y: origin.y,
       def,
+      ...(rotation !== 0 ? { rotation } : {}),
       // Ports déclarés : tous dessinés (point + trait), connectés ou non.
       usedPortIds:
         component.declaredPorts !== undefined
@@ -248,11 +324,16 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
     } satisfies PlacedSymbol;
   });
   const byId = new Map(symbols.map((s) => [s.id, s]));
-  const obstacles: Box[] = symbols.map((s) => ({
+  const obstacles: Obstacle[] = symbols.map((s) => ({
     x0: s.x + s.def.bodyBox.x0,
     y0: s.y + s.def.bodyBox.y0,
     x1: s.x + s.def.bodyBox.x1,
     y1: s.y + s.def.bodyBox.y1,
+    ...(s.def.bodyPolygon !== undefined
+      ? {
+          polygon: s.def.bodyPolygon.map((p) => ({ x: s.x + p.x, y: s.y + p.y })),
+        }
+      : {}),
   }));
   const portAt = (
     componentId: string,
@@ -336,6 +417,7 @@ interface LayoutTemplateSymbol {
   x: number;
   y: number;
   def: SymbolDef;
+  rotation?: number;
   stage: number | null;
   usedPortIds: string[];
 }
@@ -388,6 +470,7 @@ function toTemplate(geometry: CircuitGeometry): LayoutTemplate {
       x: s.x,
       y: s.y,
       def: s.def,
+      ...(s.rotation !== undefined ? { rotation: s.rotation } : {}),
       stage: s.stage,
       usedPortIds: [...s.usedPortIds],
     })),
@@ -419,6 +502,7 @@ function materialise(template: LayoutTemplate, input: CircuitInput): CircuitGeom
         x: s.x,
         y: s.y,
         def: s.def,
+        ...(s.rotation !== undefined ? { rotation: s.rotation } : {}),
         stage: s.stage,
         usedPortIds: new Set(s.usedPortIds),
         ...(c.fill !== undefined ? { fill: c.fill } : {}),

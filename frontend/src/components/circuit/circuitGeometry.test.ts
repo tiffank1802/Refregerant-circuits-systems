@@ -75,6 +75,51 @@ function segmentEntersInterior(a: Pt, b: Pt, box: { x0: number; y0: number; x1: 
     Math.max(Math.min(a.y, b.y), box.y0) < Math.min(Math.max(a.y, b.y), box.y1);
 }
 
+/** Point strictement à l'intérieur du polygone (le bord compte dehors). */
+function pointInPolygonStrict(p: Pt, polygon: Pt[]): boolean {
+  for (let i = 0; i < polygon.length; i += 1) {
+    const a = polygon[i]!;
+    const b = polygon[(i + 1) % polygon.length]!;
+    const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    if (
+      cross === 0 &&
+      p.x >= Math.min(a.x, b.x) && p.x <= Math.max(a.x, b.x) &&
+      p.y >= Math.min(a.y, b.y) && p.y <= Math.max(a.y, b.y)
+    ) {
+      return false;
+    }
+  }
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+    const a = polygon[i]!;
+    const b = polygon[j]!;
+    if (a.y > p.y !== b.y > p.y) {
+      const xAtY = a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y);
+      if (p.x < xAtY) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** Vrai si le segment pénètre l'intérieur du polygone convexe (bord exclu). */
+function segmentEntersPolygon(a: Pt, b: Pt, polygon: Pt[]): boolean {
+  if (pointInPolygonStrict(a, polygon) || pointInPolygonStrict(b, polygon)) return true;
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  if (pointInPolygonStrict(mid, polygon)) return true;
+  const orient = (p: Pt, q: Pt, r: Pt): number =>
+    Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  for (let i = 0; i < polygon.length; i += 1) {
+    const c = polygon[i]!;
+    const d = polygon[(i + 1) % polygon.length]!;
+    const o1 = orient(a, b, c);
+    const o2 = orient(a, b, d);
+    const o3 = orient(c, d, a);
+    const o4 = orient(c, d, b);
+    if (o1 !== 0 && o2 !== 0 && o3 !== 0 && o4 !== 0 && o1 !== o2 && o3 !== o4) return true;
+  }
+  return false;
+}
+
 function svgPathEndpoints(svg: string, edgeId: string): { first: Pt; last: Pt } {
   const pattern = new RegExp(`data-edge-id="${edgeId}"[^>]* d="([^"]+)"`);
   const match = pattern.exec(svg);
@@ -141,12 +186,25 @@ function assertAcceptance(built: Built): void {
 
   // 4. Aucun trait (arête ou tronçon) ne traverse un symbole.
   const strokes = [...geometry.edges.map((e) => e.points), ...geometry.stubs.map((s) => s.points)];
+  const polygons = geometry.symbols
+    .filter((s) => s.def.bodyPolygon !== undefined)
+    .map((s) => ({
+      id: s.id,
+      polygon: s.def.bodyPolygon!.map((p) => ({ x: s.x + p.x, y: s.y + p.y })),
+    }));
+  const polygonIds = new Set(polygons.map((p) => p.id));
   for (const points of strokes) {
     for (let i = 0; i + 1 < points.length; i += 1) {
-      for (const box of boxes) {
+      for (const box of boxes.filter((b) => !polygonIds.has(b.id))) {
         expect(
           segmentEntersInterior(points[i]!, points[i + 1]!, box),
           `segment ${points[i]!.x},${points[i]!.y}->${points[i + 1]!.x},${points[i + 1]!.y} through ${box.id}`,
+        ).toBe(false);
+      }
+      for (const { id, polygon } of polygons) {
+        expect(
+          segmentEntersPolygon(points[i]!, points[i + 1]!, polygon),
+          `segment ${points[i]!.x},${points[i]!.y}->${points[i + 1]!.x},${points[i + 1]!.y} through ${id} outline`,
         ).toBe(false);
       }
     }

@@ -4,7 +4,8 @@
  * canvas React des deux vues (Studio et OpenFLUME) et la géométrie
  * vérifiée par les tests — impossible de diverger.
  *
- * Traits 4 px, tuyaux 6 px pleins d'une seule couleur, aucun fond peint :
+ * Traits 4 px, tuyaux 6 px pleins d'une seule couleur (les croisements
+ * entre tuyaux se dessinent en saut de ligne), aucun fond peint :
  * le dessin se pose sur le fond de la page — encre via variables CSS
  * (--circuit-ink/--circuit-accent/--circuit-frame, repli clair pour les
  * fichiers autonomes) ; aucun nom ni valeur sur le schéma : les libellés
@@ -32,10 +33,109 @@ function esc(text: string): string {
     .replaceAll('"', "&quot;");
 }
 
-function pathData(points: Pt[]): string {
-  return points
-    .map((point, index) => `${index === 0 ? "M" : "L"}${num(point.x)},${num(point.y)}`)
-    .join(" ");
+/** Rayon du saut de ligne dessiné aux croisements entre tuyaux. */
+const HOP_RADIUS = 6;
+
+interface Hop {
+  /** Index du segment porteur du saut. */
+  seg: number;
+  horizontal: boolean;
+  /** Abscisse (segment horizontal) ou ordonnée (segment vertical) du croisement. */
+  at: number;
+}
+
+/**
+ * Croisements intérieur-à-intérieur entre tuyaux distincts : l'un des
+ * deux tuyaux saute par-dessus l'autre (demi-cercle plein, signe
+ * conventionnel des schémas) — par convention le tuyau horizontal,
+ * sauf s'il croise trop près d'un de ses coudes, auquel cas le
+ * vertical saute. Trop près d'un coude des deux côtés : trait droit.
+ */
+function computeHops(paths: Pt[][]): Map<number, Hop[]> {
+  const flat: { path: number; seg: number; a: Pt; b: Pt }[] = [];
+  paths.forEach((points, pathIndex) => {
+    for (let i = 0; i + 1 < points.length; i += 1) {
+      flat.push({ path: pathIndex, seg: i, a: points[i]!, b: points[i + 1]! });
+    }
+  });
+  const byPath = new Map<number, Hop[]>();
+  const clear = HOP_RADIUS + 2;
+  for (let i = 0; i < flat.length; i += 1) {
+    for (let j = i + 1; j < flat.length; j += 1) {
+      const s = flat[i]!;
+      const t = flat[j]!;
+      if (s.path === t.path) continue;
+      const sVertical = s.a.x === s.b.x;
+      const tVertical = t.a.x === t.b.x;
+      if (sVertical === tVertical) continue;
+      const v = sVertical ? s : t;
+      const h = sVertical ? t : s;
+      const cx = v.a.x;
+      const cy = h.a.y;
+      const hLo = Math.min(h.a.x, h.b.x);
+      const hHi = Math.max(h.a.x, h.b.x);
+      const vLo = Math.min(v.a.y, v.b.y);
+      const vHi = Math.max(v.a.y, v.b.y);
+      if (cx <= hLo || cx >= hHi || cy <= vLo || cy >= vHi) continue;
+      const push = (path: number, seg: number, horizontal: boolean, at: number): void => {
+        const list = byPath.get(path) ?? [];
+        list.push({ seg, horizontal, at });
+        byPath.set(path, list);
+      };
+      if (cx - hLo >= clear && hHi - cx >= clear) {
+        push(h.path, h.seg, true, cx);
+      } else if (cy - vLo >= clear && vHi - cy >= clear) {
+        push(v.path, v.seg, false, cy);
+      }
+    }
+  }
+  return byPath;
+}
+
+function pathData(points: Pt[], hops: Hop[] = []): string {
+  const bySeg = new Map<number, Hop[]>();
+  for (const hop of hops) {
+    const list = bySeg.get(hop.seg) ?? [];
+    list.push(hop);
+    bySeg.set(hop.seg, list);
+  }
+  let d = `M${num(points[0]!.x)},${num(points[0]!.y)}`;
+  for (let i = 0; i + 1 < points.length; i += 1) {
+    const a = points[i]!;
+    const b = points[i + 1]!;
+    const segHops = bySeg.get(i) ?? [];
+    if (segHops.length > 0) {
+      if (a.y === b.y) {
+        const dir = b.x >= a.x ? 1 : -1;
+        const ordered = segHops
+          .filter((hop) => hop.horizontal)
+          .sort((p, q) => (p.at - q.at) * dir);
+        let last = a.x;
+        for (const hop of ordered) {
+          const start = hop.at - HOP_RADIUS * dir;
+          if (Math.abs(start - last) <= 2) continue;
+          d += `L${num(start)},${num(a.y)}`;
+          d += `a${HOP_RADIUS},${HOP_RADIUS} 0 0 ${dir > 0 ? 1 : 0} ${num(2 * HOP_RADIUS * dir)},0`;
+          last = hop.at + HOP_RADIUS * dir;
+        }
+      } else {
+        const dir = b.y >= a.y ? 1 : -1;
+        const ordered = segHops
+          .filter((hop) => !hop.horizontal)
+          .sort((p, q) => (p.at - q.at) * dir);
+        let last = a.y;
+        for (const hop of ordered) {
+          const start = hop.at - HOP_RADIUS * dir;
+          if (Math.abs(start - last) <= 2) continue;
+          d += `L${num(a.x)},${num(start)}`;
+          d += `a${HOP_RADIUS},${HOP_RADIUS} 0 0 ${dir > 0 ? 1 : 0} 0,${num(2 * HOP_RADIUS * dir)}`;
+          last = hop.at + HOP_RADIUS * dir;
+        }
+      }
+    }
+    d += `L${num(b.x)},${num(b.y)}`;
+  }
+  return d;
 }
 
 function arrowMarker(id: string, color: string | null): string {
@@ -140,24 +240,28 @@ export function circuitToSvg(geometry: CircuitGeometry, options: CircuitSvgOptio
     );
   }
 
-  for (const edge of geometry.edges) {
+  const hopsByPath = computeHops([
+    ...geometry.edges.map((e) => e.points),
+    ...geometry.stubs.map((s) => s.points),
+  ]);
+  geometry.edges.forEach((edge, index) => {
     const selected = edge.id === selectedEdgeId;
     const marker = markerFor(edge.stroke, selected);
     const strokeAttr = edge.stroke !== undefined ? ` style="stroke:${esc(edge.stroke)}"` : "";
     parts.push(
       `<path class="edge-${edge.kind}${selected ? " sel" : ""}" data-edge-id="${esc(edge.id)}"${strokeAttr} ` +
-        `d="${pathData(edge.points)}" marker-end="url(#${marker})"><title>${esc(edge.title)}</title></path>`,
+        `d="${pathData(edge.points, hopsByPath.get(index) ?? [])}" marker-end="url(#${marker})"><title>${esc(edge.title)}</title></path>`,
     );
-  }
-  for (const stub of geometry.stubs) {
+  });
+  geometry.stubs.forEach((stub, index) => {
     const selected = stub.id === selectedEdgeId;
     const marker = markerFor(stub.stroke, selected);
     const strokeAttr = stub.stroke !== undefined ? ` style="stroke:${esc(stub.stroke)}"` : "";
     parts.push(
       `<path class="edge-${stub.kind}${selected ? " sel" : ""}" data-stub-id="${esc(stub.id)}"${strokeAttr} ` +
-        `d="${pathData(stub.points)}" marker-end="url(#${marker})"><title>${esc(stub.title)}</title></path>`,
+        `d="${pathData(stub.points, hopsByPath.get(geometry.edges.length + index) ?? [])}" marker-end="url(#${marker})"><title>${esc(stub.title)}</title></path>`,
     );
-  }
+  });
 
   for (const symbol of geometry.symbols) {
     const selected = symbol.id === selectedNodeId;
