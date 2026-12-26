@@ -26,6 +26,7 @@ import {
   occupiedPortKeys,
   reconnect,
   removeComponent,
+  setConstructorArg,
   type EditorPortRef,
 } from "./editorActions";
 import {
@@ -42,6 +43,7 @@ const entry = (
   fluidOut: string[],
   powerIn: string[] = [],
   powerOut: string[] = [],
+  portCountDefaults?: Record<string, number>,
 ): CatalogComponentEntry => ({
   name,
   module: "tespy.components",
@@ -52,6 +54,7 @@ const entry = (
   parameters: {},
   constructor_arguments: [],
   instantiation_error: null,
+  ...(portCountDefaults !== undefined ? { port_count_defaults: portCountDefaults } : {}),
 });
 
 const CATALOG: ModelCatalog = {
@@ -64,6 +67,7 @@ const CATALOG: ModelCatalog = {
     Valve: entry("Valve", ["in1"], ["out1"]),
     Merge: entry("Merge", ["in1", "in2"], ["out1"]),
     PowerSource: entry("PowerSource", [], [], [], ["power"]),
+    PowerBus: entry("PowerBus", [], [], [], [], { num_in: 0, num_out: 0 }),
   },
   connections: {},
 };
@@ -320,5 +324,50 @@ describe("acceptance: simple_stage built from empty via editor actions", () => {
     const snapshot = cloneModel(built);
     moveComponent(built, built.components[0]!.id, { x: 9, y: 9 });
     expect(built).toEqual(snapshot);
+  });
+});
+
+describe("constructor arity (declared ports)", () => {
+  const ref = (component: string, port: string): EditorPortRef => ({ component, port });
+
+  it("Merge: in3 refused before the bump, connectable after num_in=3", () => {
+    let model = createEmptyModel("arity");
+    model = addComponent(model, CATALOG.components["Merge"]!, { x: 2, y: 0 });
+    model = addComponent(model, CATALOG.components["Valve"]!, { x: 0, y: 0 });
+    const mergeId = model.components[0]!.id;
+    const refused = connect(model, CATALOG, ref("valve", "out1"), ref(mergeId, "in3"));
+    expect(refused.ok).toBe(false);
+    model = setConstructorArg(model, mergeId, "num_in", 3);
+    const accepted = connect(model, CATALOG, ref("valve", "out1"), ref(mergeId, "in3"));
+    expect(accepted.ok).toBe(true);
+  });
+
+  it("setConstructorArg guards invalid values (same reference back)", () => {
+    const model = addComponent(createEmptyModel(), CATALOG.components["Merge"]!, { x: 0, y: 0 });
+    const id = model.components[0]!.id;
+    expect(setConstructorArg(model, id, "num_in", 0)).toBe(model);
+    expect(setConstructorArg(model, id, "num_in", 2.5)).toBe(model);
+    expect(setConstructorArg(model, "missing", "num_in", 3)).toBe(model);
+    const bus = addComponent(createEmptyModel(), CATALOG.components["PowerBus"]!, { x: 0, y: 0 });
+    const busId = bus.components[0]!.id;
+    expect(setConstructorArg(bus, busId, "num_in", 0)).not.toBe(bus);
+  });
+
+  it("PowerBus: stamped 1/1, counted power ports connectable after bump", () => {
+    let model = baseModel();
+    model = addComponent(model, CATALOG.components["PowerBus"]!, { x: 1, y: 2 });
+    const bus = model.components[model.components.length - 1]!;
+    const raw = bus as unknown as Record<string, unknown>;
+    expect(raw["constructor"]).toEqual({ num_in: 1, num_out: 1 });
+    // power_out2 inconnu avant bump.
+    const refused = connect(model, CATALOG, ref(bus.id, "power_out2"), ref("compressor", "power"));
+    expect(refused.ok).toBe(false);
+    model = setConstructorArg(model, bus.id, "num_out", 2);
+    const accepted = connect(model, CATALOG, ref(bus.id, "power_out2"), ref("compressor", "power"));
+    expect(accepted.ok).toBe(true);
+    if (accepted.ok) expect(accepted.model.connections[0]!.kind).toBe("power");
+    // Aucun port fluide sur un PowerBus.
+    const fluid = connect(model, CATALOG, ref(bus.id, "power_out1"), ref("valve", "in1"));
+    expect(fluid.ok).toBe(false);
   });
 });

@@ -93,6 +93,14 @@ export function componentPorts(
     const count = Math.max(1, Math.round(ctorOf(component)?.["num_out"] ?? ports.fluidOut.length));
     ports.fluidOut = Array.from({ length: count }, (_, i) => `out${i + 1}`);
   }
+  if (entry.name === "PowerBus") {
+    // Ports de puissance comptés (défauts catalogue = défauts TESPy 0/0).
+    const defaults = entry.port_count_defaults ?? {};
+    const numIn = Math.max(0, Math.round(ctorOf(component)?.["num_in"] ?? defaults["num_in"] ?? 0));
+    const numOut = Math.max(0, Math.round(ctorOf(component)?.["num_out"] ?? defaults["num_out"] ?? 0));
+    ports.powerIn = Array.from({ length: numIn }, (_, i) => `power_in${i + 1}`);
+    ports.powerOut = Array.from({ length: numOut }, (_, i) => `power_out${i + 1}`);
+  }
   return ports;
 }
 
@@ -130,7 +138,37 @@ export function addComponent(
   if (entry.name === "Splitter") {
     setCtor(component, { num_out: Math.max(2, entry.fluid_outlets.length) });
   }
+  if (entry.name === "PowerBus") {
+    // TESPy défaut 0/0 (aucun port) : l'éditeur tamponne au moins 1/1
+    // pour que le symbole placé soit immédiatement connectable.
+    const defaults = entry.port_count_defaults ?? {};
+    setCtor(component, {
+      num_in: Math.max(1, Math.round(defaults["num_in"] ?? 0)),
+      num_out: Math.max(1, Math.round(defaults["num_out"] ?? 0)),
+    });
+  }
   next.components.push(component);
+  return next;
+}
+
+/**
+ * Règle un argument de construction compteur de ports (num_in/num_out)
+ * d'un Merge/Splitter/PowerBus — c'est lui qui déclare les ports.
+ * Valeur invalide (non entière, négative, ou 0 pour Merge/Splitter) ou
+ * composant inconnu : modèle inchangé (même référence).
+ */
+export function setConstructorArg(
+  model: ModelJson,
+  componentId: string,
+  name: "num_in" | "num_out",
+  value: number,
+): ModelJson {
+  const target = findComponent(model, componentId);
+  if (target === undefined || !Number.isInteger(value) || value < 0) return model;
+  if (value === 0 && (target.type === "Merge" || target.type === "Splitter")) return model;
+  const next = cloneModel(model);
+  const component = findComponent(next, componentId)!;
+  setCtor(component, { ...(ctorOf(component) ?? {}), [name]: value });
   return next;
 }
 

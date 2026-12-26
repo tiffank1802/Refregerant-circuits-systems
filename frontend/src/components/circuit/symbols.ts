@@ -28,6 +28,12 @@ export interface SymbolDef {
   bodyBox: { x0: number; y0: number; x1: number; y1: number };
   ports: PortDef[];
   body: string;
+  /**
+   * Hauteur de boîte si elle dépasse SYMBOL_H (symboles à nombre de
+   * ports variable : Merge/Splitter/PowerBus grandissent avec leurs
+   * ports déclarés). Absent = SYMBOL_H.
+   */
+  boxH?: number;
 }
 
 export const SYMBOL_W = 72;
@@ -67,6 +73,9 @@ const SEPARATOR_BODY =
 const JUNCTION_BODY = `<circle class="fill" cx="36" cy="28" r="4"/>`;
 const FALLBACK_BODY =
   `<rect x="12" y="12" width="48" height="32"/><circle cx="36" cy="28" r="6"/>`;
+const POWERBUS_BODY =
+  `<rect x="10" y="8" width="52" height="40"/>` +
+  `<polygon class="fill" points="39,16 32,31 37,31 34,42 45,25 39,25"/>`;
 
 const MACHINE_PORTS = (key: string, body: string): SymbolDef => ({
   key,
@@ -148,6 +157,15 @@ export const SYMBOLS: Record<string, SymbolDef> = {
     ],
     body: JUNCTION_BODY,
   },
+  powerbus: {
+    key: "powerbus",
+    bodyBox: { x0: 10, y0: 8, x1: 62, y1: 48 },
+    ports: [
+      P("in_1", "work", "in", 0, 28, "left"),
+      P("out_1", "work", "out", 72, 28, "right"),
+    ],
+    body: POWERBUS_BODY,
+  },
   fallback: {
     key: "fallback",
     bodyBox: { x0: 12, y0: 12, x1: 60, y1: 44 },
@@ -176,6 +194,7 @@ export function symbolKeyForTespyType(type: string): string | null {
   if (t.includes("ejector")) return "ejector";
   if (t.includes("compressor")) return "compressor";
   if (t.includes("separator")) return "separator";
+  if (t === "powerbus") return "powerbus";
   if (t.includes("merge")) return "mixer";
   if (t.includes("splitter")) return "splitter";
   if (t.includes("pump")) return "pump";
@@ -221,9 +240,40 @@ const TESPY_PORT_ALIASES: Record<string, Record<string, string>> = {
   fallback: { in1: "in", out1: "out" },
 };
 
+/**
+ * Ports à nombre variable (Merge/Splitter/PowerBus) : les tables ne
+ * peuvent pas énumérer in3, power_out7… — motifs réguliers aller-retour
+ * entre noms TESPy (in3, power_in2) et canoniques (in_3, in_2).
+ */
+function variableCanonicalPort(symbolKey: string, tespyPort: string): string | null {
+  let m: RegExpExecArray | null;
+  if (symbolKey === "mixer" && (m = /^in(\d+)$/.exec(tespyPort)) !== null) return `in_${m[1]}`;
+  if (symbolKey === "splitter" && (m = /^out(\d+)$/.exec(tespyPort)) !== null) return `out_${m[1]}`;
+  if (symbolKey === "powerbus") {
+    if ((m = /^power_in(\d+)$/.exec(tespyPort)) !== null) return `in_${m[1]}`;
+    if ((m = /^power_out(\d+)$/.exec(tespyPort)) !== null) return `out_${m[1]}`;
+  }
+  return null;
+}
+
+function variableTespyPort(symbolKey: string, canonicalPort: string): string | null {
+  let m: RegExpExecArray | null;
+  if ((symbolKey === "mixer" || symbolKey === "powerbus") && (m = /^in_(\d+)$/.exec(canonicalPort)) !== null) {
+    return symbolKey === "powerbus" ? `power_in${m[1]}` : `in${m[1]}`;
+  }
+  if ((symbolKey === "splitter" || symbolKey === "powerbus") && (m = /^out_(\d+)$/.exec(canonicalPort)) !== null) {
+    return symbolKey === "powerbus" ? `power_out${m[1]}` : `out${m[1]}`;
+  }
+  return null;
+}
+
 /** Traduit un nom de port TESPy vers l'identifiant canonique du symbole. */
 export function canonicalTespyPort(symbolKey: string, tespyPort: string): string {
-  return TESPY_PORT_ALIASES[symbolKey]?.[tespyPort] ?? tespyPort;
+  return (
+    TESPY_PORT_ALIASES[symbolKey]?.[tespyPort] ??
+    variableCanonicalPort(symbolKey, tespyPort) ??
+    tespyPort
+  );
 }
 
 /** Inverse de ``canonicalTespyPort`` (édition : le canevas parle canonique, le modèle TESPy). */
@@ -232,7 +282,96 @@ export function tespyPortForCanonical(symbolKey: string, canonicalPort: string):
   for (const [tespyPort, canonical] of Object.entries(aliases)) {
     if (canonical === canonicalPort) return tespyPort;
   }
-  return canonicalPort;
+  return variableTespyPort(symbolKey, canonicalPort) ?? canonicalPort;
+}
+
+/**
+ * Ports déclarés d'un composant (ids canoniques, par groupe). Fournis
+ * par les adaptateurs depuis le modèle (Merge/Splitter/PowerBus :
+ * compteurs de construction) et complétés par le layout avec les ports
+ * effectivement référencés par les arêtes.
+ */
+export interface DeclaredPorts {
+  fluidIn: string[];
+  fluidOut: string[];
+  powerIn: string[];
+  powerOut: string[];
+}
+
+export const emptyDeclaredPorts = (): DeclaredPorts => ({
+  fluidIn: [],
+  fluidOut: [],
+  powerIn: [],
+  powerOut: [],
+});
+
+const VARIABLE_SYMBOL_KEYS = new Set(["mixer", "splitter", "powerbus"]);
+
+/** Positions centrées d'une pile de ports dans une boîte de hauteur boxH. */
+function portSpread(count: number, boxH: number): number[] {
+  if (count <= 0) return [];
+  if (count === 1) return [boxH / 2];
+  const spacing = Math.min(24, (boxH - 20) / (count - 1));
+  const start = (boxH - spacing * (count - 1)) / 2;
+  return Array.from({ length: count }, (_, i) => start + i * spacing);
+}
+
+/**
+ * Définition dynamique d'un symbole à ports variables : la boîte
+ * grandit avec le plus grand groupe de ports (plafond 168, au-delà
+ * l'espacement se resserre). Retourne null si la clé n'est pas variable
+ * ou si les comptes égalent le dessin statique (rendu inchangé).
+ */
+export function variableSymbolDef(
+  symbolKey: string,
+  declared: DeclaredPorts,
+): SymbolDef | null {
+  if (!VARIABLE_SYMBOL_KEYS.has(symbolKey)) return null;
+  const base = SYMBOLS[symbolKey]!;
+  const isPower = symbolKey === "powerbus";
+  const ins = isPower ? declared.powerIn : declared.fluidIn;
+  const outs = isPower ? declared.powerOut : declared.fluidOut;
+  const kind: FlowKind = isPower ? "work" : RI;
+  const baseIns = base.ports.filter((p) => p.kind === kind && p.dir === "in").length;
+  const baseOuts = base.ports.filter((p) => p.kind === kind && p.dir === "out").length;
+  if (ins.length === baseIns && outs.length === baseOuts) return null;
+  const maxGroup = Math.max(ins.length, outs.length, 1);
+  const boxH = Math.min(168, Math.max(SYMBOL_H, 24 + (maxGroup - 1) * 24));
+  const inY = portSpread(ins.length, boxH);
+  const outY = portSpread(outs.length, boxH);
+  const ports: PortDef[] = [
+    ...ins.map((id, i) => P(id, kind, "in", 0, inY[i]!, "left")),
+    ...outs.map((id, i) => P(id, kind, "out", SYMBOL_W, outY[i]!, "right")),
+  ];
+  if (isPower) {
+    const cy = Math.round(boxH / 2);
+    return {
+      key: symbolKey,
+      boxH,
+      bodyBox: { x0: 10, y0: 8, x1: 62, y1: boxH - 8 },
+      ports,
+      body:
+        `<rect x="10" y="8" width="52" height="${boxH - 16}"/>` +
+        `<polygon class="fill" points="39,${cy - 12} 32,${cy + 3} 37,${cy + 3} 34,${cy + 12} 45,${cy - 3} 39,${cy - 3}"/>`,
+    };
+  }
+  const spineYs =
+    symbolKey === "mixer"
+      ? ins.length > 0
+        ? [inY[0]!, inY[inY.length - 1]!]
+        : [boxH / 2, boxH / 2]
+      : outs.length > 0
+        ? [outY[0]!, outY[outY.length - 1]!]
+        : [boxH / 2, boxH / 2];
+  return {
+    key: symbolKey,
+    boxH,
+    bodyBox: { x0: 32, y0: 0, x1: 40, y1: boxH },
+    ports,
+    body:
+      `<line x1="36" y1="${Math.round(spineYs[0]!)}" x2="36" y2="${Math.round(spineYs[1]!)}"/>` +
+      `<circle class="fill" cx="36" cy="${Math.round(boxH / 2)}" r="4"/>`,
+  };
 }
 
 /**

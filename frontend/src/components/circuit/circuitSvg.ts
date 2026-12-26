@@ -11,7 +11,7 @@
  */
 
 import type { CircuitGeometry, PlacedSymbol, Pt } from "./circuitCore";
-import { axisNormal, type FlowKind } from "./symbols";
+import { SYMBOL_H, SYMBOL_W, axisNormal, type FlowKind } from "./symbols";
 
 const INK = "#20242e";
 const HEAT = "#b91c1c";
@@ -171,10 +171,20 @@ export function circuitToSvg(geometry: CircuitGeometry, options: CircuitSvgOptio
         ? `${symbol.label} (${symbol.kindLabel})`
         : `${symbol.label} (${symbol.kindLabel}, stage ${symbol.stage})`;
     const used = [...symbol.usedPortIds];
+    // Anneau = union boîte d'encre, ports et boîte nominale, +6 de marge :
+    // identique à l'ancien 84×68 pour les symboles statiques, suit la
+    // croissance des symboles à ports variables.
+    const haloBox = symbol.def.bodyBox;
+    const haloX0 = Math.min(haloBox.x0, 0, ...symbol.def.ports.map((port) => port.x)) - 6;
+    const haloY0 = Math.min(haloBox.y0, 0, ...symbol.def.ports.map((port) => port.y)) - 6;
+    const haloX1 =
+      Math.max(haloBox.x1, SYMBOL_W, ...symbol.def.ports.map((port) => port.x)) + 6;
+    const haloY1 =
+      Math.max(haloBox.y1, symbol.def.boxH ?? SYMBOL_H, ...symbol.def.ports.map((port) => port.y)) + 6;
     const halo =
       symbol.tone === undefined
         ? ""
-        : `<rect x="-6" y="-6" width="84" height="68" rx="10" fill="none" stroke="${esc(symbol.tone)}" stroke-width="2.4"/>`;
+        : `<rect x="${num(haloX0)}" y="${num(haloY0)}" width="${num(haloX1 - haloX0)}" height="${num(haloY1 - haloY0)}" rx="10" fill="none" stroke="${esc(symbol.tone)}" stroke-width="2.4"/>`;
     parts.push(
       `<g class="node${selected ? " sel" : ""}" data-component-id="${esc(symbol.id)}" ` +
         `transform="translate(${num(symbol.x)},${num(symbol.y)})" tabindex="0" role="button" ` +

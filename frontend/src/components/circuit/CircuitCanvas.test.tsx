@@ -9,7 +9,16 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ModelJson } from "../../state/modeler";
+import {
+  addComponent,
+  createEmptyModel,
+  setConstructorArg,
+} from "../../state/editorActions";
+import type {
+  CatalogComponentEntry,
+  ModelCatalog,
+  ModelJson,
+} from "../../state/modeler";
 import { circuitFromStudioModel } from "./adapters";
 import { CircuitCanvas } from "./CircuitCanvas";
 import { cellOrigin, layoutCircuit, type Pt } from "./circuitCore";
@@ -47,12 +56,15 @@ describe("CircuitCanvas edit gestures", () => {
     vi.restoreAllMocks();
   });
 
-  function setup() {
+  function setup(
+    model: ModelJson = MODEL,
+    nameOf: typeof portNameOf = portNameOf,
+  ) {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
       RECT as DOMRect,
     );
     Element.prototype.setPointerCapture = vi.fn();
-    const input = circuitFromStudioModel(MODEL);
+    const input = circuitFromStudioModel(model);
     const geometry = layoutCircuit(input);
     const scale = Math.min(RECT.width / geometry.width, RECT.height / geometry.height, 1.5);
     const view = {
@@ -77,7 +89,7 @@ describe("CircuitCanvas edit gestures", () => {
         input={input}
         onSelect={vi.fn()}
         editMode
-        portNameOf={portNameOf}
+        portNameOf={nameOf}
         onPortDown={onPortDown}
         onPortUp={onPortUp}
         onMoveComponent={onMoveComponent}
@@ -122,5 +134,47 @@ describe("CircuitCanvas edit gestures", () => {
     expect(s.host.querySelector(".component-ghost")).not.toBeNull();
     fireEvent.pointerUp(s.host, { ...target, pointerId: 3 });
     expect(s.onMoveComponent).toHaveBeenCalledWith("compressor", { x: 1, y: 1 });
+  });
+
+  it("drags onto the third inlet of a grown Merge symbol (num_in=3)", () => {
+    const stub = (name: string, fluidIn: string[], fluidOut: string[], powerIn: string[] = []): CatalogComponentEntry => ({
+      name,
+      module: "tespy.components",
+      fluid_inlets: fluidIn,
+      fluid_outlets: fluidOut,
+      power_inlets: powerIn,
+      power_outlets: [],
+      parameters: {},
+      constructor_arguments: [],
+      instantiation_error: null,
+    });
+    const catalog: ModelCatalog = {
+      tespy_version: null,
+      component_count: 2,
+      components: {
+        Compressor: stub("Compressor", ["in1"], ["out1"], ["power"]),
+        Merge: stub("Merge", ["in1", "in2"], ["out1"]),
+      },
+      connections: {},
+    };
+    let model = createEmptyModel("merge-drag");
+    model = addComponent(model, catalog.components["Compressor"]!, { x: 0, y: 0 });
+    model = addComponent(model, catalog.components["Merge"]!, { x: 2, y: 0 });
+    const merge = model.components[model.components.length - 1]!;
+    model = setConstructorArg(model, merge.id, "num_in", 3);
+    const nameOf = (componentId: string, symbolPortId: string): string | null => {
+      const tables: Record<string, Record<string, string>> = {
+        compressor: { suction: "in1", discharge: "out1", power: "power" },
+        merge: { in_1: "in1", in_2: "in2", in_3: "in3", out: "out1" },
+      };
+      return tables[componentId]?.[symbolPortId] ?? null;
+    };
+    const s = setup(model, nameOf);
+    const from = s.toScreen(s.portPoint("compressor", "discharge"));
+    const to = s.toScreen(s.portPoint(merge.id, "in_3"));
+    fireEvent.pointerDown(s.host, { ...from, button: 0, pointerId: 9 });
+    expect(s.onPortDown).toHaveBeenCalledWith({ component: "compressor", port: "out1" });
+    fireEvent.pointerUp(s.host, { ...to, pointerId: 9 });
+    expect(s.onPortUp).toHaveBeenCalledWith({ component: merge.id, port: "in3" });
   });
 });

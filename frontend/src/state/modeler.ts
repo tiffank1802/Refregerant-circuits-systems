@@ -32,6 +32,8 @@ export interface CatalogComponentEntry {
   parameters: Record<string, CatalogPropertyEntry>;
   constructor_arguments: CatalogConstructorArgument[];
   instantiation_error: string | null;
+  /** Défauts TESPy des compteurs de ports (Merge/Splitter/PowerBus), si émis. */
+  port_count_defaults?: Record<string, number>;
 }
 
 export interface CatalogConnectionEntry {

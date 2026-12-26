@@ -14,6 +14,9 @@ import {
   SYMBOL_H,
   SYMBOL_W,
   axisNormal,
+  emptyDeclaredPorts,
+  variableSymbolDef,
+  type DeclaredPorts,
   type FlowKind,
   type PortAxis,
   type SymbolDef,
@@ -145,19 +148,76 @@ export interface LayoutOptions {
 /** Pénalité de crossing par défaut : les arêtes contournent au lieu de se croiser. */
 export const DEFAULT_CROSSING_COST = 4000;
 
+/** Ports référencés par les arêtes/tronçons, par composant et par groupe. */
+function referencedPorts(input: CircuitInput): Map<string, DeclaredPorts> {
+  const byId = new Map<string, DeclaredPorts>();
+  const add = (componentId: string, portId: string, kind: FlowKind, dir: "in" | "out"): void => {
+    let declared = byId.get(componentId);
+    if (declared === undefined) {
+      declared = emptyDeclaredPorts();
+      byId.set(componentId, declared);
+    }
+    const list =
+      kind === "work"
+        ? dir === "in"
+          ? declared.powerIn
+          : declared.powerOut
+        : dir === "in"
+          ? declared.fluidIn
+          : declared.fluidOut;
+    if (!list.includes(portId)) list.push(portId);
+  };
+  for (const connection of input.connections) {
+    add(connection.from.component, connection.from.port, connection.kind, "out");
+    add(connection.to.component, connection.to.port, connection.kind, "in");
+  }
+  for (const stub of input.stubs) {
+    add(stub.at.component, stub.at.port, stub.kind, stub.dir);
+  }
+  return byId;
+}
+
+/** Déclaration modèle d'abord, références d'arêtes ensuite (ordre stable, sans doublon). */
+function mergeDeclaredPorts(
+  declared: DeclaredPorts | undefined,
+  referenced: DeclaredPorts | undefined,
+): DeclaredPorts {
+  const merged = emptyDeclaredPorts();
+  const groups = ["fluidIn", "fluidOut", "powerIn", "powerOut"] as const;
+  for (const group of groups) {
+    for (const portId of [...(declared?.[group] ?? []), ...(referenced?.[group] ?? [])]) {
+      if (!merged[group].includes(portId)) merged[group].push(portId);
+    }
+  }
+  return merged;
+}
+
 /** Pose les symboles, résout les ports et route toutes les arêtes (sans cache). */
 function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeometry {
+  const referenced = referencedPorts(input);
   const symbols = input.components.map((component) => {
-    const def = symbolOf(component.symbolKey);
+    const effective = mergeDeclaredPorts(
+      component.declaredPorts,
+      referenced.get(component.id),
+    );
+    const def =
+      component.declaredPorts !== undefined || referenced.has(component.id)
+        ? (variableSymbolDef(component.symbolKey, effective) ?? symbolOf(component.symbolKey))
+        : symbolOf(component.symbolKey);
+    const boxH = def.boxH ?? SYMBOL_H;
     return {
       id: component.id,
       symbolKey: def.key,
       label: component.label,
       kindLabel: component.kindLabel,
       x: PAD + component.cell.x * PITCH_X + (PITCH_X - SYMBOL_W) / 2,
-      y: PAD + component.cell.y * PITCH_Y + (PITCH_Y - SYMBOL_H) / 2,
+      y: PAD + component.cell.y * PITCH_Y + (PITCH_Y - Math.max(SYMBOL_H, boxH)) / 2,
       def,
-      usedPortIds: new Set<string>(),
+      // Ports déclarés : tous dessinés (point + trait), connectés ou non.
+      usedPortIds:
+        component.declaredPorts !== undefined
+          ? new Set(def.ports.map((port) => port.id))
+          : new Set<string>(),
       stage: component.stage ?? null,
       ...(component.fill !== undefined ? { fill: component.fill } : {}),
       ...(component.tone !== undefined ? { tone: component.tone } : {}),
@@ -238,7 +298,10 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
   }
 
   const width = Math.max(PAD, ...symbols.map((s) => s.x + SYMBOL_W + PAD));
-  const height = Math.max(PAD, ...symbols.map((s) => s.y + SYMBOL_H + PAD));
+  const height = Math.max(
+    PAD,
+    ...symbols.map((s) => s.y + (s.def.boxH ?? SYMBOL_H) + PAD),
+  );
   return { width, height, symbols, edges, stubs, frames, routeFallbacks };
 }
 

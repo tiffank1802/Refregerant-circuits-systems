@@ -17,12 +17,14 @@
  */
 
 import type { GraphOut } from "../../api/client";
-import type { ModelJson } from "../../state/modeler";
+import type { ModelComponentJson, ModelJson } from "../../state/modeler";
 import {
   canonicalGraphPort,
   canonicalTespyPort,
+  emptyDeclaredPorts,
   symbolKeyForGraphType,
   symbolKeyForTespyType,
+  type DeclaredPorts,
   type FlowKind,
 } from "./symbols";
 
@@ -41,6 +43,52 @@ export interface CircuitComponentInput {
   fill?: string;
   tone?: string;
   portColors?: Record<string, string>;
+  /**
+   * Ports déclarés (ids canoniques) pour les symboles à nombre variable
+   * (Merge/Splitter/PowerBus) : tous sont dessinés, connectés ou non.
+   */
+  declaredPorts?: DeclaredPorts;
+}
+
+/** Compteurs de construction d'un composant du modèle (absents = défauts TESPy). */
+function constructorOf(component: ModelComponentJson): Record<string, number> | null {
+  const raw = (component as ModelComponentJson & { constructor?: unknown }).constructor;
+  return typeof raw === "object" && raw !== null ? (raw as Record<string, number>) : null;
+}
+
+/**
+ * Ports déclarés canoniques d'un composant Studio à nombre variable,
+ * depuis ses arguments de construction (défauts TESPy vérifiés :
+ * Merge num_in=2, Splitter num_out=2, PowerBus 0/0). Undefined pour
+ * les autres types (le dessin statique suffit).
+ */
+function declaredPortsOf(component: ModelComponentJson, symbolKey: string): DeclaredPorts | undefined {
+  const ctor = constructorOf(component);
+  const count = (name: string, fallback: number): number => {
+    const value = ctor?.[name];
+    return typeof value === "number" && Number.isFinite(value)
+      ? Math.max(0, Math.round(value))
+      : fallback;
+  };
+  const counted = (prefix: string, n: number): string[] =>
+    Array.from({ length: n }, (_, i) => canonicalTespyPort(symbolKey, `${prefix}${i + 1}`));
+  const declared = emptyDeclaredPorts();
+  switch (component.type) {
+    case "Merge":
+      declared.fluidIn = counted("in", count("num_in", 2));
+      declared.fluidOut = [canonicalTespyPort(symbolKey, "out1")];
+      return declared;
+    case "Splitter":
+      declared.fluidIn = [canonicalTespyPort(symbolKey, "in1")];
+      declared.fluidOut = counted("out", count("num_out", 2));
+      return declared;
+    case "PowerBus":
+      declared.powerIn = counted("power_in", count("num_in", 0));
+      declared.powerOut = counted("power_out", count("num_out", 0));
+      return declared;
+    default:
+      return undefined;
+  }
 }
 
 export interface CircuitConnectionInput {
@@ -102,6 +150,7 @@ export function circuitFromStudioModel(
       });
       return;
     }
+    const declared = declaredPortsOf(component, symbolKey);
     components.push({
       id: component.id,
       symbolKey,
@@ -109,6 +158,7 @@ export function circuitFromStudioModel(
       kindLabel: component.type,
       cell: component.position ?? { x: index % 4, y: Math.floor(index / 4) },
       stage: null,
+      ...(declared !== undefined ? { declaredPorts: declared } : {}),
     });
   });
 
