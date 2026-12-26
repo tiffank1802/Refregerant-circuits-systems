@@ -11,7 +11,13 @@
  */
 
 import type { CircuitGeometry, PlacedSymbol, Pt } from "./circuitCore";
-import { SYMBOL_H, SYMBOL_W, axisNormal, type FlowKind } from "./symbols";
+import {
+  SYMBOL_H,
+  SYMBOL_W,
+  axisNormal,
+  type FlowKind,
+  type RenderStyle,
+} from "./symbols";
 
 const INK = "#20242e";
 const HEAT = "#b91c1c";
@@ -43,10 +49,11 @@ function pathData(points: Pt[]): string {
     .join(" ");
 }
 
-function arrowMarker(id: string, color: string): string {
+function arrowMarker(id: string, color: string, bold: boolean): string {
+  const size = bold ? 26 : 11;
   return (
-    `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" ` +
-    `markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse">` +
+    `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${size}" ` +
+    `markerHeight="${size}" orient="auto-start-reverse" markerUnits="userSpaceOnUse">` +
     `<path d="M1,1 L9,5 L1,9 z" fill="${color}"/></marker>`
   );
 }
@@ -70,11 +77,11 @@ function portTick(symbol: PlacedSymbol, portId: string): string {
   );
 }
 
-function portDot(symbol: PlacedSymbol, portId: string): string {
+function portDot(symbol: PlacedSymbol, portId: string, bold: boolean): string {
   const port = symbol.def.ports.find((p) => p.id === portId);
   if (port === undefined) return "";
   const fill = symbol.portColors[portId] ?? INK;
-  return `<circle class="port-dot" fill="${esc(fill)}" cx="${num(port.x)}" cy="${num(port.y)}" r="2.4"/>`;
+  return `<circle class="port-dot" fill="${esc(fill)}" cx="${num(port.x)}" cy="${num(port.y)}" r="${bold ? 6 : 2.4}"/>`;
 }
 
 const STYLE = `<style>
@@ -94,15 +101,39 @@ const STYLE = `<style>
 .node.sel .port-dot{fill:${ACCENT}}
 </style>`;
 
+/**
+ * Style « bold » : symboles 4 px, tuyaux 6 px pleins d'une seule couleur
+ * (la couleur de grandeur tracée — attribut stroke — les remplace),
+ * aucun fond peint : le dessin se pose sur le fond de la page (clair
+ * ou sombre), sans boîte ni cadre d'habillage.
+ */
+const STYLE_BOLD = `<style>
+.sym{stroke:${INK};stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.sym .fill{fill:${INK};stroke:none}
+.tick{stroke-width:4;stroke-linecap:round}
+.edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:${INK};stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:${ACCENT};stroke-width:8;stroke-dasharray:none}
+.frame{fill:rgba(120,130,145,0.07);stroke:${FRAME};stroke-width:2;stroke-dasharray:10 7}
+.node{cursor:pointer}
+.node:hover .sym,.node:focus .sym{stroke:${ACCENT}}
+.node:hover .tick,.node:focus .tick{stroke:${ACCENT}}
+.node:focus{outline:none}
+.node.sel .sym,.node.sel .tick{stroke:${ACCENT}}
+.node.sel .port-dot{fill:${ACCENT}}
+</style>`;
+
 export interface CircuitSvgOptions {
   selectedNodeId?: string | null;
   selectedEdgeId?: string | null;
   title?: string;
+  /** Style de dessin ; absent = « classic » (fond blanc inclus). */
+  style?: RenderStyle | undefined;
 }
 
 /** Géométrie → chaîne SVG autonome (export et canvas partagent ce code). */
 export function circuitToSvg(geometry: CircuitGeometry, options: CircuitSvgOptions = {}): string {
   const { selectedNodeId = null, selectedEdgeId = null, title } = options;
+  const bold = options.style === "bold";
 
   const colorIds = new Map<string, string>();
   for (const item of [...geometry.edges, ...geometry.stubs]) {
@@ -126,17 +157,19 @@ export function circuitToSvg(geometry: CircuitGeometry, options: CircuitSvgOptio
   if (title !== undefined) parts.push(`<title>${esc(title)}</title>`);
   const defs: string[] = [];
   for (const kind of ["refrigerant", "heat", "work"] as FlowKind[]) {
-    defs.push(arrowMarker(`arr-${kind}`, KIND_STROKE[kind]));
-    defs.push(arrowMarker(`arr-${kind}-sel`, ACCENT));
+    defs.push(arrowMarker(`arr-${kind}`, KIND_STROKE[kind], bold));
+    defs.push(arrowMarker(`arr-${kind}-sel`, ACCENT, bold));
   }
   for (const [color, id] of colorIds) {
-    defs.push(arrowMarker(id, color));
-    defs.push(arrowMarker(`${id}-sel`, ACCENT));
+    defs.push(arrowMarker(id, color, bold));
+    defs.push(arrowMarker(`${id}-sel`, ACCENT, bold));
   }
-  parts.push(STYLE, `<defs>${defs.join("")}</defs>`);
-  parts.push(
-    `<rect x="0" y="0" width="${num(geometry.width)}" height="${num(geometry.height)}" fill="#ffffff"/>`,
-  );
+  parts.push(bold ? STYLE_BOLD : STYLE, `<defs>${defs.join("")}</defs>`);
+  if (!bold) {
+    parts.push(
+      `<rect x="0" y="0" width="${num(geometry.width)}" height="${num(geometry.height)}" fill="#ffffff"/>`,
+    );
+  }
 
   for (const frame of geometry.frames) {
     parts.push(
@@ -178,20 +211,24 @@ export function circuitToSvg(geometry: CircuitGeometry, options: CircuitSvgOptio
     const haloX0 = Math.min(haloBox.x0, 0, ...symbol.def.ports.map((port) => port.x)) - 6;
     const haloY0 = Math.min(haloBox.y0, 0, ...symbol.def.ports.map((port) => port.y)) - 6;
     const haloX1 =
-      Math.max(haloBox.x1, SYMBOL_W, ...symbol.def.ports.map((port) => port.x)) + 6;
+      Math.max(
+        haloBox.x1,
+        symbol.def.boxW ?? SYMBOL_W,
+        ...symbol.def.ports.map((port) => port.x),
+      ) + 6;
     const haloY1 =
       Math.max(haloBox.y1, symbol.def.boxH ?? SYMBOL_H, ...symbol.def.ports.map((port) => port.y)) + 6;
     const halo =
       symbol.tone === undefined
         ? ""
-        : `<rect x="${num(haloX0)}" y="${num(haloY0)}" width="${num(haloX1 - haloX0)}" height="${num(haloY1 - haloY0)}" rx="10" fill="none" stroke="${esc(symbol.tone)}" stroke-width="2.4"/>`;
+        : `<rect x="${num(haloX0)}" y="${num(haloY0)}" width="${num(haloX1 - haloX0)}" height="${num(haloY1 - haloY0)}" rx="10" fill="none" stroke="${esc(symbol.tone)}" stroke-width="${bold ? 5 : 2.4}"/>`;
     parts.push(
       `<g class="node${selected ? " sel" : ""}" data-component-id="${esc(symbol.id)}" ` +
         `transform="translate(${num(symbol.x)},${num(symbol.y)})" tabindex="0" role="button" ` +
         `aria-label="${esc(label)}"><title>${esc(label)}</title>${halo}` +
         `<g class="sym" fill="${esc(symbol.fill ?? "none")}">${symbol.def.body}</g>` +
         used.map((portId) => portTick(symbol, portId)).join("") +
-        used.map((portId) => portDot(symbol, portId)).join("") +
+        used.map((portId) => portDot(symbol, portId, bold)).join("") +
         "</g>",
     );
   }

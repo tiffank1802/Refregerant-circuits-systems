@@ -10,15 +10,17 @@
 import type { CircuitInput } from "./adapters";
 import { routeEdge, type Box } from "./circuitRoute";
 import {
-  SYMBOLS,
   SYMBOL_H,
   SYMBOL_W,
+  BOLD_VARIABLE_METRICS,
   axisNormal,
   emptyDeclaredPorts,
+  symbolDefFor,
   variableSymbolDef,
   type DeclaredPorts,
   type FlowKind,
   type PortAxis,
+  type RenderStyle,
   type SymbolDef,
 } from "./symbols";
 
@@ -107,9 +109,15 @@ export function cellAtPoint(point: Pt): { x: number; y: number } {
   };
 }
 
-function symbolOf(key: string): SymbolDef {
-  return SYMBOLS[key] ?? SYMBOLS["fallback"]!;
+function symbolOf(key: string, style: RenderStyle = "classic"): SymbolDef {
+  return symbolDefFor(key, style);
 }
+
+/** Pas de grille et boîte nominale par style (le layout classique est inchangé). */
+const BOLD_PITCH_X = 300;
+const BOLD_PITCH_Y = 200;
+const BOLD_SLOT_W = 144;
+const BOLD_SLOT_H = 112;
 
 function resolvePort(
   symbol: PlacedSymbol,
@@ -143,6 +151,11 @@ export interface LayoutOptions {
    * (`DEFAULT_CROSSING_COST`) ; 0 explicite = ignorés.
    */
   crossingCost?: number;
+  /**
+   * Style de dessin (symboles, échelle de grille). Absent = « classic » :
+   * géométrie inchangée. « bold » = symboles ~2×, pas de grille 300×200.
+   */
+  style?: RenderStyle | undefined;
 }
 
 /** Pénalité de crossing par défaut : les arêtes contournent au lieu de se croiser. */
@@ -193,7 +206,16 @@ function mergeDeclaredPorts(
 }
 
 /** Pose les symboles, résout les ports et route toutes les arêtes (sans cache). */
-function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeometry {
+function computeGeometry(
+  input: CircuitInput,
+  crossingCost: number,
+  style: RenderStyle,
+): CircuitGeometry {
+  const pitchX = style === "bold" ? BOLD_PITCH_X : PITCH_X;
+  const pitchY = style === "bold" ? BOLD_PITCH_Y : PITCH_Y;
+  const slotW = style === "bold" ? BOLD_SLOT_W : SYMBOL_W;
+  const slotH = style === "bold" ? BOLD_SLOT_H : SYMBOL_H;
+  const stubLength = style === "bold" ? 54 : 34;
   const referenced = referencedPorts(input);
   const symbols = input.components.map((component) => {
     const effective = mergeDeclaredPorts(
@@ -202,16 +224,22 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
     );
     const def =
       component.declaredPorts !== undefined || referenced.has(component.id)
-        ? (variableSymbolDef(component.symbolKey, effective) ?? symbolOf(component.symbolKey))
-        : symbolOf(component.symbolKey);
-    const boxH = def.boxH ?? SYMBOL_H;
+        ? (variableSymbolDef(
+            component.symbolKey,
+            effective,
+            style === "bold" ? BOLD_VARIABLE_METRICS : undefined,
+            style,
+          ) ?? symbolOf(component.symbolKey, style))
+        : symbolOf(component.symbolKey, style);
+    const boxH = def.boxH ?? slotH;
+    const boxW = def.boxW ?? slotW;
     return {
       id: component.id,
       symbolKey: def.key,
       label: component.label,
       kindLabel: component.kindLabel,
-      x: PAD + component.cell.x * PITCH_X + (PITCH_X - SYMBOL_W) / 2,
-      y: PAD + component.cell.y * PITCH_Y + (PITCH_Y - Math.max(SYMBOL_H, boxH)) / 2,
+      x: PAD + component.cell.x * pitchX + (pitchX - boxW) / 2,
+      y: PAD + component.cell.y * pitchY + (pitchY - Math.max(slotH, boxH)) / 2,
       def,
       // Ports déclarés : tous dessinés (point + trait), connectés ou non.
       usedPortIds:
@@ -249,7 +277,7 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
   for (const stub of input.stubs) {
     const port = portAt(stub.at.component, stub.at.port, stub.kind, stub.dir);
     if (port === null) continue;
-    const far = offset(port, port.axis, 34);
+    const far = offset(port, port.axis, stubLength);
     const origin = { x: port.x, y: port.y };
     const points = stub.dir === "in" ? [far, origin] : [origin, far];
     routed.push(points);
@@ -297,10 +325,10 @@ function computeGeometry(input: CircuitInput, crossingCost: number): CircuitGeom
     frames.push({ stage, x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
   }
 
-  const width = Math.max(PAD, ...symbols.map((s) => s.x + SYMBOL_W + PAD));
+  const width = Math.max(PAD, ...symbols.map((s) => s.x + (s.def.boxW ?? slotW) + PAD));
   const height = Math.max(
     PAD,
-    ...symbols.map((s) => s.y + (s.def.boxH ?? SYMBOL_H) + PAD),
+    ...symbols.map((s) => s.y + (s.def.boxH ?? slotH) + PAD),
   );
   return { width, height, symbols, edges, stubs, frames, routeFallbacks };
 }
@@ -337,10 +365,20 @@ interface LayoutTemplate {
 const layoutCache = new Map<string, LayoutTemplate>();
 const LAYOUT_CACHE_LIMIT = 64;
 
-function structureKey(input: CircuitInput, crossingCost: number): string {
+function structureKey(input: CircuitInput, crossingCost: number, style: RenderStyle): string {
   return JSON.stringify([
     crossingCost,
-    input.components.map((c) => [c.id, c.symbolKey, c.label, c.kindLabel, c.cell.x, c.cell.y, c.stage ?? null]),
+    style,
+    input.components.map((c) => [
+      c.id,
+      c.symbolKey,
+      c.label,
+      c.kindLabel,
+      c.cell.x,
+      c.cell.y,
+      c.stage ?? null,
+      c.declaredPorts ?? null,
+    ]),
     input.connections.map((c) => [c.id, c.from.component, c.from.port, c.to.component, c.to.port, c.kind]),
     input.stubs.map((s) => [s.id, s.at.component, s.at.port, s.kind, s.dir]),
   ]);
@@ -425,10 +463,11 @@ function materialise(template: LayoutTemplate, input: CircuitInput): CircuitGeom
  */
 export function layoutCircuit(input: CircuitInput, options: LayoutOptions = {}): CircuitGeometry {
   const crossingCost = options.crossingCost ?? DEFAULT_CROSSING_COST;
-  const key = structureKey(input, crossingCost);
+  const style = options.style ?? "classic";
+  const key = structureKey(input, crossingCost, style);
   let template = layoutCache.get(key);
   if (template === undefined) {
-    template = toTemplate(computeGeometry(input, crossingCost));
+    template = toTemplate(computeGeometry(input, crossingCost, style));
     layoutCache.set(key, template);
     if (layoutCache.size > LAYOUT_CACHE_LIMIT) {
       const oldest = layoutCache.keys().next().value;
