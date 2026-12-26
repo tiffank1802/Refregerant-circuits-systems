@@ -92,6 +92,119 @@ function computeHops(paths: Pt[][]): Map<number, Hop[]> {
   return byPath;
 }
 
+interface JunctionDot {
+  pt: Pt;
+  /** Ids des tuyaux incidents (teinte si l'un est sélectionné). */
+  edgeIds: string[];
+}
+
+/**
+ * Points de divergence des tuyaux qui partagent un même port
+ * (tige de jonction) : là où le faisceau commun se sépare, un point
+ * plein marque le té — aucun croisement muet sur le schéma.
+ */
+function computeJunctionDots(
+  edges: { id: string; points: Pt[] }[],
+): JunctionDot[] {
+  const byEndpoint = new Map<string, { id: string; seq: Pt[] }[]>();
+  const push = (key: string, entry: { id: string; seq: Pt[] }): void => {
+    const list = byEndpoint.get(key) ?? [];
+    list.push(entry);
+    byEndpoint.set(key, list);
+  };
+  for (const edge of edges) {
+    const a = edge.points[0]!;
+    const b = edge.points[edge.points.length - 1]!;
+    push(`${a.x},${a.y}`, { id: edge.id, seq: edge.points });
+    push(`${b.x},${b.y}`, { id: edge.id, seq: [...edge.points].reverse() });
+  }
+
+  const dots: JunctionDot[] = [];
+  const seen = new Set<string>();
+  const addDot = (pt: Pt, edgeIds: string[]): void => {
+    const key = `${pt.x},${pt.y}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    dots.push({ pt, edgeIds });
+  };
+
+  for (const members of byEndpoint.values()) {
+    if (members.length < 2) continue;
+    const origin = members[0]!.seq[0]!;
+    interface Walker { id: string; seq: Pt[]; seg: number }
+    let walkers: Walker[] = members.map((m) => ({ id: m.id, seq: m.seq, seg: 0 }));
+    let current: Pt = origin;
+    let guard = 0;
+    while (walkers.length >= 2 && guard < 64) {
+      guard += 1;
+      // Direction du faisceau : premier segment encore actif.
+      let dir: { dx: number; dy: number } | null = null;
+      for (const w of walkers) {
+        const next = w.seq[w.seg + 1];
+        if (next === undefined) continue;
+        dir = { dx: Math.sign(next.x - current.x), dy: Math.sign(next.y - current.y) };
+        break;
+      }
+      if (dir === null) break;
+      // Prochain événement : sommet le plus proche parmi les actifs
+      // alignés sur la direction (les autres quittent le faisceau ici).
+      let step = Number.POSITIVE_INFINITY;
+      for (const w of walkers) {
+        const next = w.seq[w.seg + 1];
+        if (next === undefined) continue;
+        const dx = next.x - current.x;
+        const dy = next.y - current.y;
+        if (Math.sign(dx) !== dir.dx || Math.sign(dy) !== dir.dy) continue;
+        step = Math.min(step, Math.abs(dx) + Math.abs(dy));
+      }
+      if (!Number.isFinite(step) || step <= 0) break;
+      const at = { x: current.x + dir.dx * step, y: current.y + dir.dy * step };
+      const staying: Walker[] = [];
+      const leaving: Walker[] = [];
+      for (const w of walkers) {
+        const next = w.seq[w.seg + 1];
+        if (next === undefined) {
+          leaving.push(w); // tuyau terminé au point courant
+          continue;
+        }
+        const ndx = Math.sign(next.x - current.x);
+        const ndy = Math.sign(next.y - current.y);
+        if (ndx !== dir.dx || ndy !== dir.dy) {
+          leaving.push(w); // direction différente : quitte le faisceau ici
+          continue;
+        }
+        if (next.x !== at.x || next.y !== at.y) {
+          staying.push(w); // segment plus long : toujours dans le faisceau
+          continue;
+        }
+        const after = w.seq[w.seg + 2];
+        if (after === undefined) {
+          leaving.push(w); // le tuyau s'arrête à l'événement
+          continue;
+        }
+        if (Math.sign(after.x - at.x) === dir.dx && Math.sign(after.y - at.y) === dir.dy) {
+          staying.push({ ...w, seg: w.seg + 1 });
+        } else {
+          leaving.push(w); // tourne à l'événement
+        }
+      }
+      const isOrigin = at.x === origin.x && at.y === origin.y;
+      const reachedAt = leaving.filter(
+        (w) => w.seq[w.seg + 1] !== undefined && w.seq[w.seg + 1]!.x === at.x && w.seq[w.seg + 1]!.y === at.y,
+      );
+      if (!isOrigin && reachedAt.length > 0) {
+        const allEndHere = reachedAt.every((w) => w.seq[w.seg + 2] === undefined);
+        if (!(allEndHere && staying.length === 0)) {
+          addDot(at, [...leaving.map((w) => w.id), ...staying.map((w) => w.id)]);
+        }
+      }
+      walkers = staying;
+      current = at;
+    }
+  }
+  return dots;
+}
+
 function pathData(points: Pt[], hops: Hop[] = []): string {
   const bySeg = new Map<number, Hop[]>();
   for (const hop of hops) {
@@ -181,6 +294,7 @@ const STYLE = `<style>
 .sym .fill{fill:var(--circuit-ink,${INK});stroke:none}
 .tick{stroke:var(--circuit-ink,${INK});stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,${INK})}
+.junction-dot{fill:var(--circuit-ink,${INK})}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,${INK});stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,${ACCENT});stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,${INK})}
@@ -262,6 +376,15 @@ export function circuitToSvg(geometry: CircuitGeometry, options: CircuitSvgOptio
         `d="${pathData(stub.points, hopsByPath.get(geometry.edges.length + index) ?? [])}" marker-end="url(#${marker})"><title>${esc(stub.title)}</title></path>`,
     );
   });
+
+  // Points pleins aux divergences des tés (ports partagés).
+  for (const dot of computeJunctionDots(geometry.edges)) {
+    const selected = selectedEdgeId !== null && dot.edgeIds.includes(selectedEdgeId);
+    const fillAttr = selected ? ` style="fill:var(--circuit-accent,${ACCENT})"` : "";
+    parts.push(
+      `<circle class="junction-dot"${fillAttr} cx="${num(dot.pt.x)}" cy="${num(dot.pt.y)}" r="7"/>`,
+    );
+  }
 
   for (const symbol of geometry.symbols) {
     const selected = symbol.id === selectedNodeId;

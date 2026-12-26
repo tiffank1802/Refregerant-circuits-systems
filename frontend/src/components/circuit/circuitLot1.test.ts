@@ -652,3 +652,61 @@ describe("line hops", () => {
     expect(svg).not.toContain("a6,6 0 0");
   });
 });
+
+describe("junction dots at shared-port divergences", () => {
+  const geometryWith = (
+    edges: { id: string; points: Pt[] }[],
+  ): CircuitGeometry => ({
+    width: 400,
+    height: 300,
+    symbols: [],
+    frames: [],
+    routeFallbacks: [],
+    edges: edges.map((e) => ({ kind: "refrigerant" as const, title: e.id, ...e })),
+    stubs: [],
+  });
+  const dotCoords = (svg: string): string[] =>
+    [...svg.matchAll(/<circle class="junction-dot"(?: style="[^"]*")? cx="([\d.-]+)" cy="([\d.-]+)" r="7"\/>/g)].map(
+      (m) => `${m[1]},${m[2]}`,
+    );
+
+  it("dot where a shared stem splits (one pipe leaves earlier)", () => {
+    const svg = circuitToSvg(
+      geometryWith([
+        { id: "a", points: [{ x: 0, y: 100 }, { x: 180, y: 100 }, { x: 180, y: 180 }] },
+        { id: "b", points: [{ x: 0, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 20 }] },
+      ]),
+    );
+    expect(dotCoords(svg)).toEqual(["100,100"]);
+  });
+
+  it("dot where both pipes fork at the same bend", () => {
+    const svg = circuitToSvg(
+      geometryWith([
+        { id: "a", points: [{ x: 0, y: 100 }, { x: 150, y: 100 }, { x: 150, y: 180 }] },
+        { id: "b", points: [{ x: 0, y: 100 }, { x: 150, y: 100 }, { x: 150, y: 20 }] },
+      ]),
+    );
+    expect(dotCoords(svg)).toEqual(["150,100"]);
+  });
+
+  it("no shared port, no dot", () => {
+    const svg = circuitToSvg(
+      geometryWith([
+        { id: "a", points: [{ x: 0, y: 100 }, { x: 180, y: 100 }] },
+        { id: "b", points: [{ x: 0, y: 200 }, { x: 100, y: 200 }, { x: 100, y: 120 }] },
+      ]),
+    );
+    expect(dotCoords(svg)).toEqual([]);
+  });
+
+  it("pipes merely meeting at a port (different approach directions) get no dot", () => {
+    const svg = circuitToSvg(
+      geometryWith([
+        { id: "a", points: [{ x: 0, y: 100 }, { x: 150, y: 100 }] },
+        { id: "b", points: [{ x: 150, y: 180 }, { x: 150, y: 100 }] },
+      ]),
+    );
+    expect(dotCoords(svg)).toEqual([]);
+  });
+});

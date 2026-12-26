@@ -5,6 +5,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -22,6 +23,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -39,6 +41,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -56,6 +59,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -73,6 +77,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -90,6 +95,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -107,6 +113,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -124,6 +131,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -141,6 +149,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -158,6 +167,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -176,6 +186,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
@@ -193,6 +204,7 @@
 .sym .fill{fill:var(--circuit-ink,#20242e);stroke:none}
 .tick{stroke:var(--circuit-ink,#20242e);stroke-width:4;stroke-linecap:round}
 .port-dot{fill:var(--circuit-ink,#20242e)}
+.junction-dot{fill:var(--circuit-ink,#20242e)}
 .edge-refrigerant,.edge-heat,.edge-work{fill:none;stroke:var(--circuit-ink,#20242e);stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
 .edge-refrigerant.sel,.edge-heat.sel,.edge-work.sel{stroke:var(--circuit-accent,#2563eb);stroke-width:8;stroke-dasharray:none}
 .arr-ink{fill:var(--circuit-ink,#20242e)}
