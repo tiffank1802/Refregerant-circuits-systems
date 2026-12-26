@@ -4,13 +4,16 @@
  * de connexions avec unités et bornes, rien d'écrit par composant),
  * validation/résolution via /api/v1/model/*, sauvegarde/chargement JSON.
  *
- * Hors périmètre M2a : glisser-déposer (nœuds fixes, ``nodesDraggable``
- * désactivé) et création de modèle (aucun ajout de composant/connexion).
+ * Édition par glisser-déposer (mode Edit) : palette catalogue, déplacement
+ * à la grille, connexions port à port validées avec refus motivés,
+ * annulation/rétablissement — tout vit dans le JSON du modèle, routage
+ * recalculé au dépôt ; une boucle fermée sans CycleCloser est signalée
+ * avec offre d'insertion explicite.
  * Valeurs affichées uniquement si le statut de résolution vaut ``ok`` ;
  * les erreurs structurées du backend colorent les éléments fautifs.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { CycleClient } from "../api/client";
 import {
@@ -41,8 +44,24 @@ import {
   type OwnedSpec,
   type ModelSolveResponse,
 } from "../state/modeler";
+import {
+  addComponent,
+  compatibleInlets,
+  compatibleOutlets,
+  componentPorts,
+  connect,
+  createEmptyModel,
+  disconnect,
+  findCloserlessCycle,
+  insertCloser,
+  moveComponent,
+  removeComponent,
+  type EditorCell,
+  type EditorPortRef,
+} from "../state/editorActions";
 import { circuitFromStudioModel } from "./circuit/adapters";
 import { CircuitCanvas } from "./circuit/CircuitCanvas";
+import { SYMBOLS, symbolKeyForTespyType, tespyPortForCanonical, type FlowKind } from "./circuit/symbols";
 import { SetupBlock } from "./SetupBlock";
 import { setPerformanceIndicators } from "../state/modeler";
 import { StudioPerformanceEditor } from "./StudioPerformanceEditor";
@@ -57,6 +76,26 @@ const STUDIO_ERROR_COLOR = "#e5534b";
 const STUDIO_UNDER_COLOR = "#3b82f6";
 const STUDIO_WELL_COLOR = "#2ea043";
 const DEFAULT_TEMPLATE = "simple_stage";
+
+const PALETTE_GROUPS: ReadonlyArray<readonly [string, (name: string) => boolean]> = [
+  ["Heat exchangers", (n) => /heatexchanger/i.test(n)],
+  ["Machines", (n) => /compressor|turbine|pump/i.test(n)],
+  ["Valves", (n) => /valve/i.test(n)],
+  ["Vessels & mixing", (n) => /merge|splitter|separator|closer|source|sink/i.test(n)],
+  ["Other", () => true],
+];
+
+/** Première cellule libre (balayage ligne par ligne) pour un dépôt au clic. */
+function firstFreeCell(model: ModelJson): EditorCell {
+  const taken = new Set(model.components.map((c) => `${c.position?.x ?? 0},${c.position?.y ?? 0}`));
+  for (let y = 0; y < 16; y += 1) {
+    for (let x = 0; x < 16; x += 1) {
+      if (!taken.has(`${x},${y}`)) return { x, y };
+    }
+  }
+  const maxX = Math.max(-1, ...model.components.map((c) => c.position?.x ?? 0));
+  return { x: maxX + 1, y: 0 };
+}
 
 /** Triplet -> nombre : ``undefined`` = ignorer la frappe, ``null`` = effacer. */
 function parseNumberInput(raw: string): number | null | undefined {
@@ -779,8 +818,17 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   const [busy, setBusy] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  const [past, setPast] = useState<ModelJson[]>([]);
+  const [future, setFuture] = useState<ModelJson[]>([]);
+  const [linkHighlights, setLinkHighlights] = useState<ReadonlySet<string>>(new Set());
+  const [closerDismissed, setCloserDismissed] = useState<string | null>(null);
+  const linkFromRef = useRef<EditorPortRef | null>(null);
 
   const applyModel = (next: ModelJson): void => {
+    setPast([]);
+    setFuture([]);
     setModel(next);
     setSelection(null);
     setErrors([]);
@@ -851,10 +899,202 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   }, [client, model]);
 
   const editModel = (next: ModelJson): void => {
+    if (model !== null && next !== model) {
+      setPast((previous) => [...previous.slice(-49), model]);
+      setFuture([]);
+    }
     setModel(next);
     setSolveResult(null);
     setErrors([]);
   };
+
+  const undoEditor = (): void => {
+    const previous = past[past.length - 1];
+    if (previous === undefined || model === null) return;
+    setPast(past.slice(0, -1));
+    setFuture((rest) => [...rest, model]);
+    setModel(previous);
+    setSelection(null);
+    setSolveResult(null);
+    setErrors([]);
+    setBanner(null);
+  };
+
+  const redoEditor = (): void => {
+    const next = future[future.length - 1];
+    if (next === undefined || model === null) return;
+    setFuture(future.slice(0, -1));
+    setPast((rest) => [...rest, model]);
+    setModel(next);
+    setSelection(null);
+    setSolveResult(null);
+    setErrors([]);
+    setBanner(null);
+  };
+
+  const deleteSelection = (): void => {
+    if (model === null || selection === null) return;
+    editModel(
+      selection.kind === "component"
+        ? removeComponent(model, selection.id)
+        : disconnect(model, selection.id),
+    );
+    setSelection(null);
+  };
+
+  useEffect(() => {
+    if (!editMode) return;
+    const onKey = (event: KeyboardEvent): void => {
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      const label = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && label === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redoEditor();
+        else undoEditor();
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && label === "y") {
+        event.preventDefault();
+        redoEditor();
+        return;
+      }
+      if ((event.key === "Delete" || event.key === "Backspace") && selection !== null && model !== null) {
+        event.preventDefault();
+        deleteSelection();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMode, model, selection, past, future]);
+
+  /** Nom de port modèle pour un port de symbole (alias, sinon ordre du groupe). */
+  const portNameOf = useCallback(
+    (
+      componentId: string,
+      symbolPortId: string,
+      kind: FlowKind,
+      dir: "in" | "out",
+    ): string | null => {
+      if (model === null || catalog === null) return null;
+      const component = findComponent(model, componentId);
+      if (component === undefined) return null;
+      const entry = catalog.components[component.type];
+      if (entry === undefined) return null;
+      const ports = componentPorts(entry, component);
+      const byGroup =
+        kind === "work"
+          ? dir === "in"
+            ? ports.powerIn
+            : ports.powerOut
+          : dir === "in"
+            ? ports.fluidIn
+            : ports.fluidOut;
+      const symbolKey = symbolKeyForTespyType(component.type) ?? "fallback";
+      const viaAlias = tespyPortForCanonical(symbolKey, symbolPortId);
+      if (byGroup.includes(viaAlias)) return viaAlias;
+      const defPorts = (SYMBOLS[symbolKey]?.ports ?? []).filter(
+        (port) => (port.kind === "work") === (kind === "work") && port.dir === dir,
+      );
+      const index = defPorts.findIndex((port) => port.id === symbolPortId);
+      return index >= 0 && index < byGroup.length ? byGroup[index]! : null;
+    },
+    [model, catalog],
+  );
+
+  const portIsOutlet = (ref: EditorPortRef): boolean | null => {
+    if (model === null || catalog === null) return null;
+    const component = findComponent(model, ref.component);
+    if (component === undefined) return null;
+    const entry = catalog.components[component.type];
+    if (entry === undefined) return null;
+    const ports = componentPorts(entry, component);
+    if (ports.fluidOut.includes(ref.port) || ports.powerOut.includes(ref.port)) return true;
+    if (ports.fluidIn.includes(ref.port) || ports.powerIn.includes(ref.port)) return false;
+    return null;
+  };
+
+  const handlePortDown = (ref: EditorPortRef): void => {
+    linkFromRef.current = ref;
+    if (model === null || catalog === null) {
+      setLinkHighlights(new Set());
+      return;
+    }
+    const outlet = portIsOutlet(ref);
+    const targets =
+      outlet === true
+        ? compatibleInlets(model, catalog, ref)
+        : outlet === false
+          ? compatibleOutlets(model, catalog, ref)
+          : [];
+    setLinkHighlights(new Set(targets.map((t) => `${t.component}.${t.port}`)));
+  };
+
+  const handlePortUp = (ref: EditorPortRef | null): void => {
+    setLinkHighlights(new Set());
+    const from = linkFromRef.current;
+    linkFromRef.current = null;
+    if (ref === null || from === null || model === null || catalog === null) return;
+    if (ref.component === from.component && ref.port === from.port) return;
+    const fromOutlet = portIsOutlet(from);
+    const toOutlet = portIsOutlet(ref);
+    if (fromOutlet === null || toOutlet === null) return;
+    if (fromOutlet === toOutlet) {
+      setBanner(
+        `Cannot connect ${from.component}.${from.port} to ${ref.component}.${ref.port}: both are ` +
+          `${fromOutlet ? "outlets" : "inlets"} — a connection needs an outlet and an inlet.`,
+      );
+      return;
+    }
+    const result = connect(model, catalog, fromOutlet ? from : ref, fromOutlet ? ref : from);
+    if (!result.ok) {
+      setBanner(result.reason);
+      return;
+    }
+    editModel(result.model);
+    setBanner(null);
+    const created = result.model.connections[result.model.connections.length - 1];
+    if (created !== undefined) setSelection({ kind: "connection", id: created.id });
+  };
+
+  const handleMoveComponent = (componentId: string, cell: EditorCell): void => {
+    if (model !== null) editModel(moveComponent(model, componentId, cell));
+  };
+
+  const placeFromPalette = (tespyType: string, cell: EditorCell): void => {
+    if (model === null || catalog === null) return;
+    const entry = catalog.components[tespyType];
+    if (entry === undefined) return;
+    const next = addComponent(model, entry, cell);
+    editModel(next);
+    const added = next.components[next.components.length - 1];
+    if (added !== undefined) setSelection({ kind: "component", id: added.id });
+  };
+
+  const paletteGroups = useMemo(() => {
+    if (catalog === null) return [];
+    const query = paletteQuery.trim().toLowerCase();
+    const names = Object.values(catalog.components)
+      .filter((entry) => entry.instantiation_error == null)
+      .map((entry) => entry.name)
+      .filter((name) => query === "" || name.toLowerCase().includes(query))
+      .sort((a, b) => a.localeCompare(b));
+    return PALETTE_GROUPS.map(([title, test], groupIndex) => ({
+      title,
+      names: names.filter(
+        (name) =>
+          PALETTE_GROUPS.findIndex(([, matches]) => matches(name)) === groupIndex && test(name),
+      ),
+    })).filter((group) => group.names.length > 0);
+  }, [catalog, paletteQuery]);
 
   const openTemplate = (name: string): void => {
     setBusy("open");
@@ -1001,7 +1241,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
   // précédences que l'ancien canvas.
   const studioCircuitInput = useMemo(() => {
     if (model === null) return null;
-    const input = circuitFromStudioModel(model);
+    const input = circuitFromStudioModel(model, { unfoldAuxiliaries: editMode });
     for (const component of input.components) {
       const tone: string | undefined =
         componentIds.has(component.id) || constraintSets.overComponents.has(component.id)
@@ -1029,7 +1269,7 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
       if (connectionIds.has(stub.id)) stub.stroke = STUDIO_ERROR_COLOR;
     }
     return input;
-  }, [model, componentIds, connectionIds, constraintSets, wellPosed]);
+  }, [model, componentIds, connectionIds, constraintSets, wellPosed, editMode]);
 
   // Branches du circuit (ordre graphe, départ déterministe : aspiration
   // compresseur/pompe des boucles libres) pour les profils de grandeurs.
@@ -1059,6 +1299,8 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
     ) : (
       <span className="of-pill tone-error">Analysis: {analysis.status}</span>
     );
+
+  const closerCycle = model !== null ? findCloserlessCycle(model) : null;
 
   const selectedComponent =
     selection?.kind === "component" && model !== null
@@ -1140,6 +1382,14 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
         >
           Open
         </button>
+        <button
+          type="button"
+          className="of-btn-secondary"
+          disabled={busy !== null}
+          onClick={() => applyModel(createEmptyModel())}
+        >
+          New
+        </button>
         <span className="studio-toolbar-sep" />
         <button
           type="button"
@@ -1167,6 +1417,14 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             event.target.value = "";
           }}
         />
+        <button
+          type="button"
+          className={editMode ? "of-btn-primary" : "of-btn-secondary"}
+          aria-pressed={editMode}
+          onClick={() => setEditMode((value) => !value)}
+        >
+          Edit
+        </button>
         <span className="studio-toolbar-spacer" />
         {constraintPill}
         {statusPill}
@@ -1197,8 +1455,70 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
         </div>
       ) : null}
 
+      {closerCycle !== null && closerDismissed !== closerCycle[0] ? (
+        <div className="of-banner-warn" role="status">
+          <span>
+            Closed fluid loop without a CycleCloser — TESPy cannot anchor the loop.
+            Insert one on a loop connection?
+          </span>
+          <span className="of-banner-actions">
+            <button
+              type="button"
+              className="of-btn-secondary"
+              disabled={model === null}
+              onClick={() => {
+                if (model !== null && closerCycle[0] !== undefined) {
+                  editModel(insertCloser(model, closerCycle[0]));
+                }
+              }}
+            >
+              Insert CycleCloser
+            </button>
+            <button
+              type="button"
+              className="of-ghost-btn-xs"
+              onClick={() => closerCycle[0] !== undefined && setCloserDismissed(closerCycle[0])}
+            >
+              Dismiss
+            </button>
+          </span>
+        </div>
+      ) : null}
+
       <div className="studio-body">
         <div className="studio-canvas">
+          {editMode ? (
+            <div className="studio-editbar">
+              <button
+                type="button"
+                className="of-btn-secondary"
+                disabled={past.length === 0}
+                onClick={undoEditor}
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                className="of-btn-secondary"
+                disabled={future.length === 0}
+                onClick={redoEditor}
+              >
+                Redo
+              </button>
+              <button
+                type="button"
+                className="of-btn-secondary"
+                disabled={selection === null || model === null}
+                onClick={deleteSelection}
+              >
+                Delete
+              </button>
+              <span className="studio-editbar-hint">
+                Drag palette items onto the canvas · drag ports to connect · drag bodies to move ·
+                Del removes the selection
+              </span>
+            </div>
+          ) : null}
           {model !== null && studioCircuitInput !== null ? (
             <CircuitCanvas
               input={studioCircuitInput}
@@ -1214,6 +1534,13 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
                 )
               }
               ariaLabel="Studio circuit"
+              editMode={editMode}
+              portNameOf={portNameOf}
+              highlightPorts={linkHighlights}
+              onPortDown={handlePortDown}
+              onPortUp={handlePortUp}
+              onMoveComponent={handleMoveComponent}
+              onDropComponent={placeFromPalette}
             />
           ) : (
             <div className="of-canvas-empty">
@@ -1224,6 +1551,41 @@ export function StudioPage({ client }: StudioPageProps): React.JSX.Element {
             </div>
           )}
         </div>
+
+        {editMode && catalog !== null ? (
+          <aside className="studio-palette" aria-label="Component palette">
+            <input
+              className="studio-palette-search"
+              type="search"
+              placeholder="Search components…"
+              aria-label="Search components"
+              value={paletteQuery}
+              onChange={(event) => setPaletteQuery(event.target.value)}
+            />
+            {paletteGroups.map((group) => (
+              <div key={group.title}>
+                <div className="studio-palette-group">{group.title}</div>
+                {group.names.map((name) => (
+                  <div
+                    key={name}
+                    className="studio-palette-item"
+                    draggable
+                    title={`${name} — drag onto the canvas, or click to place`}
+                    onDragStart={(event) => {
+                      event.dataTransfer.setData("text/plain", name);
+                      event.dataTransfer.effectAllowed = "copy";
+                    }}
+                    onClick={() => {
+                      if (model !== null) placeFromPalette(name, firstFreeCell(model));
+                    }}
+                  >
+                    {name}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </aside>
+        ) : null}
 
         <aside className="studio-inspector">
           {selectedComponent !== undefined ? (

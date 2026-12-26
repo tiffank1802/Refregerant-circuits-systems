@@ -84,9 +84,25 @@ export interface CircuitGeometry {
   routeFallbacks: string[];
 }
 
-const PITCH_X = 168;
-const PITCH_Y = 132;
-const PAD = 28;
+export const PITCH_X = 168;
+export const PITCH_Y = 132;
+export const PAD = 28;
+
+/** Origine px du symbole posé en cellule (grille source du modèle). */
+export function cellOrigin(cell: { x: number; y: number }): Pt {
+  return {
+    x: PAD + cell.x * PITCH_X + (PITCH_X - SYMBOL_W) / 2,
+    y: PAD + cell.y * PITCH_Y + (PITCH_Y - SYMBOL_H) / 2,
+  };
+}
+
+/** Cellule grille sous un point px (snap entier, cellule la plus proche). */
+export function cellAtPoint(point: Pt): { x: number; y: number } {
+  return {
+    x: Math.round((point.x - PAD - (PITCH_X - SYMBOL_W) / 2) / PITCH_X),
+    y: Math.round((point.y - PAD - (PITCH_Y - SYMBOL_H) / 2) / PITCH_Y),
+  };
+}
 
 function symbolOf(key: string): SymbolDef {
   return SYMBOLS[key] ?? SYMBOLS["fallback"]!;

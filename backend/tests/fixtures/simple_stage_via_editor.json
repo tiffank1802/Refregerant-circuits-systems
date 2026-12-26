@@ -1,0 +1,148 @@
+{
+ "name": "simple_stage",
+ "units": {
+  "temperature": "K",
+  "pressure": "Pa",
+  "enthalpy": "J/kg",
+  "power": "W",
+  "heat": "W",
+  "mass_flow": "kg/s"
+ },
+ "components": [
+  {
+   "id": "cycle_closer",
+   "type": "CycleCloser",
+   "position": {
+    "x": 0,
+    "y": 2
+   }
+  },
+  {
+   "id": "simple_heat_exchanger",
+   "type": "SimpleHeatExchanger",
+   "position": {
+    "x": 1,
+    "y": 2
+   },
+   "parameters": {
+    "pr": 1
+   }
+  },
+  {
+   "id": "compressor",
+   "type": "Compressor",
+   "position": {
+    "x": 3,
+    "y": 2
+   },
+   "parameters": {
+    "eta_s": 0.7
+   }
+  },
+  {
+   "id": "simple_heat_exchanger_2",
+   "type": "SimpleHeatExchanger",
+   "position": {
+    "x": 4,
+    "y": 1
+   },
+   "parameters": {
+    "pr": 1
+   }
+  },
+  {
+   "id": "valve",
+   "type": "Valve",
+   "position": {
+    "x": 4,
+    "y": 3
+   }
+  }
+ ],
+ "connections": [
+  {
+   "id": "cycle_closer_out1__simple_heat_exchanger_in1",
+   "from": {
+    "component": "cycle_closer",
+    "port": "out1"
+   },
+   "to": {
+    "component": "simple_heat_exchanger",
+    "port": "in1"
+   },
+   "specifications": {
+    "m": 1
+   }
+  },
+  {
+   "id": "simple_heat_exchanger_out1__compressor_in1",
+   "from": {
+    "component": "simple_heat_exchanger",
+    "port": "out1"
+   },
+   "to": {
+    "component": "compressor",
+    "port": "in1"
+   },
+   "specifications": {
+    "T": 278.15,
+    "x": 1,
+    "fluid": {
+     "water": 1
+    }
+   }
+  },
+  {
+   "id": "compressor_out1__simple_heat_exchanger_2_in1",
+   "from": {
+    "component": "compressor",
+    "port": "out1"
+   },
+   "to": {
+    "component": "simple_heat_exchanger_2",
+    "port": "in1"
+   }
+  },
+  {
+   "id": "simple_heat_exchanger_2_out1__valve_in1",
+   "from": {
+    "component": "simple_heat_exchanger_2",
+    "port": "out1"
+   },
+   "to": {
+    "component": "valve",
+    "port": "in1"
+   },
+   "specifications": {
+    "T": 318.15,
+    "x": 0
+   }
+  },
+  {
+   "id": "valve_out1__cycle_closer_in1",
+   "from": {
+    "component": "valve",
+    "port": "out1"
+   },
+   "to": {
+    "component": "cycle_closer",
+    "port": "in1"
+   }
+  }
+ ],
+ "performance": [
+  {
+   "id": "COP",
+   "numerator": {
+    "component": "simple_heat_exchanger",
+    "quantity": "Q"
+   },
+   "denominator": [
+    {
+     "component": "compressor",
+     "quantity": "P"
+    }
+   ]
+  }
+ ]
+}

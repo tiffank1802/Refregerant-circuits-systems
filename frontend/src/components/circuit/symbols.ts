@@ -151,7 +151,11 @@ export const SYMBOLS: Record<string, SymbolDef> = {
   fallback: {
     key: "fallback",
     bodyBox: { x0: 12, y0: 12, x1: 60, y1: 44 },
-    ports: [P("in", RI, "in", 0, 28, "left"), P("out", RI, "out", 72, 28, "right")],
+    ports: [
+      P("in", RI, "in", 0, 28, "left"),
+      P("out", RI, "out", 72, 28, "right"),
+      P("power", "work", "out", 36, 0, "top"),
+    ],
     body: FALLBACK_BODY,
   },
 };
@@ -220,6 +224,15 @@ const TESPY_PORT_ALIASES: Record<string, Record<string, string>> = {
 /** Traduit un nom de port TESPy vers l'identifiant canonique du symbole. */
 export function canonicalTespyPort(symbolKey: string, tespyPort: string): string {
   return TESPY_PORT_ALIASES[symbolKey]?.[tespyPort] ?? tespyPort;
+}
+
+/** Inverse de ``canonicalTespyPort`` (édition : le canevas parle canonique, le modèle TESPy). */
+export function tespyPortForCanonical(symbolKey: string, canonicalPort: string): string {
+  const aliases = TESPY_PORT_ALIASES[symbolKey] ?? {};
+  for (const [tespyPort, canonical] of Object.entries(aliases)) {
+    if (canonical === canonicalPort) return tespyPort;
+  }
+  return canonicalPort;
 }
 
 /**

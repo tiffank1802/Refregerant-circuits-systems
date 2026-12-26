@@ -75,8 +75,12 @@ function flowKind(raw: string | undefined): FlowKind {
   return "refrigerant";
 }
 
-/** Modèle Studio → circuit normalisé (le CycleCloser est soudé). */
-export function circuitFromStudioModel(model: ModelJson): CircuitInput {
+/** Modèle Studio → circuit normalisé (le CycleCloser est soudé, sauf en édition dépliée). */
+export function circuitFromStudioModel(
+  model: ModelJson,
+  options?: { unfoldAuxiliaries?: boolean },
+): CircuitInput {
+  const unfold = options?.unfoldAuxiliaries === true;
   const components: CircuitComponentInput[] = [];
   const folded = new Set<string>();
   const symbolById = new Map<string, string>();
@@ -84,7 +88,18 @@ export function circuitFromStudioModel(model: ModelJson): CircuitInput {
     const symbolKey = symbolKeyForTespyType(component.type);
     symbolById.set(component.id, symbolKey ?? "fallback");
     if (symbolKey === null) {
-      folded.add(component.id);
+      if (!unfold) {
+        folded.add(component.id);
+        return;
+      }
+      components.push({
+        id: component.id,
+        symbolKey: "fallback",
+        label: component.label ?? component.id,
+        kindLabel: component.type,
+        cell: component.position ?? { x: index % 4, y: Math.floor(index / 4) },
+        stage: null,
+      });
       return;
     }
     components.push({
