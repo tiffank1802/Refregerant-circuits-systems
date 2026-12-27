@@ -871,9 +871,11 @@ export interface StudioPageProps {
   client: CycleClient;
   /** Entrée « Legacy… » (coque historique) ; absent = déjà en legacy. */
   onOpenLegacy?: (() => void) | undefined;
+  /** Entrée « OpenFLUME WASM » (reproduction tesrust/WASM). */
+  onOpenWasm?: (() => void) | undefined;
 }
 
-export function StudioPage({ client, onOpenLegacy }: StudioPageProps): React.JSX.Element {
+export function StudioPage({ client, onOpenLegacy, onOpenWasm }: StudioPageProps): React.JSX.Element {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<CycleClient["getModelCatalog"]>> | null>(null);
   const [fluidList, setFluidList] = useState<string[] | null>(null);
   const [templateNames, setTemplateNames] = useState<string[]>([]);
@@ -1644,6 +1646,16 @@ export function StudioPage({ client, onOpenLegacy }: StudioPageProps): React.JSX
                 onClick={onOpenLegacy}
               >
                 Legacy…
+              </button>
+            ) : null}
+            {onOpenWasm !== undefined ? (
+              <button
+                type="button"
+                className="of-btn-secondary"
+                title="OpenFLUME reproduit en WASM (solveur tesrust, backend IF97)"
+                onClick={onOpenWasm}
+              >
+                OpenFLUME WASM
               </button>
             ) : null}
             {editMode ? (
